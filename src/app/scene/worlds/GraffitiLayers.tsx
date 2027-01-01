@@ -128,15 +128,16 @@ function mainSheet(a: string, b: string, c: string): THREE.CanvasTexture {
   clipped(0, 0, W, 1060, () => {
     // A dark sprayed panel behind the big piece, so the letters stand out against the pale paint of the canyon.
     const dk = g.createLinearGradient(0, 0, 0, 1060); dk.addColorStop(0, "#0b0718ee"); dk.addColorStop(0.75, "#130a28dd"); dk.addColorStop(1, "#1a0d2eaa"); g.fillStyle = dk; g.fillRect(0, 0, W, 1060);
-    splash(g, 220, 250, 250, a, r); splash(g, 820, 250, 240, VIOLET, r); splash(g, 520, 600, 270, b, r); splash(g, 950, 640, 160, c, r); splash(g, 80, 640, 150, b, r); splash(g, 500, 860, 180, ORANGE, r);
+    // Round 12: the LÉLU COSMOS piece sits lower on the end wall so its letters always clear the phone's Eagle Eye panel.
+    splash(g, 220, 400, 250, a, r); splash(g, 820, 400, 240, VIOLET, r); splash(g, 520, 770, 270, b, r); splash(g, 950, 800, 160, c, r); splash(g, 80, 790, 150, b, r); splash(g, 500, 990, 180, ORANGE, r);
     tag(g, "NOVA", 34, 2, 54, "#e9dcff", 0.35); tag(g, "ORBIT", 742, 8, 48, "#e9dcff", 0.4);
-    runs(g, 70, 500, 880, b, 10, r);
-    piece(g, "LÉLU", 42, 24, 940, 440, [c, a], "#4b1fa8", r);
-    runs(g, 80, 512, 860, a, 8, r);
-    piece(g, "COSMOS", 46, 552, 932, 196, ["#d8fbff", b], "#123f9e", r);
-    runs(g, 90, 764, 850, b, 10, r);
-    tag(g, "WILD", 54, 796, 58, c, 0.8); tag(g, "COSMOS", 430, 806, 50, "#e9dcff", 0.75); tag(g, "LÉLU", 790, 800, 54, a, 0.85);
-    runs(g, 70, 870, 880, b, 8, r); runs(g, 120, 890, 780, a, 6, r);
+    runs(g, 70, 664, 880, b, 10, r);
+    piece(g, "LÉLU", 42, 190, 940, 440, [c, a], "#4b1fa8", r);
+    runs(g, 80, 680, 860, a, 8, r);
+    piece(g, "COSMOS", 46, 716, 932, 196, ["#d8fbff", b], "#123f9e", r);
+    runs(g, 90, 926, 850, b, 10, r);
+    tag(g, "WILD", 54, 958, 44, c, 0.7); tag(g, "COSMOS", 430, 962, 38, "#e9dcff", 0.65); tag(g, "LÉLU", 790, 958, 42, a, 0.75);
+    runs(g, 70, 1010, 880, b, 6, r); runs(g, 120, 1024, 780, a, 5, r);
   });
   clipped(0, 1060, W, H - 1060, () => {
     splash(g, 240, 1190, 240, b, r); splash(g, 820, 1180, 230, c, r); splash(g, 512, 1580, 260, a, r); splash(g, 150, 1780, 200, VIOLET, r); splash(g, 880, 1800, 210, b, r); splash(g, 520, 1980, 200, ORANGE, r);

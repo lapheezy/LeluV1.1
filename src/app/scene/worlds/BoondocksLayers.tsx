@@ -618,47 +618,38 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
       gr.addColorStop(0, light ? "rgba(214,166,84,0.26)" : "rgba(28,36,20,0.34)"); gr.addColorStop(1, "rgba(0,0,0,0)");
       g.save(); g.translate(x, y); g.scale(rx / rad, ry / rad); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad, 0, 7); g.fill(); g.restore();
     }
-    // mowing bands as soft alternating strips across the lawn width (mown lanes running up the slope)
-    const bands = 10, bw = W / bands;
-    for (let i = 0; i < bands; i++) {
-      const x = i * bw, light = i % 2 === 0;
-      const grad = g.createLinearGradient(x, 0, x + bw, 0);
-      grad.addColorStop(0, `rgba(${light ? "224,178,96" : "18,24,14"},${light ? 0.13 : 0.15})`);
-      grad.addColorStop(0.5, `rgba(${light ? "196,158,86" : "20,26,14"},${light ? 0.07 : 0.15})`);
-      grad.addColorStop(1, `rgba(${light ? "168,140,76" : "22,28,16"},${light ? 0.13 : 0.06})`);
-      g.fillStyle = grad; g.fillRect(x, 0, bw, H);
-    }
-    // contour-following mowing bands: wide curves that follow the hill contour across the lawn width, alternating warm
-    // cut and deeper shaded cut, each with a faint mown edge
-    const contour = (x: number, k: number) => (k / 15) * H + Math.sin((x / W) * Math.PI * 2.4 + k * 1.31) * (20 + (k % 3) * 9) + Math.sin((x / W) * Math.PI * 5.7 + k * 2.17) * 8;
-    for (let k = 0; k < 15; k++) {
+    // Round 12: a green olive glaze over the base keeps the lawn grass-green instead of straw-yellow, and the
+    // straight mow lanes are gone; only soft contour-following cuts stay, wider and quieter.
+    g.fillStyle = "rgba(56, 88, 40, 0.42)"; g.fillRect(0, 0, W, H);
+    // contour-following mowing bands: wide organic curves that follow the hill contour across the lawn width,
+    // alternating a faint warm cut and a deeper shaded cut, each with a soft mown edge
+    const contour = (x: number, k: number) => (k / 11) * H + Math.sin((x / W) * Math.PI * 2.1 + k * 1.53) * (36 + (k % 3) * 14) + Math.sin((x / W) * Math.PI * 4.6 + k * 2.17) * 14;
+    for (let k = 0; k < 11; k++) {
       g.beginPath();
       for (let x = 0; x <= W; x += 32) g.lineTo(x, contour(x, k));
       for (let x = W; x >= 0; x -= 32) g.lineTo(x, contour(x, k + 1));
       g.closePath();
-      g.fillStyle = k % 2 === 0 ? "rgba(228,188,104,0.24)" : "rgba(14,20,11,0.26)";
+      g.fillStyle = k % 2 === 0 ? (k % 3 === 0 ? "rgba(224,178,96,0.07)" : "rgba(196,158,86,0.05)") : (k % 3 === 0 ? "rgba(20,26,14,0.11)" : "rgba(22,28,16,0.09)");
       g.fill();
       g.beginPath();
       for (let x = 0; x <= W; x += 32) { const y = contour(x, k); if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
-      g.strokeStyle = "rgba(18,24,14,0.18)"; g.lineWidth = 4; g.stroke();
+      g.strokeStyle = "rgba(22,28,16,0.10)"; g.lineWidth = 3; g.stroke();
     }
-    // thin mown tracks down the lanes
-    for (let i = 0; i < 22; i++) { const x = (i + 0.5) * W / 22; g.strokeStyle = "rgba(226,186,110,0.06)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
     // irregular patches: dry straw-brown sun-bleached patches and deep clover-green patches, soft-edged
     for (let i = 0; i < 30; i++) {
-      const cx = r() * W, cy = r() * H, rad = 55 + r() * 170, dry = r() > 0.52;
+      const cx = r() * W, cy = r() * H, rad = 55 + r() * 170, dry = r() > 0.7;
       g.save(); g.translate(cx, cy); g.scale(1, 0.62 + r() * 0.34); g.rotate(r() * 3.14);
       const pr = g.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad);
-      pr.addColorStop(0, dry ? "rgba(198,156,80,0.44)" : "rgba(28,56,26,0.46)"); pr.addColorStop(0.65, dry ? "rgba(176,138,70,0.22)" : "rgba(26,48,24,0.22)"); pr.addColorStop(1, "rgba(0,0,0,0)");
+      pr.addColorStop(0, dry ? "rgba(164,144,82,0.24)" : "rgba(30,62,28,0.5)"); pr.addColorStop(0.65, dry ? "rgba(148,130,76,0.12)" : "rgba(28,54,26,0.24)"); pr.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = pr; g.beginPath();
       for (let j = 0; j <= 16; j++) { const th = (j / 16) * Math.PI * 2, rr = rad * (0.74 + 0.26 * Math.sin(th * 3 + i * 1.7)); g.lineTo(Math.cos(th) * rr, Math.sin(th) * rr); }
       g.closePath(); g.fill(); g.restore();
     }
-    // blade grain: dense short strokes in olive and warm ochre greens, longer and stronger toward the near edge
-    const blades = ["#6b6a38", "#7d763c", "#968344", "#b0954c", "#4a5029", "#3c421f", "#c4a558", "#a48a44", "#d4b566"];
+    // blade grain: dense short strokes in olive and grass greens, longer and stronger toward the near edge
+    const blades = ["#5c7a3a", "#6f8a42", "#82974a", "#94a252", "#4a6432", "#3d5228", "#7d9146", "#667f3c", "#a3ac5a"];
     for (let i = 0; i < 110000; i++) {
       const x = r() * W, y = r() * H, k = 0.75 + 1.15 * (y / H), len = (3 + r() * 9) * k, ang = -0.35 + r() * 0.7;
-      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.24 + r() * 0.44; g.lineWidth = 1 + r() * 1.8;
+      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.22 + r() * 0.38; g.lineWidth = 1 + r() * 1.8;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); g.stroke();
     }
     g.globalAlpha = 1;
@@ -668,18 +659,18 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
       for (let k = 0; k < n; k++) {
         const an = -0.6 + (k / Math.max(1, n - 1)) * 1.2 + (r() - 0.5) * 0.24, len = (9 + r() * 17) * sc;
         const bright = r();
-        g.strokeStyle = bright > 0.66 ? "#d2b466" : bright > 0.4 ? "#93873f" : "#3a4624";
-        g.globalAlpha = 0.45 + r() * 0.35; g.lineWidth = 1.2 + r() * 1.7; g.lineCap = "round";
+        g.strokeStyle = bright > 0.72 ? "#a9b65c" : bright > 0.45 ? "#728943" : "#344a24";
+        g.globalAlpha = 0.42 + r() * 0.32; g.lineWidth = 1.2 + r() * 1.7; g.lineCap = "round";
         g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.sin(an) * len * 0.5, y - len * 0.62, x + Math.sin(an) * len, y - Math.cos(an) * len); g.stroke();
       }
     }
     g.globalAlpha = 1; g.lineCap = "round";
     // dry tufts, small weeds and bare earth flecks
-    for (let i = 0; i < 1400; i++) { const x = r() * W, y = r() * H; g.fillStyle = r() > 0.55 ? "rgba(182,148,80,0.42)" : "rgba(46,56,32,0.46)"; g.fillRect(x, y, 1.6 + r() * 2.8, 1 + r() * 2.2); }
+    for (let i = 0; i < 1400; i++) { const x = r() * W, y = r() * H; g.fillStyle = r() > 0.62 ? "rgba(150,140,84,0.30)" : "rgba(42,58,32,0.42)"; g.fillRect(x, y, 1.6 + r() * 2.8, 1 + r() * 2.2); }
     // small clover and wildflower specks toward the near edge
-    for (let i = 0; i < 110; i++) {
+    for (let i = 0; i < 80; i++) {
       const x = r() * W, y = H * (0.5 + r() * 0.5);
-      g.fillStyle = i % 3 === 0 ? "rgba(242,228,168,0.85)" : i % 3 === 1 ? "rgba(255,214,120,0.8)" : "rgba(196,170,210,0.6)";
+      g.fillStyle = i % 3 === 0 ? "rgba(242,232,186,0.8)" : i % 3 === 1 ? "rgba(232,220,150,0.7)" : "rgba(196,170,210,0.55)";
       g.beginPath(); g.arc(x, y, 1.6 + r() * 2.2, 0, 7); g.fill();
     }
     // worn dirt and gravel where the grass meets the kerb (left edge of the texture)
@@ -706,7 +697,7 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
     farShade.addColorStop(0, "rgba(10,14,9,0.48)"); farShade.addColorStop(0.2, "rgba(10,14,9,0)"); farShade.addColorStop(0.86, "rgba(10,14,9,0)"); farShade.addColorStop(1, "rgba(10,14,9,0.34)");
     g.fillStyle = farShade; g.fillRect(0, 0, W, H);
     const sun = g.createLinearGradient(0, 0, W, 0);
-    sun.addColorStop(0, "rgba(255,176,92,0)"); sun.addColorStop(0.7, "rgba(255,170,88,0.10)"); sun.addColorStop(1, "rgba(255,158,80,0.16)");
+    sun.addColorStop(0, "rgba(255,196,120,0)"); sun.addColorStop(0.7, "rgba(255,190,110,0.05)"); sun.addColorStop(1, "rgba(255,186,104,0.09)");
     g.fillStyle = sun; g.fillRect(0, 0, W, H);
   }, 16);
 }
@@ -719,17 +710,17 @@ function sunWashTexture(side: number): THREE.CanvasTexture {
   return tex(W, H, (g) => {
     const sunX = side > 0 ? W : 0;
     const gr = g.createRadialGradient(sunX, 0, 10, sunX, 0, W * 1.55);
-    gr.addColorStop(0, "rgba(255,196,110,0.40)");
-    gr.addColorStop(0.35, "rgba(255,176,88,0.22)");
-    gr.addColorStop(0.7, "rgba(255,160,76,0.07)");
-    gr.addColorStop(1, "rgba(255,150,70,0)");
+    gr.addColorStop(0, "rgba(255,196,110,0.16)");
+    gr.addColorStop(0.35, "rgba(255,176,88,0.08)");
+    gr.addColorStop(0.7, "rgba(255,170,88,0.025)");
+    gr.addColorStop(1, "rgba(255,180,104,0)");
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     // broad warm light bars slanting in from the sun corner across the grass
-    g.globalAlpha = 0.07; g.fillStyle = "#ffce86";
+    g.globalAlpha = 0.025; g.fillStyle = "#ffd79c";
     for (let i = 0; i < 5; i++) { g.save(); g.translate(sunX, 0); g.rotate((side > 0 ? Math.PI * 0.62 : Math.PI * 0.38) + (i - 2) * 0.13); g.fillRect(0, -9 - i * 3, 330, 16 + i * 4); g.restore(); }
     g.globalAlpha = 1;
     // warm rim from the sunset sky along the far end (top of the texture)
-    const top = g.createLinearGradient(0, 0, 0, 110); top.addColorStop(0, "rgba(255,188,104,0.30)"); top.addColorStop(1, "rgba(255,188,104,0)");
+    const top = g.createLinearGradient(0, 0, 0, 110); top.addColorStop(0, "rgba(255,196,120,0.12)"); top.addColorStop(1, "rgba(255,196,120,0)");
     g.fillStyle = top; g.fillRect(0, 0, W, 110);
   }, 4);
 }
@@ -818,14 +809,15 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
       add(stripGeo(s * 6.35, s * 9.2, gz + 0.07, gz - 0.07, 0.063, 2), "#8a7a6a");
     }
     // round 11: foreground flagstone walkways from the kerb into each lawn (jointed slabs, sunlit and shaded edges)
+    // round 12: a quiet garden path of fewer, muted stepping stones set in earth with staggered rows, not a white ladder
     for (const [s, wz] of [[-1, 5.4], [1, 1.4]] as const) {
-      add(stripGeo(s * 6.36, s * 14.6, wz + 1.08, wz - 1.08, 0.045, 3), "#8f7f68");
-      for (let j = 0; j < 8; j++) {
-        const xa = s * (6.45 + j * 1.02), xb = s * (6.45 + j * 1.02 + 0.9), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
-        add(stripGeo(x0, x1, wz + 0.95, wz - 0.95, 0.055, 3), j % 3 === 0 ? "#d9c7a6" : j % 3 === 1 ? "#cdb995" : "#e2d2b4");
-        add(stripGeo(x0, x1, wz + 0.95, wz + 0.8, 0.062, 3), "#f6ead0");
-        add(stripGeo(x0, x1, wz - 0.8, wz - 0.95, 0.062, 3), "#9d8a70");
-        add(stripGeo(Math.max(x0, x1 - 0.09), x1, wz + 0.9, wz - 0.9, 0.066, 3), "#74665a");
+      add(stripGeo(s * 6.36, s * 14.1, wz + 0.88, wz - 0.88, 0.045, 3), "#6f6652");
+      for (let j = 0; j < 6; j++) {
+        const xa = s * (6.5 + j * 1.26), xb = s * (6.5 + j * 1.26 + 1.06), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+        const zc = wz + (j % 2 ? 0.11 : -0.1) + (j % 3 === 0 ? 0.04 : -0.03), hw = 0.7 + (j % 3) * 0.05;
+        add(stripGeo(x0, x1, zc + hw, zc - hw, 0.055, 3), j % 3 === 0 ? "#9e9480" : j % 3 === 1 ? "#928876" : "#a69b86");
+        add(stripGeo(x0, x1, zc + hw, zc + hw - 0.09, 0.062, 3), "#b3a892");
+        add(stripGeo(x0, x1, zc - hw + 0.09, zc - hw, 0.062, 3), "#7c7362");
       }
     }
 

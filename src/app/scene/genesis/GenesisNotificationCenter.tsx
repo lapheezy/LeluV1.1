@@ -3,93 +3,94 @@
  * LÉLUVERSE
  * GENESIS NOTIFICATION CENTER
  *
- * Phase 6.
+ * Round 12: the always-visible notification list is replaced by one small floating bubble.
+ * It rests at a screen edge with only an unread count on its corner. Tapping it opens the
+ * full list BESIDE the bubble (never spread over the screen). It can be dragged by touch
+ * or mouse; the place is saved and restored on reload. A long press (~500 ms) hides it;
+ * it stays hidden until the Controls sheet brings it back or a new notification arrives.
  *
- * `state.notifications` and `notify()` have existed since
- * before this pass (GenesisCore.tsx) and GenesisChat already
- * calls `notify("Lélu Error", ...)` on failure — but nothing
- * ever rendered the array. Notifications accumulated silently
- * and were invisible to the user. This component is the
- * missing read side, plus `dismissNotification()` (added this
- * pass) so the list doesn't grow forever.
+ * The notifications are the app's real ones: `state.notifications` are recorded into the
+ * NotificationProvider history (silent, no toast) and dismissed, and the bubble reads that
+ * same history (unread count, list, mark read, open, dismiss).
  *
- * What may be on screen, in which order and for how long is
- * decided by NoticeStack from the event itself; how a notice
- * arrives, looks and leaves is the environment's (Mission 47.1).
- * A burst never tiles the screen; what does not fit waits, and
- * every notice is kept in the history. Whether one may appear
- * at all is still PresenceCore's decision (GenesisCore), and
- * nothing is thrown over a conversation on a phone.
+ * What is kept from before: `state.notifications` and `notify()` are still the read side,
+ * nothing is put over a full-screen phone chat/workspace (`chatOwnsScreen` returns null),
+ * and NoticeCard is still exported for the isolated studio preview.
  * ==========================================================
  */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { useGenesis } from "./GenesisCore";
-import { layer } from "../../../core/ui/Layers";
-import { useWorkspace } from "./useWorkspace";
 import { useSurface } from "./surface/useSurface";
-import NotificationProvider from "../../../core/notifications/NotificationProvider";
-import { noticeOf, stackNotices, stayMs, toneOf, type Notice } from "../../../core/notifications/NoticeStack";
+import NotificationProvider, { isUnread, type NotificationRecord } from "../../../core/notifications/NotificationProvider";
+import { stayMs, toneOf, type Notice } from "../../../core/notifications/NoticeStack";
 import type { NoteEntry } from "../../../core/environment/EnvironmentSchema";
-import useEnvironment from "./environment/useEnvironment";
+import {
+  BUBBLE_SIZE,
+  DRAG_SLOP,
+  LONG_PRESS_MS,
+  badgeText,
+  clampBubble,
+  defaultBubble,
+  getBubblePrefs,
+  hasNewSinceHidden,
+  hideBubble,
+  moveBubble,
+  panelPlacement,
+  showBubble,
+  subscribeBubble,
+  type BubblePrefs,
+} from "./notifyBubble";
 import "./notices.css";
 
-const LEAVE_MS = 420;
+/** The bubble and its panel sit above the chat box (515) and dial (520) so they can be dragged anywhere. */
+const BUBBLE_Z = 540;
 
-/**
- * Height of the chat header band on a compact layout, plus a gap.
- *
- * Measured: the header occupies the top 49px and carries the LÉLU menu
- * control at its right edge.
- */
-const COMPACT_HEADER_CLEARANCE = 64;
-
-/** On a phone the row under the header belongs to Eagle Eye, whose text grows and shrinks: a notice starts below it. */
-function useClearTop(on: boolean): number {
-  const [top, setTop] = useState(COMPACT_HEADER_CLEARANCE);
-  useLayoutEffect(() => {
-    if (!on) return;
-    const bars = [...document.querySelectorAll<HTMLElement>('[data-testid="eagle-eye-readout"], [data-testid="eagle-eye-filter"]')];
-    const measure = () => setTop(Math.min(window.innerHeight * .34, Math.max(COMPACT_HEADER_CLEARANCE, ...bars.map((b) => { const r = b.getBoundingClientRect(); return r.height > 0 ? r.bottom + 10 : 0; }))));
-    measure();
-    const watch = new ResizeObserver(measure);
-    bars.forEach((b) => watch.observe(b));
-    return () => watch.disconnect();
-  }, [on]);
-  return top;
+function clock(timestamp: number, now = Date.now()): string {
+  const d = new Date(timestamp);
+  const sameDay = new Date(now).toDateString() === d.toDateString();
+  return sameDay
+    ? d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 export default function GenesisNotificationCenter() {
   const { state, dismissNotification } = useGenesis();
-  const workspace = useWorkspace();
   // A full-screen workspace on a phone is covered the same way: measured,
   // an "I read that" toast at the top lay over the Browser's title bar and
   // swallowed the tap on "◎ Chat".
   const surface = useSurface();
   const chatOwnsScreen = surface.chatOwnsScreen || surface.workspaceOwnsScreen;
-  const environment = useEnvironment().shown;
-  const [minimized, setMinimized] = useState<ReadonlySet<string>>(new Set());
-  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
-  const [tray, setTray] = useState(false);
-  const leave = useCallback((id: string) => {
-    // Everything that was on screen can be found again: callers that used notify() directly are recorded here.
-    const provider = NotificationProvider.getInstance(), t = notices.current.find((x) => x.id === id);
-    if (t && !provider.history().some((r) => r.id === id)) provider.notify({ type: t.type, title: t.title, body: t.body, silent: true, tag: `toast:${id}` });
-    setLeaving((s) => new Set(s).add(id));
-    window.setTimeout(() => { dismissNotification(id); setLeaving((s) => { const n = new Set(s); n.delete(id); return n; }); setMinimized((s) => { const n = new Set(s); n.delete(id); return n; }); }, LEAVE_MS);
-  }, [dismissNotification]);
-  const notices = useRef<Notice[]>([]);
+  const provider = NotificationProvider.getInstance();
+
+  const [history, setHistory] = useState<NotificationRecord[]>(() => provider.history());
+  const [prefs, setPrefs] = useState<BubblePrefs>(() => getBubblePrefs());
+  const [open, setOpen] = useState(false);
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window === "undefined" ? 390 : window.innerWidth,
+    h: typeof window === "undefined" ? 844 : window.innerHeight,
+  }));
+  const gesture = useRef<{
+    id: number;
+    x0: number;
+    y0: number;
+    bx: number;
+    by: number;
+    moved: boolean;
+    longFired: boolean;
+    timer: number | null;
+  } | null>(null);
 
   /*
-   * While the conversation is the whole phone screen, nothing is thrown
-   * over it: each notification goes to the Chats panel's NOTIFICATIONS
-   * (the NotificationProvider history) instead of a toast across the
-   * transcript. Ones that came from the provider are already there; the
-   * direct notify() calls (errors, voice) are recorded there now.
+   * Every notification the app raises is recorded in the real NotificationProvider history
+   * (silent, so no toast is thrown over the scene), then dismissed from the transient feed.
+   * When the conversation owns a phone screen the same path applies and the bubble returns
+   * null below, so nothing is toasted over the transcript; the list stays in Notifications.
    */
   useEffect(() => {
-    if (!chatOwnsScreen || state.notifications.length === 0) return;
-    const provider = NotificationProvider.getInstance();
+    if (state.notifications.length === 0) return;
     const recorded = new Set(provider.history().map((record) => record.id));
     for (const notification of state.notifications) {
       if (!recorded.has(notification.id)) {
@@ -103,56 +104,190 @@ export default function GenesisNotificationCenter() {
       }
       dismissNotification(notification.id);
     }
-  }, [chatOwnsScreen, state.notifications, dismissNotification]);
+  }, [state.notifications, dismissNotification, provider]);
 
-  const top = useClearTop(workspace.compact && !chatOwnsScreen && state.notifications.length > 0);
+  useEffect(() => provider.subscribeHistory(setHistory), [provider]);
+  useEffect(() => subscribeBubble(() => setPrefs(getBubblePrefs())), []);
+
+  useEffect(() => {
+    const measure = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  // Hidden bubble comes back by itself when a new notification arrives, with the new count on its corner.
+  useEffect(() => {
+    if (hasNewSinceHidden(prefs, history)) {
+      showBubble();
+      setOpen(false);
+    }
+  }, [prefs, history]);
+
+  // Leaving a full-screen chat / workspace closes the list; the bubble is hidden there.
+  useEffect(() => {
+    if (chatOwnsScreen) setOpen(false);
+  }, [chatOwnsScreen]);
 
   if (chatOwnsScreen) return null;
+  if (typeof document === "undefined") return null;
+  if (prefs.hidden) return null;
 
-  const records = new Map(state.notifications.length ? NotificationProvider.getInstance().history().map((r) => [r.id, r]) : []);
-  notices.current = state.notifications.map((t) => noticeOf(t, records.get(t.id), t.created));
-  const { shown, waiting, minimized: small } = stackNotices(notices.current, minimized, workspace.compact ? 2 : 4);
-  const aside = [...small, ...waiting], entry: NoteEntry = environment?.notifications.entry ?? "rise", bottom = environment?.notifications.place === "bottom";
-  if (!state.notifications.length) return null;
+  const base = prefs.x !== undefined && prefs.y !== undefined ? { x: prefs.x, y: prefs.y } : defaultBubble(viewport.w, viewport.h);
+  const resting = clampBubble(base.x, base.y, viewport.w, viewport.h);
+  const at = drag ?? resting;
+  const unread = history.filter(isUnread).length;
+  const maxH = Math.min(Math.round(viewport.h * 0.46), 360);
+  const panelW = Math.min(300, viewport.w - BUBBLE_SIZE - 28);
+  const place = panelPlacement(at, viewport.w, viewport.h, panelW, maxH);
+  const newestFirst = [...history].reverse();
 
-  return (
-    <div
-      data-lelu-notifications
-      data-place={bottom ? "bottom" : "top"}
-      style={{
-        position: "absolute",
-        // On a phone this stack is 340px wide against a 390px viewport, so
-        // at top:16 it ran straight through the chat header and swallowed
-        // taps meant for the LÉLU menu control — measured with
-        // elementFromPoint. A notification must never cover the
-        // navigation it is announcing, so on compact widths it starts below
-        // the header instead; at the bottom it stays above the chat box.
-        ...(bottom ? { bottom: workspace.compact ? 290 : 110 } : { top: workspace.compact ? top : 16 }),
-        right: 16,
-        display: "flex",
-        flexDirection: "column",
-        gap: 10,
-        alignItems: "flex-end",
-        pointerEvents: "none",
-        // Transient cognition surfaces belong on the notification
-        // layer, which sits above panels and below overlays and modals.
-        zIndex: layer("notification"),
-        width: "min(90vw, 350px)",
-      }}
-    >
-      {shown.map((n) => <NoticeCard key={n.id} n={n} entry={entry} leaving={leaving.has(n.id)} onLeave={leave} onMinimize={(id) => setMinimized((s) => new Set(s).add(id))} />)}
-      {aside.length ? (
-        <button type="button" className="nt-aside" data-notice-tray aria-expanded={tray} onClick={() => setTray((x) => !x)}>
-          {small.length ? `${small.length} kept` : ""}{small.length && waiting.length ? ", " : ""}{waiting.length ? `${waiting.length} waiting` : ""}
-        </button>
+  const clearGesture = () => {
+    const g = gesture.current;
+    if (g?.timer) window.clearTimeout(g.timer);
+    gesture.current = null;
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* synthetic pointer */
+    }
+    clearGesture();
+    gesture.current = {
+      id: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      bx: resting.x,
+      by: resting.y,
+      moved: false,
+      longFired: false,
+      timer: window.setTimeout(() => {
+        const g = gesture.current;
+        if (!g || g.moved || g.longFired) return;
+        g.longFired = true;
+        g.timer = null;
+        gesture.current = null;
+        setDrag(null);
+        setOpen(false);
+        hideBubble();
+      }, LONG_PRESS_MS),
+    };
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.moved && Math.hypot(dx, dy) > DRAG_SLOP) {
+      g.moved = true;
+      if (g.timer) {
+        window.clearTimeout(g.timer);
+        g.timer = null;
+      }
+    }
+    if (g.moved) setDrag(clampBubble(g.bx + dx, g.by + dy, viewport.w, viewport.h));
+  };
+
+  const onPointerUp = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    if (g.timer) window.clearTimeout(g.timer);
+    gesture.current = null;
+    if (g.moved) {
+      const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+      const p = clampBubble(g.bx + dx, g.by + dy, viewport.w, viewport.h);
+      setDrag(null);
+      moveBubble(p.x, p.y);
+    } else if (!g.longFired) {
+      setDrag(null);
+      setOpen((v) => !v);
+    }
+  };
+
+  const onPointerCancel = () => {
+    clearGesture();
+    setDrag(null);
+  };
+
+  return createPortal(
+    <>
+      <button
+        type="button"
+        className="nt-bubble"
+        data-notify-bubble
+        data-open={open ? "true" : undefined}
+        data-dragging={drag ? "true" : undefined}
+        aria-label={`Notifications${unread ? `, ${unread} unread` : ""}. Tap to open, hold to hide, drag to move.`}
+        aria-expanded={open}
+        style={{ left: at.x, top: at.y, zIndex: BUBBLE_Z }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen((v) => !v);
+          }
+        }}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 9a6 6 0 0 1 12 0c0 4 1.4 5.6 2 6.4H4c.6-.8 2-2.4 2-6.4Z" />
+          <path d="M10 19a2.2 2.2 0 0 0 4 0" />
+        </svg>
+        {unread > 0 ? <span className="nt-badge" data-notify-count>{badgeText(unread)}</span> : null}
+      </button>
+
+      {open ? (
+        <aside
+          className="nt-panel"
+          data-notify-panel
+          data-side={place.side}
+          aria-label="Notifications"
+          style={{ left: place.left, top: place.top, width: panelW, maxHeight: maxH, zIndex: BUBBLE_Z }}
+        >
+          <header className="nt-panel-head">
+            <b>Notifications</b>
+            <span className="nt-panel-count" data-notify-unread={unread}>
+              {unread ? `${unread} unread` : history.length ? `${history.length} kept` : "empty"}
+            </span>
+            {unread ? (
+              <button type="button" data-notify-read-all onClick={() => provider.markAllRead()}>Mark all read</button>
+            ) : null}
+            <button type="button" className="nt-panel-close" aria-label="Close notifications" onClick={() => setOpen(false)}>×</button>
+          </header>
+          <div className="nt-list" role="list">
+            {newestFirst.length === 0 ? (
+              <p className="nt-empty">No notifications yet.</p>
+            ) : (
+              newestFirst.map((record) => (
+                <div className="nt-row" role="listitem" key={record.id} data-unread={isUnread(record) ? "true" : undefined} data-notify-record={record.id}>
+                  <button
+                    type="button"
+                    className="nt-open"
+                    onClick={() => {
+                      provider.open(record.id);
+                      setOpen(false);
+                    }}
+                  >
+                    <b>{record.title}</b>
+                    {record.body ? <span>{record.body}</span> : null}
+                    <time dateTime={new Date(record.timestamp).toISOString()}>{clock(record.timestamp)}</time>
+                  </button>
+                  <button type="button" className="nt-drop" aria-label={`Dismiss ${record.title}`} onClick={() => provider.dismiss(record.id)}>×</button>
+                </div>
+              ))
+            )}
+          </div>
+        </aside>
       ) : null}
-      {tray && aside.length ? (
-        <div className="nt-tray">
-          {aside.map((n) => <button key={n.id} type="button" onClick={() => { setMinimized((s) => { const m = new Set(s); m.delete(n.id); if (waiting.includes(n)) shown.slice(-1).forEach((x) => m.add(x.id)); return m; }); setTray(false); }}><b>{n.title}</b>{n.body ? <span>{n.body}</span> : null}</button>)}
-          <button type="button" onClick={() => { notices.current.forEach((n) => leave(n.id)); setTray(false); }}>Dismiss all</button>
-        </div>
-      ) : null}
-    </div>
+    </>,
+    document.body,
   );
 }
 

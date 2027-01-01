@@ -28,6 +28,7 @@ import { emitUiEvent } from "../../../../core/UiEventLog";
 import { variants } from "../../../../core/thread/ThreadVariants";
 import type { ProcessedMedia } from "../../../../core/media/mediaProcessor";
 import useControlsSheet from "./controlsSheet";
+import { showBubble } from "../notifyBubble";
 import "./coreChat.css";
 
 /** Extra sections the Controls tab shows (theme, performance), registered by their owners. */
@@ -166,6 +167,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
               <button type="button" data-open="v2" onClick={() => showMap("v2")}>Neural Map · V2 architecture</button>
               <button type="button" data-open="v3" onClick={() => showMap("v3")}>Neural Map · V3 agents</button>
               <button type="button" data-open="creative" onClick={() => { setControls(false); window.dispatchEvent(new CustomEvent("lelu-creative-dock-open")); }}>Creative objects</button>
+              <button type="button" data-notify-bubble-show onClick={() => showBubble()}>Show notification bubble</button>
             </div>
           </section>
           <section>

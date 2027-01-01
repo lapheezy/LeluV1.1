@@ -72,15 +72,16 @@ export function PeacockFan({ layer, scale, time }: Props) {
             ang = (aFeather - 0.5) * 2.5 * open;
             len = 30.0 * (0.8 + 0.3 * cos(ang * 0.7)) * (0.85 + aOwn.x * 0.3);
           } else {
-            // Near fronds: two big plumes that grow from the bottom corners and sway past the camera.
+            // Round 12: near fronds are slim corner plumes that sweep OUT from the lower corners. They used to be
+            // thick teal plumes crossing the middle and hiding the fans; now they frame the bottom edges only.
             float side = mod(aFan, 2.0) < 0.5 ? 1.0 : -1.0;
             float k = aFan / max(1.0, uNear - 1.0);
-            base = vec3(side * (6.4 + k * 1.6 + aOwn.x * 1.2), -10.0 + aOwn.y * 1.4, -1.0 + aOwn.x * 7.0);
-            base.x += sin(uTime * 0.28 + aOwn.x * 5.0 + aFan) * 0.75; base.y += sin(uTime * 0.36 + aOwn.x * 4.0) * 0.5;
-            ang = side * (0.1 + 0.62 * aFeather) * (0.92 + 0.08 * sin(uTime * 0.4 + aOwn.x * 6.0));
-            len = 13.5 * (0.75 + 0.35 * cos(aFeather * 1.6)) * (0.85 + aOwn.x * 0.3);
+            base = vec3(side * (10.6 + k * 1.0 + aOwn.x * 0.8), -12.6 + aOwn.y * 1.4, -3.0 + aOwn.x * 5.0);
+            base.x += sin(uTime * 0.28 + aOwn.x * 5.0 + aFan) * 0.65; base.y += sin(uTime * 0.36 + aOwn.x * 4.0) * 0.45;
+            ang = side * (0.42 + 0.68 * aFeather) * (0.92 + 0.08 * sin(uTime * 0.4 + aOwn.x * 6.0));
+            len = 10.2 * (0.75 + 0.35 * cos(aFeather * 1.6)) * (0.85 + aOwn.x * 0.3);
           }
-          float wide = mix(mix(0.9 + 1.9 * position.y, 0.7 + 1.3 * position.y, step(0.5, aKind) * step(aKind, 1.5)), 0.9 + 1.7 * position.y, step(1.5, aKind));
+          float wide = mix(mix(0.9 + 1.9 * position.y, 0.7 + 1.3 * position.y, step(0.5, aKind) * step(aKind, 1.5)), 0.5 + 0.9 * position.y, step(1.5, aKind));
           vec3 local = vec3(position.x * wide, position.y * len, 0.0);
           vec3 p = base + vec3(sin(ang) * local.y + cos(ang) * local.x, cos(ang) * local.y - sin(ang) * local.x, 0.0);
           vec4 mv = modelViewMatrix * vec4(p, 1.0);

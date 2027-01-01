@@ -130,3 +130,42 @@ html[data-lelu-weight="light"]:not([data-env-motion="still"]) .nt :is(b, p, .nt-
 @keyframes nt-echo-copy { 0% { opacity: 0; transform: scale(0.9); } 45% { opacity: 0.7; } 100% { opacity: 0; transform: scale(1.16); } }
 :root[data-env-motion="still"] .nt[data-entry="echo"] .nt-fx { display: none; }
 @media (prefers-reduced-motion: reduce) { .nt[data-entry="echo"] .nt-fx { display: none; } }
+
+/* Round 12: the floating notification bubble. At rest it is one small, low-contrast disc at a screen edge with
+   only the unread count on its corner; tapping opens the list BESIDE it, a long press hides it, dragging moves it. */
+.nt-bubble { position: fixed; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--env-paper, #141024) 58%, transparent); color: color-mix(in srgb, var(--env-ink, #fff) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--env-frame, #8a63b8) 45%, transparent); box-shadow: 0 4px 14px rgba(2, 6, 23, .22);
+  backdrop-filter: blur(5px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  opacity: .8; transition: opacity .18s ease, background .18s ease; }
+.nt-bubble:hover, .nt-bubble[data-open="true"] { opacity: 1; background: color-mix(in srgb, var(--env-paper, #141024) 86%, transparent); }
+.nt-bubble[data-open="true"] { cursor: pointer; }
+.nt-bubble[data-dragging="true"] { cursor: grabbing; opacity: 1; }
+.nt-bubble:focus-visible { outline: 2px solid var(--env-accent, #67e8f9); outline-offset: 2px; }
+.nt-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 999px;
+  display: grid; place-items: center; background: var(--env-accent, #7c3aed); color: var(--env-paper, #0b1020);
+  font: 700 10px/1 var(--cl-font, system-ui, sans-serif); box-shadow: 0 1px 4px rgba(2, 6, 23, .35); pointer-events: none; }
+.nt-panel { position: fixed; box-sizing: border-box; display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--env-paper, rgba(10, 16, 36, .95)) 94%, transparent); color: var(--env-ink, #fff);
+  border: 1px solid color-mix(in srgb, var(--env-rule, #4c3b63) 75%, transparent); border-radius: var(--env-radius-s, 16px);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, .4); font: 13px/1.4 var(--cl-font, system-ui, sans-serif); overflow: hidden; }
+.nt-panel-head { display: flex; align-items: center; gap: 6px; padding: 9px 8px 9px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--env-rule, #4c3b63) 60%, transparent); }
+.nt-panel-head b { flex: 1; font: 600 13px/1.2 var(--cl-font-head, inherit); letter-spacing: .02em; }
+.nt-panel-count { font-size: 11px; opacity: .65; white-space: nowrap; }
+.nt-panel-head button { height: 28px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: color-mix(in srgb, var(--env-ink, #fff) 10%, transparent); color: inherit; font: 600 11px/1 var(--cl-font, inherit); cursor: pointer; white-space: nowrap; }
+.nt-panel-close { width: 28px; padding: 0 !important; font-size: 16px !important; line-height: 1 !important; }
+.nt-panel-head button:focus-visible, .nt-open:focus-visible, .nt-drop:focus-visible { outline: 2px solid var(--env-accent, #67e8f9); outline-offset: -2px; }
+.nt-list { overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.nt-empty { margin: 0; padding: 18px 14px; opacity: .65; text-align: center; }
+.nt-row { display: flex; align-items: flex-start; border-bottom: 1px solid color-mix(in srgb, var(--env-rule, #4c3b63) 35%, transparent); }
+.nt-row:last-child { border-bottom: 0; }
+.nt-row[data-unread="true"] { background: color-mix(in srgb, var(--env-accent, #67e8f9) 9%, transparent); }
+.nt-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 9px 4px 9px 12px; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.nt-open b { font: 600 12.5px/1.3 var(--cl-font, inherit); overflow-wrap: anywhere; }
+.nt-open span { font-size: 12px; opacity: .78; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.nt-open time { font-size: 10.5px; opacity: .5; }
+.nt-row[data-unread="true"] .nt-open b::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--env-accent, #67e8f9); vertical-align: middle; }
+.nt-drop { width: 30px; height: 38px; flex: 0 0 auto; border: 0; background: none; color: inherit; opacity: .55; font: 16px/1 var(--cl-font, inherit); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .nt-bubble { transition: none; } }
