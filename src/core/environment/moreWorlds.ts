@@ -45,16 +45,16 @@ const DEFS: DefinitionInput[] = [
     motion: { profile: "lively", durationMs: 200, easing: "linear", float: 0 }, transition: { durationMs: 2200 }, interaction: "decode", icons: { weight: 1.4, join: "miter" },
   },
   {
-    id: "graffiti", name: "Graffiti Cosmos", concept: "A painted brick wall deep in a night-city street: wet asphalt, tenements with lit windows and neon signs, lamps, wires and cars surround the viewer, and the big piece still drips.",
+    id: "graffiti", name: "Graffiti Cosmos", concept: "A canyon of graffiti: the viewer stands inside a corridor of towering painted brick walls, layered pieces, throw-ups, tags, posters, stickers and drips receding on both sides into aerosol haze to a great LÉLU COSMOS wall at the end.",
     rationale: "Everything is pasted, tagged or slapped on: windows are torn posters with paint running from the bar, tabs are name stickers, notices are sprayed.",
     palette: graffiti, typography: { body: "rubik", heading: "sedgwick", mono: "space-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 400, headTrack: 0.02, lineHeight: 1.56, rationale: "A marker hand for the names, sturdy square letters for what has to be read." },
     geometry: { form: "sprayed", corner: "torn", radius: 4, rule: 2, density: 1 }, materials: { opacity: 0.93, blur: 4, shadow: 0.65, glow: 0.3, refraction: 0, textureOpacity: 0.4 },
     lighting: { ambient: 0.55, key: 1, keyColor: "#ffd9a0", from: [-0.6, 0.5], fog: 0.012 },
-    world: worldOf("graffiti", "Graffiti Cosmos", graffiti, ["#06051a", "#1b1040", "#4d2068"], "#ff8a78", [
-      L("foundation", "sky", { sun: 0.16 }), L("foundation", "stars", { count: 520 }),
-      L("objects3d", "graffiti-wall", { color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a", lamp: "#ffd9a0" }), L("objects3d", "form-galaxy", { form: "sprayed", color: "#ffe14a", color2: "#ff6db3", points: 4600, radius: 4.4, solid: 1 }, { transform: { y: 22.6, z: -18 } }),
-      L("objects3d", "traffic", { count: 90, head: "#ffe6a8", tail: "#ff4fa3" }, { transform: { y: -3.4, z: -8, scale: 0.66 } }),
-      L("atmosphere", "aerosol", { count: 300, color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a" }), L("atmosphere", "fog", { color: "#171030", density: 0.007 }),
+    world: worldOf("graffiti", "Graffiti Cosmos", graffiti, ["#07061c", "#1b1040", "#4d2068"], "#ff8a78", [
+      L("foundation", "sky", { sun: 0.16 }), L("foundation", "stars", { count: 420 }),
+      L("objects3d", "graffiti-wall", { color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a", violet: "#7a3cff", lime: "#b9ff4a", lamp: "#ffd9a0" }), L("objects3d", "form-galaxy", { form: "sprayed", color: "#ffe14a", color2: "#ff6db3", points: 4000, radius: 2.4, solid: 1 }, { transform: { y: 29.4, z: -25 } }),
+      L("objects3d", "traffic", { count: 60, head: "#ffe6a8", tail: "#ff4fa3" }, { transform: { y: -3.4, z: -8, scale: 0.66 } }),
+      L("atmosphere", "aerosol", { count: 340, color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a" }), L("atmosphere", "fog", { color: "#171030", density: 0.009 }),
     ], { wind: 0.2, height: 6 }),
     windows: { composition: "mural" }, browser: { form: "wall", tabs: "stickers", toolbar: "full" }, notifications: { entry: "spray", place: "bottom" },
     motion: { profile: "lively", durationMs: 260, easing: "spring", float: 0 }, transition: { durationMs: 2300 }, interaction: "spray", icons: { weight: 2.4, join: "round" },

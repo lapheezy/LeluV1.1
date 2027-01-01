@@ -1,15 +1,17 @@
 /**
- * The Graffiti cosmos: a painted brick wall standing deeper in a night-city street. The viewer is inside the block:
- * wet asphalt with neon reflections, two rows of dark tenements with lit windows and shop neon, street lamps, wires,
- * a parked car, drifting paint chips and aerosol mist. The letters are drawn here as strokes, the way a throw-up is
- * built (halo, outline, block shadow, fill, shine), so they are ours and no picture is loaded. Same contract as
- * ElementalLayers.
+ * The Graffiti cosmos: a canyon of graffiti. The viewer stands inside a corridor of tall painted brick walls that
+ * recede on both sides into aerosol haze, to a great wall at the end carrying the LÉLU COSMOS piece high in the
+ * readable band of a phone screen. Every wall is a drawn canvas: bricks, layered throw-ups, tags, posters, stickers
+ * and running paint. Paste-up boards and broken chips of painted brick hang at several depths over a wet strip of
+ * asphalt that catches the colours of the walls. No picture is loaded; the letters are strokes drawn here, the way a
+ * throw-up is built (halo, outline, block shadow, fill, shine). Same contract as ElementalLayers.
  */
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rng } from "../../../core/worlds/noise";
-import { col, num, OUT, useDispose, type Props } from "./ElementalLayers";
+import { col, OUT, useDispose, type Props } from "./ElementalLayers";
+import { num } from "./ElementalLayers";
 
 const hex = (l: Props["layer"], k: string, d: string) => (typeof l.params[k] === "string" ? (l.params[k] as string) : d);
 /** One-line letters in a box 100 wide and 140 tall. */
@@ -49,10 +51,12 @@ function tag(g: Pen, word: string, x: number, y: number, h: number, colour: stri
   g.beginPath(); g.moveTo(-word.length * 92, 160); g.quadraticCurveTo(-word.length * 40, 186, 10, 150); g.stroke(); g.restore();
 }
 
-function bricks(g: Pen, w: number, h: number, r: () => number): void {
-  g.fillStyle = "#251d30"; g.fillRect(0, 0, w, h);
-  for (let y = 0, k = 0; y < h; y += 24, k++) for (let x = k % 2 ? -29 : 0; x < w; x += 58) { const v = r(); g.fillStyle = `hsl(${262 + v * 46} ${16 + v * 12}% ${21 + v * 9}%)`; g.fillRect(x + 1.5, y + 1.5, 55, 21); }
-  for (let i = 0; i < 26; i++) { const x = r() * w, len = h * (0.2 + r() * 0.5), s = g.createLinearGradient(0, 0, 0, len); s.addColorStop(0, "#0a071066"); s.addColorStop(1, "#0a071000"); g.fillStyle = s; g.fillRect(x, 0, 10 + r() * 50, len); }
+function bricks(g: Pen, x0: number, y0: number, w: number, h: number, r: () => number): void {
+  g.fillStyle = "#231a2e"; g.fillRect(x0, y0, w, h);
+  for (let y = 0, k = 0; y < h; y += 24, k++) for (let x = k % 2 ? -29 : 0; x < w; x += 58) { const v = r(); g.fillStyle = `hsl(${258 + v * 50} ${16 + v * 12}% ${20 + v * 9}%)`; g.fillRect(x0 + x + 1.5, y0 + y + 1.5, 55, 21); }
+  g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+  for (let i = 0; i < 22; i++) { const x = x0 + r() * w, len = h * (0.1 + r() * 0.3), s = g.createLinearGradient(0, y0, 0, y0 + len); s.addColorStop(0, "#0a071066"); s.addColorStop(1, "#0a071000"); g.fillStyle = s; g.fillRect(x, y0, 10 + r() * 50, len); }
+  g.restore();
 }
 function splash(g: Pen, x: number, y: number, size: number, colour: string, r: () => number): void {
   const s = g.createRadialGradient(x, y, 0, x, y, size); s.addColorStop(0, colour); s.addColorStop(0.55, `${colour}b0`); s.addColorStop(1, `${colour}00`); g.fillStyle = s; g.fillRect(x - size, y - size, size * 2, size * 2);
@@ -64,269 +68,346 @@ function runs(g: Pen, x: number, y: number, w: number, colour: string, n: number
   for (let i = 0; i < n; i++) { const a = x + r() * w, len = 20 + r() ** 2 * 130, t = 3 + r() * 5; g.lineWidth = t; g.beginPath(); g.moveTo(a, y - 24); g.lineTo(a, y + len); g.stroke(); g.beginPath(); g.arc(a, y + len, t * 0.85, 0, 7); g.fill(); }
 }
 
-/** The painted sheet: a wide main wall (top left), and two long side panels (right half, one above the other). */
-function sheet(a: string, b: string, c: string, half: boolean): THREE.CanvasTexture {
-  const W = 2048, H = 1024, cv = document.createElement("canvas"), k = half ? 0.5 : 1, r = rng(47); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d")!, dark = "#4b1fa8";
-  bricks(g, W, H, r);
+/** A torn paste-up poster with a motif and a lettered strip, taped on over the brick. */
+function poster(g: Pen, x: number, y: number, w: number, h: number, bg: string, ink: string, motif: "crown" | "star" | "eye" | "wave", word: string, r: () => number): void {
+  g.save(); g.translate(x + w / 2, y + h / 2); g.rotate((r() - 0.5) * 0.1); g.translate(-w / 2, -h / 2);
+  g.fillStyle = "#0c0712aa"; g.fillRect(-6, 7, w + 12, h + 10);
+  g.fillStyle = bg; g.beginPath(); g.moveTo(0, 0);
+  const n = 7; for (let i = 1; i <= n; i++) g.lineTo((w * i) / n, (r() - 0.5) * 6);
+  for (let i = 1; i <= n; i++) g.lineTo(w + (r() - 0.5) * 8, (h * i) / n);
+  for (let i = 1; i <= n; i++) g.lineTo(w - (w * i) / n, h + (r() - 0.5) * 6);
+  for (let i = 1; i <= n; i++) g.lineTo((r() - 0.5) * 8, h - (h * i) / n);
+  g.closePath(); g.fill();
+  g.strokeStyle = ink; g.lineWidth = Math.max(2, w * 0.03); g.stroke();
+  g.fillStyle = ink; g.strokeStyle = ink;
+  const cx = w / 2, cy = h * 0.38, s = Math.min(w, h) * 0.22;
+  if (motif === "crown") {
+    g.beginPath(); g.moveTo(cx - s, cy + s * 0.6); g.lineTo(cx - s * 1.1, cy - s * 0.5); g.lineTo(cx - s * 0.4, cy + s * 0.05); g.lineTo(cx, cy - s * 0.75); g.lineTo(cx + s * 0.4, cy + s * 0.05); g.lineTo(cx + s * 1.1, cy - s * 0.5); g.lineTo(cx + s, cy + s * 0.6); g.closePath(); g.fill();
+    g.fillRect(cx - s, cy + s * 0.72, s * 2, s * 0.2);
+  } else if (motif === "star") {
+    g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? s * 0.48 : s * 1.08; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill();
+  } else if (motif === "eye") {
+    g.beginPath(); g.ellipse(cx, cy, s * 1.25, s * 0.78, 0, 0, 7); g.stroke(); g.lineWidth = Math.max(2, w * 0.045);
+    g.beginPath(); g.arc(cx, cy, s * 0.5, 0, 7); g.fill(); g.fillStyle = bg; g.beginPath(); g.arc(cx, cy, s * 0.22, 0, 7); g.fill();
+  } else {
+    g.lineWidth = Math.max(3, w * 0.05); g.beginPath(); g.moveTo(cx - s * 1.2, cy);
+    for (let i = 0; i <= 6; i++) g.lineTo(cx - s * 1.2 + (i * s * 2.4) / 6, cy + (i % 2 ? -s * 0.66 : s * 0.66)); g.stroke();
+  }
+  // Two lines of small writing bars under the motif.
+  g.fillStyle = ink; const bw = w * 0.58; g.globalAlpha = 0.85;
+  g.fillRect(cx - bw / 2, h * 0.64, bw, Math.max(4, h * 0.035)); g.fillRect(cx - bw * 0.38, h * 0.72, bw * 0.76, Math.max(3, h * 0.028)); g.globalAlpha = 1;
+  // A pasted name strip in strokes.
+  const sc = (h * 0.17) / 140; g.save(); g.translate(w * 0.07, h * 0.82); g.scale(sc, sc); g.lineWidth = 20; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = ink;
+  for (const c of word) { g.stroke(new Path2D(STROKES[c] ?? STROKES.O)); g.translate(92, 0); } g.restore();
+  // Tape at two corners.
+  g.globalAlpha = 0.5; g.fillStyle = "#fff8e0"; g.fillRect(-w * 0.05, -h * 0.015, w * 0.28, h * 0.045); g.fillRect(w * 0.78, h * 0.965, w * 0.26, h * 0.045); g.globalAlpha = 1;
+  g.restore();
+}
+
+/** A round or square name sticker slapped on the brick. */
+function sticker(g: Pen, x: number, y: number, size: number, bg: string, ink: string, letter: string, round: boolean, r: () => number): void {
+  g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.55);
+  const half = size / 2, shape = (dx: number, dy: number) => { g.beginPath(); if (round) g.arc(dx, dy, half, 0, 7); else g.roundRect(dx - half, dy - half, size, size, size * 0.24); };
+  g.fillStyle = "#0c0712bb"; shape(3, 4); g.fill();
+  g.fillStyle = bg; shape(0, 0); g.fill();
+  g.strokeStyle = ink; g.lineWidth = Math.max(2, size * 0.07); g.beginPath(); if (round) g.arc(0, 0, half * 0.78, 0, 7); else g.roundRect(-half * 0.78, -half * 0.78, size * 0.78, size * 0.78, size * 0.16); g.stroke();
+  g.save(); g.translate(0, size * 0.02); g.scale((size * 0.52) / 140, (size * 0.52) / 140); g.translate(-50, -70); g.lineWidth = 18; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = ink; g.stroke(new Path2D(STROKES[letter] ?? STROKES.O)); g.restore();
+  g.restore();
+}
+
+const VIOLET = "#7a3cff", LIME = "#b9ff4a", ORANGE = "#ff8a2e", BLUE = "#2f7bff";
+
+/** The end wall: a tall sheet (1024 x 2048) with the big LÉLU COSMOS piece high in the readable band, then more pieces, posters, tags, stickers and paint below. */
+function mainSheet(a: string, b: string, c: string): THREE.CanvasTexture {
+  const W = 1024, H = 2048, cv = document.createElement("canvas"), r = rng(47);
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d")!;
+  bricks(g, 0, 0, W, H, r);
   const clipped = (x: number, y: number, w: number, h: number, f: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); f(); g.restore(); };
-  clipped(0, 0, 1024, 700, () => {
-    tag(g, "NOVA", 34, 10, 64, "#e9dcff", 0.35); tag(g, "ORBIT", 790, 610, 44, "#e9dcff", 0.4); tag(g, "STAR", 34, 628, 46, c, 0.6);
-    splash(g, 240, 170, 270, b, r); splash(g, 800, 160, 240, "#7a3cff", r); splash(g, 520, 560, 260, a, r); splash(g, 920, 570, 150, c, r); splash(g, 100, 570, 140, b, r);
-    runs(g, 70, 430, 880, b, 10, r); piece(g, "LÉLU", 60, 46, 900, 360, [c, a], dark, r); runs(g, 80, 436, 860, a, 8, r);
-    piece(g, "COSMOS", 58, 470, 900, 140, ["#d8fbff", b], "#17408f", r); runs(g, 90, 632, 850, b, 10, r);
+  clipped(0, 0, W, 1060, () => {
+    // A dark sprayed panel behind the big piece, so the letters stand out against the pale paint of the canyon.
+    const dk = g.createLinearGradient(0, 0, 0, 1060); dk.addColorStop(0, "#0b0718ee"); dk.addColorStop(0.75, "#130a28dd"); dk.addColorStop(1, "#1a0d2eaa"); g.fillStyle = dk; g.fillRect(0, 0, W, 1060);
+    splash(g, 220, 250, 250, a, r); splash(g, 820, 250, 240, VIOLET, r); splash(g, 520, 600, 270, b, r); splash(g, 950, 640, 160, c, r); splash(g, 80, 640, 150, b, r); splash(g, 500, 860, 180, ORANGE, r);
+    tag(g, "NOVA", 34, 2, 54, "#e9dcff", 0.35); tag(g, "ORBIT", 742, 8, 48, "#e9dcff", 0.4);
+    runs(g, 70, 500, 880, b, 10, r);
+    piece(g, "LÉLU", 42, 24, 940, 440, [c, a], "#4b1fa8", r);
+    runs(g, 80, 512, 860, a, 8, r);
+    piece(g, "COSMOS", 46, 552, 932, 196, ["#d8fbff", b], "#123f9e", r);
+    runs(g, 90, 764, 850, b, 10, r);
+    tag(g, "WILD", 54, 796, 58, c, 0.8); tag(g, "COSMOS", 430, 806, 50, "#e9dcff", 0.75); tag(g, "LÉLU", 790, 800, 54, a, 0.85);
+    runs(g, 70, 870, 880, b, 8, r); runs(g, 120, 890, 780, a, 6, r);
   });
-  clipped(1024, 0, 1024, 512, () => { splash(g, 1250, 250, 260, a, r); splash(g, 1800, 260, 260, c, r); tag(g, "COSMOS", 1050, 20, 70, "#e9dcff", 0.4); piece(g, "ORBIT", 1070, 120, 920, 270, ["#e9ff6a", "#29d17c"], "#0d5a4a", r); runs(g, 1090, 400, 880, "#29d17c", 10, r); });
-  clipped(1024, 512, 1024, 512, () => { splash(g, 1230, 780, 260, b, r); splash(g, 1820, 760, 260, "#7a3cff", r); tag(g, "LÉLU", 1700, 940, 60, c, 0.6); piece(g, "NOVA", 1070, 632, 920, 270, [c, "#ff6a2b"], "#8b1a4a", r); runs(g, 1090, 912, 880, "#ff6a2b", 10, r); });
-  let out = cv;
-  if (half) { out = document.createElement("canvas"); out.width = W * k; out.height = H * k; out.getContext("2d")!.drawImage(cv, 0, 0, out.width, out.height); }
-  const t = new THREE.CanvasTexture(out); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  clipped(0, 1060, W, H - 1060, () => {
+    splash(g, 240, 1190, 240, b, r); splash(g, 820, 1180, 230, c, r); splash(g, 512, 1580, 260, a, r); splash(g, 150, 1780, 200, VIOLET, r); splash(g, 880, 1800, 210, b, r); splash(g, 520, 1980, 200, ORANGE, r);
+    piece(g, "NOVA", 64, 1092, 880, 200, [LIME, "#29d17c"], "#0d5a4a", r);
+    runs(g, 80, 1310, 860, "#29d17c", 10, r);
+    piece(g, "ORBIT", 80, 1340, 850, 190, ["#8ff6ff", VIOLET], "#2a1270", r);
+    runs(g, 90, 1545, 840, VIOLET, 10, r);
+    poster(g, 62, 1592, 208, 268, "#f7e8c8", "#1b1030", "crown", "LÉLU", r);
+    poster(g, 302, 1612, 188, 240, "#ff5fa8", "#1b0a24", "eye", "NOVA", r);
+    poster(g, 522, 1588, 210, 272, "#ffe14a", "#20122a", "star", "STAR", r);
+    poster(g, 762, 1608, 200, 250, "#2ee6ff", "#0c1a3a", "wave", "ORBIT", r);
+    tag(g, "STAR", 80, 1888, 72, "#e9dcff", 0.62); tag(g, "ORBIT", 430, 1882, 78, c, 0.68); tag(g, "NOVA", 770, 1892, 74, a, 0.68);
+    sticker(g, 110, 2002, 62, a, "#fff6ea", "L", true, r); sticker(g, 215, 2005, 56, b, "#06121e", "C", false, r); sticker(g, 315, 2000, 58, c, "#1b1020", "O", true, r);
+    sticker(g, 430, 2004, 62, VIOLET, "#fff6ea", "S", false, r); sticker(g, 545, 2000, 56, LIME, "#10200e", "N", true, r); sticker(g, 660, 2004, 60, ORANGE, "#2a0e0c", "R", false, r);
+    sticker(g, 775, 2002, 58, b, "#06121e", "T", true, r); sticker(g, 885, 2004, 62, a, "#fff6ea", "U", false, r);
+    runs(g, 100, 1920, 800, b, 8, r);
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+/** The side walls: one 2048 x 1024 atlas of four tall skins (512 x 1024 each), each a different stack of pieces, posters, tags and stickers. */
+function wallAtlas(a: string, b: string, c: string): THREE.CanvasTexture {
+  const W = 2048, H = 1024, cv = document.createElement("canvas"), r = rng(59);
+  cv.width = W; cv.height = H;
+  const g = cv.getContext("2d")!;
+  g.fillStyle = "#231a2e"; g.fillRect(0, 0, W, H);
+  const CW = 512;
+  const cell = (i: number, f: (ox: number) => void) => { g.save(); g.beginPath(); g.rect(i * CW, 0, CW, H); g.clip(); bricks(g, i * CW, 0, CW, H, r); f(i * CW); g.restore(); };
+  // Skin 0: LÉLU over STAR, a paste-up, ORBIT low.
+  cell(0, (ox) => {
+    splash(g, ox + 150, 130, 190, a, r); splash(g, ox + 380, 130, 180, VIOLET, r); splash(g, ox + 260, 520, 180, b, r); splash(g, ox + 130, 840, 190, c, r);
+    piece(g, "LÉLU", ox + 24, 28, 464, 150, [c, a], "#4b1fa8", r); runs(g, ox + 50, 190, 410, a, 7, r);
+    piece(g, "STAR", ox + 30, 232, 448, 128, ["#e9ff6a", "#29d17c"], "#0d5a4a", r); runs(g, ox + 50, 372, 410, "#29d17c", 6, r);
+    poster(g, ox + 300, 398, 170, 210, "#ffe14a", "#20122a", "star", "COSMOS", r);
+    tag(g, "NOVA", ox + 30, 420, 62, "#e9dcff", 0.6); tag(g, "WILD", ox + 40, 610, 58, b, 0.65);
+    piece(g, "ORBIT", ox + 26, 690, 456, 128, ["#8ff6ff", VIOLET], "#2a1270", r); runs(g, ox + 50, 832, 410, VIOLET, 8, r);
+    sticker(g, ox + 100, 920, 60, a, "#fff6ea", "L", true, r); sticker(g, ox + 200, 936, 54, b, "#06121e", "C", false, r); sticker(g, ox + 300, 918, 58, c, "#1b1020", "O", true, r); sticker(g, ox + 402, 932, 56, VIOLET, "#fff6ea", "S", false, r);
+    runs(g, ox + 60, 880, 380, b, 5, r);
+  });
+  // Skin 1: NOVA, a paste-up, LÉLU, STAR low.
+  cell(1, (ox) => {
+    splash(g, ox + 360, 140, 190, b, r); splash(g, ox + 120, 170, 180, c, r); splash(g, ox + 250, 560, 190, a, r); splash(g, ox + 390, 830, 170, ORANGE, r);
+    piece(g, "NOVA", ox + 26, 34, 458, 156, [LIME, "#29d17c"], "#0d5a4a", r); runs(g, ox + 50, 202, 410, "#29d17c", 7, r);
+    poster(g, ox + 40, 240, 178, 218, "#ff5fa8", "#1b0a24", "eye", "LÉLU", r); tag(g, "ORBIT", ox + 230, 290, 62, "#e9dcff", 0.62);
+    piece(g, "LÉLU", ox + 26, 472, 458, 146, [c, "#ff6db3"], "#5b1476", r); runs(g, ox + 50, 626, 410, "#ff6db3", 7, r);
+    tag(g, "SPRAY", ox + 40, 660, 56, b, 0.7);
+    piece(g, "STAR", ox + 30, 742, 446, 132, ["#d8fbff", b], "#123f9e", r); runs(g, ox + 50, 884, 410, b, 7, r);
+    sticker(g, ox + 110, 936, 58, VIOLET, "#fff6ea", "R", true, r); sticker(g, ox + 220, 924, 54, c, "#1b1020", "A", false, r); sticker(g, ox + 330, 938, 58, a, "#fff6ea", "N", true, r); sticker(g, ox + 430, 926, 52, LIME, "#10200e", "O", false, r);
+  });
+  // Skin 2: COSMOS head, ORBIT, paste-up pair, NOVA and LÉLU low.
+  cell(2, (ox) => {
+    splash(g, ox + 250, 130, 200, VIOLET, r); splash(g, ox + 120, 400, 180, b, r); splash(g, ox + 380, 660, 190, a, r); splash(g, ox + 160, 900, 170, c, r);
+    piece(g, "COSMOS", ox + 16, 20, 480, 124, ["#d8fbff", b], "#123f9e", r); runs(g, ox + 40, 154, 430, b, 8, r);
+    piece(g, "ORBIT", ox + 26, 196, 456, 140, ["#8ff6ff", VIOLET], "#2a1270", r); runs(g, ox + 50, 348, 410, VIOLET, 7, r);
+    poster(g, ox + 36, 392, 180, 226, "#2ee6ff", "#0c1a3a", "wave", "NOVA", r);
+    poster(g, ox + 288, 408, 176, 216, "#f7e8c8", "#1b1030", "crown", "LÉLU", r);
+    tag(g, "STAR", ox + 40, 640, 60, c, 0.7);
+    piece(g, "NOVA", ox + 26, 686, 456, 136, [c, ORANGE], "#8b1a4a", r); runs(g, ox + 50, 832, 410, ORANGE, 7, r);
+    piece(g, "LÉLU", ox + 30, 850, 448, 114, [LIME, a], "#4b1fa8", r);
+    sticker(g, ox + 120, 984, 50, b, "#06121e", "O", true, r); sticker(g, ox + 220, 984, 50, a, "#fff6ea", "R", false, r); sticker(g, ox + 320, 984, 50, c, "#1b1020", "B", true, r);
+  });
+  // Skin 3: STAR head, COSMOS, LÉLU mid, paste-up and ORBIT low.
+  cell(3, (ox) => {
+    splash(g, ox + 170, 150, 190, c, r); splash(g, ox + 380, 200, 180, a, r); splash(g, ox + 250, 520, 200, b, r); splash(g, ox + 390, 860, 180, VIOLET, r);
+    piece(g, "STAR", ox + 26, 26, 456, 146, ["#e9ff6a", b], "#0d5a4a", r); runs(g, ox + 50, 180, 410, b, 7, r);
+    piece(g, "COSMOS", ox + 16, 222, 480, 118, [c, a], "#4b1fa8", r); runs(g, ox + 40, 350, 430, a, 8, r);
+    tag(g, "WILD", ox + 40, 380, 60, "#e9dcff", 0.7);
+    piece(g, "LÉLU", ox + 26, 436, 458, 140, [c, "#ff6db3"], "#5b1476", r); runs(g, ox + 50, 584, 410, "#ff6db3", 7, r);
+    poster(g, ox + 60, 628, 186, 232, "#f7e8c8", "#1b1030", "eye", "ORBIT", r);
+    tag(g, "NOVA", ox + 290, 660, 64, b, 0.65); tag(g, "SPRAY", ox + 290, 760, 56, c, 0.65);
+    piece(g, "ORBIT", ox + 30, 872, 450, 126, ["#8ff6ff", VIOLET], "#2a1270", r);
+    sticker(g, ox + 100, 1000, 40, a, "#fff6ea", "L", true, r); sticker(g, ox + 210, 1000, 40, c, "#1b1020", "T", false, r); sticker(g, ox + 320, 1000, 40, b, "#06121e", "R", true, r);
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 
 /** A slab with a broken outline. `rect` is its part of the sheet: left, foot, width, height, 0 to 1. */
-function slab(w: number, h: number, rect: [number, number, number, number], id: number, r: () => number): THREE.BufferGeometry {
-  const pts: THREE.Vector2[] = [], n = 9, bite = () => (r() ** 2) * Math.min(w, h) * 0.06;
+function slab(w: number, h: number, rect: [number, number, number, number], id: number, set: number, r: () => number, biteAmt = 0.06): THREE.BufferGeometry {
+  const pts: THREE.Vector2[] = [], n = 9, bite = () => (r() ** 2) * Math.min(w, h) * biteAmt;
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(-w / 2 + (w * i) / n, -h / 2 + bite()));
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(w / 2 - bite(), -h / 2 + (h * i) / n));
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(w / 2 - (w * i) / n, h / 2 - bite()));
   for (let i = 0; i < n; i++) pts.push(new THREE.Vector2(-w / 2 + bite(), h / 2 - (h * i) / n));
-  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 1.3, bevelEnabled: false }), p = g.attributes.position, uv = g.attributes.uv, ids = new Float32Array(p.count).fill(id);
-  for (let i = 0; i < p.count; i++) uv.setXY(i, rect[0] + (p.getX(i) / w + 0.5) * rect[2], rect[1] + (p.getY(i) / h + 0.5) * rect[3]);
-  g.setAttribute("aId", new THREE.BufferAttribute(ids, 1));
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 1.0, bevelEnabled: false }), p = g.attributes.position, uv = g.attributes.uv, nor = g.attributes.normal;
+  const ids = new Float32Array(p.count).fill(id), sets = new Float32Array(p.count).fill(set), front = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) { uv.setXY(i, rect[0] + (p.getX(i) / w + 0.5) * rect[2], rect[1] + (p.getY(i) / h + 0.5) * rect[3]); front[i] = Math.abs(nor.getZ(i)) > 0.6 ? 1 : 0; }
+  g.setAttribute("aId", new THREE.BufferAttribute(ids, 1)); g.setAttribute("aSet", new THREE.BufferAttribute(sets, 1)); g.setAttribute("aFront", new THREE.BufferAttribute(front, 1));
   return g;
 }
-const BOB = "vec3 bob(vec3 p, float id){ float k = 0.25 + 0.5 * step(2.5, id); return p + vec3(sin(uTime * 0.31 + id * 2.1), sin(uTime * 0.43 + id * 1.7), 0.0) * k; }";
+/** Walls stand still; chips of brick and pasted paper sway in the aerosol air. */
+const BOB = "vec3 bob(vec3 p, float id){ float k = step(2.5, id) * (0.22 + 0.42 * step(4.5, id)); return p + vec3(sin(uTime * 0.31 + id * 2.1), sin(uTime * 0.43 + id * 1.7), 0.0) * k; }";
 
-/** One merged box with a flat colour in its vertex colours. */
-function painted(g: THREE.BufferGeometry, colour: string, x: number, y: number, z: number, ry = 0, rx = 0): THREE.BufferGeometry {
-  const c = new THREE.Color(colour), n = g.attributes.position.count, a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-  g.setAttribute("color", new THREE.BufferAttribute(a, 3));
-  if (ry || rx) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0)));
-  g.translate(x, y, z);
-  return g;
-}
-const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-const cyl = (r: number, h: number, seg = 8) => new THREE.CylinderGeometry(r, r, h, seg);
+const GROUND_Y = -5.2, WALL_TOP = 29.5, HALF_W = 8.2, END_Z = -36.0;
 
-const GROUND_Y = -5.2;
-
-/** The painted wall and the night street around it: asphalt, tenements, lamps, wires, cars and running paint. */
+/** The canyon of painted walls, the paste-up boards and paint chips at depth, and the wet strip of floor below. */
 export function GraffitiWall({ layer, scale, time }: Props) {
   const group = useMemo(() => {
-    const r = rng(12), a = hex(layer, "color", "#ff5cab"), b = hex(layer, "color2", "#2ee6ff"), c = hex(layer, "color3", "#ffe14a"), haze = new THREE.Color("#171030");
-    const low = scale < 0.6, all = new THREE.Group();
-
-    // ---- The painted wall (deeper now) and two smaller torn panels that flank it at the street edge.
+    const r = rng(12), a = hex(layer, "color", "#ff4fa3"), b = hex(layer, "color2", "#2ee6ff"), c = hex(layer, "color3", "#ffe14a"), violet = hex(layer, "violet", VIOLET), lime = hex(layer, "lime", LIME), haze = new THREE.Color("#171030");
+    const all = new THREE.Group();
     const parts: THREE.BufferGeometry[] = [];
-    const put = (g: THREE.BufferGeometry, x: number, y: number, z: number, ry: number, rz: number) => { g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(1, 1, 1))); parts.push(g); };
-    put(slab(19.0, 13.0, [0, 1 - 700 / 1024, 0.5, 700 / 1024], 0, r), 0, 8.4, -33.6, 0, 0.018);
-    put(slab(11.5, 7.3, [0.5, 0.5, 0.5, 0.5], 1, r), -15.6, 8.4, -32.0, 0.44, -0.05);
-    put(slab(11.5, 7.3, [0.5, 0, 0.5, 0.5], 2, r), 15.6, 8.4, -32.0, -0.44, 0.05);
-    // Chips of painted brick that broke off and hang in the street air, near the lens and far away.
-    for (let i = 0; i < 18; i++) {
-      const s = 0.5 + r() ** 2 * 2.0, side = i % 2 ? 1 : -1, near = i % 3 === 0;
-      put(slab(s * (1 + r()), s, [r() * 0.85, r() * 0.8, 0.1, 0.12], 3 + i, r),
-        near ? side * (3.2 + r() * 4.6) : side * (4 + r() * 26),
-        near ? 0.5 + r() * 9 : r() > 0.5 ? 10 + r() * 14 : -1 + r() * 8,
-        near ? 12 + r() * 15 : -44 + r() * 26, (r() - 0.5) * 1.6, (r() - 0.5) * 1.4);
+    const put = (g: THREE.BufferGeometry, x: number, y: number, z: number, ry: number, rz = 0) => { g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(1, 1, 1))); parts.push(g); };
+    const wallH = WALL_TOP - GROUND_Y, wallMid = (WALL_TOP + GROUND_Y) / 2;
+
+    // ---- The great end wall: LÉLU COSMOS high on a tall painted brick face, more pieces and pasted paper beneath.
+    put(slab(HALF_W * 2 + 0.4, wallH, [0, 0, 1, 1], 2, 1, r, 0.012), 0, wallMid, END_Z, 0);
+
+    // ---- Two towering rows of painted walls receding down the corridor, each segment a different painted skin and height.
+    const skinsL = [0, 1, 2, 3, 1, 0], skinsR = [2, 3, 0, 1, 3, 2];
+    const topsL = [31.0, 32.4, 30.2, 33.0, 31.6, 30.6], topsR = [32.2, 30.4, 33.0, 31.2, 32.6, 30.8];
+    const jogL = [8.2, 8.5, 8.15, 8.6, 8.25, 8.45], jogR = [8.2, 8.45, 8.15, 8.55, 8.25, 8.4];
+    const SEG = 11;
+    for (let i = 0; i < 6; i++) {
+      const zc = 24.5 - i * SEG, topL = topsL[i], topR = topsR[i], hL = topL - GROUND_Y, hR = topR - GROUND_Y;
+      const lx = jogL[i], rx = jogR[i], skL = skinsL[i], skR = skinsR[i];
+      put(slab(SEG, hL, [skL * 0.25, 0, 0.25, 1], 0, 0, r, 0.012), -lx, (topL + GROUND_Y) / 2, zc, Math.PI / 2);
+      put(slab(SEG, hR, [skR * 0.25, 0, 0.25, 1], 0, 0, r, 0.012), rx, (topR + GROUND_Y) / 2, zc, -Math.PI / 2);
     }
+
+    // ---- Paste-up boards and torn panels that stand out from the walls at middle depths, so the graffiti has layers in front of layers.
+    const boards: Array<{ x: number; y: number; z: number; w: number; h: number; ry: number; skin: number }> = [
+      { x: -6.9, y: 13.5, z: -9.5, w: 3.6, h: 7.4, ry: 0.34, skin: 2 },
+      { x: 6.9, y: 19.5, z: -14.5, w: 3.4, h: 6.6, ry: -0.34, skin: 0 },
+      { x: -6.9, y: 20.5, z: -22.5, w: 3.5, h: 6.8, ry: 0.32, skin: 3 },
+      { x: 6.9, y: 11.5, z: -27.0, w: 3.4, h: 7.0, ry: -0.3, skin: 1 },
+      { x: -6.6, y: 26.0, z: -4.0, w: 3.0, h: 4.6, ry: 0.42, skin: 1 },
+      { x: 6.6, y: 27.0, z: -6.0, w: 3.0, h: 4.4, ry: -0.42, skin: 3 },
+    ];
+    boards.forEach((bd, i) => put(slab(bd.w, bd.h, [bd.skin * 0.25, 0.04, 0.25, 0.92], 3 + i, 0, r, 0.04), bd.x, bd.y, bd.z, bd.ry, (i % 2 ? 1 : -1) * 0.03));
+
+    // ---- Chips of painted brick and torn poster that broke off and hang in the corridor air, near the lens and far away.
+    for (let i = 0; i < 18; i++) {
+      const s = 0.55 + r() ** 2 * 2.1, side = i % 2 ? 1 : -1, near = i % 3 === 0, sk = i % 4, tall = r() > 0.55;
+      const w = tall ? s * 0.8 : s * (1 + r()), h = tall ? s * 1.5 : s;
+      put(slab(w, h, [sk * 0.25 + 0.02 + r() * 0.06, 0.05 + r() * 0.6, 0.16, 0.2 + r() * 0.12], 4 + i, 0, r, 0.05),
+        near ? side * (2.6 + r() * 3.4) : side * (3.4 + r() * 3.2),
+        near ? 3 + r() * 18 : 8 + r() * 18,
+        near ? 8 + r() * 20 : -33 + r() * 26, (r() - 0.5) * 1.5, (r() - 0.5) * 1.3);
+    }
+
     const paint = new THREE.Mesh(mergeGeometries(parts)!, new THREE.ShaderMaterial({
-      uniforms: { uTime: time, uAtlas: { value: sheet(a, b, c, scale < 0.5) }, uLamp: col(layer, "lamp", "#ffd9a0"), uNeon: { value: new THREE.Color(a) }, uCyan: { value: new THREE.Color(b) }, uHaze: { value: haze } },
-      vertexShader: `attribute float aId; uniform float uTime; varying vec2 vUv; varying vec3 vN, vP; ${BOB} void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec3 p = bob(position, aId); vP = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: `uniform sampler2D uAtlas; uniform float uTime; uniform vec3 uLamp, uNeon, uCyan, uHaze; varying vec2 vUv; varying vec3 vN, vP;
+      uniforms: { uTime: time, uAtlas: { value: wallAtlas(a, b, c) }, uMain: { value: mainSheet(a, b, c) }, uLamp: col(layer, "lamp", "#ffd9a0"), uNeon: { value: new THREE.Color(a) }, uCyan: { value: new THREE.Color(b) }, uGold: { value: new THREE.Color(c) }, uHaze: { value: haze } },
+      vertexShader: `attribute float aId, aSet, aFront; uniform float uTime; varying vec2 vUv; varying vec3 vN, vP; varying float vSet, vFront; ${BOB}
+        void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); vec3 p = bob(position, aId); vP = p; vSet = aSet; vFront = aFront; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform sampler2D uAtlas, uMain; uniform float uTime; uniform vec3 uLamp, uNeon, uCyan, uGold, uHaze; varying vec2 vUv; varying vec3 vN, vP; varying float vSet, vFront;
         float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-        void main(){ vec3 c; float face = step(0.6, abs(vN.z));
-          // An elevated train goes by: its light runs along the wall and the wet paint answers.
+        void main(){ vec3 N = normalize(vN); float dist = length(cameraPosition - vP);
+          // An elevated train goes by: its light runs along the canyon and the wet paint answers.
           float run = mod(uTime * 11.0, 170.0) - 70.0, lamp = exp(-pow((vP.x - run) * 0.1, 2.0));
-          float dist = length(cameraPosition - vP);
-          if (face > 0.5) {
-            vec2 uvw = vec2(fract(vUv.x), vUv.y); vec3 t = texture2D(uAtlas, vUv).rgb; float lum = dot(t, vec3(0.3, 0.6, 0.1));
-            c = t * 0.98 + uLamp * lamp * (0.04 + lum * 0.5);
-            // Neon washes in from the shops on both sides of the street, pink left and cyan right.
-            c += mix(uNeon, uCyan, smoothstep(9.0, -9.0, vP.x)) * 0.1 * smoothstep(-2.0, 8.0, vP.y) * (0.75 + 0.25 * sin(vP.x * 0.8 + uTime * 1.4));
-            // Brick grit and a slight darkening at the wall's foot.
-            c *= 0.9 + 0.1 * h(floor(vP.xy * 5.0));
-            c *= 0.82 + 0.18 * smoothstep(-2.0, 2.5, vP.y);
+          vec3 c;
+          if (vFront > 0.5) {
+            vec3 t = vSet > 0.5 ? texture2D(uMain, vUv).rgb : texture2D(uAtlas, vUv).rgb;
+            float lum = dot(t, vec3(0.3, 0.6, 0.1));
+            // A touch of contrast so the night keeps its shadows under all that colour.
+            c = t * (0.9 + 0.16 * t);
+            c += uLamp * lamp * (0.05 + lum * 0.5);
+            // Neon washes in from both sides: pink and violet on the left wall, cyan and lime on the right, gold on the end wall's heart.
+            if (vSet > 0.5) {
+              float heart = exp(-pow(vP.x * 0.14, 2.0)) * smoothstep(4.0, 14.0, vP.y);
+              c += mix(uNeon, uCyan, smoothstep(7.0, -7.0, vP.x)) * 0.07 * smoothstep(2.0, 16.0, vP.y);
+              c += uGold * heart * (0.1 + 0.07 * sin(uTime * 1.3 + vP.y * 0.4));
+            } else {
+              vec3 wash = mix(uNeon, uCyan, smoothstep(0.0, 1.0, vP.x));
+              c += wash * 0.09 * (0.75 + 0.25 * sin(vP.y * 0.6 + vP.z * 0.4 + uTime * 1.4));
+              c += wash * 0.045 * (1.0 - smoothstep(0.0, 26.0, vP.y));
+            }
+            c *= 0.92 + 0.08 * h(floor(vP.xy * 5.0) + floor(vP.z * 5.0));
+            c *= 0.82 + 0.18 * smoothstep(-4.0, 6.0, vP.y);
           } else {
-            float grit = h(floor(vP.xy * 7.0) + floor(vP.z * 7.0)); c = mix(vec3(0.05, 0.035, 0.075), vec3(0.17, 0.12, 0.2), grit) * (0.7 + 0.8 * max(0.0, vN.y));
-            c += uNeon * 0.14 * max(0.0, -vN.y) + uCyan * 0.08 * max(0.0, vN.x) + uLamp * lamp * 0.14;
+            float grit = h(floor(vP.xy * 7.0) + floor(vP.z * 7.0));
+            c = mix(vec3(0.05, 0.035, 0.075), vec3(0.17, 0.12, 0.2), grit) * (0.7 + 0.8 * max(0.0, N.y));
+            c += uNeon * 0.16 * max(0.0, -N.x) + uCyan * 0.18 * max(0.0, N.x) + uLamp * lamp * 0.12 + uCyan * 0.08 * max(0.0, -N.z);
           }
-          c = mix(c, uHaze, smoothstep(66.0, 150.0, dist) * 0.45);
+          c = mix(c, uHaze, smoothstep(54.0, 130.0, dist) * 0.46);
           gl_FragColor = vec4(c, 1.0);${OUT}}`,
     }));
+    paint.frustumCulled = false;
     all.add(paint);
 
-    // ---- Wet asphalt with neon reflections running down it.
+    // ---- The wet strip of asphalt between the walls, holding the colours of the paint above it.
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(200, 200),
       new THREE.ShaderMaterial({
-        uniforms: { uTime: time, uPink: { value: new THREE.Color(a) }, uCyan: { value: new THREE.Color(b) }, uGold: { value: new THREE.Color(c) }, uWarm: col(layer, "lamp", "#ffd9a0"), uHaze: { value: haze } },
+        uniforms: { uTime: time, uPink: { value: new THREE.Color(a) }, uCyan: { value: new THREE.Color(b) }, uGold: { value: new THREE.Color(c) }, uViolet: { value: new THREE.Color(violet) }, uLime: { value: new THREE.Color(lime) }, uWarm: col(layer, "lamp", "#ffd9a0"), uHaze: { value: haze } },
         vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
-        fragmentShader: `uniform float uTime; uniform vec3 uPink, uCyan, uGold, uWarm, uHaze; varying vec3 vP;
+        fragmentShader: `uniform float uTime; uniform vec3 uPink, uCyan, uGold, uViolet, uLime, uWarm, uHaze; varying vec3 vP;
           float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
           float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
           void main(){
-            float wet = 0.4 + 0.6 * smoothstep(0.3, 0.78, n(vP.xz * 0.1) * 0.55 + n(vP.xz * 0.42) * 0.45);
-            vec3 base = mix(vec3(0.04, 0.036, 0.07), vec3(0.11, 0.1, 0.16), n(vP.xz * 0.6));
-            // Asphalt grain and the puddle edges catching the sky.
-            base += vec3(0.2, 0.22, 0.34) * (n(vP.xz * 7.0) - 0.5) * 0.16;
-            // Tyre lanes and the dashed centre line seen through the wet film.
-            float lane = smoothstep(0.12, 0.0, abs(fract(vP.x / 1.6 + 0.5) - 0.5) * 1.6) * 0.0;
-            base += vec3(0.06, 0.055, 0.09) * smoothstep(4.5, 4.0, abs(vP.x)) * (0.6 + 0.4 * n(vP.xz * 1.5));
+            float wet = 0.36 + 0.64 * smoothstep(0.3, 0.78, n(vP.xz * 0.1) * 0.55 + n(vP.xz * 0.42) * 0.45);
+            vec3 base = mix(vec3(0.022, 0.02, 0.045), vec3(0.065, 0.055, 0.1), n(vP.xz * 0.6));
+            base += vec3(0.14, 0.16, 0.26) * (n(vP.xz * 7.0) - 0.5) * 0.12;
             float wob = sin(vP.z * 0.5 + uTime * 1.1 + sin(vP.x * 0.8) * 1.5) * 0.5 + sin(vP.z * 1.27 - uTime * 1.8) * 0.16;
+            // Paint from the left wall (pink, violet) and the right wall (cyan, lime) runs in streaks across the wet ground.
             vec3 refl = vec3(0.0);
-            refl += uPink * exp(-pow((vP.x - wob + 11.2) * 0.34, 2.0)) * 1.35;
-            refl += uCyan * exp(-pow((vP.x - wob * 0.8 - 11.2) * 0.34, 2.0)) * 1.25;
-            refl += uGold * exp(-pow((vP.x - wob * 1.2 + 6.4) * 0.5, 2.0)) * 0.7;
-            refl += uWarm * (exp(-pow((vP.x - 7.2) * 0.3, 2.0)) + exp(-pow((vP.x + 7.2) * 0.3, 2.0))) * 0.7;
-            refl += mix(uPink, uCyan, smoothstep(9.0, -9.0, vP.x)) * exp(-pow((vP.z + 31.0 + wob * 0.8) * 0.085, 2.0)) * 0.95;
-            // Headlight and tail-light streaks from the traffic layer.
-            float tr = exp(-pow((vP.x - wob * 0.4 - 0.8) * 0.6, 2.0)) * exp(-pow((vP.z + 16.0) * 0.05, 2.0));
-            refl += mix(uGold, uPink, 0.35) * tr * 0.3 + uWarm * exp(-pow((vP.x + wob * 0.3 + 0.9) * 0.6, 2.0)) * exp(-pow((vP.z + 10.0) * 0.05, 2.0)) * 0.28;
-            float reach = smoothstep(-98.0, -64.0, vP.z) * smoothstep(44.0, 12.0, vP.z);
-            vec3 c = base + refl * (0.45 + 0.55 * wet) * reach;
+            refl += uPink * exp(-pow((vP.x + 5.4 + wob * 0.9) * 0.52, 2.0)) * 0.6;
+            refl += uViolet * exp(-pow((vP.x + 6.9 + wob * 0.6) * 0.7, 2.0)) * 0.32;
+            refl += uCyan * exp(-pow((vP.x - 5.4 - wob * 0.9) * 0.52, 2.0)) * 0.58;
+            refl += uLime * exp(-pow((vP.x - 6.9 - wob * 0.5) * 0.7, 2.0)) * 0.2;
+            refl += uGold * exp(-pow((vP.x + wob * 1.2) * 0.75, 2.0)) * 0.2;
+            // The bright end wall pools its gold and pink at the corridor's far foot.
+            refl += mix(uGold, uPink, smoothstep(-3.0, 3.0, vP.x)) * exp(-pow((vP.z + 34.0 - wob * 0.8) * 0.1, 2.0)) * 0.62 * smoothstep(8.5, 3.0, abs(vP.x));
+            refl += uWarm * (exp(-pow((vP.x - 4.6) * 0.5, 2.0)) + exp(-pow((vP.x + 4.6) * 0.5, 2.0))) * 0.18;
+            float reach = smoothstep(-48.0, -34.0, vP.z) * smoothstep(22.0, 6.0, vP.z);
+            vec3 c = base + refl * (0.3 + 0.46 * wet) * reach;
             c += vec3(0.55, 0.62, 0.85) * step(0.99, h(floor(vP.xz * 2.4) + floor(uTime * 0.9))) * wet * 0.5;
-            c = mix(c, uHaze, smoothstep(62.0, 150.0, length(cameraPosition - vP)) * 0.85);
+            c = mix(c, uHaze, smoothstep(44.0, 100.0, length(cameraPosition - vP)) * 0.85);
             gl_FragColor = vec4(c, 1.0);${OUT}
           }`,
       }),
     );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(0, GROUND_Y, -30);
+    ground.position.set(0, GROUND_Y, -6);
     all.add(ground);
 
-    // ---- Two rows of dark tenements either side of the street plus a far row across its end.
-    const blocks: Array<{ x: number; z: number; w: number; h: number; d: number }> = [];
-    for (let i = 0; i < 7; i++) blocks.push({ x: -16.0, z: -5 - i * 10.5 + (i % 2) * 1.4, w: 9.6, h: 9.5 + ((i * 7) % 5) * 2.1, d: 9 });
-    for (let i = 0; i < 7; i++) blocks.push({ x: 16.0, z: -9.5 - i * 10.5 - (i % 2) * 1.2, w: 9.4, h: 10.5 + ((i * 5 + 2) % 5) * 2.0, d: 9 });
-    for (let i = 0; i < 6; i++) blocks.push({ x: -20 + i * 8.1, z: -90, w: 7.4, h: 14 + ((i * 3 + 1) % 4) * 3.4, d: 10 });
-    const bGeo = box(1, 1, 1); bGeo.translate(0, 0.5, 0);
-    const bMesh = new THREE.InstancedMesh(bGeo, new THREE.ShaderMaterial({
-      uniforms: { uTime: time, uA: { value: new THREE.Color("#231a3d") }, uB: { value: new THREE.Color("#15233a") }, uC: { value: new THREE.Color("#2c1c33") }, uWin: { value: new THREE.Color("#ffd27a") }, uNeon: { value: new THREE.Color(a) }, uCyan: { value: new THREE.Color(b) }, uHaze: { value: haze } },
-      vertexShader: `varying vec3 vW, vN; varying float vH; void main(){ vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vH = wp.y + 5.2; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-      fragmentShader: `uniform float uTime; uniform vec3 uA, uB, uC, uWin, uNeon, uCyan, uHaze; varying vec3 vW, vN; varying float vH;
-        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-        void main(){
-          vec3 N = normalize(vN); float wall = step(abs(N.y), 0.5);
-          vec3 base = mix(uA, uB, h(floor(vW.zx * 0.11) + 2.0));
-          base = mix(base, uC, step(0.72, h(floor(vW.zx * 0.17) + 5.0)));
-          base *= 0.62 + 0.16 * step(0.5, fract(vH * 1.6));
-          vec3 c = base;
-          if (wall > 0.5) {
-            float u = abs(N.x) > 0.5 ? vW.z : vW.x;
-            vec2 g = vec2(u / 1.85, vH / 2.75), cell = floor(g), f = fract(g);
-            float win = step(0.2, f.x) * step(f.x, 0.8) * step(0.24, f.y) * step(f.y, 0.78);
-            float on = step(0.45, h(cell + floor(vW.zx * 0.07)));
-            float fl = 0.82 + 0.18 * sin(uTime * (0.5 + h(cell) * 2.2) + cell.x * 3.1 + cell.y * 1.7);
-            vec3 wc = mix(uWin, step(0.84, h(cell + 9.0)) > 0.5 ? uNeon : uCyan, 0.35);
-            c = mix(c, vec3(0.02, 0.022, 0.05), win * 0.75);
-            c += wc * win * on * fl * 1.05;
-            c += vec3(0.25, 0.3, 0.5) * win * (1.0 - on) * 0.12;
-            // A shop band at street level with neon running along it.
-            float shop = smoothstep(2.4, 2.0, vH) * smoothstep(0.5, 0.9, vH) * smoothstep(0.08, 0.2, f.x) * (1.0 - smoothstep(0.8, 0.92, f.x));
-            c += mix(uNeon, uCyan, step(0.5, h(floor(vec2(u * 0.25, 3.0))))) * shop * (0.35 + 0.25 * sin(u * 1.1 + uTime * 1.6));
-            // Roof trim.
-            c += uNeon * 0.55 * smoothstep(0.62, 0.5, abs(vH - 17.0)) * 0.0;
-          } else { c = vec3(0.045, 0.04, 0.08); }
-          c = mix(c, uHaze, smoothstep(58.0, 140.0, length(cameraPosition - vW)) * 0.8);
-          gl_FragColor = vec4(c, 1.0);${OUT}
-        }`,
-    }), blocks.length);
-    const M = new THREE.Matrix4(), q = new THREE.Quaternion();
-    blocks.forEach((bl, i) => { M.compose(new THREE.Vector3(bl.x, GROUND_Y, bl.z), q, new THREE.Vector3(bl.d, bl.h, bl.w)); bMesh.setMatrixAt(i, M); });
-    bMesh.frustumCulled = false;
-    all.add(bMesh);
-
-    // ---- Street props as one flat-coloured merged mesh: pavements, kerbs, lane lines, lamp posts and heads,
-    // wires, two parked cars with tail lights, a hydrant and a bin.
-    const props: THREE.BufferGeometry[] = [];
-    for (const side of [-1, 1]) {
-      props.push(painted(box(2.6, 0.5, 100), "#23233a", side * 10.7, GROUND_Y + 0.25, -35));
-      props.push(painted(box(0.28, 0.58, 100), "#3c3c60", side * 9.35, GROUND_Y + 0.28, -35));
-      for (let i = 0; i < 11; i++) props.push(painted(box(0.3, 0.04, 2.0), "#c9a94a", 0, GROUND_Y + 0.03, 8 - i * 6.4));
-      props.push(painted(box(0.14, 0.04, 100), "#454568", side * 4.6, GROUND_Y + 0.03, -35));
-      for (const z of [6, -9, -24, -39, -54]) {
-        props.push(painted(cyl(0.2, 13.4), "#191a2c", side * 8.7, GROUND_Y + 6.7, z));
-        props.push(painted(box(1.9, 0.2, 0.22), "#191a2c", side * 7.85, GROUND_Y + 13.25, z));
-        props.push(painted(box(1.0, 0.32, 0.52), "#ffe2a8", side * 7.0, GROUND_Y + 13.05, z));
-      }
-    }
-    for (const z of [-12, -27, -42]) props.push(painted(box(22.5, 0.06, 0.06), "#0b0a16", 0, 9.0 + (z === -27 ? 0.5 : 0), z));
-    const car = (x: number, z: number, body: string, cab: string) => {
-      props.push(painted(box(2.1, 1.25, 4.5), body, x, GROUND_Y + 0.85, z));
-      props.push(painted(box(1.85, 0.95, 2.4), cab, x, GROUND_Y + 1.85, z + 0.1));
-      for (const s of [-1, 1]) { props.push(painted(box(0.4, 0.2, 0.08), "#ff3b6b", x + s * 0.68, GROUND_Y + 1.05, z + 2.28)); props.push(painted(box(0.42, 0.22, 0.08), "#fff0c0", x + s * 0.68, GROUND_Y + 1.0, z - 2.28)); }
-    };
-    car(7.4, -20, "#2a1e4a", "#1d1536"); car(-7.5, -43, "#1e2c4a", "#162038");
-    props.push(painted(cyl(0.26, 1.05, 7), "#d6353f", 9.8, GROUND_Y + 1.0, -5.0));
-    props.push(painted(box(0.95, 1.25, 0.95), "#26324a", -10.2, GROUND_Y + 1.1, -13.0));
-    const flat = new THREE.Mesh(mergeGeometries(props)!, new THREE.MeshBasicMaterial({ vertexColors: true }));
-    flat.frustumCulled = false;
-    all.add(flat);
-
-    // ---- Neon sign bars on the tenement faces (emissive strips that add the pink, cyan and gold glow).
-    const signs: THREE.BufferGeometry[] = [];
-    const bar = (w: number, h: number, colour: string, x: number, y: number, z: number, ry: number) => signs.push(painted(box(w, h, 0.18), colour, x, y, z, ry));
-    bar(0.35, 4.2, "#ff5cab", -11.45, 2.2, -3.6, Math.PI / 2); bar(0.35, 3.4, "#2ee6ff", -11.45, 3.4, -14.0, Math.PI / 2);
-    bar(4.6, 0.5, "#ffe14a", -11.45, 5.6, -8.5, Math.PI / 2); bar(0.35, 4.6, "#2ee6ff", 11.45, 2.4, -2.5, Math.PI / 2);
-    bar(0.35, 3.8, "#ff5cab", 11.45, 3.0, -13.5, Math.PI / 2); bar(4.2, 0.5, "#ffe14a", 11.45, 5.2, -8.0, Math.PI / 2);
-    const neon = new THREE.Mesh(mergeGeometries(signs)!, new THREE.MeshBasicMaterial({ vertexColors: true }));
-    neon.frustumCulled = false;
-    all.add(neon);
-
-    // ---- Paint that is still running: a bead goes down, leaves its line, and starts again.
-    const n = Math.round(34 * Math.max(0.6, scale)), geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, -0.5, 0);
-    const own = new Float32Array(n * 4), tint = new Float32Array(n * 3), wet = [a, b, c].map((x) => new THREE.Color(x));
+    // ---- Paint that is still running: a bead goes down, leaves its line, and starts again. On the end wall, both side walls and the paste-up boards.
+    const n = Math.round(46 * Math.max(0.6, scale)), geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, -0.5, 0);
+    const own = new Float32Array(n * 4), tint = new Float32Array(n * 3), wet = [a, b, c, violet, lime].map((x) => new THREE.Color(x));
     const drips = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
       uniforms: { uTime: time }, transparent: true, depthWrite: false,
-      vertexShader: `attribute vec4 aOwn; attribute vec3 aTint; uniform float uTime; varying vec2 vUv; varying vec4 vO; varying vec3 vC; ${BOB} void main(){ vUv = uv; vO = aOwn; vC = aTint; gl_Position = projectionMatrix * modelViewMatrix * vec4(bob((instanceMatrix * vec4(position, 1.0)).xyz, aOwn.x), 1.0); }`,
+      vertexShader: `attribute vec4 aOwn; attribute vec3 aTint; uniform float uTime; varying vec2 vUv; varying vec4 vO; varying vec3 vC; void main(){ vUv = uv; vO = aOwn; vC = aTint; gl_Position = projectionMatrix * modelViewMatrix * vec4((instanceMatrix * vec4(position, 1.0)).xyz, 1.0); }`,
       fragmentShader: `uniform float uTime; varying vec2 vUv; varying vec4 vO; varying vec3 vC; void main(){ float life = fract(uTime * vO.z + vO.y), head = 1.0 - pow(1.0 - min(1.0, life * 1.5), 2.2), y = (1.0 - vUv.y) * vO.w, d = head * (vO.w - 1.2) + 0.6, x = (vUv.x - 0.5) * 2.0;
         float bead = length(vec2(x, (y - d) * 1.1)), line = step(y, d) * step(abs(x), 0.42 - 0.16 * smoothstep(0.0, vO.w, y)); if (bead > 0.8 && line < 0.5) discard;
         float shine = smoothstep(0.35, 0.0, length(vec2(x + 0.28, (y - d) * 1.1 + 0.25))) + line * 0.25 * smoothstep(0.2, 0.0, abs(x + 0.18));
         gl_FragColor = vec4(vC * 0.95 + shine * 0.7, smoothstep(1.0, 0.86, life));${OUT}}`,
     }), n);
+    const M = new THREE.Matrix4(), q = new THREE.Quaternion(), qL = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)), qR = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0));
     for (let i = 0; i < n; i++) {
-      const main = i % 5 < 3, side = i % 2 ? 1 : -1, w = 0.14 + r() * 0.13, len = 1.8 + r() * 4.0;
-      let x: number, y: number, z: number, id: number, ci: number;
-      if (main) { x = (r() - 0.5) * 16.6; y = i % 2 ? 7.6 : 3.8; z = -32.2; id = 0; ci = i % 2 ? 0 : 1; }
-      else {
-        const lx = (r() - 0.5) * 8.6, sx = side > 0 ? 15.6 : -15.6, ry = side > 0 ? -0.44 : 0.44;
-        x = sx + lx * Math.cos(ry); z = -32.0 + lx * Math.sin(ry) + 1.5; y = 8.4 + (i % 2 ? 1.4 : -1.2); id = side > 0 ? 2 : 1; ci = side > 0 ? 2 : 1;
+      const w = 0.14 + r() * 0.13, len = 1.9 + r() * 4.2, ci = i % 5, kind = i % 4;
+      let x: number, y: number, z: number, rot = q;
+      if (kind === 0 || i % 6 === 0) { // end wall
+        x = (r() - 0.5) * 13.6; y = 9.6 + r() * 18.6; z = END_Z + 1.02; rot = q;
+      } else if (i % 2) { // left wall front face at x = -7.2 (or boards)
+        x = -(HALF_W - 1.05) + (r() - 0.5) * 0.2; y = 6 + r() * 20; z = -2 - r() * 31; rot = qL;
+      } else { // right wall
+        x = (HALF_W - 1.05) + (r() - 0.5) * 0.2; y = 6 + r() * 20; z = -2 - r() * 31; rot = qR;
       }
-      M.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, len, 1));
-      drips.setMatrixAt(i, M); own.set([id, r(), 0.03 + r() * 0.05, len / w], i * 4);
-      const t = wet[ci]; tint.set([t.r, t.g, t.b], i * 3);
+      M.compose(new THREE.Vector3(x, y, z), rot, new THREE.Vector3(w, len, 1));
+      drips.setMatrixAt(i, M); own.set([r(), r(), 0.03 + r() * 0.055, len / w], i * 4);
+      const t = wet[Math.abs(ci - 1) % wet.length]; tint.set([t.r, t.g, t.b], i * 3);
     }
     geo.setAttribute("aOwn", new THREE.InstancedBufferAttribute(own, 4)); geo.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 3));
-    paint.frustumCulled = bMesh.frustumCulled = neon.frustumCulled = flat.frustumCulled = drips.frustumCulled = false; drips.renderOrder = 1;
+    paint.frustumCulled = ground.frustumCulled = drips.frustumCulled = false; drips.renderOrder = 1;
     all.add(drips);
-    return { all, paint, drips, disposables: [bMesh, flat, neon, ground] };
+    return { all, paint, drips, disposables: [ground] };
   }, [layer, scale, time]);
   useEffect(() => () => {
-    group.paint.geometry.dispose(); (group.paint.material.uniforms.uAtlas.value as THREE.Texture).dispose(); group.paint.material.dispose();
+    group.paint.geometry.dispose();
+    const mat = group.paint.material as THREE.ShaderMaterial;
+    (mat.uniforms.uAtlas.value as THREE.Texture).dispose(); (mat.uniforms.uMain.value as THREE.Texture).dispose(); mat.dispose();
     group.disposables.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
   }, [group]);
   useDispose(group.drips);
   return <primitive object={group.all} />;
 }
 
-/** What hangs in the air after a can: soft clouds that swell and thin out, and specks of paint that never landed. */
+/** What hangs in the air after a can: soft clouds that swell and thin out at several depths in the canyon, and specks of paint that never landed. */
 export function Aerosol({ layer, scale, time }: Props) {
   const mesh = useMemo(() => {
-    const n = Math.max(60, Math.round(num(layer, "count", 260) * Math.max(0.5, scale))), clouds = 14, r = rng(77), geo = new THREE.PlaneGeometry(1, 1), at = new Float32Array(n * 4), own = new Float32Array(n * 4);
+    const n = Math.max(60, Math.round(num(layer, "count", 260) * Math.max(0.5, scale))), clouds = 20, r = rng(77), geo = new THREE.PlaneGeometry(1, 1), at = new Float32Array(n * 4), own = new Float32Array(n * 4);
     const tints = [col(layer, "color", "#ff5cab").value, col(layer, "color2", "#2ee6ff").value, col(layer, "color3", "#ffe14a").value];
     for (let i = 0; i < n; i++) {
-      const cloud = i < clouds, z = cloud ? -14 + r() * 20 : -40 + r() * 56, t = tints[i % 3], wide = Math.max(6, (34 - z) * 0.36);
-      at.set([(r() - 0.5) * 2 * wide, cloud ? -1 + r() * 13 : -3 + r() * 22, z, cloud ? 3.6 + r() * 4.2 : (z > 8 ? 0.26 + r() * 2 : 0.07 + r() ** 3 * 0.3)], i * 4);
+      const cloud = i < clouds, z = cloud ? -32 + r() * 27 : -34 + r() * 42, t = tints[i % 3];
+      at.set([cloud ? (r() - 0.5) * 9.0 : (r() - 0.5) * 2 * Math.max(5, (30 - z) * 0.26), cloud ? 1.0 + r() * 19.0 : -2 + r() * 20, z, cloud ? 4.0 + r() * 4.4 : (z > 8 ? 0.24 + r() * 1.1 : 0.06 + r() ** 3 * 0.26)], i * 4);
       own.set([t.r, t.g, t.b, r()], i * 4);
     }
     geo.setAttribute("aAt", new THREE.InstancedBufferAttribute(at, 4)); geo.setAttribute("aOwn", new THREE.InstancedBufferAttribute(own, 4));
     const m = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { uTime: time, uOpacity: { value: layer.opacity } },
       vertexShader: `attribute vec4 aAt, aOwn; uniform float uTime; varying vec2 vP; varying vec4 vC; void main(){ float s = aOwn.w * 6.283, big = step(0.5, aAt.w), near = step(0.2, aAt.w) * big, t = uTime * (0.05 + aOwn.w * 0.04) + aOwn.w * 7.0, life = fract(t); vec3 p = aAt.xyz;
-        p.x += mix(sin(uTime * 0.4 + s * 5.0) * 0.8, (life - 0.5) * 14.0, big); p.y += mix(mod(uTime * (0.12 + aOwn.w * 0.25) + s * 5.0, 6.5) - 3.2, life * 2.6, big);
+        p.x += mix(sin(uTime * 0.4 + s * 5.0) * 0.8, (life - 0.5) * 8.0, big); p.y += mix(mod(uTime * (0.12 + aOwn.w * 0.25) + s * 5.0, 6.5) - 3.2, life * 2.6, big);
         vP = position.xy * 2.0; vec4 mv = modelViewMatrix * vec4(p, 1.0); mv.xy += position.xy * aAt.w * mix(1.0, 0.7 + life * 1.2, near); 
         float fadeC = smoothstep(3.5, 12.0, -mv.z), fadeF = smoothstep(1.5, 7.0, -mv.z);
         vC = vec4(aOwn.rgb, mix(0.5 * fadeC, mix(0.34, 0.55, near) * sin(life * 3.14159) * fadeF, big)); gl_Position = projectionMatrix * mv; }`,
