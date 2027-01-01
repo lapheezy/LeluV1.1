@@ -125,9 +125,10 @@ test("Carried weak points: Boondocks lawn and walkways, Peacock near fronds, Gra
   assert.ok(boon.includes("fewer, muted stepping stones set in earth with staggered rows"), "muted staggered stepping stones");
   assert.ok(boon.includes("const [s, wz] of [[-1, 5.4], [1, 1.4]] as const"), "walkways stay on the visible mid-slope");
   const peacock = read("src/app/scene/worlds/PeacockLayers.tsx");
-  assert.ok(peacock.includes("near fronds are slim corner plumes that sweep OUT from the lower corners"), "slim corner fronds");
+  assert.ok(peacock.includes("near = 0"), "foreground fronds removed: the fans are never hidden");
+  assert.ok(peacock.includes("the two foreground teal fronds that crossed the front and hid the fans are not drawn at all"), "round 12 Peacock fix documented");
+  assert.equal(peacock.includes("fill(near, 2)"), false, "no near-frond instances are drawn");
   assert.equal(peacock.includes("two big plumes that grow from the bottom corners and sway past the camera"), false, "old crossing fronds removed");
-  assert.ok(peacock.includes("0.5 + 0.9 * position.y"), "near fronds are narrower");
   const graffiti = read("src/app/scene/worlds/GraffitiLayers.tsx");
   assert.ok(graffiti.includes("the LÉLU COSMOS piece sits lower on the end wall so its letters always clear the phone's Eagle Eye panel"), "letters lowered");
   assert.ok(graffiti.includes('piece(g, "LÉLU", 42, 190, 940, 440, [c, a], "#4b1fa8", r);'), "LÉLU piece moved down the sheet");

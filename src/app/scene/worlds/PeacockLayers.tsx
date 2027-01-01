@@ -30,7 +30,8 @@ vec3 lit(vec3 c, float sat, float gain){ return mix(vec3(dot(c, vec3(0.299, 0.58
 
 export function PeacockFan({ layer, scale, time }: Props) {
   const mesh = useMemo(() => {
-    const fans = Math.max(3, Math.round(num(layer, "count", 5) * Math.max(0.6, scale))), far = 3, near = 2, per = 11, n = (fans + far + near) * per, r = rng(31);
+    // Round 12: near = 0 — the two foreground teal fronds that crossed the front and hid the fans are not drawn at all.
+    const fans = Math.max(3, Math.round(num(layer, "count", 5) * Math.max(0.6, scale))), far = 3, near = 0, per = 11, n = (fans + far + near) * per, r = rng(31);
     const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0); // x across -0.5..0.5, y along 0..1
     const aFan = new Float32Array(n), aFeather = new Float32Array(n), aOwn = new Float32Array(n * 2), aKind = new Float32Array(n);
     let i = 0;
@@ -39,7 +40,7 @@ export function PeacockFan({ layer, scale, time }: Props) {
         aFan[i] = f; aFeather[i] = j / (per - 1); aOwn[i * 2] = r(); aOwn[i * 2 + 1] = r() - 0.5; aKind[i] = kind;
       }
     };
-    fill(fans, 0); fill(far, 1); fill(near, 2);
+    fill(fans, 0); fill(far, 1); // no near fronds (round 12)
     geo.setAttribute("aFan", new THREE.InstancedBufferAttribute(aFan, 1));
     geo.setAttribute("aFeather", new THREE.InstancedBufferAttribute(aFeather, 1));
     geo.setAttribute("aOwn", new THREE.InstancedBufferAttribute(aOwn, 2));
@@ -72,8 +73,8 @@ export function PeacockFan({ layer, scale, time }: Props) {
             ang = (aFeather - 0.5) * 2.5 * open;
             len = 30.0 * (0.8 + 0.3 * cos(ang * 0.7)) * (0.85 + aOwn.x * 0.3);
           } else {
-            // Round 12: near fronds are slim corner plumes that sweep OUT from the lower corners. They used to be
-            // thick teal plumes crossing the middle and hiding the fans; now they frame the bottom edges only.
+            // Round 12: the foreground teal fronds that crossed the front and hid the fans are removed (near = 0);
+            // this branch stays for data compatibility but no near instances are drawn.
             float side = mod(aFan, 2.0) < 0.5 ? 1.0 : -1.0;
             float k = aFan / max(1.0, uNear - 1.0);
             base = vec3(side * (10.6 + k * 1.0 + aOwn.x * 0.8), -12.6 + aOwn.y * 1.4, -3.0 + aOwn.x * 5.0);
