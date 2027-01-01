@@ -1661,7 +1661,7 @@ FAIL:
 | Round 10 code, assets, generator and guard commit | `9d59d6b64def24ebfecb43a57ae552beef8d3d67` |
 | Pictures, frame times, Cycle/Random log and scripts commit | `e8554ac5b266bd28707ff99bc0d4d1d8688d8aad` |
 | Journal and playbook commit | `18b11ac0b71d711d7227202dd7401077095596e1` |
-| Report commit | the commit that adds this section (SHA recorded in the final commit below) |
+| Report commit | `f9fcf96201e5c8245d28afe248b8adf1a413cae0` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
 
