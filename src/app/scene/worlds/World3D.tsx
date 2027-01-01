@@ -11,18 +11,19 @@
  * ==========================================================
  */
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { layersOf, type WorldConfig, type WorldLayer } from "../../../core/worlds/WorldSchema";
 import { share } from "./shaderInputs";
 import { Branches, CircuitNet, CrystalCluster, Flora, FormGalaxy, Kelp, Petals, Relief, SketchForms } from "./EnvironmentLayers";
-import { Basalt, CodeColumns, CodeLines } from "./ElementalLayers";
+import { Basalt, CodeColumns, CodeLines, OUT } from "./ElementalLayers";
 import { Aerosol, GraffitiWall } from "./GraffitiLayers";
 import { PeacockFan, PlumeDrift, PlumeEyes } from "./PeacockLayers";
 import { ChromeDrops, LiquidChrome } from "./ChromiumLayers";
 import { BoondocksCharacters, BoondocksTitle, DuskClouds, SuburbanStreet } from "./BoondocksLayers";
 import { MirrorCorridor, MirrorMotes, MirrorShards } from "./MirrorLayers";
+import { HazeBands, LightShafts, ParallaxFar, ParallaxFg, ParallaxMid } from "./DepthLayers";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -61,6 +62,7 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
       uGrid: { value: num(layer, "grid", 0) },
       uRays: { value: num(layer, "rays", 0) },
       uPaper: { value: num(layer, "paper", 0) },
+      uClouds: { value: num(layer, "clouds", 0.42) },
       // Environments author the sky as the colours a person sees; the older theme families were tuned without this.
       uSrgb: { value: num(layer, "srgb", 0) },
       uFlash: { value: 0 },
@@ -77,23 +79,39 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
         ref={share(uniforms)} uniforms={uniforms}
         vertexShader={`varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
         fragmentShader={`
-          uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uTime, uFlash, uSrgb;
+          uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uFlash, uSrgb, uClouds; uniform float uTime;
           varying vec3 vDir;
           float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+          float n2s(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1.0,0.0)), f.x), mix(h(i+vec2(0.0,1.0)), h(i+vec2(1.0,1.0)), f.x), f.y); }
+          float fbmS(vec2 p){ float s = 0.0, a = 0.55; for (int i = 0; i < 4; i++) { s += a * n2s(p); p = p * 2.07 + vec2(11.3, 7.7); a *= 0.5; } return s; }
           void main(){
             float y = vDir.y;
-            vec3 c = mix(uLow, uMid, smoothstep(-0.05, 0.25, y));
-            c = mix(c, uTop, smoothstep(0.25, 0.85, y));
+            vec3 c = mix(uLow, uMid, smoothstep(-0.06, 0.24, y));
+            c = mix(c, uTop, smoothstep(0.2, 0.86, y));
+            // deeper zenith, brighter horizon: real value range instead of one flat wash
+            c = mix(c, c * 0.68, smoothstep(0.5, 1.0, y) * (1.0 - uPaper) * 0.65);
+            float band = exp(-abs(y - 0.015) * 8.0);
+            c = mix(c, uGlow, band * 0.15 * (1.0 - uPaper * 0.8));
+            // layered painted clouds, moving very slowly (never on paper skies)
+            vec2 q = vDir.xz / max(0.18, abs(y) + 0.32);
+            float cl = fbmS(q * vec2(1.3, 2.6) + vec2(uTime * 0.012, 0.0));
+            float cl2 = fbmS(q * vec2(3.1, 5.2) + vec2(-uTime * 0.02, 3.0));
+            float cloudMask = smoothstep(0.5, 0.79, cl + cl2 * 0.22) * smoothstep(0.02, 0.2, y) * smoothstep(0.9, 0.42, y);
+            vec3 cloudCol = mix(uMid, uGlow, 0.4 + 0.35 * cl2) * (0.72 + 0.45 * smoothstep(0.7, 0.4, cl2));
+            cloudCol = mix(cloudCol, uTop, smoothstep(0.4, 0.9, y) * 0.5);
+            c = mix(c, cloudCol, cloudMask * uClouds * (1.0 - uPaper) * (1.0 - clamp(uGrid, 0.0, 1.0) * 0.65));
             // sun / moon glow low on the horizon
             float s = max(0.0, dot(vDir, normalize(vec3(0.3, 0.08, -1.0))));
-            c += uGlow * uSun * (pow(s, 64.0) * 1.4 + pow(s, 6.0) * 0.25);
+            c += uGlow * uSun * (pow(s, 96.0) * 1.8 + pow(s, 14.0) * 0.42 + pow(s, 5.0) * 0.16);
             // god rays from above (water)
-            if (uRays > 0.0) { float r = pow(max(0.0, sin(atan(vDir.x, vDir.z) * 18.0 + uTime * 0.2) * 0.5 + 0.5), 8.0); c += uGlow * r * smoothstep(0.0, 0.9, y) * 0.22 * uRays; }
+            if (uRays > 0.0) { float r = pow(max(0.0, sin(atan(vDir.x, vDir.z) * 18.0 + uTime * 0.2) * 0.5 + 0.5), 8.0); c += uGlow * r * smoothstep(0.0, 0.9, y) * 0.24 * uRays; }
             // holographic floor grid seen on the lower sky
             if (uGrid > 0.0 && y < 0.0) { vec2 g = vDir.xz / max(0.05, -y) * 4.0; vec2 f = abs(fract(g) - 0.5); float line = smoothstep(0.47, 0.5, max(f.x, f.y)); c += uGlow * line * 0.35 * uGrid * smoothstep(-0.02, -0.4, y); }
             // paper grain
-            if (uPaper > 0.0) { c *= 0.97 + 0.03 * h(floor(vDir.xy * 900.0)); }
+            if (uPaper > 0.0) { c *= 0.95 + 0.05 * n2s(vDir.xy * 140.0); }
             c += vec3(uFlash) * 0.6 * smoothstep(-0.1, 0.6, y);
+            c += (h(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.012 * (1.0 - uPaper * 0.5);
+            c = clamp(c, 0.0, 1.4);
             gl_FragColor = uSrgb > 0.5 ? linearToOutputTexel(vec4(c, 1.0)) : vec4(c, 1.0);
           }`}
       />
@@ -105,19 +123,25 @@ function Stars({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudge
   const n = Math.round(num(layer, "count", 1500) * budget.scale);
   const geo = useMemo(() => {
     const r = rng(42);
-    const p = new Float32Array(n * 3), s = new Float32Array(n), ph = new Float32Array(n);
+    const p = new Float32Array(n * 3), s = new Float32Array(n), ph = new Float32Array(n), tn = new Float32Array(n), c = new Float32Array(n * 3);
+    const tc = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const u = r() * 2 - 1, a = r() * Math.PI * 2, rad = 300;
       const y = Math.abs(u) * 0.95 + 0.02;
       const q = Math.sqrt(1 - y * y);
       p.set([Math.cos(a) * q * rad, y * rad, Math.sin(a) * q * rad], i * 3);
-      s[i] = 0.6 + r() ** 4 * 3.4;
+      s[i] = 0.6 + r() ** 4 * 3.8;
       ph[i] = r() * 6.28;
+      tn[i] = r();
+      tc.setHSL(0.56 + (r() - 0.5) * 0.26, 0.5, 0.62 + r() * 0.24);
+      c.set([tc.r, tc.g, tc.b], i * 3);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(p, 3));
     g.setAttribute("aSize", new THREE.BufferAttribute(s, 1));
     g.setAttribute("aPhase", new THREE.BufferAttribute(ph, 1));
+    g.setAttribute("aTint", new THREE.BufferAttribute(tn, 1));
+    g.setAttribute("aColor", new THREE.BufferAttribute(c, 3));
     return g;
   }, [n]);
   return (
@@ -129,9 +153,15 @@ function Stars({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudge
         fog={false}
         ref={share({ uTime: time })}
         uniforms={{ uTime: time, uOpacity: { value: layer.opacity } }}
-        vertexShader={`attribute float aSize, aPhase; uniform float uTime; varying float vA;
-          void main(){ vA = 0.55 + 0.45 * sin(uTime * 1.7 + aPhase); vec4 mvPosition = modelViewMatrix * vec4(position,1.0); gl_PointSize = aSize * 1.6; gl_Position = projectionMatrix * mvPosition; }`}
-        fragmentShader={`uniform float uOpacity; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vec3(1.0, 0.95, 0.9), a * vA * uOpacity); }`}
+        vertexShader={`attribute float aSize, aPhase, aTint; attribute vec3 aColor; uniform float uTime; varying float vA; varying vec3 vC;
+          void main(){ vA = 0.4 + 0.6 * (0.5 + 0.5 * sin(uTime * (1.1 + aTint * 1.6) + aPhase)); vC = aColor;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * (1.4 + aTint * 0.8) * (0.75 + 0.35 * vA); gl_Position = projectionMatrix * mvPosition; }`}
+        fragmentShader={`uniform float uOpacity; varying float vA; varying vec3 vC;
+          void main(){ vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard;
+            float core = smoothstep(0.2, 0.0, d); float halo = smoothstep(0.5, 0.0, d); halo *= halo;
+            float spike = smoothstep(0.055, 0.0, abs(q.x)) * smoothstep(0.5, 0.06, abs(q.y)) + smoothstep(0.055, 0.0, abs(q.y)) * smoothstep(0.5, 0.06, abs(q.x));
+            vec3 c = vC * (core * 1.7 + halo * 0.5 + 0.35) + vec3(1.0, 0.96, 0.9) * (core + spike * 0.45) * 0.75;
+            gl_FragColor = vec4(c, (core + halo * 0.45 + spike * 0.22) * vA * uOpacity); }`}
       />
     </points>
   );
@@ -140,23 +170,35 @@ function Stars({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudge
 function Ocean({ layer, time }: { layer: WorldLayer; time: { value: number } }) {
   return (
     <mesh rotation-x={-Math.PI / 2} position-y={-2}>
-      <planeGeometry args={[400, 400, 160, 160]} />
+      <planeGeometry args={[400, 400, 150, 150]} />
       <shaderMaterial
         fog
         uniforms={THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uColor: { value: col(str(layer, "color", "#0b1626")) }, uSwell: { value: num(layer, "swell", 1) } }])}
-        onBeforeCompile={undefined}
-        ref={(m: THREE.ShaderMaterial | null) => {
-          if (m) m.uniforms.uTime = time;
-        }}
+        ref={(m: THREE.ShaderMaterial | null) => { if (m) m.uniforms.uTime = time; }}
         vertexShader={`#include <fog_pars_vertex>
           uniform float uTime, uSwell; varying float vH; varying vec3 vW;
-          void main(){ vec3 p = position; float h = sin(p.x*0.08 + uTime*1.1)*0.9 + sin(p.y*0.11 - uTime*0.8)*0.7 + sin((p.x+p.y)*0.21 + uTime*1.9)*0.3;
-            p.z += h * uSwell; vH = h; vec4 mvPosition = modelViewMatrix * vec4(p,1.0); vW = (modelMatrix*vec4(p,1.0)).xyz; gl_Position = projectionMatrix * mvPosition;
+          void main(){ vec3 p = position;
+            float h = sin(p.x * 0.08 + uTime * 1.1) * 0.9 + sin(p.y * 0.11 - uTime * 0.8) * 0.7 + sin((p.x + p.y) * 0.21 + uTime * 1.9) * 0.34 + sin(p.x * 0.37 - p.y * 0.29 + uTime * 2.7) * 0.12;
+            p.z += h * uSwell; vH = h; vec4 mvPosition = modelViewMatrix * vec4(p, 1.0); vW = (modelMatrix * vec4(p, 1.0)).xyz; gl_Position = projectionMatrix * mvPosition;
             #include <fog_vertex>
           }`}
         fragmentShader={`#include <fog_pars_fragment>
-          uniform vec3 uColor; varying float vH; varying vec3 vW;
-          void main(){ vec3 c = uColor * (0.75 + vH*0.12); c += vec3(0.55,0.65,0.85) * smoothstep(1.2, 1.9, vH) * 0.35; gl_FragColor = vec4(c, 1.0);
+          uniform vec3 uColor; uniform float uTime; varying float vH; varying vec3 vW;
+          float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float n21(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+          void main(){
+            vec2 q = vW.xz;
+            float n = n21(q * 0.35 + vec2(uTime * 0.25, uTime * 0.1)) * 0.6 + n21(q * 1.1 - vec2(uTime * 0.35, 0.0)) * 0.4;
+            vec3 deep = uColor * 0.5; vec3 top = uColor * 1.5 + vec3(0.04, 0.13, 0.19);
+            float crest = smoothstep(0.15, 1.2, vH);
+            vec3 c = mix(deep, top, clamp(crest * 0.75 + n * 0.35, 0.0, 1.0));
+            float foam = smoothstep(1.1, 1.65, vH + n * 0.65) * (0.5 + 0.5 * n21(q * 3.1 + uTime * 0.5));
+            c = mix(c, vec3(0.86, 0.96, 1.0), foam * 0.7);
+            float glint = pow(n21(q * 4.3 + vec2(uTime * 0.9, -uTime * 0.6)), 9.0) * smoothstep(0.0, 0.8, vH + 0.3);
+            c += vec3(0.85, 0.95, 1.0) * glint * 0.85;
+            vec3 V = normalize(cameraPosition - vW);
+            c = mix(c, vec3(0.42, 0.7, 0.9), pow(1.0 - clamp(V.y, 0.0, 1.0), 3.0) * 0.25);
+            gl_FragColor = vec4(c, 1.0);
             #include <fog_fragment>
           }`}
       />
@@ -164,10 +206,10 @@ function Ocean({ layer, time }: { layer: WorldLayer; time: { value: number } }) 
   );
 }
 
-function Terrain({ layer, seabed }: { layer: WorldLayer; seabed?: boolean }) {
+function Terrain({ layer, seabed, time }: { layer: WorldLayer; seabed?: boolean; time: { value: number } }) {
   const height = num(layer, "height", seabed ? 3 : 8);
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(320, 320, 200, 200);
+    const g = new THREE.PlaneGeometry(320, 320, 180, 180);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const colors = new Float32Array(pos.count * 3);
@@ -198,14 +240,83 @@ function Terrain({ layer, seabed }: { layer: WorldLayer; seabed?: boolean }) {
     g.translate(0, -1.5 * 0.95, 0);
     return g;
   }, [seabed]);
+  const uniforms = useMemo(() => ({
+    uGround: { value: col(str(layer, "color", "#2f4a2a")) },
+    uPeak: { value: col(str(layer, "peak", seabed ? "#7cc6a4" : "#8a9a5e")) },
+    uSnow: { value: num(layer, "snow", 0) }, uHeight: { value: height }, uSea: { value: seabed ? 1 : 0 },
+  }), [layer, height, seabed]);
   return (
     <group>
       <mesh geometry={geo} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={0.95} metalness={0} flatShading={!seabed} />
+        <shaderMaterial
+          fog
+          uniforms={THREE.UniformsUtils.merge([THREE.UniformsLib.fog, uniforms, { uTime: { value: 0 } }])}
+          ref={(m: THREE.ShaderMaterial | null) => { if (m) m.uniforms.uTime = time; }}
+          vertexShader={`#include <fog_pars_vertex>
+            varying vec3 vW; varying vec3 vN;
+            void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vN = mat3(modelMatrix) * normal; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+            #include <fog_vertex>
+            }`}
+          fragmentShader={`#include <fog_pars_fragment>
+            uniform vec3 uGround, uPeak; uniform float uSnow, uHeight, uSea, uTime; varying vec3 vW; varying vec3 vN;
+            float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float n21(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
+            float fbm(vec2 p){ return n21(p) * 0.55 + n21(p * 2.03 + 17.3) * 0.28 + n21(p * 4.11 + 9.1) * 0.17; }
+            void main(){
+              vec2 q = vW.xz; vec3 N = normalize(vN);
+              float slope = clamp(N.y, 0.0, 1.0);
+              float t = clamp((vW.y + 2.0) / (uHeight * 1.5 + 0.01), 0.0, 1.0);
+              float big = fbm(q * 0.045 + 3.0), mid = fbm(q * 0.2 + 5.0), fine = n21(q * 1.9) * 0.55 + n21(q * 5.7 + 3.0) * 0.45;
+              vec3 c = mix(uGround, uPeak, clamp(t * 0.8 + (mid - 0.5) * 0.55, 0.0, 1.0));
+              c *= 0.46 + 0.66 * big + 0.5 * (mid - 0.5) + 0.34 * (fine - 0.5);
+              float patchM = smoothstep(0.32, 0.72, mid * 0.55 + big * 0.55);
+              c = mix(c * 0.66, c * 1.22, patchM);
+              // steep faces: dark strata rock with grooves
+              float steep = 1.0 - smoothstep(0.52, 0.84, slope);
+              float strata = 0.5 + 0.5 * sin(vW.y * 3.6 + fbm(q * 0.11) * 6.0);
+              vec3 rock = mix(uGround * 0.36, uPeak * 0.58, strata * 0.6 + 0.15) * (0.66 + 0.5 * fine);
+              c = mix(c, rock, steep * 0.86);
+              // ambient-occlusion feel: hollows dark, ridges catch light
+              float ao = clamp(0.4 + 0.55 * big + 0.3 * slope + t * 0.32 + (fine - 0.5) * 0.12, 0.22, 1.35);
+              c *= mix(1.0, ao, 0.8);
+              float diff = max(dot(N, normalize(vec3(-0.45, 0.72, 0.52))), 0.0);
+              float fill = max(dot(N, normalize(vec3(0.5, 0.25, 0.83))), 0.0);
+              vec3 lit = c * (0.24 + 1.08 * diff + vec3(0.55, 0.72, 0.9) * 0.22 * fill);
+              vec3 V = normalize(cameraPosition - vW);
+              float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+              lit += mix(uPeak, vec3(1.0, 0.94, 0.76), 0.5) * fres * 0.22 * (1.0 - steep);
+              if (uSnow > 0.0) { float sn = smoothstep(0.58 - uSnow * 0.4, 0.88, t + (mid - 0.5) * 0.4) * smoothstep(0.3, 0.7, slope); lit = mix(lit, vec3(0.9, 0.95, 1.0) * (0.68 + 0.55 * diff), sn); }
+              if (uSea > 0.5) {
+                float rip = 0.5 + 0.5 * sin(q.x * 2.1 + sin(q.y * 0.7) * 2.4 + fbm(q * 0.2) * 3.0);
+                lit = mix(lit * 0.78, uPeak * (0.42 + 0.34 * rip + 0.2 * fine), 0.46);
+                float ca = fbm(q * 0.26 + vec2(uTime * 0.07, -uTime * 0.05)), ca2 = fbm(q * 0.52 - vec2(uTime * 0.06, uTime * 0.08));
+                float caust = pow(clamp(1.0 - abs(ca - ca2) * 3.4, 0.0, 1.0), 4.0);
+                lit += vec3(0.42, 0.92, 0.86) * caust * 0.5 * smoothstep(-3.5, 3.0, vW.y);
+                lit += vec3(0.02, 0.14, 0.2) * (0.4 + 0.3 * big);
+              }
+              gl_FragColor = vec4(lit, 1.0);
+              #include <fog_fragment>
+              ${OUT}
+            }`}
+        />
       </mesh>
       {river ? (
         <mesh geometry={river}>
-          <meshStandardMaterial color={str(layer, "river", "#7dd3fc")} emissive={str(layer, "river", "#7dd3fc")} emissiveIntensity={0.35} roughness={0.15} metalness={0.3} />
+          <shaderMaterial
+            transparent
+            uniforms={{ uTime: time, uCol: { value: col(str(layer, "river", "#7dd3fc")) } }}
+            vertexShader={`varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`}
+            fragmentShader={`uniform float uTime; uniform vec3 uCol; varying vec3 vW;
+              void main(){
+                float flow = sin(vW.z * 0.42 + uTime * 1.4 + sin(vW.x * 0.6) * 1.6) * 0.5 + 0.5;
+                float rip = sin(vW.z * 1.35 - uTime * 2.2 + vW.x * 2.0) * 0.5 + 0.5;
+                float foam = smoothstep(0.72, 0.98, flow * 0.6 + rip * 0.5);
+                vec3 c = mix(uCol * 0.5, uCol * 1.25 + vec3(0.25, 0.32, 0.35), flow * 0.55 + rip * 0.25);
+                c += vec3(0.9, 0.97, 1.0) * foam * 0.85;
+                gl_FragColor = vec4(c, 0.9);
+                ${OUT}
+              }`}
+          />
         </mesh>
       ) : null}
     </group>
@@ -219,25 +330,41 @@ function LavaField({ layer, time }: { layer: WorldLayer; time: { value: number }
       <shaderMaterial
         fog
         uniforms={THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uRock: { value: col(str(layer, "color", "#1a0d0b")) }, uLava: { value: col(str(layer, "lava", "#ff5a12")) }, uCracks: { value: num(layer, "cracks", 0.7) }, uTime: { value: 0 } }])}
-        ref={(m: THREE.ShaderMaterial | null) => {
-          if (m) m.uniforms.uTime = time;
-        }}
+        ref={(m: THREE.ShaderMaterial | null) => { if (m) m.uniforms.uTime = time; }}
         vertexShader={`#include <fog_pars_vertex>
-          varying vec2 vUv; void main(){ vUv = position.xy; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mvPosition;
+          varying vec3 vW;
+          void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
           }`}
         fragmentShader={`#include <fog_pars_fragment>
-          uniform vec3 uRock, uLava; uniform float uCracks, uTime; varying vec2 vUv;
-          vec2 hash2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return fract(sin(p)*43758.5453); }
+          uniform vec3 uRock, uLava; uniform float uCracks, uTime; varying vec3 vW;
+          vec2 hash2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+          float h21(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+          float n21(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
           float voro(vec2 x){ vec2 n = floor(x), f = fract(x); float m1 = 8.0, m2 = 8.0;
-            for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 g = vec2(float(i),float(j)); vec2 o = hash2(n+g); vec2 r = g + o - f; float d = dot(r,r); if(d<m1){ m2=m1; m1=d; } else if(d<m2) m2=d; }
+            for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)); vec2 o = hash2(n + g); vec2 r = g + o - f; float d = dot(r, r); if (d < m1) { m2 = m1; m1 = d; } else if (d < m2) m2 = d; }
             return sqrt(m2) - sqrt(m1); }
-          void main(){ vec2 p = vUv * 0.06; float e = voro(p) ; float e2 = voro(p*3.1+7.0);
-            float crack = smoothstep(0.12*uCracks, 0.0, e) + smoothstep(0.05, 0.0, e2) * 0.35;
-            float pulse = 0.75 + 0.25 * sin(uTime*1.3 + vUv.x*0.05);
-            vec3 c = uRock * (0.7 + 0.6*hash2(floor(vUv*0.6)).x*0.3) + uLava * crack * 2.2 * pulse;
+          void main(){
+            vec2 q = vW.xz; vec2 p = q * 0.055;
+            float e = voro(p); float e2 = voro(p * 2.7 + 7.0);
+            float pulse = 0.72 + 0.28 * sin(uTime * 1.1 + q.x * 0.05 + q.y * 0.03);
+            float crack = smoothstep(0.115 * (0.7 + uCracks * 0.5), 0.0, e);
+            float fine = smoothstep(0.05, 0.0, e2) * 0.3;
+            float poolN = n21(q * 0.09 + vec2(uTime * 0.02, 0.0)) * 0.65 + n21(q * 0.24 - 3.0) * 0.35;
+            float pool = smoothstep(0.58, 0.8, poolN);
+            float swirl = 0.5 + 0.5 * sin(q.x * 0.35 + q.y * 0.22 + uTime * 0.9 + n21(q * 0.2) * 5.0);
+            float hot = clamp(crack * (0.65 + 0.35 * pulse) + fine, 0.0, 1.0);
+            float crust = h21(floor(q * 0.55)) * 0.4 + n21(q * 0.8) * 0.6;
+            float ridges = n21(q * 2.3) * 0.6 + n21(q * 6.1) * 0.4;
+            vec3 rock = uRock * (0.42 + 0.5 * crust + 0.25 * ridges);
+            rock *= 0.55 + 0.45 * smoothstep(0.01, 0.16, e);
+            vec3 lavaCol = mix(uLava, vec3(1.0, 0.82, 0.42), smoothstep(0.35, 0.95, hot) * 0.6 + pool * 0.25);
+            vec3 c = rock + lavaCol * hot * 2.1 * pulse;
+            c += lavaCol * pool * (0.85 + 0.45 * swirl) + vec3(1.0, 0.75, 0.35) * pool * pow(swirl, 4.0) * 0.5;
+            c += uLava * 0.14 * (1.0 - smoothstep(0.0, 0.35, e)) * (1.0 - hot);
             gl_FragColor = vec4(c, 1.0);
             #include <fog_fragment>
+            ${OUT}
           }`}
       />
     </mesh>
@@ -400,40 +527,22 @@ function Aurora({ layer, time }: { layer: WorldLayer; time: { value: number } })
             fog={false}
             ref={share({ uTime: time })}
             uniforms={{ uTime: time, uA: { value: col(str(layer, "colorA", "#4ade80")) }, uB: { value: col(str(layer, "colorB", "#a78bfa")) }, uSeed: { value: i * 1.7 }, uOpacity: { value: layer.opacity } }}
-            vertexShader={`uniform float uTime, uSeed; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; p.z += sin(p.x*0.04 + uTime*0.4 + uSeed)*10.0 + sin(p.x*0.11 - uTime*0.7)*3.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0); }`}
+            vertexShader={`uniform float uTime, uSeed; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position; p.z += sin(p.x * 0.04 + uTime * 0.4 + uSeed) * 10.0 + sin(p.x * 0.11 - uTime * 0.7) * 3.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`}
             fragmentShader={`uniform vec3 uA, uB; uniform float uTime, uSeed, uOpacity; varying vec2 vUv;
-              void main(){ float curtain = pow(0.5+0.5*sin(vUv.x*90.0 + sin(vUv.x*7.0+uTime*0.6+uSeed)*6.0), 3.0);
-                float fadeY = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.35, vUv.y);
+              void main(){
+                float curtain = pow(0.5 + 0.5 * sin(vUv.x * 90.0 + sin(vUv.x * 7.0 + uTime * 0.6 + uSeed) * 6.0), 3.0);
+                float rays = pow(0.5 + 0.5 * sin(vUv.x * 260.0 + uTime * 0.8 + uSeed * 3.0), 5.0);
+                float fadeY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.3, vUv.y);
                 float fadeX = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
-                vec3 c = mix(uA, uB, smoothstep(0.35, 1.0, vUv.y));
-                gl_FragColor = vec4(c, (0.25 + curtain*0.55) * fadeY * fadeX * 0.55 * uOpacity); }`}
+                vec3 c = mix(uA, uB, smoothstep(0.2, 1.0, vUv.y)) * (0.7 + 0.75 * rays + 0.4 * curtain);
+                c += vec3(0.9, 1.0, 0.95) * pow(curtain * rays, 2.0) * 0.6;
+                gl_FragColor = vec4(c, (0.16 + curtain * 0.44 + rays * 0.2) * fadeY * fadeX * 0.62 * uOpacity); }`}
           />
         </mesh>
       ))}
     </group>
   );
 }
-
-const softTexture = (() => {
-  let t: THREE.CanvasTexture | null = null;
-  return () => {
-    if (t || typeof document === "undefined") return t;
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const g = c.getContext("2d")!;
-    const r = rng(3);
-    for (let i = 0; i < 14; i++) {
-      const x = 30 + r() * 68, y = 40 + r() * 48, rad = 18 + r() * 26;
-      const grd = g.createRadialGradient(x, y, 0, x, y, rad);
-      grd.addColorStop(0, "rgba(255,255,255,0.45)");
-      grd.addColorStop(1, "rgba(255,255,255,0)");
-      g.fillStyle = grd;
-      g.fillRect(0, 0, 128, 128);
-    }
-    t = new THREE.CanvasTexture(c);
-    return t;
-  };
-})();
 
 function Clouds({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudget; time: { value: number } }) {
   const n = Math.max(4, Math.round(num(layer, "count", 20) * budget.scale));
@@ -529,14 +638,16 @@ function Lightning({ layer, time }: { layer: WorldLayer; time: { value: number }
 function Volcano({ layer, time }: { layer: WorldLayer; time: { value: number } }) {
   const H = num(layer, "height", 14), R = num(layer, "radius", 16);
   const geo = useMemo(() => {
-    const g = new THREE.ConeGeometry(R, H, 96, 24, true);
+    const g = new THREE.ConeGeometry(R, H, 120, 32, true);
     const pos = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       const a = Math.atan2(z, x);
       const t = (y + H / 2) / H; // 0 base .. 1 top
       const crater = t > 0.86 ? 0.86 : t;
-      const rr = Math.hypot(x, z) * (1 + (fbm(a * 3, y * 0.4, 3, 2) - 0.5) * 0.35) + (t > 0.86 ? R * 0.14 : 0);
+      const ridge = fbm(a * 2.4 + 1.3, y * 0.3, 4, 2) - 0.5;
+      const gully = Math.abs(Math.sin(a * 8.0 + y * 0.22 + fbm(a * 2.0, 0.0, 2, 2) * 4.0));
+      const rr = Math.hypot(x, z) * (1 + ridge * 0.42 - (gully - 0.5) * 0.1) + (t > 0.86 ? R * 0.14 : 0);
       pos.setXYZ(i, Math.cos(a) * rr, (crater - 0.5) * H, Math.sin(a) * rr);
     }
     g.computeVertexNormals();
@@ -548,32 +659,56 @@ function Volcano({ layer, time }: { layer: WorldLayer; time: { value: number } }
         <shaderMaterial
           fog
           uniforms={THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uLava: { value: col(str(layer, "lava", "#ff6a1a")) }, uH: { value: H }, uTime: { value: 0 } }])}
-          ref={(m: THREE.ShaderMaterial | null) => {
-            if (m) m.uniforms.uTime = time;
-          }}
+          ref={(m: THREE.ShaderMaterial | null) => { if (m) m.uniforms.uTime = time; }}
           vertexShader={`#include <fog_pars_vertex>
-            varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normal; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mvPosition;
+            varying vec3 vP; varying vec3 vN; void main(){ vP = position; vN = normal; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
             #include <fog_vertex>
             }`}
           fragmentShader={`#include <fog_pars_fragment>
             uniform vec3 uLava; uniform float uH, uTime; varying vec3 vP; varying vec3 vN;
-            void main(){ float t = vP.y / uH + 0.5; float a = atan(vP.z, vP.x);
-              float rock = 0.16 + 0.07 * sin(a * 23.0 + vP.y * 2.0);
-              float flow = pow(max(0.0, sin(a * 7.0 + sin(vP.y*0.6)*0.6)), 18.0) * smoothstep(0.2, 0.85, t);
+            float hc(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float nc(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hc(i), hc(i + vec2(1.0, 0.0)), f.x), mix(hc(i + vec2(0.0, 1.0)), hc(i + vec2(1.0, 1.0)), f.x), f.y); }
+            float fbc(vec2 p){ return nc(p) * 0.55 + nc(p * 2.03 + 17.3) * 0.28 + nc(p * 4.11 + 9.1) * 0.17; }
+            void main(){
+              float t = vP.y / uH + 0.5; float a = atan(vP.z, vP.x);
+              vec3 N = normalize(vN);
+              float strata = 0.5 + 0.5 * sin(vP.y * 2.6 + fbc(vec2(a * 1.3, vP.y * 0.35)) * 6.0);
+              float grain = nc(vec2(a * 14.0, vP.y * 2.2)) * 0.55 + nc(vec2(a * 40.0, vP.y * 6.0)) * 0.45;
+              vec3 rock = mix(vec3(0.07, 0.045, 0.04), vec3(0.31, 0.17, 0.13), strata * 0.6 + grain * 0.35 + t * 0.1);
+              float ch1 = pow(max(0.0, sin(a * 6.0 + sin(vP.y * 0.45 + 1.0) * 0.9)), 22.0);
+              float ch2 = pow(max(0.0, sin(a * 11.0 - vP.y * 0.5 + 2.0)), 34.0);
+              float ch3 = pow(max(0.0, sin(a * 3.0 + 0.7 + sin(vP.y * 0.3) * 1.4)), 16.0) * 0.7;
+              float flow = clamp((ch1 + ch2 * 0.7 + ch3) * smoothstep(0.95, 0.7, t), 0.0, 1.0);
+              float pulse = 0.62 + 0.38 * sin(uTime * 2.1 - vP.y * 0.55 + a * 2.0);
               float rim = smoothstep(0.8, 0.86, t);
-              float pulse = 0.7 + 0.3 * sin(uTime * 2.0 - vP.y * 0.8);
-              vec3 c = vec3(rock * 0.95, rock * 0.62, rock * 0.55) * (0.7 + max(0.0, vN.y) * 0.9) + uLava * 0.08 * (1.0 - t);
-              c += uLava * (flow * pulse * 1.8 + rim * 2.4);
+              float lip = smoothstep(0.82, 0.86, t) * (0.7 + 0.3 * sin(a * 9.0 + uTime * 1.5));
+              float diff = max(dot(N, normalize(vec3(-0.4, 0.65, 0.65))), 0.0);
+              float under = pow(max(0.0, 0.5 - N.y * 0.5), 2.0);
+              vec3 c = rock * (0.34 + 0.95 * diff + under * 0.35) + uLava * (0.05 + 0.32 * under * (1.0 - t));
+              c += uLava * flow * pulse * (1.5 + 1.4 * ch1) + vec3(1.0, 0.85, 0.45) * pow(flow, 3.0) * 0.8 * pulse;
+              c += mix(uLava, vec3(1.0, 0.9, 0.6), 0.5) * (rim * 2.2 + lip * 1.6);
+              c += vec3(0.52, 0.32, 0.24) * smoothstep(0.76, 1.0, grain) * 0.26 * (1.0 - flow);
+              c *= 0.86 + 0.28 * nc(vec2(a * 70.0, vP.y * 9.0));
               gl_FragColor = vec4(c, 1.0);
               #include <fog_fragment>
+              ${OUT}
             }`}
         />
       </mesh>
       <Plume y={H / 2 - 1} color={str(layer, "lava", "#ff6a1a")} time={time} />
       <pointLight position={[0, H / 2 + 2, 0]} color={str(layer, "lava", "#ff6a1a")} intensity={600} distance={90} decay={1.4} />
       <mesh position={[0, H / 2 - H * 0.12, 0]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[R * 0.16, 32]} />
-        <meshBasicMaterial color={str(layer, "lava", "#ff6a1a")} />
+        <circleGeometry args={[R * 0.2, 40]} />
+        <shaderMaterial
+          transparent
+          uniforms={{ uTime: time, uLava: { value: col(str(layer, "lava", "#ff6a1a")) } }}
+          vertexShader={`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`}
+          fragmentShader={`uniform float uTime; uniform vec3 uLava; varying vec2 vUv;
+            void main(){ vec2 p = vUv - 0.5; float r = length(p) * 2.0; float sw = 0.5 + 0.5 * sin(atan(p.y, p.x) * 5.0 + r * 9.0 - uTime * 2.4 + sin(r * 5.0 - uTime) * 2.0);
+              vec3 c = mix(vec3(1.0, 0.88, 0.5), uLava, smoothstep(0.15, 0.8, r + sw * 0.1));
+              c += vec3(1.0, 0.92, 0.7) * pow(sw, 4.0) * (1.0 - r * 0.6) * 0.95;
+              gl_FragColor = vec4(c * (1.2 + 0.3 * sin(uTime * 3.0)), 1.0 - smoothstep(0.84, 1.0, r)); ${OUT} }`}
+        />
       </mesh>
     </group>
   );
@@ -595,10 +730,17 @@ function Plume({ y, color, time }: { y: number; color: string; time: { value: nu
         depthWrite={false}
         ref={share({ uTime: time })}
         uniforms={{ uTime: time, uC: { value: col(color) } }}
-        vertexShader={`uniform float uTime; varying float vK; void main(){ float k = fract(position.y + uTime * 0.06); vK = k; float a = position.x * 6.283 + k * 4.0;
-          vec3 p = vec3(cos(a) * (0.6 + k * 9.0) * position.z + k * 10.0, k * 34.0, sin(a) * (0.6 + k * 7.0) * position.z);
-          vec4 mvPosition = modelViewMatrix * vec4(p,1.0); gl_PointSize = (90.0 + k * 520.0) / -mvPosition.z; gl_Position = projectionMatrix * mvPosition; }`}
-        fragmentShader={`uniform vec3 uC; varying float vK; void main(){ float d = length(gl_PointCoord-0.5); vec3 c = mix(uC * 1.4, vec3(0.22,0.18,0.18), smoothstep(0.0, 0.25, vK)); gl_FragColor = vec4(c, smoothstep(0.5,0.0,d) * (1.0 - vK) * 0.32); }`}
+        vertexShader={`uniform float uTime; varying float vK; varying float vS; void main(){ float k = fract(position.y + uTime * 0.055); vK = k; vS = position.z;
+          float a = position.x * 6.283 + k * 4.2 + uTime * 0.15;
+          vec3 p = vec3(cos(a) * (0.6 + k * 9.5) * position.z + k * 11.0, k * 36.0, sin(a) * (0.6 + k * 7.5) * position.z);
+          vec4 mvPosition = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (90.0 + k * 620.0) / -mvPosition.z; gl_Position = projectionMatrix * mvPosition; }`}
+        fragmentShader={`uniform vec3 uC; varying float vK; varying float vS; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard;
+          float soft = smoothstep(0.5, 0.0, d); soft *= soft;
+          vec3 smoke = mix(vec3(0.06, 0.05, 0.06), vec3(0.34, 0.29, 0.28), smoothstep(0.15, 0.7, vK));
+          vec3 glow = mix(uC * 1.9, vec3(1.0, 0.82, 0.48), 0.35);
+          vec3 c = mix(glow, smoke, smoothstep(0.0, 0.32, vK + (vS - 0.5) * 0.2));
+          c += vec3(1.0, 0.55, 0.24) * (1.0 - smoothstep(0.0, 0.2, vK)) * 0.8;
+          gl_FragColor = vec4(c, soft * (1.0 - smoothstep(0.75, 1.0, vK)) * 0.34); }`}
       />
     </points>
   );
@@ -700,7 +842,7 @@ function Coral({ layer, budget }: { layer: WorldLayer; budget: RenderBudget }) {
       mats.push(new THREE.Matrix4().compose(mid, q, new THREE.Vector3(0.22 * (depth + 1) * 0.55, len, 0.22 * (depth + 1) * 0.55)));
       cols.push(tint.r, tint.g, tint.b);
       if (depth <= 0) {
-        mats.push(new THREE.Matrix4().compose(end, new THREE.Quaternion(), new THREE.Vector3(0.45, 0.45, 0.45)));
+        mats.push(new THREE.Matrix4().compose(end, new THREE.Quaternion(), new THREE.Vector3(0.5, 0.5, 0.5)));
         cols.push(b.r, b.g, b.b);
         return;
       }
@@ -714,11 +856,38 @@ function Coral({ layer, budget }: { layer: WorldLayer; budget: RenderBudget }) {
       c.copy(a).lerp(b, r() * 0.6).offsetHSL((r() - 0.5) * 0.12, 0, 0);
       branch(new THREE.Vector3(x, fbm(x * 0.04, z * 0.04, 4, 3) * 3 - 3, z), new THREE.Vector3(0, 1, 0), 1.6 + r() * 1.6, 3, c.clone());
     }
-    const geo = new THREE.CylinderGeometry(0.5, 0.7, 1, 6);
-    const material = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+    const geo = new THREE.CylinderGeometry(0.5, 0.7, 1, 7);
+    const material = new THREE.ShaderMaterial({
+      uniforms: { uGlow: { value: col(str(layer, "glow", "#2dd4bf")) }, uTip: { value: col(str(layer, "color", "#f472b6")) } },
+      vertexShader: `varying vec3 vN; varying vec3 vW; varying float vUp; varying vec3 vC;
+        void main(){ vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = wp.xyz; vUp = position.y + 0.5;
+          vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+          #ifdef USE_INSTANCING_COLOR
+            vC = instanceColor;
+          #else
+            vC = vec3(0.8, 0.35, 0.55);
+          #endif
+          gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: `uniform vec3 uGlow, uTip; varying vec3 vN; varying vec3 vW; varying float vUp; varying vec3 vC;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        void main(){
+          vec3 N = normalize(vN);
+          float diff = max(dot(N, normalize(vec3(-0.35, 0.7, 0.6))), 0.0);
+          float fill = max(dot(N, normalize(vec3(0.5, 0.15, 0.85))), 0.0);
+          float pores = h(floor(vW.xz * 7.0 + vW.y * 3.0)) * 0.28 + 0.72;
+          vec3 base = vC * (0.3 + 0.9 * diff + fill * 0.16) * pores;
+          float tip = smoothstep(0.5, 1.0, vUp);
+          vec3 c = base + uGlow * tip * (0.35 + 0.3 * sin(vUp * 9.0 + vW.y * 5.0));
+          vec3 V = normalize(cameraPosition - vW);
+          c += mix(uTip, vec3(1.0), 0.45) * pow(1.0 - max(dot(N, V), 0.0), 2.6) * 0.35;
+          c *= 0.72 + 0.4 * smoothstep(-6.0, 5.0, vW.y);
+          gl_FragColor = vec4(c, 1.0); ${OUT}
+        }`,
+    });
     const m = new THREE.InstancedMesh(geo, material, mats.length);
     mats.forEach((x, i) => m.setMatrixAt(i, x));
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cols), 3);
+    m.frustumCulled = false;
     return m;
   }, [layer, n]);
   return <primitive object={mesh} />;
@@ -739,59 +908,132 @@ function Jellyfish({ layer, budget, time }: { layer: WorldLayer; budget: RenderB
     });
   });
   const color = str(layer, "color", "#a5f3fc");
+  const mats = useMemo(() => {
+    const c = col(color);
+    const bell = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uC: { value: c } },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+        void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.1);
+          float ribs = 0.72 + 0.28 * sin(vP.x * 11.0 + vP.z * 11.0 + vP.y * 4.0);
+          float topGlow = smoothstep(0.7, 1.2, vP.y);
+          vec3 c = uC * (0.32 + 1.35 * f) * ribs + vec3(0.92, 1.0, 1.0) * topGlow * 0.55;
+          gl_FragColor = vec4(c, (0.1 + 0.78 * f) * ribs * (0.65 + 0.35 * topGlow)); ${OUT} }`,
+    });
+    const tent = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uC: { value: c }, uTime: time },
+      vertexShader: `uniform float uTime; varying float vY; void main(){ vY = clamp(position.y / 1.6 + 0.5, 0.0, 1.0);
+        vec3 p = position; float k = 1.0 - vY; p.x += sin(uTime * 1.7 + p.y * 2.2 + position.z) * 0.16 * k; p.z += cos(uTime * 1.3 + p.y * 1.8) * 0.12 * k;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform vec3 uC; varying float vY; void main(){ vec3 c = mix(uC * 1.5, vec3(0.9, 1.0, 1.0), vY * 0.6); gl_FragColor = vec4(c, 0.18 + 0.42 * vY); ${OUT} }`,
+    });
+    return { bell, tent };
+  }, [color, time]);
+  useEffect(() => () => { mats.bell.dispose(); mats.tent.dispose(); }, [mats]);
   return (
     <group ref={group}>
       {items.map((it, i) => (
         <group key={i} position={[it.x, it.y, it.z]}>
-          <mesh>
-            <sphereGeometry args={[1.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            <meshBasicMaterial color={color} transparent opacity={0.45} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
+          <mesh material={mats.bell}>
+            <sphereGeometry args={[1.25, 26, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
           </mesh>
           {Array.from({ length: 6 }, (_, k) => (
-            <mesh key={k} position={[Math.cos(k) * 0.6, -1.6, Math.sin(k) * 0.6]}>
-              <cylinderGeometry args={[0.03, 0.01, 3.2, 3]} />
-              <meshBasicMaterial color={color} transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
+            <mesh key={k} material={mats.tent} position={[Math.cos(k) * 0.6, -1.6, Math.sin(k) * 0.6]}>
+              <cylinderGeometry args={[0.035, 0.01, 3.4, 4]} />
             </mesh>
           ))}
-          <pointLight color={color} intensity={14} distance={10} />
         </group>
       ))}
     </group>
   );
 }
 
-function Trees({ layer, budget, terrain }: { layer: WorldLayer; budget: RenderBudget; terrain: WorldLayer | undefined }) {
-  const n = Math.max(20, Math.round(num(layer, "count", 220) * budget.scale));
+function Trees({ layer, budget, terrain, time }: { layer: WorldLayer; budget: RenderBudget; terrain: WorldLayer | undefined; time: { value: number } }) {
+  const n = Math.max(20, Math.round(num(layer, "count", 220) * Math.max(0.5, budget.scale) * 1.08));
   const season = str(layer, "season", "summer");
-  const { crowns, trunks } = useMemo(() => {
+  const meshes = useMemo(() => {
     const r = rng(77);
     const height = terrain ? num(terrain, "height", 8) : 0;
     const base = col(str(layer, "color", "#2e6b3a"));
-    const crownGeo = season === "winter" ? new THREE.ConeGeometry(1, 2.6, 7) : new THREE.IcosahedronGeometry(1, 1);
-    const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ roughness: 0.85, flatShading: true }), n);
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.2, 1, 5), new THREE.MeshStandardMaterial({ color: "#3b2a1e", roughness: 1 }), n);
-    const c = new THREE.Color();
-    let k = 0;
-    for (let i = 0; i < n * 3 && k < n; i++) {
+    const per = season === "winter" ? 1 : 3;
+    const mats: THREE.Matrix4[] = [], tmat: THREE.Matrix4[] = [], cols: THREE.Color[] = [];
+    const c = new THREE.Color(), e = new THREE.Euler(), zero = new THREE.Quaternion();
+    for (let i = 0; i < n * 4 && tmat.length < n; i++) {
       const x = (r() - 0.5) * 150, z = 10 - r() * 130;
       if (Math.abs(x - riverX(z)) < 6) continue;
       if (Math.abs(x) < 12 && z > -10) continue; // keep the foreground open
       const y = terrain ? terrainHeight(x, z, height) : -2;
-      const s = 1 + r() * 1.3;
-      crowns.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(x, y + 1.6 * s, z), new THREE.Quaternion(), new THREE.Vector3(s * (season === "winter" ? 0.9 : 1.1), s * (season === "winter" ? 1.3 : 1), s * (season === "winter" ? 0.9 : 1.1))));
-      trunks.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(x, y + 0.5 * s, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s)));
-      c.copy(base).offsetHSL((r() - 0.5) * 0.06, (r() - 0.5) * 0.2, (r() - 0.5) * 0.18);
-      if (season === "winter" && r() > 0.4) c.lerp(new THREE.Color("#ffffff"), 0.35);
-      crowns.setColorAt(k, c);
-      k++;
+      const s = 1 + r() * 1.35;
+      tmat.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y + 0.65 * s, z), zero, new THREE.Vector3(s * 0.95, s * 1.55, s * 0.95)));
+      for (let k = 0; k < per; k++) {
+        const oa = k * 2.094 + r() * 0.9, orad = k === 0 ? 0 : 0.66 * s;
+        const sc = k === 0 ? 1.34 * s : 0.88 * s;
+        e.set(r() * 0.5, r() * 6.28, r() * 0.5);
+        mats.push(new THREE.Matrix4().compose(new THREE.Vector3(x + Math.cos(oa) * orad, y + (k === 0 ? 2.2 : 1.62) * s, z + Math.sin(oa) * orad), new THREE.Quaternion().setFromEuler(e),
+          new THREE.Vector3(sc * (season === "winter" ? 0.9 : 1.06), sc * (season === "winter" ? 1.35 : 0.86), sc * (season === "winter" ? 0.9 : 1.06))));
+        c.copy(base).offsetHSL((r() - 0.5) * 0.07, (r() - 0.5) * 0.22, (r() - 0.5) * 0.2 + (k === 0 ? 0.04 : 0));
+        if (season === "winter" && r() > 0.4) c.lerp(new THREE.Color("#ffffff"), 0.35);
+        cols.push(c.clone());
+      }
     }
-    crowns.count = trunks.count = k;
+    const crownGeo = season === "winter" ? new THREE.ConeGeometry(1, 2.6, 8) : new THREE.IcosahedronGeometry(1, 1);
+    const crownMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: time, uWarm: { value: col(str(layer, "warm", "#ffe6a8")) } },
+      vertexShader: `uniform float uTime; varying vec3 vW; varying vec3 vN; varying vec3 vC; varying vec3 vO;
+        void main(){ vec3 o = instanceMatrix[3].xyz; vec3 wp = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+          float sw = sin(uTime * 0.9 + o.x * 0.25 + o.z * 0.2) * 0.13 + sin(uTime * 1.7 + o.z * 0.5) * 0.05;
+          wp.x += sw * smoothstep(-1.0, 1.0, position.y); wp.z += sw * 0.6;
+          vW = wp; vO = o; vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+          #ifdef USE_INSTANCING_COLOR
+            vC = instanceColor;
+          #else
+            vC = vec3(0.2, 0.42, 0.2);
+          #endif
+          gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0); }`,
+      fragmentShader: `uniform vec3 uWarm; varying vec3 vW; varying vec3 vN; varying vec3 vC; varying vec3 vO;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+        void main(){
+          vec3 N = normalize(vN);
+          vec3 q = vW * 1.45;
+          float clump = n(q.xz * 1.3 + q.y) * 0.5 + n(q.xy * 2.7 + 4.0) * 0.3 + n(q.zy * 5.1 + 9.0) * 0.2;
+          vec3 leaf = vC * (0.34 + 0.98 * clump);
+          float diff = max(dot(N, normalize(vec3(-0.45, 0.72, 0.5))), 0.0);
+          float fill = max(dot(N, normalize(vec3(0.5, 0.2, 0.85))), 0.0);
+          vec3 c = leaf * (0.28 + 0.95 * diff) + leaf * vec3(0.4, 0.62, 0.85) * fill * 0.3;
+          float top = smoothstep(0.1, 0.85, N.y * 0.5 + 0.5 + (clump - 0.5) * 0.35);
+          c = mix(c, c * 1.35 + uWarm * 0.24, top * 0.55);
+          c *= 0.62 + 0.42 * smoothstep(-18.0, 9.0, vO.y) + 0.22;
+          vec3 V = normalize(cameraPosition - vW);
+          c += uWarm * pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.26;
+          c += uWarm * step(0.86, clump) * 0.18 * diff;
+          gl_FragColor = vec4(c, 1.0); ${OUT}
+        }`,
+    });
+    const trunkMat = new THREE.ShaderMaterial({
+      vertexShader: `varying vec3 vW; varying vec3 vN; varying vec3 vL; void main(){ vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0); vW = wp.xyz; vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vL = position; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: `varying vec3 vW; varying vec3 vN; varying vec3 vL;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        void main(){ float bark = sin(vL.y * 26.0 + h(floor(vec2(atan(vL.z, vL.x) * 3.0, vL.y * 9.0))) * 6.0) * 0.5 + 0.5;
+          vec3 N = normalize(vN); float diff = max(dot(N, normalize(vec3(-0.45, 0.6, 0.65))), 0.0);
+          vec3 c = mix(vec3(0.08, 0.05, 0.035), vec3(0.36, 0.24, 0.15), bark * 0.6 + 0.2) * (0.4 + 0.9 * diff);
+          vec3 V = normalize(cameraPosition - vW);
+          c += vec3(0.92, 0.72, 0.45) * pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.28;
+          gl_FragColor = vec4(c, 1.0); ${OUT} }`,
+    });
+    const crowns = new THREE.InstancedMesh(crownGeo, crownMat, mats.length);
+    mats.forEach((m, i) => { crowns.setMatrixAt(i, m); crowns.setColorAt(i, cols[i]); });
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.12, 0.2, 1, 6), trunkMat, tmat.length);
+    tmat.forEach((m, i) => trunks.setMatrixAt(i, m));
+    crowns.frustumCulled = trunks.frustumCulled = false;
     return { crowns, trunks };
-  }, [layer, n, season, terrain]);
+  }, [layer, n, season, terrain, time]);
   return (
     <group>
-      <primitive object={crowns} />
-      <primitive object={trunks} />
+      <primitive object={meshes.crowns} />
+      <primitive object={meshes.trunks} />
     </group>
   );
 }
@@ -933,11 +1175,16 @@ function Traffic({ layer, budget, time }: { layer: WorldLayer; budget: RenderBud
         blending={THREE.AdditiveBlending}
         ref={share({ uTime: time })}
         uniforms={{ uTime: time, uHead: { value: col(str(layer, "head", "#fef3c7")) }, uTail: { value: col(str(layer, "tail", "#f43f5e")) } }}
-        vertexShader={`attribute float aSeed, aDir; uniform float uTime; varying float vSide;
-          void main(){ vec3 p = position; float t = mod(uTime * (6.0 + aSeed*6.0) + aSeed * 300.0, 240.0) - 200.0; vSide = step(0.5, fract(aSeed*7.0));
+        vertexShader={`attribute float aSeed, aDir; uniform float uTime; varying float vSide; varying float vDir;
+          void main(){ vec3 p = position; float t = mod(uTime * (6.0 + aSeed * 6.0) + aSeed * 300.0, 240.0) - 200.0; vSide = step(0.5, fract(aSeed * 7.0)); vDir = aDir;
             if (aDir < 0.5) { p.z = vSide > 0.5 ? t : -t - 160.0; p.x += vSide > 0.5 ? 0.9 : -0.9; } else { p.x = vSide > 0.5 ? t + 80.0 : -t - 80.0; }
-            vec4 mvPosition = modelViewMatrix * vec4(p,1.0); gl_PointSize = 260.0 / -mvPosition.z; gl_Position = projectionMatrix * mvPosition; }`}
-        fragmentShader={`uniform vec3 uHead, uTail; varying float vSide; void main(){ float d = length(gl_PointCoord-0.5); gl_FragColor = vec4(mix(uTail, uHead, vSide), smoothstep(0.5,0.0,d)); }`}
+            vec4 mvPosition = modelViewMatrix * vec4(p, 1.0); gl_PointSize = (240.0 + 90.0 * aSeed) / -mvPosition.z; gl_Position = projectionMatrix * mvPosition; }`}
+        fragmentShader={`uniform vec3 uHead, uTail; varying float vSide; varying float vDir;
+          void main(){ vec2 q = gl_PointCoord - 0.5; if (vDir < 0.5) q = vec2(q.x * 2.1, q.y * 0.65); else q = vec2(q.x * 0.6, q.y * 2.1);
+            float d = length(q); if (d > 0.5) discard;
+            float glow = pow(smoothstep(0.5, 0.0, d), 2.0); float core = smoothstep(0.18, 0.0, d);
+            vec3 c = mix(uTail, uHead, vSide) * (0.8 + 1.3 * glow) + vec3(1.0) * core * 0.7;
+            gl_FragColor = vec4(c, clamp(glow * 0.85 + core, 0.0, 1.0)); }`}
       />
     </points>
   );
@@ -1029,9 +1276,9 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
           case "ocean":
             return <Ocean key={k} layer={l} time={time} />;
           case "terrain":
-            return <Terrain key={k} layer={l} />;
+            return <Terrain key={k} layer={l} time={time} />;
           case "seabed":
-            return <Terrain key={k} layer={l} seabed />;
+            return <Terrain key={k} layer={l} seabed time={time} />;
           case "lava-field":
             return <LavaField key={k} layer={l} time={time} />;
           case "city":
@@ -1058,7 +1305,7 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
             case "jellyfish":
               return <Jellyfish layer={l} budget={budget} time={time} />;
             case "trees":
-              return <Trees layer={l} budget={budget} terrain={terrain} />;
+              return <Trees layer={l} budget={budget} terrain={terrain} time={time} />;
             case "crystal":
               return <Crystals layer={l} budget={budget} time={time} />;
             case "neural-sphere":
@@ -1117,6 +1364,12 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <MirrorShards layer={l} scale={budget.scale} time={time} />;
             case "code-lines":
               return <CodeLines layer={l} scale={budget.scale} time={time} />;
+            case "parallax-far":
+              return <ParallaxFar layer={l} scale={budget.scale} time={time} />;
+            case "parallax-mid":
+              return <ParallaxMid layer={l} scale={budget.scale} time={time} />;
+            case "parallax-fg":
+              return <ParallaxFg layer={l} scale={budget.scale} time={time} />;
             default:
               return null;
           }
@@ -1147,6 +1400,10 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
             return <MirrorMotes key={k} layer={l} scale={budget.scale} time={time} />;
           case "petals":
             return <Petals key={k} layer={l} scale={budget.scale} time={time} />;
+          case "haze-bands":
+            return <HazeBands key={k} layer={l} time={time} />;
+          case "light-shafts":
+            return <LightShafts key={k} layer={l} scale={budget.scale} time={time} />;
           default:
             return null;
         }

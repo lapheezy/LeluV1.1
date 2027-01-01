@@ -3,7 +3,7 @@
  * kind of document. EVERY_WORLD is what the app offers. Pure.
  */
 import { validateEnvironment, type DefinitionInput, type EnvironmentDefinition, type EnvironmentPalette } from "./EnvironmentSchema";
-import { BUILTIN_ENVIRONMENTS, worldOf } from "./worlds";
+import { BUILTIN_ENVIRONMENTS, depthLayers, worldOf } from "./worlds";
 
 type Layers = Parameters<typeof worldOf>[5];
 const L = (slot: Layers[number]["slot"], kind: string, params: Layers[number]["params"] = {}, more: Partial<Layers[number]> = {}): Layers[number] => ({ slot, kind, params, ...more });
@@ -23,10 +23,11 @@ const DEFS: DefinitionInput[] = [
     palette: volcano, typography: { body: "exo-2", heading: "unbounded", mono: "ibm-plex-mono", size: 15.5, ratio: 1.2, weight: 400, headWeight: 600, headTrack: 0.01, lineHeight: 1.56, rationale: "Wide, heavy headings sit like cooled rock; a clear, slightly angular face for reading." },
     geometry: { form: "molten", corner: "chipped", radius: 6, rule: 2, density: 1 }, materials: { opacity: 0.94, blur: 4, shadow: 0.7, glow: 0.35, refraction: 0.05, textureOpacity: 0.4 },
     lighting: { ambient: 0.5, key: 1.3, keyColor: "#ffb06a", from: [0.2, -0.6], fog: 0.02 },
-    world: worldOf("volcano", "Volcano Cosmos", volcano, ["#1b0d10", "#5b2119", "#e2622c"], "#ffb457", [
+    world: worldOf("volcano", "Volcano Cosmos", volcano, ["#0d0508", "#4a1410", "#d9571f"], "#ffb457", [
       L("foundation", "sky", { sun: 0.15 }), L("foundation", "stars", { count: 500 }), L("foundation", "lava-field", { color: "#1f100d", lava: "#ff5a12", cracks: 0.8 }),
       L("objects3d", "volcano", { height: 17, radius: 17, z: -40, lava: "#ff6a1a" }), L("objects3d", "form-galaxy", { form: "molten", color: "#ff7a2e", color2: "#ffd06a", points: 5200, radius: 12 }, { transform: { y: 24.5, z: -40 } }),
       L("objects3d", "basalt", { count: 150, color: "#3b2621", lava: "#ff6a1a", haze: "#5b2119" }), L("atmosphere", "embers", { count: 520, color: "#ff9440" }), L("atmosphere", "ash", { count: 380, color: "#a08a82" }), L("atmosphere", "fog", { color: "#3c1914", density: 0.011 }),
+      ...depthLayers("volcano", { far: "#0c0505", haze: "#5a1c14", glow: "#ff7a2a", mid: "#1c0c0a", mid2: "#c2461c", fg: "#1c0e0c", fg2: "#5e2416", haze2: "#1c0908", shaft: "#ffd08a", shaft2: "#ff5a1a" }, "up"),
     ], { wind: 0.35, height: 6 }),
     windows: { composition: "caldera" }, browser: { form: "documents", tabs: "vents", toolbar: "full" }, notifications: { entry: "rise", place: "bottom" },
     motion: { profile: "lively", durationMs: 380, easing: "standard", float: 1 }, transition: { durationMs: 2600 }, interaction: "flare", icons: { weight: 2, join: "bevel" },
@@ -37,9 +38,10 @@ const DEFS: DefinitionInput[] = [
     palette: matrix, typography: { body: "ibm-plex-mono", heading: "jetbrains-mono", mono: "jetbrains-mono", size: 14.5, ratio: 1.16, weight: 400, headWeight: 600, headTrack: 0, lineHeight: 1.55, rationale: "Letters of one width, so text lines up in columns like the rain behind it." },
     geometry: { form: "code", corner: "notch", radius: 2, rule: 1, density: 0.94 }, materials: { opacity: 0.9, blur: 3, shadow: 0.3, glow: 0.4, refraction: 0, textureOpacity: 0.3 },
     lighting: { ambient: 0.5, key: 0.6, keyColor: "#c8ffd2", from: [0, 1], fog: 0.015 },
-    world: worldOf("matrix", "Matrix Cosmos", matrix, ["#010502", "#03110a", "#0a3316"], "#7dff9c", [
-      L("foundation", "sky"), L("objects3d", "form-galaxy", { form: "code", color: "#3dff6e", color2: "#d9ffdf", points: 5200, radius: 11 }, { transform: { y: 19, z: -22 } }),
-      L("objects3d", "code-columns", { count: 190, color: "#3dff6e", head: "#eafff0" }), L("objects3d", "code-lines", { count: 30, color: "#3dff6e", color2: "#b9ff63" }, { opacity: 0.85 }), L("atmosphere", "fog", { color: "#03110a", density: 0.01 }),
+    world: worldOf("matrix", "Matrix Cosmos", matrix, ["#010301", "#020b05", "#062610"], "#7dff9c", [
+      L("foundation", "sky", { clouds: 0.08 }), L("objects3d", "form-galaxy", { form: "code", color: "#3dff6e", color2: "#d9ffdf", points: 5200, radius: 11 }, { transform: { y: 19, z: -22 } }),
+      L("objects3d", "code-columns", { count: 150, color: "#3dff6e", head: "#eafff0" }), L("objects3d", "code-lines", { count: 30, color: "#3dff6e", color2: "#b9ff63" }, { opacity: 0.42 }), L("atmosphere", "fog", { color: "#03110a", density: 0.01 }),
+      ...depthLayers("matrix", { far: "#010402", haze: "#052a14", glow: "#3dff6e", mid: "#021208", mid2: "#19c24a", fg: "#010a04", fg2: "#0b7a2a", haze2: "#010704", shaft: "#b9ffd0", shaft2: "#2dff6a" }, "v").map((l) => (l.kind === "parallax-mid" ? { ...l, params: { ...l.params, count: 8 } } : l.kind === "light-shafts" ? { ...l, params: { ...l.params, count: 3 }, opacity: 0.34 } : l.kind === "haze-bands" ? { ...l, opacity: 0.38 } : l)),
     ], { wind: 0, height: 6 }),
     windows: { composition: "stream" }, browser: { form: "galaxy", tabs: "lines", toolbar: "full" }, notifications: { entry: "decode", place: "top" },
     motion: { profile: "lively", durationMs: 200, easing: "linear", float: 0 }, transition: { durationMs: 2200 }, interaction: "decode", icons: { weight: 1.4, join: "miter" },
@@ -55,6 +57,7 @@ const DEFS: DefinitionInput[] = [
       L("objects3d", "graffiti-wall", { color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a", violet: "#7a3cff", lime: "#b9ff4a", lamp: "#ffd9a0" }), L("objects3d", "form-galaxy", { form: "sprayed", color: "#ffe14a", color2: "#ff6db3", points: 4000, radius: 2.4, solid: 1 }, { transform: { y: 29.4, z: -25 } }),
       L("objects3d", "traffic", { count: 60, head: "#ffe6a8", tail: "#ff4fa3" }, { transform: { y: -3.4, z: -8, scale: 0.66 } }),
       L("atmosphere", "aerosol", { count: 340, color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a" }), L("atmosphere", "fog", { color: "#171030", density: 0.009 }),
+      ...depthLayers("graffiti", { far: "#070518", haze: "#3a1d5a", glow: "#ff4fa3", mid: "#1a0f2e", mid2: "#ff4fa3", fg: "#0d0818", fg2: "#7a3cff", haze2: "#140c28", shaft: "#ffe6a0", shaft2: "#ff6db3" }, "diagR"),
     ], { wind: 0.2, height: 6 }),
     windows: { composition: "mural" }, browser: { form: "wall", tabs: "stickers", toolbar: "full" }, notifications: { entry: "spray", place: "bottom" },
     motion: { profile: "lively", durationMs: 260, easing: "spring", float: 0 }, transition: { durationMs: 2300 }, interaction: "spray", icons: { weight: 2.4, join: "round" },
@@ -65,13 +68,14 @@ const DEFS: DefinitionInput[] = [
     palette: peacock, typography: { body: "manrope", heading: "playfair", mono: "space-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 600, headTrack: 0.01, lineHeight: 1.58, rationale: "A high-contrast serif for the spread of a fan, a calm humanist sans for what has to be read." },
     geometry: { form: "plumed", corner: "scallop", radius: 16, rule: 1.5, density: 1 }, materials: { opacity: 0.9, blur: 6, shadow: 0.55, glow: 0.45, refraction: 0.15, textureOpacity: 0.35 },
     lighting: { ambient: 0.6, key: 1.2, keyColor: "#ffe2a0", from: [0.3, 0.9], fog: 0.018 },
-    world: worldOf("peacock", "Peacock Cosmos", peacock, ["#070b2e", "#1b1f63", "#0d6d79"], "#ffc65a", [
+    world: worldOf("peacock", "Peacock Cosmos", peacock, ["#040620", "#141a58", "#0a5e6e"], "#ffc65a", [
       L("foundation", "sky", { sun: 0.2 }), L("foundation", "stars", { count: 460 }),
       L("objects3d", "peacock-fan", { count: 4, color: "#12f2a0", color2: "#1f4dff", color3: "#ff9a2e", color4: "#ff2fc0", color5: "#8a2cff", color6: "#00e8ff", color7: "#ffd23c", eye: "#ffe45c" }),
       L("objects3d", "plume-eyes", { count: 30, color: "#12f2a0", color2: "#ffb21f", color3: "#1f4dff", color4: "#ff2fc0", color5: "#8a2cff", color6: "#00e8ff", color7: "#ffd23c" }),
       L("objects3d", "plume-drift", { count: 16, color: "#12f2a0", color2: "#1f4dff", color3: "#ff9a2e", color4: "#ff2fc0", color5: "#8a2cff", color6: "#00e8ff", color7: "#ffd23c" }),
       L("objects3d", "form-galaxy", { form: "plumed", color: "#1af5b0", color2: "#ff5fd0", points: 5000, radius: 10 }, { transform: { y: 17, z: -22 } }),
       L("atmosphere", "glints", { count: 240, color: "#ffd23c" }), L("atmosphere", "glints", { count: 160, color: "#ff5fd0" }), L("atmosphere", "fog", { color: "#0a2f52", density: 0.006 }),
+      ...depthLayers("peacock", { far: "#050826", haze: "#133b6e", glow: "#1fc9b2", mid: "#07343f", mid2: "#2a6cff", fg: "#041826", fg2: "#0e8f7a", haze2: "#071228", shaft: "#ffe6a8", shaft2: "#5fd0ff" }, "sun"),
     ], { wind: 0.25, height: 6 }),
     windows: { composition: "fan" }, browser: { form: "feathers", tabs: "eyes", toolbar: "full" }, notifications: { entry: "unfurl", place: "top" },
     motion: { profile: "calm", durationMs: 460, easing: "gentle", float: 1 }, transition: { durationMs: 2400 }, interaction: "shimmer", icons: { weight: 1.8, join: "round" },
@@ -88,6 +92,7 @@ const DEFS: DefinitionInput[] = [
       L("objects3d", "chrome-drops", { count: 34, cool: "#5fd0ff", warm: "#ffb45e" }),
       L("objects3d", "form-galaxy", { form: "chromed", color: "#e8f3ff", color2: "#5fd0ff", color3: "#ffb45e", points: 4800, radius: 10 }, { transform: { y: 17, z: -24 } }),
       L("atmosphere", "glints", { count: 140, color: "#e8f3ff" }), L("atmosphere", "fog", { color: "#0a1322", density: 0.007 }),
+      ...depthLayers("chromium", { far: "#05080d", haze: "#24384f", glow: "#dbe9f7", mid: "#101924", mid2: "#8fa9c4", fg: "#080c12", fg2: "#66788e", haze2: "#0b111a", shaft: "#9fb8d1", shaft2: "#4f7396" }, "diagR").filter((l) => l.kind !== "parallax-fg" && l.kind !== "parallax-mid").map((l) => (l.kind === "light-shafts" ? { ...l, params: { ...l.params, count: 3 }, opacity: 0.55 } : l.kind === "haze-bands" ? { ...l, opacity: 0.55 } : l)),
     ], { wind: 0.15, height: 6 }),
     windows: { composition: "mirror" }, browser: { form: "mirror", tabs: "seams", toolbar: "full" }, notifications: { entry: "refract", place: "top" },
     motion: { profile: "calm", durationMs: 320, easing: "standard", float: 0 }, transition: { durationMs: 2200 }, interaction: "reflect", icons: { weight: 1.2, join: "miter" },
@@ -98,14 +103,15 @@ const DEFS: DefinitionInput[] = [
     palette: boondocks, typography: { body: "outfit", heading: "lilita-one", mono: "space-mono", size: 15.5, ratio: 1.24, weight: 400, headWeight: 400, headTrack: 0.02, lineHeight: 1.56, rationale: "Round, heavy cartoon letters for titles, and a clean friendly sans so longer text is easy to read." },
     geometry: { form: "inked", corner: "inked", radius: 4, rule: 2, density: 1 }, materials: { opacity: 0.96, blur: 2, shadow: 0.8, glow: 0.2, refraction: 0, textureOpacity: 0.25 },
     lighting: { ambient: 0.75, key: 1.2, keyColor: "#ffb45e", from: [-0.4, 0.9], fog: 0.012 },
-    world: worldOf("boondocks", "Boondocks Cosmos", boondocks, ["#2c1a3a", "#b4563e", "#ffb45e"], "#ffe29a", [
+    world: worldOf("boondocks", "Boondocks Cosmos", boondocks, ["#241a4a", "#b8503e", "#ffb055"], "#ffe29a", [
       L("foundation", "sky", { sun: 0.5 }),
       L("objects3d", "dusk-clouds", { count: 13 }),
-      L("objects3d", "toon-title", {}, { transform: { y: 26.5, z: -56 } }),
+      L("objects3d", "toon-title", {}, { transform: { y: 24.6, z: -47 } }),
       L("objects3d", "suburban-street", { glow: "#ffd66b" }),
       L("objects3d", "toon-characters", {}),
       L("objects3d", "form-galaxy", { form: "inked", color: "#ffd166", color2: "#f08a24", points: 4200, radius: 7.6 }, { transform: { x: -11.5, y: 15.5, z: -20 } }),
       L("atmosphere", "fireflies", { count: 150, color: "#ffe29a" }), L("atmosphere", "glints", { count: 110, color: "#ffd166" }),
+      ...depthLayers("boondocks", { far: "#3a1f33", haze: "#c96a4a", glow: "#ffd98a", mid: "#3a2a24", mid2: "#d9763a", fg: "#1c1210", fg2: "#c85a26", haze2: "#5a2a3e", shaft: "#fff0c0", shaft2: "#ffb05a" }, "sun").filter((l) => l.kind !== "parallax-fg" && l.kind !== "parallax-mid"),
     ], { wind: 0.2, height: 6 }),
     windows: { composition: "block" }, browser: { form: "street", tabs: "windows", toolbar: "full" }, notifications: { entry: "caption", place: "bottom" },
     motion: { profile: "lively", durationMs: 240, easing: "spring", float: 0 }, transition: { durationMs: 2100 }, interaction: "ink", icons: { weight: 2.6, join: "round" },
@@ -125,6 +131,7 @@ const DEFS: DefinitionInput[] = [
       L("atmosphere", "motes", { count: 240, warm: "#ffc46a", cool: "#9fdcff", color: "#1fc9b2", color2: "#ffd166", color3: "#ff6db3" }),
       L("atmosphere", "glints", { count: 140, color: "#d9f0ff" }),
       L("atmosphere", "fog", { color: "#0c1230", density: 0.008 }),
+      ...depthLayers("mirror", { far: "#03040c", haze: "#2a3a78", glow: "#bfe0ff", mid: "#0b1030", mid2: "#5a7ad8", fg: "#070a1a", fg2: "#3a4fa8", haze2: "#0c1230", shaft: "#a8c8ff", shaft2: "#4f6fbf" }, "v").filter((l) => l.kind !== "parallax-fg" && l.kind !== "parallax-mid").map((l) => (l.kind === "light-shafts" ? { ...l, params: { ...l.params, count: 3 }, opacity: 0.5 } : l.kind === "haze-bands" ? { ...l, opacity: 0.55 } : l)),
     ], { wind: 0.12, height: 6 }),
     windows: { composition: "corridor" }, browser: { form: "corridor", tabs: "frames", toolbar: "full" }, notifications: { entry: "echo", place: "top" },
     motion: { profile: "calm", durationMs: 360, easing: "standard", float: 1 }, transition: { durationMs: 2400 }, interaction: "glide", icons: { weight: 1.4, join: "miter" } },

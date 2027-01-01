@@ -98,3 +98,31 @@ body:has(.cosmos-theme:not([data-over-cosmos])) [data-cosmos-sky] { visibility: 
 .w2-motif i { position: absolute; left: 50%; top: 34%; width: min(120vw, 90vh); aspect-ratio: 1; margin: calc(min(120vw, 90vh) / -2) 0 0 calc(min(120vw, 90vh) / -2); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
 /* While an environment arrives over the primary Cosmos (or leaves it), the Cosmos is one of the two worlds: it stays visible. */
 .cosmos-theme[data-over-cosmos] .ws { background: none; }
+
+
+/* ---------------- Round 7: value-range grade and lens vignette ----------------
+   One contrast/saturation pass per world keeps its own palette but kills the flat pastel wash; the vignette
+   and top/bottom falloff sit above the 3D canvas and the 2D overlay, never above the workspace UI. */
+.ws-canvas { filter: contrast(1.1) saturate(1.12); }
+.ws::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(125% 92% at 50% 40%, transparent 46%, rgb(4 5 14 / 0.34) 86%, rgb(2 3 10 / 0.58) 100%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.2) 0%, transparent 16%, transparent 80%, rgb(0 0 0 / 0.32) 100%); }
+:root[data-lelu-environment="ocean"] .ws-canvas { filter: contrast(1.16) saturate(1.24) brightness(1.02); }
+:root[data-lelu-environment="forest"] .ws-canvas { filter: contrast(1.15) saturate(1.2) brightness(1.02); }
+:root[data-lelu-environment="flower"] .ws-canvas { filter: contrast(1.14) saturate(1.24) brightness(1.01); }
+:root[data-lelu-environment="crystal"] .ws-canvas { filter: contrast(1.15) saturate(1.22) brightness(1.05); }
+:root[data-lelu-environment="circuit"] .ws-canvas { filter: contrast(1.2) saturate(1.22) brightness(1.04); }
+:root[data-lelu-environment="doodle"] .ws-canvas { filter: contrast(1.14) saturate(1.28); }
+:root[data-lelu-environment="volcano"] .ws-canvas { filter: contrast(1.15) saturate(1.24) brightness(1.02); }
+:root[data-lelu-environment="matrix"] .ws-canvas { filter: contrast(1.32) saturate(1.14) brightness(0.95); }
+:root[data-lelu-environment="graffiti"] .ws-canvas { filter: contrast(1.13) saturate(1.18) brightness(1.02); }
+:root[data-lelu-environment="peacock"] .ws-canvas { filter: contrast(1.15) saturate(1.22) brightness(1.02); }
+:root[data-lelu-environment="chromium"] .ws-canvas { filter: contrast(1.22) saturate(1.12) brightness(1.03); }
+:root[data-lelu-environment="boondocks"] .ws-canvas { filter: contrast(1.13) saturate(1.22) brightness(1.02); }
+:root[data-lelu-environment="mirror"] .ws-canvas { filter: contrast(1.2) saturate(1.16) brightness(1.03); }
+:root[data-lelu-environment="flower"] .ws::after,
+:root[data-lelu-environment="doodle"] .ws::after {
+  background:
+    radial-gradient(125% 92% at 50% 40%, transparent 50%, rgb(40 18 48 / 0.24) 88%, rgb(24 10 34 / 0.42) 100%),
+    linear-gradient(180deg, rgb(30 12 30 / 0.14) 0%, transparent 15%, transparent 82%, rgb(30 12 30 / 0.2) 100%); }
