@@ -1447,7 +1447,7 @@ worlds with Boondocks, Graffiti and Peacock chosen. No desktop picture shows the
 | Round 9 code and guard commit | `1b58f2cecf0c98692eb140985307754168992e8d` |
 | Pictures, frame times, Cycle/Random log and scripts commit | `fe7fed9281b5f8255ae368e9e3c4990369548c7e` |
 | Journal and playbook commit | `8b7cb641fd4a61c89bf4edc22800cddb660d9827` |
-| Report commit | the commit that adds this section (SHA recorded in the final commit below) |
+| Report commit | `ded7abadfa6740594042ab7d759c61ece5573da0` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
 
