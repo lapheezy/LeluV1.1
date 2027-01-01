@@ -18,11 +18,11 @@
 .cw-formats button { flex: 0 0 auto; font: inherit; font-size: 12px; color: #fff; background: rgba(255,255,255,.06); border: 0; border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
 .cw-formats button[data-on="true"] { background: linear-gradient(160deg, #f0abfc, #a855f7); }
 .cw-why { margin: 6px 0 0; font-size: 12px; color: #d8b4fe; }
-.cw-pill { position: fixed; left: 50%; bottom: calc(118px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 512; pointer-events: auto;
-  font: 600 12px Inter, system-ui, sans-serif; color: #f5f3ff; background: rgba(20, 8, 44, .55); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; letter-spacing: .04em;
-  animation: cw-bob 2.4s ease-in-out infinite; }
-@keyframes cw-bob { 50% { transform: translate(-50%, 4px); } }
-@media (max-width: 520px) { .cw-pill { bottom: calc(250px + env(safe-area-inset-bottom)); } }
+/* Round 9: the pill is a small tab pinned to the right edge under the notice row, so it never sits on the art's
+   main subject on phone or desktop, in any of the thirteen worlds. */
+.cw-pill { position: fixed; right: 0; top: 108px; left: auto; bottom: auto; transform: none; z-index: 512; pointer-events: auto;
+  font: 600 11px Inter, system-ui, sans-serif; color: #f5f3ff; background: rgba(20, 8, 44, .62); border: 0; border-radius: 10px 0 0 10px !important; padding: 5px 10px 5px 9px !important; cursor: pointer; letter-spacing: .03em; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .28); }
 body:has(.lelu-radial-items) .cw-pill { opacity: 0; pointer-events: none; }
 
 /* Items: borderless. */

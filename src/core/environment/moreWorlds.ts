@@ -57,7 +57,7 @@ const DEFS: DefinitionInput[] = [
       L("objects3d", "graffiti-wall", { color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a", violet: "#7a3cff", lime: "#b9ff4a", lamp: "#ffd9a0" }), L("objects3d", "form-galaxy", { form: "sprayed", color: "#ffe14a", color2: "#ff6db3", points: 4000, radius: 2.4, solid: 1 }, { transform: { y: 29.4, z: -25 } }),
       L("objects3d", "traffic", { count: 60, head: "#ffe6a8", tail: "#ff4fa3" }, { transform: { y: -3.4, z: -8, scale: 0.66 } }),
       L("atmosphere", "aerosol", { count: 340, color: "#ff4fa3", color2: "#2ee6ff", color3: "#ffe14a" }), L("atmosphere", "fog", { color: "#171030", density: 0.009 }),
-      ...depthLayers("graffiti", { far: "#070518", haze: "#3a1d5a", glow: "#ff4fa3", mid: "#1a0f2e", mid2: "#ff4fa3", fg: "#0d0818", fg2: "#7a3cff", haze2: "#140c28", shaft: "#ffe6a0", shaft2: "#ff6db3" }, "diagR"),
+      ...depthLayers("graffiti", { far: "#070518", haze: "#3a1d5a", glow: "#ff4fa3", mid: "#1a0f2e", mid2: "#ff4fa3", fg: "#0d0818", fg2: "#7a3cff", haze2: "#140c28", shaft: "#ffe6a0", shaft2: "#ff6db3" }, "diagR").map((l) => (l.kind === "parallax-fg" ? { ...l, params: { ...l.params, count: 0 } } : l)),
     ], { wind: 0.2, height: 6 }),
     windows: { composition: "mural" }, browser: { form: "wall", tabs: "stickers", toolbar: "full" }, notifications: { entry: "spray", place: "bottom" },
     motion: { profile: "lively", durationMs: 260, easing: "spring", float: 0 }, transition: { durationMs: 2300 }, interaction: "spray", icons: { weight: 2.4, join: "round" },

@@ -516,7 +516,10 @@ const FG: Record<string, string> = {
 
 export function ParallaxFg({ layer, time }: Props) {
   const style = S(layer, "style", "ocean");
+  const count = N(layer, "count", 5);
   const mesh = useMemo(() => {
+    // Round 9: a world can switch its foreground strokes off (Graffiti sets count 0: its walls carry the paint only).
+    if (count <= 0) return null;
     const quadDefs = [
       { x: -3.1, y: 0.9, z: 13.5, w: 6.6, h: 13.0, rz: 0.3, kind: 0 },
       { x: 3.1, y: 0.9, z: 13.5, w: 6.6, h: 13.0, rz: -0.3, kind: 1 },
@@ -553,8 +556,9 @@ export function ParallaxFg({ layer, time }: Props) {
     geo.setAttribute("aKind", new THREE.InstancedBufferAttribute(kinds, 1));
     m.frustumCulled = false; m.renderOrder = 4;
     return m;
-  }, [layer, style, time]);
-  useEffect(() => () => disposeMesh(mesh), [mesh]);
+  }, [layer, style, time, count]);
+  useEffect(() => () => { if (mesh) disposeMesh(mesh); }, [mesh]);
+  if (!mesh) return null;
   return <primitive object={mesh} />;
 }
 

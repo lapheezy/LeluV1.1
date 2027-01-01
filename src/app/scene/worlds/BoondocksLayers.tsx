@@ -493,41 +493,80 @@ function roadTexture(): THREE.CanvasTexture {
       g.fillRect(x, y, s, s * (1 + r() * 0.8));
     }
     g.globalAlpha = 1;
-    // patched seams: darker rectangles with tar borders and a slightly different tone
-    for (const [px, py, pw, ph, rot] of [[190, 300, 330, 210, 0.03], [560, 700, 300, 420, -0.02], [130, 1250, 360, 260, 0.04], [520, 1580, 380, 240, -0.03], [260, 820, 180, 150, 0.05]] as const) {
-      g.save(); g.translate(px + pw / 2, py + ph / 2); g.rotate(rot);
-      g.fillStyle = "rgba(24,21,33,0.42)"; g.fillRect(-pw / 2, -ph / 2, pw, ph);
-      g.fillStyle = "rgba(120,110,136,0.1)"; g.fillRect(-pw / 2 + 8, -ph / 2 + 8, pw - 16, ph - 16);
-      g.strokeStyle = "rgba(10,9,15,0.85)"; g.lineWidth = 9; g.strokeRect(-pw / 2, -ph / 2, pw, ph);
-      g.strokeStyle = "rgba(88,82,100,0.5)"; g.lineWidth = 3; g.strokeRect(-pw / 2 + 7, -ph / 2 + 7, pw - 14, ph - 14);
-      g.restore();
+    // Round 9: the road is ONE continuous surface — no rectangles, no tiles, no grid, no checker pattern.
+    // long wear bands down the wheel paths (soft, stretched, edge-free)
+    for (const lx of [W * 0.27, W * 0.73]) {
+      const gr = g.createLinearGradient(lx - 130, 0, lx + 130, 0);
+      gr.addColorStop(0, "rgba(20,18,26,0)"); gr.addColorStop(0.5, "rgba(20,18,26,0.15)"); gr.addColorStop(1, "rgba(20,18,26,0)");
+      g.fillStyle = gr; g.fillRect(lx - 130, 0, 260, H);
     }
-    // cracks: jagged dark lines with thin branches
-    const crack = (x: number, y: number, len: number, ang: number, lw: number) => {
-      g.strokeStyle = "rgba(12,10,17,0.82)"; g.lineWidth = lw; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y);
-      let a = ang;
-      for (let s = 0; s < len; s += 18) { a += (r() - 0.5) * 0.7; x += Math.cos(a) * 18; y += Math.sin(a) * 18; g.lineTo(x, y); }
+    // patched seams: soft resurfaced strips (radial tone change, no outline) and thin wavy tar-sealed cuts
+    for (let i = 0; i < 7; i++) {
+      const px = W * (0.16 + r() * 0.68), py = 160 + r() * (H - 320), rx = 74 + r() * 120, ry = 230 + r() * 360;
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gr.addColorStop(0, "rgba(112,104,122,0.13)"); gr.addColorStop(0.7, "rgba(98,92,108,0.06)"); gr.addColorStop(1, "rgba(98,92,108,0)");
+      g.save(); g.translate(px, py); g.scale(rx, ry); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, 7); g.fill(); g.restore();
+    }
+    const tarSeam = (pts: Array<[number, number]>, lw: number) => {
+      const trace = () => {
+        g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) { const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc); }
+        g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+      };
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.strokeStyle = "rgba(92,86,102,0.34)"; g.lineWidth = lw + 5; trace(); g.stroke();
+      g.strokeStyle = "rgba(13,12,18,0.76)"; g.lineWidth = lw; trace(); g.stroke();
+    };
+    for (let k = 0; k < 9; k++) {
+      let x = W * (0.12 + r() * 0.76), y = 120 + r() * (H - 240);
+      const long = k < 5, dir = long ? (r() - 0.5) * 0.26 : (r() > 0.5 ? 1 : -1) * (0.8 + r() * 0.5);
+      const len = long ? 300 + r() * 560 : 140 + r() * 220, pts: Array<[number, number]> = [];
+      for (let d = 0; d <= len; d += 34) {
+        pts.push([x, y]);
+        const a = dir + (long ? (r() - 0.5) * 0.2 : 0);
+        x += Math.sin(a) * 34 + (r() - 0.5) * 6; y += Math.cos(a) * 34;
+        if (x < 26 || x > W - 26 || y < 26 || y > H - 26) break;
+      }
+      if (pts.length > 2) tarSeam(pts, 2.4 + r() * 2.4);
+    }
+    // hairline cracks: fine dark lines with thin branches (never heavy, never boxed)
+    const crack = (x: number, y: number, len: number, ang: number, lw: number, depth = 0) => {
+      g.strokeStyle = `rgba(11,10,16,${0.44 + lw * 0.11})`; g.lineWidth = lw; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y);
+      let a = ang, px = x, py = y;
+      for (let s = 0; s < len; s += 16) {
+        a += (r() - 0.5) * 0.8; px += Math.cos(a) * 16; py += Math.sin(a) * 16; g.lineTo(px, py);
+        if (depth < 1 && s > 28 && r() > 0.72) { const bx = px, by = py, ba = a + (r() > 0.5 ? 1 : -1) * (0.5 + r() * 0.5); crack(bx, by, 26 + r() * 60, ba, Math.max(0.6, lw * 0.62), depth + 1); g.beginPath(); g.moveTo(px, py); }
+      }
       g.stroke();
     };
-    for (let i = 0; i < 16; i++) crack(r() * W, r() * H, 140 + r() * 420, r() * 6.283, 2 + r() * 3);
-    for (let i = 0; i < 22; i++) { const x = r() * W, y = r() * H; crack(x, y, 50 + r() * 120, r() * 6.283, 1.4 + r() * 1.4); }
+    for (let i = 0; i < 34; i++) crack(r() * W, r() * H, 90 + r() * 380, r() * 6.283, 0.9 + r() * 0.9);
+    for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H; crack(x, y, 30 + r() * 80, r() * 6.283, 0.6 + r() * 0.5); }
+    // oil stains: soft dark pools along the lanes with a faint iridescent rim
+    for (let i = 0; i < 16; i++) {
+      const ox = W * (0.2 + r() * 0.6), oy = 180 + r() * (H - 360), rx = 16 + r() * 46, ry = 42 + r() * 110;
+      g.save(); g.translate(ox, oy); g.scale(rx / ry, 1);
+      const og = g.createRadialGradient(0, 0, 0, 0, 0, ry);
+      og.addColorStop(0, "rgba(9,8,13,0.52)"); og.addColorStop(0.5, "rgba(10,9,14,0.32)"); og.addColorStop(0.82, "rgba(60,48,78,0.14)"); og.addColorStop(1, "rgba(10,9,14,0)");
+      g.fillStyle = og; g.beginPath(); g.arc(0, 0, ry, 0, 7); g.fill(); g.restore();
+      if (i % 3 === 0) { g.strokeStyle = "rgba(150,116,178,0.16)"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(ox + rx * 0.25, oy, rx * 0.55, ry * 0.62, 0.2, 0.4, 2.6); g.stroke(); }
+    }
     // faded double centre line (dashed) and worn edge lines
     const dash = (x0: number, y0: number, y1: number, col: string, a: number, lw: number, on: number, off: number) => {
       g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "butt"; g.globalAlpha = a;
       for (let y = y0; y < y1; y += on + off) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0, Math.min(y1, y + on)); g.stroke(); }
       g.globalAlpha = 1;
     };
-    dash(W * 0.5 - 24, 60, H - 60, "#e0b45f", 0.6, 13, 210, 170);
-    dash(W * 0.5 + 24, 60, H - 60, "#e0b45f", 0.6, 13, 210, 170);
-    dash(W * 0.07, 40, H - 40, "#d8d1c0", 0.32, 10, 420, 180);
-    dash(W * 0.93, 40, H - 40, "#d8d1c0", 0.32, 10, 420, 180);
+    dash(W * 0.5 - 24, 60, H - 60, "#e0b45f", 0.44, 12, 210, 170);
+    dash(W * 0.5 + 24, 60, H - 60, "#e0b45f", 0.44, 12, 210, 170);
+    dash(W * 0.07, 40, H - 40, "#d8d1c0", 0.24, 10, 420, 180);
+    dash(W * 0.93, 40, H - 40, "#d8d1c0", 0.24, 10, 420, 180);
     // markings are worn: paint chips and tar speckle back over them
     for (let i = 0; i < 3200; i++) { g.globalAlpha = 0.25 + r() * 0.4; g.fillStyle = r() > 0.5 ? "#3a3647" : "#2c2a38"; g.fillRect(r() * W, r() * H, 2 + r() * 9, 1 + r() * 4); }
     g.globalAlpha = 1;
     // crosswalk near the viewer (z around 6)
     for (let i = 0; i < 9; i++) {
       const x = 70 + i * 102 + (r() - 0.5) * 6;
-      g.save(); g.globalAlpha = 0.44 + r() * 0.1; g.fillStyle = "#e6dfcd"; g.translate(x, H - 300 + (r() - 0.5) * 8); g.rotate(0.03 * (r() - 0.5)); g.fillRect(0, 0, 58, 168); g.restore();
+      g.save(); g.globalAlpha = 0.3 + r() * 0.08; g.fillStyle = "#e6dfcd"; g.translate(x, H - 300 + (r() - 0.5) * 8); g.rotate(0.03 * (r() - 0.5)); g.fillRect(0, 0, 58, 168); g.restore();
     }
     for (let i = 0; i < 500; i++) { g.globalAlpha = 0.35; g.fillStyle = "#3d3a4b"; g.fillRect(r() * W, H - 300 + r() * 170, 3 + r() * 12, 2 + r() * 5); }
     g.globalAlpha = 1;
@@ -555,13 +594,76 @@ function roadTexture(): THREE.CanvasTexture {
       g.fillStyle = "#54505f"; g.fillRect(dx, dy, 96, 58);
       g.fillStyle = "#12101a"; g.fillRect(dx + 6, dy + 6, 84, 46);
       for (let k = 0; k < 6; k++) { g.fillStyle = "#3d3a47"; g.fillRect(dx + 12 + k * 13, dy + 12, 6, 34); }
-      g.strokeStyle = "#1b1822"; g.lineWidth = 3; g.strokeRect(dx + 2, dy + 2, 92, 54);
+      g.fillStyle = "#1b1822"; g.fillRect(dx, dy, 96, 4); g.fillRect(dx, dy + 54, 96, 4); g.fillRect(dx, dy, 4, 58); g.fillRect(dx + 92, dy, 4, 58);
     }
     // warm light pooling across the wet tarmac near the viewer
     const pool = g.createRadialGradient(W * 0.5, H * 0.82, 20, W * 0.5, H * 0.82, W * 0.55);
     pool.addColorStop(0, "rgba(255,196,128,0.18)"); pool.addColorStop(1, "rgba(255,196,128,0)");
     g.fillStyle = pool; g.fillRect(0, H * 0.5, W, H * 0.5);
   }, 16);
+}
+
+/** Round 9: graded dusk lawn — blade grain, mowing bands along the street, sunlit and shaded patches, kerb shade and a
+ *  dark patch at every tree base (positions are painted into the grass so nothing clips the slope). */
+function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasTexture {
+  const W = 1024, H = 2048, r = rng(909);
+  return tex(W, H, (g) => {
+    // base value across the lawn: deep shade at the kerb (x=0), graded lit green toward the gardens, shaded again far out
+    const base = g.createLinearGradient(0, 0, W, 0);
+    base.addColorStop(0, "#1f3624"); base.addColorStop(0.07, "#274329"); base.addColorStop(0.22, "#33522f"); base.addColorStop(0.55, "#3d5e35"); base.addColorStop(0.85, "#395934"); base.addColorStop(1, "#29422b");
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // soft value clouds: sunlit dry patches and darker clover patches
+    for (let i = 0; i < 46; i++) {
+      const x = r() * W, y = r() * H, rx = 70 + r() * 190, ry = 140 + r() * 420, rad = Math.max(rx, ry), light = r() > 0.48;
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, rad);
+      gr.addColorStop(0, light ? "rgba(146,160,88,0.20)" : "rgba(20,36,24,0.30)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.save(); g.translate(x, y); g.scale(rx / rad, ry / rad); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad, 0, 7); g.fill(); g.restore();
+    }
+    // mowing bands along the street: soft alternating lighter and darker strips across the lawn width
+    const bands = 10, bw = W / bands;
+    for (let i = 0; i < bands; i++) {
+      const x = i * bw, light = i % 2 === 0;
+      const grad = g.createLinearGradient(x, 0, x + bw, 0);
+      const a = light ? 0.17 : 0.0, b = light ? 0.0 : 0.18;
+      grad.addColorStop(0, `rgba(${light ? "176,190,104" : "12,24,16"},${a})`);
+      grad.addColorStop(0.5, `rgba(${light ? "150,170,92" : "14,26,18"},${light ? a * 0.55 : b})`);
+      grad.addColorStop(1, `rgba(${light ? "130,150,84" : "16,28,18"},${b})`);
+      g.fillStyle = grad; g.fillRect(x, 0, bw, H);
+    }
+    // thin mown tracks down the bands
+    for (let i = 0; i < 22; i++) { const x = (i + 0.5) * W / 22; g.strokeStyle = "rgba(190,205,128,0.05)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    // blade grain: tens of thousands of short strokes in graded greens with darker and sunlit blades
+    const blades = ["#5e8046", "#6c8f4c", "#3b5c32", "#2c4a2a", "#4e723c", "#7c9a52", "#223a24", "#8a9f58"];
+    for (let i = 0; i < 42000; i++) {
+      const x = r() * W, y = r() * H, len = 3 + r() * 8, ang = -0.35 + r() * 0.7;
+      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.16 + r() * 0.34; g.lineWidth = 0.8 + r() * 1.3;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); g.stroke();
+    }
+    g.globalAlpha = 1;
+    // dry tufts, small weeds and bare earth flecks
+    for (let i = 0; i < 900; i++) { const x = r() * W, y = r() * H; g.fillStyle = r() > 0.55 ? "rgba(142,128,78,0.35)" : "rgba(52,74,40,0.4)"; g.fillRect(x, y, 1.5 + r() * 2.5, 1 + r() * 2); }
+    // dark ground at every tree base (world positions mapped onto the grass texture)
+    for (const [ax, z, rad] of shadows) {
+      if (ax > 19.6 || z > 15.5 || z < -45.5) continue;
+      const u = Math.max(0, Math.min(1, (ax - 6.35) / 13.65)), v = (16 - z) / 62;
+      const x = u * W, y = (1 - v) * H, rx = (rad / 13.65) * W, ry = (rad * 1.4 / 62) * H;
+      g.save(); g.translate(x, y); g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
+      const rr = Math.max(rx, ry), sh = g.createRadialGradient(0, 0, 0, 0, 0, rr);
+      sh.addColorStop(0, "rgba(8,19,13,0.74)"); sh.addColorStop(0.5, "rgba(8,19,13,0.44)"); sh.addColorStop(1, "rgba(8,19,13,0)");
+      g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); g.restore();
+    }
+    // falloff into shade along the kerb
+    const kerbShade = g.createLinearGradient(0, 0, 100, 0);
+    kerbShade.addColorStop(0, "rgba(8,18,12,0.72)"); kerbShade.addColorStop(0.45, "rgba(10,22,14,0.34)"); kerbShade.addColorStop(1, "rgba(10,22,14,0)");
+    g.fillStyle = kerbShade; g.fillRect(0, 0, 100, H);
+    // shade at the far end and beyond the gardens, then a gentle warm sunset top light
+    const farShade = g.createLinearGradient(0, 0, 0, H);
+    farShade.addColorStop(0, "rgba(8,16,12,0.44)"); farShade.addColorStop(0.2, "rgba(8,16,12,0)"); farShade.addColorStop(0.86, "rgba(8,16,12,0)"); farShade.addColorStop(1, "rgba(8,16,12,0.3)");
+    g.fillStyle = farShade; g.fillRect(0, 0, W, H);
+    const sun = g.createLinearGradient(0, 0, W, 0);
+    sun.addColorStop(0, "rgba(255,180,110,0)"); sun.addColorStop(0.7, "rgba(255,186,112,0.08)"); sun.addColorStop(1, "rgba(255,170,98,0.13)");
+    g.fillStyle = sun; g.fillRect(0, 0, W, H);
+  }, 8);
 }
 
 /** Round 8: painted leaf-clump texture for the trees: bumpy silhouette, ink edge, leaf dabs, sunlit side. */
@@ -632,9 +734,9 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
       add(stripGeo(s * 4.62, s * 6.35, 16, -54, 0.06, 28), "#c8b79c");
       add(stripGeo(s * 6.14, s * 6.35, 16, -54, 0.07, 28), "#e6d7bd");
       for (let z = 13; z > -46; z -= 2.6) add(stripGeo(s * 4.64, s * 6.36, z, z - 0.075, 0.078, 1), "#8a7a6a");
-      let i = 0;
-      for (let z = 16; z > -46; z -= 2.6, i++) add(stripGeo(s * 6.35, s * 20, z, z - 2.6, 0.02, 2), i % 2 ? "#4f7d38" : "#5d8d45");
-      add(stripGeo(s * 6.35, s * 6.85, 16, -46, 0.032, 28), "#375c2a");
+      // Round 9: the lawn is one graded grass surface with mowing bands and kerb shade (textured meshes added below);
+      // only a narrow shaded verge strip stays here at the kerb edge.
+      add(stripGeo(s * 6.35, s * 6.9, 16, -46, 0.032, 28), "#2c4a2c");
     }
     // garden paths to the near houses
     const nearLo = [-9.2, -19.6, -30.0], nearRo = [-11.8, -22.2, -32.6];
@@ -660,9 +762,11 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
 
     /* ---- trees: layered leaf clumps (textured planes at several depths), darker below, warm rim on the sun side ---- */
     const clumpQuads: Array<{ x: number; y: number; z: number; w: number; h: number; rot: number; v: number }> = [];
+    const treeShadows: Array<[number, number, number]> = [];
     const addClump = (x: number, y: number, z: number, w: number, h: number, rot: number, v: number) => clumpQuads.push({ x, y, z, w, h, rot, v });
     const addTree = (x: number, z: number, s: number, warm = 0) => {
       const base = hill(z), trunk = warm ? "#4a2f20" : "#573824";
+      treeShadows.push([Math.abs(x), z, 2.5 * s]);
       add(place(CY(0.24 * s, 0.42 * s, 3.4 * s, 8), x, base + 1.7 * s, z), trunk, 0.085 * s);
       add(place(CY(0.1 * s, 0.16 * s, 1.8 * s, 6), x - 0.42 * s, base + 2.7 * s, z, 0, 0, 0.55), trunk, 0.05 * s);
       add(place(CY(0.1 * s, 0.16 * s, 1.8 * s, 6), x + 0.42 * s, base + 2.7 * s, z, 0, 0, -0.55), trunk, 0.05 * s);
@@ -810,9 +914,16 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     const cel = celMeshes(parts, 0.12);
     group.add(cel.ink, ...cel.fills);
 
-    /* ---- road: textured asphalt with aggregate, cracks, patches, markings, gutters, drains and wet sunset light ---- */
+    /* ---- road: ONE textured asphalt surface — grain, hairline cracks, tar seams, faded markings, oil stains, gutters, drains and wet sunset light ---- */
     const road = new THREE.Mesh(stripGeo(-4.3, 4.3, 16, -54, 0.004, 40), new THREE.MeshBasicMaterial({ map: roadTexture(), side: THREE.DoubleSide, toneMapped: false }));
     road.renderOrder = -2; group.add(road);
+
+    /* ---- lawns: graded dusk grass with mowing bands, blade grain, kerb shade and dark ground at every tree base ---- */
+    const lawnMat = new THREE.MeshBasicMaterial({ map: lawnTexture(treeShadows), side: THREE.DoubleSide, toneMapped: false });
+    for (const s of [-1, 1]) {
+      const lawn = new THREE.Mesh(stripGeo(s * 6.35, s * 20, 16, -46, 0.02, 44), lawnMat);
+      lawn.renderOrder = -2; group.add(lawn);
+    }
 
     /* ---- tree canopies: painted leaf clumps merged per texture variant ---- */
     const byClump = new Map<number, THREE.BufferGeometry[]>();
@@ -889,12 +1000,12 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     pool.frustumCulled = false; pool.renderOrder = 1; group.add(pool);
     void one;
 
-    /* ---- soft cool shadows on the ground under the big trees and cars ---- */
+    /* ---- soft cool shadows on the ground under the parked cars (tree-base shade lives in the lawn texture) ---- */
     const shGeos: THREE.BufferGeometry[] = [];
-    for (const [sx, sz, sr] of [[-16.4, 3.2, 3.0], [16.8, -1.0, 2.9], [3.0, -19.5, 2.6], [-3.0, -26.5, 2.6], [3.05, -33.5, 2.6], [-6.9, -14.2, 1.9], [6.9, -17.0, 1.9]] as const) {
+    for (const [sx, sz, sr] of [[3.0, -19.5, 2.4], [-3.0, -26.5, 2.4], [3.05, -33.5, 2.4]] as const) {
       const cg = new THREE.CircleGeometry(1, 18); place(cg, sx, hill(sz) + 0.045, sz, -Math.PI / 2, 0, 0); cg.scale(sr, sr * 0.52, 1); shGeos.push(cg);
     }
-    const sh = new THREE.Mesh(mergeGeometries(shGeos)!, new THREE.MeshBasicMaterial({ color: "#22143a", transparent: true, opacity: 0.34, depthWrite: false }));
+    const sh = new THREE.Mesh(mergeGeometries(shGeos)!, new THREE.MeshBasicMaterial({ color: "#181a24", transparent: true, opacity: 0.3, depthWrite: false }));
     shGeos.forEach((g) => g.dispose()); sh.renderOrder = 0; group.add(sh);
     void layer;
     return group;
@@ -910,9 +1021,11 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
  * ------------------------------------------------------------------ */
 type CastKey = "huey" | "riley" | "granddad";
 const CAST: Record<CastKey, { url: string; aspect: number; height: number; x: number; z: number; order: number; phase: number; sun: number }> = {
-  granddad: { url: granddadUrl, aspect: 900 / 1069, height: 7.8, x: 5.4, z: -4.6, order: 8, phase: 0.7, sun: 0.85 },
-  riley: { url: rileyUrl, aspect: 900 / 948, height: 7.6, x: 0.7, z: -4.05, order: 12, phase: 1.9, sun: 0.9 },
-  huey: { url: hueyUrl, aspect: 1000 / 1218, height: 7.8, x: -4.9, z: -4.2, order: 16, phase: 0.0, sun: 1.0 },
+  // Round 9 framing: heights 6.3-6.4, x -4.0/0.2/4.2 and standing up the crest at z -6.35/-6.9 keep every face inside
+  // 390 x 844 and all three faces ~70 px above the 1280 x 800 composer bar.
+  granddad: { url: granddadUrl, aspect: 900 / 1069, height: 6.4, x: 4.2, z: -6.9, order: 8, phase: 0.7, sun: 0.85 },
+  riley: { url: rileyUrl, aspect: 900 / 948, height: 6.3, x: 0.2, z: -6.35, order: 12, phase: 1.9, sun: 0.9 },
+  huey: { url: hueyUrl, aspect: 1000 / 1218, height: 6.4, x: -4.0, z: -6.5, order: 16, phase: 0.0, sun: 1.0 },
 };
 const CAST_ORDER: CastKey[] = ["granddad", "riley", "huey"];
 const CUT_PAD = 1.09;
