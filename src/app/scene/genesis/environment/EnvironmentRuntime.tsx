@@ -19,6 +19,9 @@ import InterfaceOrchestrator from "../../../../core/interface/InterfaceOrchestra
 import { getPerformance } from "../../../../core/performance/PerformanceMode";
 import { imageUrl } from "../../worlds/workspaceImages";
 import BrowserThemeEngine from "../../../../core/environment/BrowserThemeEngine";
+import AliveEngine from "../../../../core/environment/AliveEngine";
+import { ALTER } from "../../../../core/environment/aliveTheme";
+import PresenceCore from "../../../../core/presence/PresenceCore";
 import ThemeShowRunner from "../../../../core/environment/ThemeShowRunner";
 import { googleFontsUrl, isKnownFont } from "../../../../core/interface/FontLibrary";
 import { useBrowserThemeStyle } from "./BrowserThemeScope";
@@ -56,6 +59,51 @@ export default function EnvironmentRuntime() {
   const light = useSyncExternalStore(watchWeight, isLight, () => true);
   // Asked for when a change begins, so the letters are there when the windows turn (both slots).
   useEffect(() => { for (const d of [config.environment, config.browserEnvironment]) if (d) loadFonts([d.typography.body, d.typography.heading, d.typography.mono]); }, [config.environment, config.browserEnvironment]);
+
+  useEffect(() => {
+    // Round 13: one clock drives every living world: growth and season move, the palette follows, and the stage
+    // gets its distort (ripple, bend, stretch, shear) and invert (turned colours and light) from the same state.
+    const alive = AliveEngine.getInstance(), root = document.documentElement;
+    alive.still = reducedMotion();
+    let raf = 0, lastPaint = 0, lastPresence = 0;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (!document.hidden) alive.advance(t);
+      if (t - lastPresence > 500) { lastPresence = t; try { alive.setActivity(PresenceCore.getInstance().get().activity); } catch { /* before presence starts */ } }
+      if (t - lastPaint < 66) return;
+      lastPaint = t;
+      const eng = EnvironmentEngine.getInstance(), shownNow = eng.getView().shown;
+      if (!shownNow) { root.style.setProperty("--alive-cosmos-filter", "none"); root.removeAttribute("data-alive-cosmos"); root.removeAttribute("data-alive-browsers"); return; }
+      const form = shownNow.geometry.form, life = alive.life("cosmos", form), a = alive.alter.cosmos, tr = ALTER[form];
+      const warp = a.warp;
+      root.style.setProperty("--alive-ripple", warp[0].toFixed(4));
+      root.style.setProperty("--alive-bend", warp[1].toFixed(4));
+      root.style.setProperty("--alive-stretch", warp[2].toFixed(4));
+      root.style.setProperty("--alive-shear", warp[3].toFixed(4));
+      root.style.setProperty("--alive-breath", (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4));
+      root.style.setProperty("--alive-invert", a.invert.toFixed(3));
+      const filters: string[] = [];
+      if (warp[0] > 0.004) filters.push("url(#alive-warp)");
+      if (a.invert > 0.001) filters.push(`invert(${a.invert.toFixed(3)}) hue-rotate(${(a.invert * tr.hue).toFixed(1)}deg) saturate(${(1 + a.invert * (tr.chroma - 1)).toFixed(2)})`);
+      root.style.setProperty("--alive-cosmos-filter", filters.length ? filters.join(" ") : "none");
+      if (filters.length) root.setAttribute("data-alive-cosmos", "on"); else root.setAttribute("data-alive-cosmos", "off");
+      // The browsers: their own theme when they have one, else the cosmos they follow.
+      const bShown = BrowserThemeEngine.getInstance().getView().shown, bSlot = bShown ? "browsers" : "cosmos", bForm = (bShown ?? shownNow).geometry.form, ba = alive.alter[bSlot], bt = ALTER[bForm], bw = ba.warp;
+      const bf: string[] = [];
+      if (bw[0] > 0.004) bf.push("url(#alive-warp-b)");
+      if (ba.invert > 0.001) bf.push(`invert(${ba.invert.toFixed(3)}) hue-rotate(${(ba.invert * bt.hue).toFixed(1)}deg) saturate(${(1 + ba.invert * (bt.chroma - 1)).toFixed(2)})`);
+      root.style.setProperty("--alive-br-filter", bf.length ? bf.join(" ") : "none");
+      if (bf.length) root.setAttribute("data-alive-browsers", "on"); else root.removeAttribute("data-alive-browsers");
+      updateFilters(warp[0], bw[0], a.time, bForm, bt.pace);
+      // The sky's colours live: season and inversion, repaired for contrast, only while no transition is running.
+      if (!eng.getView().running) {
+        const p = alive.palette("cosmos", eng.palette() ?? shownNow.palette);
+        for (const [k, v] of Object.entries(paletteVariables(p))) root.style.setProperty(k, v);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [engine]);
 
   useEffect(() => {
     // Light weight that someone ASKED for means a short fade. A device that was merely measured as light still gets
@@ -123,11 +171,43 @@ export default function EnvironmentRuntime() {
 
   return (
     <>
+      {/* The ripple filter for Distort: its scale follows the shown theme's breathe and season (updated by the clock). */}
+      <AliveFilters />
       {/* In every weight. A light device holds the 3D space still, so there the falling columns behind the windows are drawn here too. */}
       {shown?.geometry.form === "code" ? <CodeAcross rain={light} /> : null}
       {running && engine.coordinator.state.mode === "animated" ? <Veil key={engine.coordinator.state.id} /> : null}
     </>
   );
+}
+
+/** Two displacement filters (cosmos and browsers) whose strength and drift the alive clock moves. */
+function AliveFilters() {
+  return (
+    <svg width="0" height="0" aria-hidden style={{ position: "fixed", pointerEvents: "none" }}>
+      <defs>
+        {[`alive-warp`, `alive-warp-b`].map((id) => (
+          <filter key={id} id={id} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
+            <feTurbulence id={`${id}-turb`} type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap id={`${id}-scale`} in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        ))}
+      </defs>
+    </svg>
+  );
+}
+function updateFilters(ripple: number, bRipple: number, time: number, bForm: string, bPace: number) {
+  const set = (id: string, amp: number, t: number, freq: number) => {
+    const scale = document.getElementById(`${id}-scale`), turb = document.getElementById(`${id}-turb`);
+    if (scale) scale.setAttribute("scale", (Math.max(0, amp) * 30).toFixed(2));
+    if (turb) {
+      const seed = 1 + (Math.floor(t * (0.35 + freq * 0.4)) % 97);
+      if (turb.getAttribute("seed") !== String(seed)) turb.setAttribute("seed", String(seed));
+      const alt = bForm === "code" || bForm === "circuit";
+      turb.setAttribute("baseFrequency", alt ? "0.004 0.03" : "0.008 0.014");
+    }
+  };
+  set("alive-warp", ripple, time, 1);
+  set("alive-warp-b", bRipple, time * bPace, bPace);
 }
 
 /** A world of code is also in front of the glass: lines drift behind the windows, columns fall along both edges. Compositor only. */

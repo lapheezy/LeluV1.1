@@ -18,6 +18,7 @@ import "./themeControls.css";
 type Where = "cosmos" | "browsers" | "both";
 const WHERE: Array<[Where, string]> = [["cosmos", "Cosmos"], ["browsers", "Browsers"], ["both", "Both"]];
 const MODE: Record<ShowMode, string> = { fixed: "Fixed", cycle: "Cycle", random: "Random" };
+const SWITCH: Array<{ id: "distort" | "invert"; label: string }> = [{ id: "distort", label: "Distort" }, { id: "invert", label: "Invert" }];
 const count = () => EnvironmentRegistry.list().map((d) => `${d.id}@${d.version}`).join();
 
 export default function ThemeControls({ children }: { children?: ReactNode }) {
@@ -30,6 +31,11 @@ export default function ThemeControls({ children }: { children?: ReactNode }) {
   const choose = (d: EnvironmentDefinition | null) => void engine.applyPair(where === "cosmos" ? { cosmos: d } : where === "browsers" ? { browsers: d } : { cosmos: d, browsers: null });
   const mode = where === "both" ? (show.cosmos === show.browsers ? show.cosmos : null) : show[where];
   const setMode = (m: ShowMode) => set(`${WHERE.find((w) => w[0] === where)![1]}: ${MODE[m]}`, where === "both" ? { cosmos: m, browsers: m } : { [where]: m });
+  const switchOn = (id: "distort" | "invert") => (where === "both" ? show[`cosmos${id === "distort" ? "Distort" : "Invert"}` as "cosmosDistort" | "cosmosInvert"] && show[`browsers${id === "distort" ? "Distort" : "Invert"}` as "browsersDistort" | "browsersInvert"] : show[`${where}${id === "distort" ? "Distort" : "Invert"}` as "cosmosDistort" | "browsersDistort" | "cosmosInvert" | "browsersInvert"]);
+  const setSwitch = (id: "distort" | "invert", on: boolean) => {
+    const S = id === "distort" ? "Distort" : "Invert";
+    set(`${WHERE.find((w) => w[0] === where)![1]}: ${S} ${on ? "on" : "off"}`, where === "both" ? { [`cosmos${S}`]: on, [`browsers${S}`]: on } : { [`${where}${S}`]: on });
+  };
   const moving = show.cosmos !== "fixed" || show.browsers !== "fixed", running = cosmos.running || browsers.running;
   const cosmosName = live.environment?.name ?? "Original Cosmos", face = (d: EnvironmentDefinition) => ({ fontFamily: `"${getFont(d.typography.heading)?.family ?? ""}", inherit` });
   return (
@@ -56,6 +62,10 @@ export default function ThemeControls({ children }: { children?: ReactNode }) {
       </div>
       <Row id="mode" label="Mode">
         {SHOW_MODES.map((m) => <button key={m} type="button" role="radio" data-keep-open data-show-mode={m} aria-checked={mode === m} data-on={mode === m} onClick={() => setMode(m)}>{MODE[m]}</button>)}
+        {SWITCH.map(({ id, label }) => {
+          const on = switchOn(id);
+          return <button key={id} type="button" role="switch" data-keep-open data-show-switch={id} {...(id === "distort" ? { "data-show-distort": "1" } : { "data-show-invert": "1" })} aria-checked={on} data-on={on} onClick={() => setSwitch(id, !on)}>{label}</button>;
+        })}
       </Row>
       {moving ? (
         <Row id="every" label="New theme every">

@@ -13,16 +13,25 @@ export const SHOW_SLOTS = ["cosmos", "browsers"] as const;
 export type ShowSlot = (typeof SHOW_SLOTS)[number];
 export const SHOW_MODES = ["fixed", "cycle", "random"] as const;
 export type ShowMode = (typeof SHOW_MODES)[number];
+/** Round 13: two switches beside the three modes. Each theme has its own Distort and Invert behaviour. */
+export const SHOW_SWITCHES = ["distort", "invert"] as const;
+export type ShowSwitch = (typeof SHOW_SWITCHES)[number];
 
 export interface ThemeShow {
   cosmos: ShowMode;
   browsers: ShowMode;
+  /** Distort: the theme warps its shapes over time. Works in Fixed, Cycle and Random. */
+  cosmosDistort: boolean;
+  browsersDistort: boolean;
+  /** Invert: the theme turns its colours and light over. Works in Fixed, Cycle and Random. */
+  cosmosInvert: boolean;
+  browsersInvert: boolean;
   /** How long a theme stays before the next change begins. */
   everySeconds: number;
   /** How long a change takes, for both slots; null = the length each world was designed with. */
   transitionSeconds: number | null;
 }
-export const DEFAULT_SHOW: ThemeShow = { cosmos: "fixed", browsers: "fixed", everySeconds: 30, transitionSeconds: null };
+export const DEFAULT_SHOW: ThemeShow = { cosmos: "fixed", browsers: "fixed", cosmosDistort: false, browsersDistort: false, cosmosInvert: false, browsersInvert: false, everySeconds: 30, transitionSeconds: null };
 
 /** The named steps of the transition time, fast to slow. */
 export const TRANSITION_STEPS = [
@@ -43,8 +52,11 @@ const mode = (v: unknown, was: ShowMode): ShowMode => (SHOW_MODES.includes(v as 
 export function patchShow(was: ThemeShow, patch: unknown): ThemeShow {
   const p = (patch && typeof patch === "object" ? patch : {}) as Partial<Record<keyof ThemeShow, unknown>>;
   const n = (v: unknown, range: readonly [number, number], d: number) => (typeof v === "number" && Number.isFinite(v) ? clamp(v, range) : d);
+  const flag = (v: unknown, was: boolean) => (typeof v === "boolean" ? v : was);
   return {
     cosmos: mode(p.cosmos, was.cosmos), browsers: mode(p.browsers, was.browsers),
+    cosmosDistort: flag(p.cosmosDistort, was.cosmosDistort), browsersDistort: flag(p.browsersDistort, was.browsersDistort),
+    cosmosInvert: flag(p.cosmosInvert, was.cosmosInvert), browsersInvert: flag(p.browsersInvert, was.browsersInvert),
     everySeconds: n(p.everySeconds, EVERY_RANGE, was.everySeconds),
     transitionSeconds: p.transitionSeconds === null ? null : typeof p.transitionSeconds === "number" && Number.isFinite(p.transitionSeconds) ? clamp(p.transitionSeconds, TRANSITION_RANGE) : was.transitionSeconds,
   };
@@ -61,6 +73,10 @@ export function transitionLabel(s: number | null): string {
 export function describeShow(a: ThemeShow, b: ThemeShow): string[] {
   const out: string[] = [], who = { cosmos: "cosmos", browsers: "browser windows" };
   for (const s of SHOW_SLOTS) if (a[s] !== b[s]) out.push(b[s] === "fixed" ? `${who[s]}: stop changing, keep the theme that is on` : `${who[s]}: ${b[s] === "cycle" ? "go through every theme in turn" : "a random theme each time"}, every ${secondsLabel(b.everySeconds)}`);
+  for (const slot of SHOW_SLOTS) for (const s of ["Distort", "Invert"] as const) {
+    const key = `${slot}${s}` as "cosmosDistort" | "browsersDistort" | "cosmosInvert" | "browsersInvert";
+    if (a[key] !== b[key]) out.push(`${who[slot]}: ${b[key] ? `turn ${s.toLowerCase()} on` : `turn ${s.toLowerCase()} off`}`);
+  }
   if (a.everySeconds !== b.everySeconds && !out.length) out.push(`a new theme every ${secondsLabel(b.everySeconds)}`);
   if (a.transitionSeconds !== b.transitionSeconds) out.push(`a change takes ${transitionLabel(b.transitionSeconds)}`);
   return out;

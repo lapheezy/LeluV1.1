@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { compositionFor, participationFor } from "../../../../core/interface/CosmosLanguages";
 import BrowserThemeEngine from "../../../../core/environment/BrowserThemeEngine";
+import AliveEngine from "../../../../core/environment/AliveEngine";
 import { environmentStyle, paletteVariables } from "../../../../core/environment/EnvironmentStyle";
 import InterfaceOrchestrator from "../../../../core/interface/InterfaceOrchestrator";
 import { imageUrl } from "../../worlds/workspaceImages";
@@ -70,5 +71,21 @@ export function useBrowserThemeStyle(mobile: boolean): void {
       at = now;
       for (const [k, v] of Object.entries(paletteVariables(palette))) rule.current.style.setProperty(k, v);
     });
+  }, []);
+  // Round 13: the browser theme is alive too. Season and Invert move its colours; Distort and Invert warp its light.
+  useEffect(() => {
+    const alive = AliveEngine.getInstance(), engine = BrowserThemeEngine.getInstance();
+    let raf = 0, last = 0;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      if (t - last < 120 || !rule.current || engine.coordinator.state.running) return;
+      last = t;
+      const d = engine.getView().shown;
+      if (!d) return;
+      const p = alive.palette("browsers", engine.palette() ?? d.palette);
+      for (const [k, v] of Object.entries(paletteVariables(p))) rule.current.style.setProperty(k, v);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 }

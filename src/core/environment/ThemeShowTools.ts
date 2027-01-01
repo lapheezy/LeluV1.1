@@ -14,7 +14,7 @@ import EnvironmentRegistry from "./EnvironmentRegistry";
 import type { EnvironmentDefinition } from "./EnvironmentSchema";
 import { EVERY_RANGE, SHOW_MODES, SHOW_SLOTS, secondsLabel, TRANSITION_RANGE, TRANSITION_STEPS, transitionLabel, type ShowMode, type ThemeShow } from "./themeShow";
 
-export interface ThemeWish { cosmos?: string; browsers?: string; cosmosMode?: ShowMode; browsersMode?: ShowMode; everySeconds?: number; transitionSeconds?: number }
+export interface ThemeWish { cosmos?: string; browsers?: string; cosmosMode?: ShowMode; browsersMode?: ShowMode; cosmosDistort?: boolean; browsersDistort?: boolean; cosmosInvert?: boolean; browsersInvert?: boolean; everySeconds?: number; transitionSeconds?: number }
 
 const tool = (id: string, name: string, description: string): ToolDefinition => ({ id, name, description, category: "Interface", permissions: ["WRITE"], riskLevel: 1, available: true, executionRoute: "front-end:ThemeShow", verificationMethod: "the stored settings are read back and returned" });
 export const THEME_SHOW_TOOLS: ToolDefinition[] = [
@@ -28,7 +28,7 @@ const step = (v: unknown): number | undefined => (typeof v === "number" && Numbe
 const mode = (v: unknown): ShowMode | undefined => SHOW_MODES.find((m) => m === String(v ?? "").toLowerCase());
 const state = (): string => {
   const l = InterfaceOrchestrator.getInstance().getLive(), s = l.show;
-  return `Cosmos: ${l.environment?.name ?? "the original"} (${s.cosmos}). Browsers: ${l.browserEnvironment?.name ?? "the same as the cosmos"} (${s.browsers}). ${s.cosmos !== "fixed" || s.browsers !== "fixed" ? `A new theme every ${secondsLabel(s.everySeconds)}. ` : ""}A change takes ${transitionLabel(s.transitionSeconds)}.`;
+  return `Cosmos: ${l.environment?.name ?? "the original"} (${s.cosmos}${s.cosmosDistort ? ", distort" : ""}${s.cosmosInvert ? ", invert" : ""}). Browsers: ${l.browserEnvironment?.name ?? "the same as the cosmos"} (${s.browsers}${s.browsersDistort ? ", distort" : ""}${s.browsersInvert ? ", invert" : ""}). ${s.cosmos !== "fixed" || s.browsers !== "fixed" ? `A new theme every ${secondsLabel(s.everySeconds)}. ` : ""}A change takes ${transitionLabel(s.transitionSeconds)}.`;
 };
 
 export const THEME_SHOW_EXECUTORS: Array<{ id: string; parameters: Record<string, unknown>; run: (args: Record<string, unknown>) => Promise<ToolExecutionResult> }> = [
@@ -37,6 +37,8 @@ export const THEME_SHOW_EXECUTORS: Array<{ id: string; parameters: Record<string
     parameters: { type: "object", required: [], properties: {
       cosmos: { type: "string", description: "environment id or name, or \"original\"" }, browsers: { type: "string", description: "environment id or name, or \"same\" to follow the cosmos" },
       cosmosMode: { type: "string", enum: [...SHOW_MODES] }, browsersMode: { type: "string", enum: [...SHOW_MODES] },
+      cosmosDistort: { type: "boolean", description: "Distort the cosmos theme's shapes over time" }, browsersDistort: { type: "boolean", description: "Distort the browser themes' shapes over time" },
+      cosmosInvert: { type: "boolean", description: "Invert the cosmos theme's colours and light over time" }, browsersInvert: { type: "boolean", description: "Invert the browser themes' colours and light over time" },
       everySeconds: { type: "number", description: `${EVERY_RANGE[0]} to ${EVERY_RANGE[1]}` }, transitionSeconds: { type: "number", description: `${TRANSITION_RANGE[0]} to ${TRANSITION_RANGE[1]}; named steps: ${TRANSITION_STEPS.map((s) => `${s.id} ${s.seconds}`).join(", ")}` },
     } },
     run: async (a) => {
@@ -52,6 +54,9 @@ export const THEME_SHOW_EXECUTORS: Array<{ id: string; parameters: Record<string
           said.push(slot === "cosmos" ? `${d?.name ?? "the original cosmos"}` : d ? `${d.name} browsers` : "browsers the same as the cosmos");
         } else if (m) show[slot] = m;
         if (m && m !== "fixed") said.push(`${slot === "cosmos" ? "the cosmos" : "the browsers"} ${m === "cycle" ? "going through every theme in turn" : "in a random theme each time"}`);
+      }
+      for (const key of ["cosmosDistort", "browsersDistort", "cosmosInvert", "browsersInvert"] as const) {
+        if (typeof a[key] === "boolean") { show[key] = a[key] as boolean; said.push(`${key.startsWith("cosmos") ? "the cosmos" : "the browsers"} ${key.endsWith("Distort") ? "distorted" : "inverted"} ${a[key] ? "on" : "off"}`); }
       }
       const every = typeof a.everySeconds === "number" ? a.everySeconds : undefined, time = a.transitionSeconds === undefined ? undefined : step(a.transitionSeconds);
       if (every !== undefined) { show.everySeconds = every; said.push(`a new theme every ${secondsLabel(every)}`); }

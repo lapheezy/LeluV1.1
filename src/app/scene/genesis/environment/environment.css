@@ -399,3 +399,16 @@ html[data-lelu-weight="light"] .env-code b { animation-duration: var(--d) !impor
 :root[data-env-interaction="glide"] :is([data-lelu-module-content], .ccx) button:active { translate: 2px -1px; box-shadow: 0 0 0 2px var(--env-accent), 0 0 22px 4px color-mix(in srgb, var(--env-accent) 55%, transparent) !important; filter: brightness(1.25); }
 :root[data-env-reform][data-env-form="mirrored"] { --reform-from: polygon(50% 0%, 50% 0%, 50% 100%, 50% 100%); --reform-to: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); }
 @media (prefers-reduced-motion: reduce) { :root[data-env-form="mirrored"] .cl-chrome::after { animation: none; opacity: 0.4; } }
+
+/* ---------------- Round 13: every theme is alive ---------------- */
+/* The cosmos stage breathes all the time; Distort warps its shapes (ripple, bend, stretch, shear) and Invert turns its
+   colours and light over. The values come from AliveEngine, driven by the real theme settings and transition time. */
+.cosmos-theme {
+  transform-origin: 50% 55%;
+  transform: scale(calc(1.012 + var(--alive-stretch, 0) * 0.05 + var(--alive-breath, 0) * 0.012))
+    skewX(calc(var(--alive-shear, 0) * 2.2deg)) skewY(calc(var(--alive-bend, 0) * 1.2deg));
+  will-change: transform, filter;
+}
+html[data-alive-cosmos="on"] .cosmos-theme { filter: var(--alive-cosmos-filter, none); }
+/* The browser windows wear their own theme: same treatment on each window frame. */
+html[data-alive-browsers="on"] [data-browser-scope] > * { filter: var(--alive-br-filter, none); }

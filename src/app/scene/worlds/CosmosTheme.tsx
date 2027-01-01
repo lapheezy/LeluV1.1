@@ -13,6 +13,7 @@ import EnvironmentEngine from "../../../core/environment/EnvironmentEngine";
 import { chosenWorld } from "../../../core/worlds/WorldStore";
 import useEnvironment from "../genesis/environment/useEnvironment";
 import { useActiveWorld } from "./WorldEditor";
+import AliveLayer from "../genesis/environment/AliveLayer";
 import { getSceneRenderBudget } from "../genesis/SceneRenderBudget";
 import { getPerformance, subscribePerformance } from "../../../core/performance/PerformanceMode";
 import "./world.css";
@@ -64,6 +65,7 @@ export default function CosmosTheme() {
     <div className="cosmos-theme" data-cosmos-theme={world.families[0] ?? world.id} data-over-cosmos={overCosmos ? "" : undefined} style={{ position: "fixed", inset: 0, pointerEvents: "none" }}>
       <Suspense fallback={null}>
         <WorldStage key={environment ? "environment" : world.id} world={world} morph={morph} still={light} interactive={false} />
+        <AliveLayer />
       </Suspense>
     </div>,
     host,
