@@ -134,7 +134,7 @@
       "args": [
         "phone"
       ],
-      "why": "Run phone, desktop and browsers one at a time against one clean build. It taps, drags, reloads, holds, restores from Controls and wakes the bubble with a new notification, by real touch on the phone profile. Two software-rendered browsers at once make taps land on a sheet that is still sliding, so never run them in parallel, and wait for the sheet to stop before tapping."
+      "why": "Run phone, desktop, stall and browsers one at a time against one clean build. It taps, drags, reloads, holds, restores from Controls and wakes the bubble with a new notification, by real touch on the phone profile. Two software-rendered browsers at once make taps land on a sheet that is still sliding, so never run them in parallel, and wait for the sheet to stop before tapping."
     }
   ]
 }

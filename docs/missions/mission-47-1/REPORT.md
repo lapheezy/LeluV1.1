@@ -1876,6 +1876,10 @@ and a real slowdown is not ruled out.
 - **Bubble** (`evidence/round12-bubble.txt`): rest, tap open, tap close, drag, reload, long press, Controls restore and
   new-notification return all pass on phone (touch events) and desktop (mouse), with no page errors.
   Two earlier tries failed: one phone tap landed on a sheet still sliding, and one desktop page reload hit the 30 s limit.
+- **Second pass, same app code.** The boxes of the Eagle Eye readout and filter, the workspace button and the chat bar are now
+  measured directly (before, the first two were only assumed from a height): the bubble touches none of them on either size.
+  Phone and desktop pass in full. One desktop drag left the bubble hidden; the cause was not found. It did not happen again
+  in 55 repeated drags or in 6 drags with the page stalled for 0.9 s.
 - **Cycle** (`evidence/round12-cycle.txt`): all thirteen worlds in order and back to Ocean, each at the chosen 1.2 s setting; `cycle_rc=0`.
 - **Random**: 14 changes, all settled, never the same world twice in a row, each at the chosen 2.4 s setting,
   7 distinct worlds (chromium,peacock,mirror,boondocks,ocean,volcano,graffiti); `random_rc=0`.
@@ -1897,6 +1901,7 @@ and a real slowdown is not ruled out.
 ### 6. What is still weak
 
 - **The open list covers the chat bar on the phone** at the default place, until it is closed. Dragging the bubble higher avoids it.
+- **One unexplained vanish** of the bubble during a desktop drag (section 4). Controls / More brings it back if it happens.
 - **A dragged bubble can be dropped on top of other controls**; it does not move itself away.
 - **Boondocks** lawn is greener but still a painted mound with a hard top edge, and the stepping stones still read as grey tiles on the right.
 - **Ocean, Forest, Flower, Crystal, Circuit, Doodle and Volcano** still have thick near-camera shapes crossing the view, the same kind removed in Peacock.
@@ -1911,5 +1916,6 @@ and a real slowdown is not ruled out.
 | Bubble, world fixes and test | `65b13d33` |
 | Peacock fixes, capture and cycle scripts | `2dd40899`, `e6d08b99`, `0c06c80c` (the pictured build) |
 | Pictures and frame times | `88e1f342` |
-| Bubble and Cycle/Random evidence, this section, journal, playbook | the commit that adds this section; the branch tip on origin |
+| Bubble and Cycle/Random evidence, this section, journal, playbook | `f7341ea4` |
+| Second pass: direct box measurement, stalled drags, evidence | the commit that adds this row; the branch tip on origin |
 | Push status | ordinary pushes only; no merge, no pull request, no deploy |

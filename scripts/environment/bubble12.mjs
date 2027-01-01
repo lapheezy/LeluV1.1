@@ -3,7 +3,7 @@
  * count only at rest, tap opens and closes, drag saves, reload restores, long press hides, Controls and a new
  * notification bring it back. Then the browser themes in Fixed, Cycle and Random while the cosmos stays put.
  * A cloud browser with software graphics, never an iPhone.
- *   node scripts/environment/bubble12.mjs [phone|desktop|browsers]   (each part runs alone; no argument runs all three)
+ *   node scripts/environment/bubble12.mjs [phone|desktop|stall|browsers]   (each part runs alone; no argument runs all of them)
  */
 import { launch, open, state } from "./lib.mjs";
 const only = process.argv[2] ?? "all";
@@ -35,6 +35,13 @@ for (const desktop of [false, true]) {
     return { x: r.x, y: r.y, w: r.width, h: r.height, count: c?.textContent, bubbleText: b.innerText.trim(), panel: !!document.querySelector("[data-notify-panel]") };
   });
   ok(`${desktop ? "desktop" : "phone"} rest: badge count only, no notification text`, s.count === "2" && s.bubbleText === "2" && !s.panel, JSON.stringify(s));
+  // Measured against the real boxes, not assumed from a height.
+  const clear = await page.evaluate(() => {
+    const b = document.querySelector("[data-notify-bubble]").getBoundingClientRect();
+    const find = { readout: document.querySelector('[data-testid="eagle-eye-readout"]'), filter: document.querySelector('[data-testid="eagle-eye-filter"]'), composer: document.querySelector(".ccx-bar"), workspace: [...document.querySelectorAll("button, a")].find((e) => /your workspace/i.test(e.innerText)) };
+    return Object.entries(find).map(([name, e]) => { if (!e) return { name, missing: true }; const r = e.getBoundingClientRect(); return { name, box: [r.x, r.y, r.width, r.height].map(Math.round), over: b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top }; });
+  });
+  ok(`${desktop ? "desktop" : "phone"} rest: clear of Eagle Eye readout and filter, workspace button and chat bar`, clear.every((c) => !c.missing && !c.over), JSON.stringify(clear));
   // tap to open list
   const cx = s.x + s.w / 2, cy = s.y + s.h / 2;
   if (desktop) await page.mouse.click(cx, cy); else await page.touchscreen.tap(cx, cy);
@@ -53,14 +60,17 @@ for (const desktop of [false, true]) {
   ok(`${desktop ? "desktop" : "phone"} tap again closes list`, await page.evaluate(() => !document.querySelector("[data-notify-panel]")));
   // drag to the left side
   const tx = desktop ? 400 : 90, ty = desktop ? 300 : 380;
+  // When each pointer event was made and when the page got it, so a slow machine can be told from a fault.
+  await page.evaluate(() => { window.__ptr = []; for (const k of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) window.addEventListener(k, (e) => window.__ptr.push(`${k.slice(7)} made ${Math.round(e.timeStamp)} got ${Math.round(performance.now())}`), true); });
   await down(cx, cy);
   for (let i = 1; i <= 12; i++) { await move(cx + ((tx - cx) * i) / 12, cy + ((ty - cy) * i) / 12); await page.waitForTimeout(20); }
   await up();
   await page.waitForTimeout(300);
-  const moved = await page.evaluate(() => { const r = document.querySelector("[data-notify-bubble]").getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), saved: localStorage.getItem("lelu.notify.bubble.v1") }; });
+  const moved = await page.evaluate(() => { const r = document.querySelector("[data-notify-bubble]")?.getBoundingClientRect(); return { x: r ? Math.round(r.x) : -999, y: r ? Math.round(r.y) : -999, saved: localStorage.getItem("lelu.notify.bubble.v1") }; });
+  if (moved.x === -999) console.log("pointer events:", (await page.evaluate(() => window.__ptr)).join(" | "));
   ok(`${desktop ? "desktop" : "phone"} drag moves bubble and saves position`, Math.abs(moved.x - (tx - 20)) < 12 && Math.abs(moved.y - (ty - 20)) < 12 && !!moved.saved && moved.saved.includes('"x"'), JSON.stringify(moved));
   // reload restores position
-  await page.reload(); await page.waitForSelector("[data-notify-bubble]", { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(2500);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 }); await page.waitForSelector("[data-notify-bubble]", { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(2500);
   const after = await page.evaluate(() => { const r = document.querySelector("[data-notify-bubble]")?.getBoundingClientRect(); const c = document.querySelector("[data-notify-count]")?.textContent; return r ? { x: Math.round(r.x), y: Math.round(r.y), c } : { x: -1, y: -1, c: null }; });
   ok(`${desktop ? "desktop" : "phone"} reload restores dragged position and count`, !!after && Math.abs(after.x - moved.x) < 3 && Math.abs(after.y - moved.y) < 3 && after.c === "2", JSON.stringify(after));
   // long press hides
@@ -92,12 +102,32 @@ for (const desktop of [false, true]) {
   const bb = await page.evaluate(() => { const r = document.querySelector("[data-notify-bubble]").getBoundingClientRect(); return { x: r.x + 20, y: r.y + 20 }; });
   await down(bb.x, bb.y); await page.waitForTimeout(650); await up();
   await page.waitForTimeout(300);
-  const hid2 = await page.evaluate(() => !document.querySelector("[data-notify-bubble]"));
+  const hid2 = await page.evaluate(() => !document.querySelector("[data-notify-bubble]") && JSON.parse(localStorage.getItem("lelu.notify.bubble.v1")).hidden === true);
   await page.evaluate(async () => { const mod = await import("/src/core/notifications/NotificationProvider.ts"); mod.default.getInstance().notify({ title: "A new notification arrived", body: "The bubble comes back with the new count.", type: "info" }); });
-  await page.waitForTimeout(500);
+  await page.waitForSelector("[data-notify-bubble]", { timeout: 6000 }).catch(() => {});
   const woke = await page.evaluate(() => ({ bubble: !!document.querySelector("[data-notify-bubble]"), count: document.querySelector("[data-notify-count]")?.textContent, saved: localStorage.getItem("lelu.notify.bubble.v1") }));
   ok(`${desktop ? "desktop" : "phone"} new notification brings hidden bubble back with new count`, hid2 && woke.bubble && woke.count === "3" && woke.saved.includes('"hidden":false'), JSON.stringify({ hid2, ...woke }));
   ok(`${desktop ? "desktop" : "phone"} no page errors`, errors.length === 0, errors.join(" | ").slice(0, 200));
+  await page.close();
+}
+// A page that stalls for 0.9 s just as a drag starts: the 500 ms hold must not win over movement already queued.
+if (only === "all" || only === "stall") for (const desktop of [false, true]) {
+  const { page, context } = await open(b, { desktop });
+  await page.waitForSelector("[data-notify-bubble]");
+  const cdp = await context.newCDPSession(page), at = await page.evaluate(() => { const r = document.querySelector("[data-notify-bubble]").getBoundingClientRect(); return { x: r.x + 20, y: r.y + 20 }; });
+  const send = (kind, x, y) => desktop
+    ? cdp.send("Input.dispatchMouseEvent", { type: { down: "mousePressed", move: "mouseMoved", up: "mouseReleased" }[kind], x, y, button: "left", buttons: kind === "up" ? 0 : 1, clickCount: 1 })
+    : cdp.send("Input.dispatchTouchEvent", { type: { down: "touchStart", move: "touchMove", up: "touchEnd" }[kind], touchPoints: kind === "up" ? [] : [{ x, y }] });
+  for (let round = 1; round <= 3; round++) {
+    await page.evaluate(() => document.querySelector("[data-notify-bubble]")?.addEventListener("pointerdown", () => setTimeout(() => { const t = performance.now(); while (performance.now() - t < 900); }, 0), { once: true }));
+    const dx = round % 2 ? -100 : 100, from = round % 2 ? at : { x: at.x - 100, y: at.y - 60 }, sent = [send("down", from.x, from.y)];
+    await new Promise((done) => setTimeout(done, 120));
+    for (let i = 1; i <= 5; i++) { sent.push(send("move", from.x + (dx * i) / 5, from.y + (Math.sign(dx) * 60 * i) / 5)); await new Promise((done) => setTimeout(done, 30)); }
+    sent.push(send("up", from.x + dx, from.y + Math.sign(dx) * 60)); await Promise.all(sent); await page.waitForTimeout(700);
+    const s = await page.evaluate(() => ({ bubble: !!document.querySelector("[data-notify-bubble]"), saved: JSON.parse(localStorage.getItem("lelu.notify.bubble.v1") ?? "{}") }));
+    ok(`${desktop ? "desktop" : "phone"} stalled drag ${round}: moves, does not hide`, s.bubble && !s.saved.hidden && Math.abs(s.saved.x + 20 - from.x - dx) < 12, JSON.stringify(s));
+    if (!s.bubble) break;
+  }
   await page.close();
 }
 if (only === "all" || only === "browsers") {

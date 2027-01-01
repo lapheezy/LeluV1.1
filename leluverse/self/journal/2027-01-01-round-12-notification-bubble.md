@@ -3,7 +3,7 @@ title: Round 12 — one quiet notification bubble, and the Boondocks lawn, Peaco
 date: 2027-01-01
 branch: mission/47.1-generative-environment
 by: Codebuff, finished by Claude Code
-commits: 65b13d33, 2dd40899, e6d08b99, 0c06c80c, 88e1f342
+commits: 65b13d33, 2dd40899, e6d08b99, 0c06c80c, 88e1f342, f7341ea4
 playbooks: add-a-cosmos-world
 ---
 
@@ -95,3 +95,8 @@ at a time, wait until a sheet stops, then tap. Browser themes were checked too, 
 **Still open for you.** On the phone your open list covers the chat bar until it is closed. `tests/visual-author.test.ts`
 fails because Flower's galaxy has contrast 0.25 and needs 0.28; it failed before this round as well. Seven
 other worlds still have thick near shapes crossing the view.
+
+**A second look.** Your check said the bubble was clear of Eagle Eye and the workspace button, but it only tested a
+height. It now measures the real boxes, and the bubble is clear. One desktop drag left the bubble hidden. The first guess,
+that a stalled page lets the hold timer win over queued movement, was tested with `bubble12.mjs stall` and was wrong, so
+the app was not changed for it. 55 more drags were fine. If you see it again, read the pointer log the script prints.
