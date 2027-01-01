@@ -1,0 +1,35 @@
+# Round 7: all thirteen worlds in Cycle and Random on the 390 x 844 phone profile
+# cloud browser, software graphics; not an iPhone. App code: clean build 94eba747 (pictures + this log), scripts scripts/environment/cycle7.mjs phone cycle | phone random
+# --- phone cycle ---
+PASS the controls sheet lists all thirteen worlds ocean,forest,flower,crystal,circuit,doodle,volcano,matrix,graffiti,peacock,chromium,boondocks,mirror
+PASS starts on Ocean by a tap ocean@1
+PASS Cycle, every 10 s, Quick 1.2 s by taps {"cosmos":"ocean","browsers":null,"mode":"cycle/fixed","every":10,"time":1.2}
+PASS Cycle visits all thirteen worlds in their order forest → flower → crystal → circuit → doodle → volcano → matrix → graffiti → peacock → chromium → boondocks → mirror → ocean
+PASS Cycle returns to Ocean after one full loop ocean
+PASS each cycle change ran at the chosen Quick 1.2 s forest 2631, flower 1866, crystal 10280, circuit 7385, doodle 23518, volcano 2455, matrix 1832, graffiti 23907, peacock 1482, chromium 4314, boondocks 3004, mirror 5875, ocean 5762
+PASS no page errors 
+# --- phone random ---
+PASS the controls sheet lists all thirteen worlds ocean,forest,flower,crystal,circuit,doodle,volcano,matrix,graffiti,peacock,chromium,boondocks,mirror
+PASS starts on Ocean by a tap ocean@1
+PASS Random, Natural 2.4 s by taps {"cosmos":"ocean","browsers":null,"mode":"random/fixed","every":300,"time":2.4}
+jump 1: ocean → crystal took 3471 ms
+jump 2: crystal → graffiti took 13248 ms
+jump 3: graffiti → doodle took 2787 ms
+jump 4: doodle → peacock took 9452 ms
+jump 5: peacock → crystal took 9147 ms
+jump 6: crystal → graffiti took 16337 ms
+jump 7: graffiti → peacock took 14607 ms
+jump 8: peacock → crystal took 11478 ms
+jump 9: crystal → circuit took 10258 ms
+jump 10: circuit → peacock took 8215 ms
+jump 11: peacock → crystal took 10735 ms
+jump 12: crystal → circuit took 12223 ms
+jump 13: circuit → graffiti took 12322 ms
+jump 14: graffiti → flower took 13570 ms
+PASS Random made 14 changes and each settled crystal → graffiti → doodle → peacock → crystal → graffiti → peacock → crystal → circuit → peacock → crystal → circuit → graffiti → flower
+PASS Random never repeated the same world twice in a row crystal → graffiti → doodle → peacock → crystal → graffiti → peacock → crystal → circuit → peacock → crystal → circuit → graffiti → flower
+PASS Random draws from the whole thirteen-world pool distinct 6: crystal,graffiti,doodle,peacock,circuit,flower
+PASS each random change ran at the chosen Natural 2.4 s crystal 2400, graffiti 2400, doodle 2400, peacock 2400, crystal 2400, graffiti 2400, peacock 2400, crystal 2400, circuit 2400, peacock 2400, crystal 2400, circuit 2400, graffiti 2400, flower 2400
+PASS the chosen settings are kept {"cosmos":"flower","mode":"random/fixed","time":2.4}
+PASS no page errors 
+# END 2027-01-01T03:18:19Z
