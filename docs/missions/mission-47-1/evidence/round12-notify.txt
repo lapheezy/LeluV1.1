@@ -1,0 +1,25 @@
+Round 12 — notification bubble composites r12-notify-phone.png and r12-notify-desktop.png
+Clean build 0c06c80ce7b54464166ec8fd90c1649128fe95f8; real NotificationProvider records, not mock UI.
+
+== notify phone (from rerun12.log, rc=0) ==
+=== notify phone ===
+PASS at rest: small bubble at the edge, count badge only, no notification text {"bubble":{"x":342,"y":490,"w":40,"h":40},"badge":{"x":368,"y":487,"w":17,"h":17},"count":"3","stored":null}
+PASS at rest: clear of Eagle Eye, workspace button and composer {"bubble":{"x":342,"y":490,"w":40,"h":40},"ccxBar":{"x":12,"y":664,"w":366,"h":56}}
+PASS tap: full list opens BESIDE the bubble with all three real notifications {"bubble":{"x":342,"y":490,"w":40,"h":40},"panel":{"x":32,"y":476,"w":300,"h":311},"rows":3,"unread":"3"}
+PASS tap again closes the list 
+PASS long press hides the bubble and saves it hidden {"bubble":null,"stored":"{\"hidden\":true,\"hiddenAt\":1798829183014}"}
+PASS no page errors 
+picture docs/missions/mission-47-1/pictures/r12-notify-phone.png 1218x932
+{"notify":"phone","width":1218,"height":932,"sha":"0c06c80c","labels":["At rest · count badge only","Tap · list beside the bubble","Long press · hidden"]}
+rc=0
+
+== notify desktop (notify-desktop-final.log, rc=0) ==
+PASS at rest: small bubble at the edge, count badge only, no notification text {"bubble":{"x":1232,"y":464,"w":40,"h":40},"badge":{"x":1258,"y":461,"w":17,"h":17},"count":"3","stored":null}
+PASS at rest: clear of Eagle Eye, workspace button and composer {"bubble":{"x":1232,"y":464,"w":40,"h":40},"ccxBar":{"x":340,"y":458,"w":600,"h":56}}
+PASS tap: full list opens BESIDE the bubble with all three real notifications {"bubble":{"x":1232,"y":464,"w":40,"h":40},"panel":{"x":922,"y":432,"w":300,"h":311},"rows":3,"unread":"3"}
+PASS tap again closes the list 
+PASS long press hides the bubble and saves it hidden {"bubble":null,"stored":"{\"hidden\":true,\"hiddenAt\":1798830138258}"}
+PASS no page errors 
+picture docs/missions/mission-47-1/pictures/r12-notify-desktop.png 3888x888
+{"notify":"desktop","width":3888,"height":888,"sha":"0c06c80c","labels":["At rest · count badge only","Tap · list beside the bubble","Long press · hidden"]}
+

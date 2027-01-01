@@ -82,7 +82,7 @@ try {
     const setCycle = await live(page);
     check("Cycle, every 10 s, Quick 1.2 s by taps", setCycle.mode === "cycle/fixed" && setCycle.every === 10 && setCycle.time === 1.2, JSON.stringify(setCycle));
     await closeSheet(page);
-    const cyc = await waitChanges(page, 13, 235000);
+    const cyc = await waitChanges(page, 13, 470000); // software renderer on the cloud VM can take 10-40 s per world change
     const seq = cyc.slice(0, 13).map((c) => c.to);
     const want = [...ORDER.slice(1), ORDER[0]];
     check("Cycle visits all thirteen worlds in their order", seq.join() === want.join(), seq.join(" → "));
@@ -105,7 +105,7 @@ try {
         await resetLog(page);
         const how = await tapControl(page, `[data-show-next]`);
         if (how === "disabled") { await page.waitForTimeout(700); continue; }
-        const log = await waitChanges(page, 1, 60000); // software renderer stalls can exceed 30 s on one transition
+        const log = await waitChanges(page, 1, 120000); // software renderer stalls can exceed 30 s on one transition
         if (log.length) got = log[0];
       }
       if (!got) { console.log(`jump ${i + 1}: no change seen`); break; }

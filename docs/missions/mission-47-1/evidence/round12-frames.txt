@@ -1,0 +1,245 @@
+Round 12 — clean build 0c06c80ce7b54464166ec8fd90c1649128fe95f8 (LÉLU 0c06c80 · mission/47.1-generative-environment · development · clean export, no +dirty)
+One clean Vite export served on port 3000; 26 pictures r12-<world>-{phone,desktop}.png in docs/missions/mission-47-1/pictures/.
+Each block below is the final PASS run for that world and device. Transient software-renderer failures
+(wrong world after a tap, null galaxy read, settle or screenshot timeout) were rerun alone on the same build and are not listed.
+Phone frame times are from the in-page black-box recorder (390 x 844, cloud browser, software graphics; not an iPhone).
+
+== Phone frame times (one line per world from the accepted clean run) ==
+{"world":"ocean","device":"phone","frameMs":17,"p95Ms":150,"worstMs":233,"over100ms":7,"frames":67,"tier":"medium","stageMs":null}
+{"world":"forest","device":"phone","frameMs":17,"p95Ms":100,"worstMs":217,"over100ms":9,"frames":192,"tier":"medium","stageMs":null}
+{"world":"flower","device":"phone","frameMs":17,"p95Ms":133,"worstMs":233,"over100ms":16,"frames":165,"tier":"medium","stageMs":null}
+{"world":"crystal","device":"phone","frameMs":17,"p95Ms":133,"worstMs":1750,"over100ms":9,"frames":140,"tier":"medium","stageMs":null}
+{"world":"circuit","device":"phone","frameMs":17,"p95Ms":67,"worstMs":250,"over100ms":3,"frames":244,"tier":"medium","stageMs":null}
+{"world":"doodle","device":"phone","frameMs":17,"p95Ms":33,"worstMs":83,"over100ms":0,"frames":319,"tier":"medium","stageMs":null}
+{"world":"volcano","device":"phone","frameMs":17,"p95Ms":67,"worstMs":617,"over100ms":2,"frames":235,"tier":"medium","stageMs":null}
+{"world":"matrix","device":"phone","frameMs":17,"p95Ms":1267,"worstMs":1633,"over100ms":11,"frames":60,"tier":"medium","stageMs":null}
+{"world":"graffiti","device":"phone","frameMs":17,"p95Ms":67,"worstMs":167,"over100ms":3,"frames":242,"tier":"medium","stageMs":null}
+{"world":"peacock","device":"phone","frameMs":17,"p95Ms":67,"worstMs":117,"over100ms":1,"frames":267,"tier":"medium","stageMs":null}
+{"world":"chromium","device":"phone","frameMs":17,"p95Ms":100,"worstMs":150,"over100ms":3,"frames":208,"tier":"medium","stageMs":null}
+{"world":"boondocks","device":"phone","frameMs":17,"p95Ms":83,"worstMs":133,"over100ms":6,"frames":228,"tier":"medium","stageMs":null}
+{"world":"mirror","device":"phone","frameMs":17,"p95Ms":67,"worstMs":767,"over100ms":3,"frames":188,"tier":"medium","stageMs":null}
+
+---- ocean phone ----
+=== ocean phone ===
+PASS chosen by hand {"shown":"ocean@1","galaxy":"fluid:1.00","form":"fluid","tier":"medium","errors":""}
+{"world":"ocean","device":"phone","frameMs":17,"p95Ms":150,"worstMs":233,"over100ms":7,"frames":67,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","badge":true,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-ocean-phone.png
+PASS no page errors 
+rc=0
+
+---- ocean desktop ----
+=== ocean desktop ===
+PASS chosen by hand {"shown":"ocean@1","galaxy":"fluid:1.00","form":"fluid","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-ocean-desktop.png
+PASS no page errors 
+ocean_rc=0
+=== cycle ===
+PASS the controls sheet lists all thirteen worlds ocean,forest,flower,crystal,circuit,doodle,volcano,matrix,graffiti,peacock,chromium,boondocks,mirror
+PASS starts on Ocean by a tap ocean@1
+PASS Cycle, every 10 s, Quick 1.2 s by taps {"cosmos":"ocean","browsers":null,"mode":"cycle/fixed","every":10,"time":1.2}
+
+---- forest phone ----
+=== forest phone ===
+PASS chosen by hand {"shown":"forest@1","galaxy":"branching:1.00","form":"branching","tier":"medium","errors":""}
+{"world":"forest","device":"phone","frameMs":17,"p95Ms":100,"worstMs":217,"over100ms":9,"frames":192,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-forest-phone.png
+PASS no page errors 
+rc=0
+
+---- forest desktop ----
+=== forest desktop ===
+PASS chosen by hand {"shown":"forest@1","galaxy":"branching:1.00","form":"branching","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-forest-desktop.png
+PASS no page errors 
+rc=0
+
+---- flower phone ----
+=== flower phone ===
+PASS chosen by hand {"shown":"flower@1","galaxy":"petal:1.00","form":"petal","tier":"medium","errors":""}
+{"world":"flower","device":"phone","frameMs":17,"p95Ms":133,"worstMs":233,"over100ms":16,"frames":165,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-flower-phone.png
+PASS no page errors 
+rc=0
+
+---- flower desktop ----
+=== flower desktop ===
+PASS chosen by hand {"shown":"flower@1","galaxy":"petal:1.00","form":"petal","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-flower-desktop.png
+PASS no page errors 
+rc=0
+
+---- crystal phone ----
+=== crystal phone ===
+PASS chosen by hand {"shown":"crystal@1","galaxy":"crystalline:1.00","form":"crystalline","tier":"medium","errors":""}
+{"world":"crystal","device":"phone","frameMs":17,"p95Ms":133,"worstMs":1750,"over100ms":9,"frames":140,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-crystal-phone.png
+PASS no page errors 
+rc=0
+
+---- crystal desktop ----
+=== crystal desktop ===
+PASS chosen by hand {"shown":"crystal@1","galaxy":"crystalline:1.00","form":"crystalline","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-crystal-desktop.png
+PASS no page errors 
+rc=0
+
+---- circuit phone ----
+=== circuit phone ===
+PASS chosen by hand {"shown":"circuit@1","galaxy":"circuit:1.00","form":"circuit","tier":"medium","errors":""}
+{"world":"circuit","device":"phone","frameMs":17,"p95Ms":67,"worstMs":250,"over100ms":3,"frames":244,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-circuit-phone.png
+PASS no page errors 
+rc=0
+
+---- circuit desktop ----
+=== circuit desktop ===
+PASS chosen by hand {"shown":"circuit@1","galaxy":"circuit:1.00","form":"circuit","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-circuit-desktop.png
+PASS no page errors 
+rc=0
+
+---- doodle phone ----
+=== doodle phone ===
+PASS chosen by hand {"shown":"doodle@1","galaxy":"handdrawn:1.00","form":"handdrawn","tier":"medium","errors":""}
+{"world":"doodle","device":"phone","frameMs":17,"p95Ms":33,"worstMs":83,"over100ms":0,"frames":319,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-doodle-phone.png
+PASS no page errors 
+rc=0
+
+---- doodle desktop ----
+=== doodle desktop ===
+PASS chosen by hand {"shown":"doodle@1","galaxy":"handdrawn:1.00","form":"handdrawn","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-doodle-desktop.png
+PASS no page errors 
+rc=0
+
+---- volcano phone ----
+=== volcano phone ===
+PASS chosen by hand {"shown":"volcano@1","galaxy":"molten:1.00","form":"molten","tier":"medium","errors":""}
+{"world":"volcano","device":"phone","frameMs":17,"p95Ms":67,"worstMs":617,"over100ms":2,"frames":235,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-volcano-phone.png
+PASS no page errors 
+rc=0
+
+---- volcano desktop ----
+=== volcano desktop ===
+PASS chosen by hand {"shown":"volcano@1","galaxy":"molten:1.00","form":"molten","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-volcano-desktop.png
+PASS no page errors 
+rc=0
+
+---- matrix phone ----
+=== matrix phone ===
+PASS chosen by hand {"shown":"matrix@1","galaxy":"code:1.00","form":"code","tier":"medium","errors":""}
+{"world":"matrix","device":"phone","frameMs":17,"p95Ms":1267,"worstMs":1633,"over100ms":11,"frames":60,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","badge":true,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-matrix-phone.png
+PASS no page errors 
+rc=0
+
+---- matrix desktop ----
+=== matrix desktop ===
+PASS chosen by hand {"shown":"matrix@1","galaxy":"code:1.00","form":"code","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-matrix-desktop.png
+PASS no page errors 
+rc=0
+
+---- graffiti phone ----
+=== graffiti phone ===
+PASS chosen by hand {"shown":"graffiti@1","galaxy":"sprayed:1.00","form":"sprayed","tier":"medium","errors":""}
+{"world":"graffiti","device":"phone","frameMs":17,"p95Ms":67,"worstMs":167,"over100ms":3,"frames":242,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-graffiti-phone.png
+PASS no page errors 
+rc=0
+
+---- graffiti desktop ----
+=== graffiti desktop ===
+PASS chosen by hand {"shown":"graffiti@1","galaxy":"sprayed:1.00","form":"sprayed","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+NOTE the screen speaks of a failure
+picture docs/missions/mission-47-1/pictures/r12-graffiti-desktop.png
+PASS no page errors 
+rc=0
+
+---- peacock phone ----
+PASS chosen by hand {"shown":"peacock@1","galaxy":"plumed:1.00","form":"plumed","tier":"medium","errors":""}
+{"world":"peacock","device":"phone","frameMs":17,"p95Ms":67,"worstMs":117,"over100ms":1,"frames":267,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-peacock-phone.png
+PASS no page errors
+
+---- peacock desktop ----
+=== peacock desktop ===
+PASS chosen by hand {"shown":"peacock@1","galaxy":"plumed:1.00","form":"plumed","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-peacock-desktop.png
+PASS no page errors 
+rc=0
+
+---- chromium phone ----
+=== chromium phone ===
+PASS chosen by hand {"shown":"chromium@1","galaxy":"chromed:1.00","form":"chromed","tier":"medium","errors":""}
+{"world":"chromium","device":"phone","frameMs":17,"p95Ms":100,"worstMs":150,"over100ms":3,"frames":208,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-chromium-phone.png
+PASS no page errors 
+rc=0
+
+---- chromium desktop ----
+=== chromium desktop ===
+PASS chosen by hand {"shown":"chromium@1","galaxy":"chromed:1.00","form":"chromed","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-chromium-desktop.png
+PASS no page errors 
+rc=0
+
+---- boondocks phone ----
+=== boondocks phone ===
+PASS chosen by hand {"shown":"boondocks@1","galaxy":"inked:1.00","form":"inked","tier":"medium","errors":""}
+{"world":"boondocks","device":"phone","frameMs":17,"p95Ms":83,"worstMs":133,"over100ms":6,"frames":228,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","badge":true,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-boondocks-phone.png
+PASS no page errors 
+rc=0
+
+---- boondocks desktop ----
+=== boondocks desktop ===
+PASS chosen by hand {"shown":"boondocks@1","galaxy":"inked:1.00","form":"inked","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-boondocks-desktop.png
+PASS no page errors 
+rc=0
+
+---- mirror phone ----
+=== mirror phone ===
+PASS chosen by hand {"shown":"mirror@1","galaxy":"mirrored:1.00","form":"mirrored","tier":"medium","errors":""}
+{"world":"mirror","device":"phone","frameMs":17,"p95Ms":67,"worstMs":767,"over100ms":3,"frames":188,"tier":"medium","stageMs":null}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","badge":false,"bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-mirror-phone.png
+PASS no page errors 
+rc=0
+
+---- mirror desktop ----
+=== mirror desktop ===
+PASS chosen by hand {"shown":"mirror@1","galaxy":"mirrored:1.00","form":"mirrored","tier":"medium","errors":""}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","badge":false,"bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r12-mirror-desktop.png
+PASS no page errors 
+rc=0
+

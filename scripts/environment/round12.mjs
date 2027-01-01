@@ -50,16 +50,21 @@ async function notify() {
   await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }).catch(() => {});
   await settled(page, "ocean", 70000);
   await page.waitForTimeout(1200);
-  // Real notifications through the app's own NotificationProvider store (no mock UI): three entries.
-  await page.evaluate(async () => {
-    const mod = await import("/src/core/notifications/NotificationProvider.ts");
-    const p = mod.default.getInstance();
-    p.clearHistory();
-    p.notify({ title: "Self-study finished", body: "The latest check on model architectures is done.", type: "info" });
-    p.notify({ title: "Eagle Eye found a new thread", body: "Three related notes are waiting in the workspace.", type: "info" });
-    p.notify({ title: "A reply arrived in another chat", body: "Open the conversation to read the whole answer.", type: "reply" });
-  });
-  await sleep(page, 700);
+  // Real notifications through the app's own NotificationProvider store (no mock UI): three entries. The app can
+  // raise a real notification of its own while the pictures are taken, so the store is reseeded before each state
+  // to keep the picture deterministic; these are still live NotificationProvider records, not drawn mockups.
+  const seed = async () => {
+    await page.evaluate(async () => {
+      const mod = await import("/src/core/notifications/NotificationProvider.ts");
+      const p = mod.default.getInstance(), t = Date.now();
+      p.clearHistory();
+      p.notify({ tag: `pic-a-${t}`, title: "Self-study finished", body: "The latest check on model architectures is done.", type: "info" });
+      p.notify({ tag: `pic-b-${t}`, title: "Eagle Eye found a new thread", body: "Three related notes are waiting in the workspace.", type: "info" });
+      p.notify({ tag: `pic-c-${t}`, title: "A reply arrived in another chat", body: "Open the conversation to read the whole answer.", type: "reply" });
+    });
+    await sleep(page, 450);
+  };
+  await seed();
   const raw = (n) => `/tmp/r12-raw-${device}-${n}.png`;
   const snap = async (n) => {
     // Do not freeze a transient "failure/unreachable" line of her study readout into the picture.
@@ -71,13 +76,16 @@ async function notify() {
     return { vw: innerWidth, vh: innerHeight, bubble: r("[data-notify-bubble]"), badge: r("[data-notify-count]"), count: document.querySelector("[data-notify-count]")?.textContent ?? null, bubbleText: document.querySelector("[data-notify-bubble]")?.innerText.trim() ?? null, panel: r("[data-notify-panel]"), rows: document.querySelectorAll("[data-notify-record]").length, unread: document.querySelector("[data-notify-unread]")?.getAttribute("data-notify-unread") ?? null, ccxBar: r(".ccx-bar"), stored: localStorage.getItem("lelu.notify.bubble.v1") };
   });
   let g = await geo();
+  for (let i = 0; i < 3 && g.count !== "3"; i++) { await seed(); await sleep(page, 300); g = await geo(); }
   const rest = g.count === "3" && g.bubbleText === "3" && !g.panel;
   check("at rest: small bubble at the edge, count badge only, no notification text", rest && !g.panel && g.bubble.w === 40 && g.badge, JSON.stringify({ bubble: g.bubble, badge: g.badge, count: g.count, stored: g.stored }));
   check("at rest: clear of Eagle Eye, workspace button and composer", g.bubble.y > 150 && (g.ccxBar ? (g.bubble.y + g.bubble.h < g.ccxBar.y || g.bubble.x > g.ccxBar.x + g.ccxBar.w || g.bubble.x + g.bubble.w < g.ccxBar.x) : true), JSON.stringify({ bubble: g.bubble, ccxBar: g.ccxBar }));
   await snap("rest");
   const cx = g.bubble.x + g.bubble.w / 2, cy = g.bubble.y + g.bubble.h / 2;
   if (desktop) await page.mouse.click(cx, cy); else await page.touchscreen.tap(cx, cy);
-  await sleep(page, 450);
+  await sleep(page, 300);
+  for (let i = 0; i < 3 && !(await geo()).panel; i++) { await sleep(page, 300); }
+  await seed();
   g = await geo();
   const beside = !!g.panel && g.rows === 3 && g.unread === "3" && g.panel.w <= 300 && (g.panel.x + g.panel.w <= g.bubble.x || g.panel.x >= g.bubble.x + g.bubble.w) && g.panel.x >= 0 && g.panel.x + g.panel.w <= g.vw && g.panel.y >= 0 && g.panel.y + g.panel.h <= g.vh;
   check("tap: full list opens BESIDE the bubble with all three real notifications", beside, JSON.stringify({ bubble: g.bubble, panel: g.panel, rows: g.rows, unread: g.unread }));
