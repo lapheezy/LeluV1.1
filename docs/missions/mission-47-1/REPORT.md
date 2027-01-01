@@ -909,7 +909,7 @@ a crisp title card, working from his reference photos), and give all thirteen wo
 detail. Every world keeps its look, fonts, forms and controls; no world was swapped; all earlier fixes stay. Still
 Three.js / React Three Fiber with procedural shader, canvas and geometry code only: no loaded pictures for the 3D,
 no new paid API. Commits: round-7 code and guard `94eba747` (pushed), pictures and Cycle/Random log `dc3a69df`,
-journal and playbook `93df3df3`, report commit listed in the table below.
+journal and playbook `93df3df3`, report `f62982ad`; the final commit below records the report commit in this table.
 
 ### 1. Depth, contrast and detail in all thirteen worlds (`94eba747`)
 
@@ -1057,7 +1057,7 @@ page errors:
 | Clean build stamp of pictures and Cycle/Random log | `94eba74` (no "+dirty") |
 | Pictures and evidence commit | `dc3a69df008b736c4559dfad7d0b61b7f8ecd079` |
 | Journal and playbook commit | `93df3df3e87ff1a0064b16336858b5bcd8091d78` |
-| Report commit | this commit (its SHA is recorded by the next commit) |
+| Report commit | `f62982ad3a7e46d6370a26b0ca29f48adf03bf4b` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
 
