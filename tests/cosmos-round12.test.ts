@@ -131,6 +131,10 @@ test("Carried weak points: Boondocks lawn and walkways, Peacock near fronds, Gra
   assert.equal(peacock.includes("two big plumes that grow from the bottom corners and sway past the camera"), false, "old crossing fronds removed");
   assert.ok(peacock.includes("float z = mod(aAt.z + uTime * (1.6 + aOwn.y * 1.8), 36.0) - 52.0;"), "loose feathers drift behind the fans, never across the front");
   assert.equal(peacock.includes("78.0) - 52.0"), false, "old near-lens drift removed");
+  const mw = read("src/core/environment/moreWorlds.ts");
+  const peacockWorld = mw.slice(mw.indexOf('id: "peacock"'), mw.indexOf('id: "chromium"'));
+  assert.ok(peacockWorld.includes('l.kind === "parallax-fg" ? { ...l, params: { ...l.params, count: 0 } } : l'), "Peacock foreground feathers switched off: no thick teal fronds cross the front");
+  assert.ok(peacockWorld.includes("Peacock's near-camera foreground feathers (parallax-fg) are switched off (count 0)"), "round 12 Peacock foreground fix documented");
   const graffiti = read("src/app/scene/worlds/GraffitiLayers.tsx");
   assert.ok(graffiti.includes("the LÉLU COSMOS piece sits lower on the end wall so its letters always clear the phone's Eagle Eye panel"), "letters lowered");
   assert.ok(graffiti.includes('piece(g, "LÉLU", 42, 190, 940, 440, [c, a], "#4b1fa8", r);'), "LÉLU piece moved down the sheet");

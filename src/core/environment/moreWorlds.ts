@@ -75,7 +75,9 @@ const DEFS: DefinitionInput[] = [
       L("objects3d", "plume-drift", { count: 16, color: "#12f2a0", color2: "#1f4dff", color3: "#ff9a2e", color4: "#ff2fc0", color5: "#8a2cff", color6: "#00e8ff", color7: "#ffd23c" }),
       L("objects3d", "form-galaxy", { form: "plumed", color: "#1af5b0", color2: "#ff5fd0", points: 5000, radius: 10 }, { transform: { y: 17, z: -22 } }),
       L("atmosphere", "glints", { count: 240, color: "#ffd23c" }), L("atmosphere", "glints", { count: 160, color: "#ff5fd0" }), L("atmosphere", "fog", { color: "#0a2f52", density: 0.006 }),
-      ...depthLayers("peacock", { far: "#050826", haze: "#133b6e", glow: "#1fc9b2", mid: "#07343f", mid2: "#2a6cff", fg: "#041826", fg2: "#0e8f7a", haze2: "#071228", shaft: "#ffe6a8", shaft2: "#5fd0ff" }, "sun"),
+      // Round 12: Peacock's near-camera foreground feathers (parallax-fg) are switched off (count 0) so no thick
+      // teal fronds cross the front and hide the fans. The layer stays in the data with the same shader.
+      ...depthLayers("peacock", { far: "#050826", haze: "#133b6e", glow: "#1fc9b2", mid: "#07343f", mid2: "#2a6cff", fg: "#041826", fg2: "#0e8f7a", haze2: "#071228", shaft: "#ffe6a8", shaft2: "#5fd0ff" }, "sun").map((l) => (l.kind === "parallax-fg" ? { ...l, params: { ...l.params, count: 0 } } : l)),
     ], { wind: 0.25, height: 6 }),
     windows: { composition: "fan" }, browser: { form: "feathers", tabs: "eyes", toolbar: "full" }, notifications: { entry: "unfurl", place: "top" },
     motion: { profile: "calm", durationMs: 460, easing: "gentle", float: 1 }, transition: { durationMs: 2400 }, interaction: "shimmer", icons: { weight: 1.8, join: "round" },
