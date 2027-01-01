@@ -1817,3 +1817,99 @@ From `evidence/round11-cycle.txt`:
 | Report commit (adds this section P) | `03871e77f4da8a14fe78f599573e212aee698f99` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+---
+
+## Q. Round 12 — one quiet notification bubble, and three weak points from round 11
+
+Heru asked for notifications to sit beside a small bubble in an obscure, movable place: press it to see everything,
+hold it to make it go away until he decides or a notification comes, and only a number on its corner at rest.
+
+### 1. What changed
+
+- **The bubble** (`GenesisNotificationCenter.tsx`, `notifyBubble.ts`, `notices.css`). The always-visible list is gone.
+  One 40 px low-contrast disc rests on the right edge at 58% of the height, with an unread count on its corner and no text.
+  It is clear of the Eagle Eye panel, the "Your workspace" button, the chat bar and the dial on phone and desktop.
+- **Drag.** More than 6 px of movement drags it anywhere. The place is saved (`lelu.notify.bubble.v1`) and restored on reload.
+- **Tap** opens the full list beside the bubble (300 px wide, at most 46% of the height or 360 px) and tap again closes it.
+- **Hold for 500 ms** hides it, across reloads too. "Show notification bubble" in Controls / More brings it back, and so does
+  any new notification, with the new count.
+- **Real store only.** It reads the app's own `NotificationProvider` history. The pictures and checks put test entries
+  into that store through its normal `notify()` call. No mockup, no fake progress, no paid API.
+- **Boondocks.** Green olive glaze over the lawn, straight mow stripes removed, and the bright ladder slabs replaced by muted stepping stones.
+- **Peacock.** The thick teal fronds were the near-camera `parallax-fg` layer. Its count is now 0, and loose feathers drift behind the fans.
+- **Graffiti.** The LÉLU / COSMOS piece moved down so it starts below the phone Eagle Eye panel.
+
+### 2. One clean build and the pictures
+
+All 28 pictures carry the stamp `LÉLU 0c06c80 · mission/47.1-generative-environment · development · built 2027-01-01 18:11Z`, no `+dirty`:
+`r12-<world>-phone.png` and `r12-<world>-desktop.png` for all thirteen worlds, plus `r12-notify-phone.png` and
+`r12-notify-desktop.png` (at rest with count, list open by tap, hidden after a long press). Commits after `0c06c80c`
+change only scripts, pictures, evidence and documents, not the app.
+
+### 3. Phone frame times (390 x 844, tier medium, cloud browser software graphics — not an iPhone)
+
+From `evidence/round12-frames.txt`:
+
+| World | frame ms | p95 ms | worst ms | over 100 ms | frames |
+|---|---:|---:|---:|---:|---:|
+| ocean | 17 | 150 | 233 | 7 | 67 |
+| forest | 17 | 100 | 217 | 9 | 192 |
+| flower | 17 | 133 | 233 | 16 | 165 |
+| crystal | 17 | 133 | 1750 | 9 | 140 |
+| circuit | 17 | 67 | 250 | 3 | 244 |
+| doodle | 17 | 33 | 83 | 0 | 319 |
+| volcano | 17 | 67 | 617 | 2 | 235 |
+| matrix | 17 | 1267 | 1633 | 11 | 60 |
+| graffiti | 17 | 67 | 167 | 3 | 242 |
+| peacock | 17 | 67 | 117 | 1 | 267 |
+| chromium | 17 | 100 | 150 | 3 | 208 |
+| boondocks | 17 | 83 | 133 | 6 | 228 |
+| mirror | 17 | 67 | 767 | 3 | 188 |
+
+The median is 17 ms everywhere, but several p95 values are worse than in round 11 (Matrix 1267 ms against 83 ms, Ocean 150
+against 67). Two captures ran at the same time on this machine in round 12, so the two rounds are not a fair comparison,
+and a real slowdown is not ruled out.
+
+### 4. Bubble, Cycle, Random and browser themes (same clean build)
+
+- **Bubble** (`evidence/round12-bubble.txt`): rest, tap open, tap close, drag, reload, long press, Controls restore and
+  new-notification return all pass on phone (touch events) and desktop (mouse), with no page errors.
+  Two earlier tries failed: one phone tap landed on a sheet still sliding, and one desktop page reload hit the 30 s limit.
+- **Cycle** (`evidence/round12-cycle.txt`): all thirteen worlds in order and back to Ocean, each at the chosen 1.2 s setting; `cycle_rc=0`.
+- **Random**: 14 changes, all settled, never the same world twice in a row, each at the chosen 2.4 s setting,
+  7 distinct worlds (chromium,peacock,mirror,boondocks,ocean,volcano,graffiti); `random_rc=0`.
+- **Browser themes**: Fixed (Crystal browsers on an Ocean cosmos), then three Cycle and three Random changes; the browsers
+  changed each time and the cosmos stayed Ocean.
+- Wall-clock times per change were long (up to about 45 s in Cycle and 114 s in Random, where Boondocks was slowest) because of software rendering. To let the runs finish,
+  the waiting limits in `cycle12.mjs` were raised: 235 to 470 s for a whole Cycle loop, 60 to 120 s per Random jump. The checks are the same.
+
+### 5. Checks
+
+- `./node_modules/.bin/tsc -b --force` exits 0.
+- The same 17 test files as round 11 plus the new `tests/cosmos-round12.test.ts` (5 tests): 111 tests, 110 pass, 0 fail,
+  1 skipped (round 11: 106 / 105 / 0 / 1). No existing test was edited.
+- Five more files were also run (`chat-surface`, `live-notifications`, `notification-lifecycle`, `visual-author`,
+  `visual-tools`): 65 tests, 64 pass, **1 fail**. `visual-author` "the six worlds pass the checks her own designs must pass"
+  says the Flower galaxy contrast is 0.25 and needs 0.28. It fails the same way on the round 11 tip `b9eba7c5`, so round 12 did not
+  cause it. It was not in the earlier reported set, and it is not fixed here. The whole test folder was not run.
+
+### 6. What is still weak
+
+- **The open list covers the chat bar on the phone** at the default place, until it is closed. Dragging the bubble higher avoids it.
+- **A dragged bubble can be dropped on top of other controls**; it does not move itself away.
+- **Boondocks** lawn is greener but still a painted mound with a hard top edge, and the stepping stones still read as grey tiles on the right.
+- **Ocean, Forest, Flower, Crystal, Circuit, Doodle and Volcano** still have thick near-camera shapes crossing the view, the same kind removed in Peacock.
+- **Flower's galaxy** is slightly too faint against its sky (the failing check above).
+- **No real iPhone.** Touch feel, smoothness and how visible the bubble is outdoors need Heru's phone.
+
+### 7. Git delivery of round 12
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from `b9eba7c5`; `main` untouched |
+| Bubble, world fixes and test | `65b13d33` |
+| Peacock fixes, capture and cycle scripts | `2dd40899`, `e6d08b99`, `0c06c80c` (the pictured build) |
+| Pictures and frame times | `88e1f342` |
+| Bubble and Cycle/Random evidence, this section, journal, playbook | the commit that adds this section; the branch tip on origin |
+| Push status | ordinary pushes only; no merge, no pull request, no deploy |

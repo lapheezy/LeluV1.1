@@ -1,0 +1,40 @@
+Round 12 — the bubble driven in the real app (scripts/environment/bubble12.mjs): phone by touch events, desktop by mouse;
+then browser themes Fixed, Cycle and Random
+Clean export of 0c06c80ce7b54464166ec8fd90c1649128fe95f8 (no +dirty), cloud browser with software graphics, not an iPhone.
+
+=== phone ===
+PASS phone rest: badge count only, no notification text {"x":342,"y":490,"w":40,"h":40,"count":"2","bubbleText":"2","panel":false}
+PASS phone tap opens list beside bubble {"b":{"x":342,"y":490,"w":40,"h":40},"p":{"x":32,"y":476,"w":300,"h":226.9375},"rows":["Self-study finished The latest check on model architectures ","Eagle Eye found a new thread Three related notes are waiting"],"vw":390,"vh":844}
+PASS phone tap again closes list 
+PASS phone drag moves bubble and saves position {"x":70,"y":360,"saved":"{\"x\":70,\"y\":360}"}
+PASS phone reload restores dragged position and count {"x":70,"y":360,"c":"2"}
+PASS phone long press hides bubble {"bubble":false,"saved":"{\"x\":70,\"y\":360,\"hidden\":true,\"hiddenAt\":1798832197940}"}
+PASS phone the Controls button is reachable by a tap 
+PASS phone Controls/More button brings bubble back {"bubble":true,"count":"2"}
+PASS phone new notification brings hidden bubble back with new count {"hid2":true,"bubble":true,"count":"3","saved":"{\"x\":70,\"y\":360,\"hidden\":false,\"hiddenAt\":0}"}
+PASS phone no page errors 
+rc=0
+
+=== desktop ===
+PASS desktop rest: badge count only, no notification text {"x":1232,"y":464,"w":40,"h":40,"count":"2","bubbleText":"2","panel":false}
+PASS desktop tap opens list beside bubble {"b":{"x":1232,"y":464,"w":40,"h":40},"p":{"x":922,"y":432,"w":300,"h":226.9375},"rows":["Self-study finished The latest check on model architectures ","Eagle Eye found a new thread Three related notes are waiting"],"vw":1280,"vh":800}
+PASS desktop tap again closes list 
+PASS desktop drag moves bubble and saves position {"x":380,"y":280,"saved":"{\"x\":380,\"y\":280}"}
+PASS desktop reload restores dragged position and count {"x":380,"y":280,"c":"2"}
+PASS desktop long press hides bubble {"bubble":false,"saved":"{\"x\":380,\"y\":280,\"hidden\":true,\"hiddenAt\":1798832310500}"}
+PASS desktop the Controls button is reachable by a tap 
+PASS desktop Controls/More button brings bubble back {"bubble":true,"count":"2"}
+PASS desktop new notification brings hidden bubble back with new count {"hid2":true,"bubble":true,"count":"3","saved":"{\"x\":380,\"y\":280,\"hidden\":false,\"hiddenAt\":0}"}
+PASS desktop no page errors 
+rc=0
+
+=== browser themes (phone) ===
+PASS browsers Fixed: Crystal browsers on an Ocean cosmos {"cosmos":"ocean","browsers":"crystal","mode":"fixed/fixed"}
+PASS browsers cycle 1: browsers change, cosmos stays crystal -> circuit, fixed/cycle
+PASS browsers cycle 2: browsers change, cosmos stays circuit -> doodle, fixed/cycle
+PASS browsers cycle 3: browsers change, cosmos stays doodle -> volcano, fixed/cycle
+PASS browsers random 1: browsers change, cosmos stays volcano -> chromium, fixed/random
+PASS browsers random 2: browsers change, cosmos stays chromium -> flower, fixed/random
+PASS browsers random 3: browsers change, cosmos stays flower -> circuit, fixed/random
+PASS browser themes no page errors 
+rc=0
