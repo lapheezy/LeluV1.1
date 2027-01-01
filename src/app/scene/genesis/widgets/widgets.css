@@ -20,6 +20,8 @@
 
 /* The home chat box waits in the middle of the screen; with the board open it docks at the bottom,
    still whole and above the dial, so cards and chat are both in view. */
+/* The board and the workspace both fill the screen: the one opened last is shown. */
+body[data-lelu-widget-board] .cw { display: none; }
 @media (min-width: 521px) {
   body[data-lelu-widget-board] .ccx { top: auto; bottom: 156px; }
   body[data-lelu-widget-board] .ccx-stem { display: none; }

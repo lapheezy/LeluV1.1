@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import WidgetStore from "../../../../core/widgets/WidgetStore";
+import { WORKSPACE_OPEN_EVENT } from "../home/CosmosWorkspace";
 import WidgetCard from "./WidgetCard";
 import "./widgets.css";
 
@@ -51,6 +52,9 @@ export default function WidgetBoard() {
     }, 1000);
     // The chat box slides to its docked place; measure where it lands.
     const settled = window.setTimeout(measure, 300);
+    // Asking for the workspace puts the board away; both are whole-screen.
+    const toWorkspace = () => store.closeBoard();
+    window.addEventListener(WORKSPACE_OPEN_EVENT, toWorkspace);
     window.addEventListener("resize", resized);
     window.visualViewport?.addEventListener("resize", resized);
     return () => {
@@ -58,6 +62,7 @@ export default function WidgetBoard() {
       store.stopScheduler();
       window.clearInterval(clock);
       window.clearTimeout(settled);
+      window.removeEventListener(WORKSPACE_OPEN_EVENT, toWorkspace);
       window.removeEventListener("resize", resized);
       window.visualViewport?.removeEventListener("resize", resized);
     };

@@ -187,8 +187,10 @@ export default function CosmosWorkspace() {
   useEffect(() => {
     const show = () => setOpen(true);
     window.addEventListener(WORKSPACE_OPEN_EVENT, show);
+    // While her widget board is open, a swipe belongs to the cards.
+    const boardOpen = () => document.body.dataset.leluWidgetBoard === "open";
     const onWheel = (e: WheelEvent) => {
-      if (open || e.deltaY < 30) return;
+      if (open || e.deltaY < 30 || boardOpen()) return;
       const t = e.target as HTMLElement | null;
       if (t?.closest("[data-core-chat], .lelu-radial-items, .lsn, [data-lelu-module-window], .lcu, input, textarea, select")) return;
       if (!document.querySelector("[data-core-chat]")) return; // only from the Cosmos landing
@@ -199,7 +201,7 @@ export default function CosmosWorkspace() {
     const onTouchEnd = (e: TouchEvent) => {
       const dy = startY - (e.changedTouches[0]?.clientY ?? startY);
       const t = e.target as HTMLElement | null;
-      if (!open && dy > 80 && document.querySelector("[data-core-chat]") && !t?.closest("[data-core-chat], .lsn, .lelu-radial-items")) setOpen(true);
+      if (!open && dy > 80 && !boardOpen() && document.querySelector("[data-core-chat]") && !t?.closest("[data-core-chat], .lsn, .lelu-radial-items")) setOpen(true);
     };
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });

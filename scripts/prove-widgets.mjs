@@ -79,7 +79,8 @@ await mine.locator("[data-widget-edit-skin]").selectOption("neon");
 await shot("02-editing-a-widget");
 await press(mine.locator("[data-widget-edit-save]"));
 await until((id) => /— Memory —/.test(document.querySelector(`[data-widget-id="${id}"] [data-widget-body]`)?.textContent ?? ""), systemId);
-check("the edited card has its new title, look and sources", true, { title: await mine.locator("[data-widget-title]").innerText(), look: await mine.getAttribute("data-skin"), lines: (await mine.locator("[data-widget-body]").innerText()).split("\n").slice(0, 7) });
+const edited = { title: await mine.locator("[data-widget-title]").innerText(), look: await mine.getAttribute("data-skin"), lines: (await mine.locator("[data-widget-body]").innerText()).split("\n").slice(0, 7) };
+check("the edited card has its new title, look and sources", edited.title === "Heru's desk" && edited.look === "neon" && ["— Tasks & Missions —", "— Memory —"].every((line) => edited.lines.includes(line)), edited);
 await showAll();
 await mine.scrollIntoViewIfNeeded();
 const before = await boxOf(mine);
@@ -90,6 +91,7 @@ const handle = await boxOf(mine.locator("[data-widget-resize]"));
 await drag({ x: handle.x + handle.w - 10, y: handle.y + handle.h - 10 }, phone ? 70 : 150, 90);
 const resized = await boxOf(mine);
 await shot("03-moved-and-resized");
+check("dragging a card does not open the workspace over the board", (await page.locator("[data-cosmos-workspace]").count()) === 0, null);
 check("it moved and grew under the hand", (moved.x !== before.x || moved.y !== before.y) && resized.w > moved.w && resized.h > moved.h, { before, moved, resized });
 
 // 3. Removed, then added back.
@@ -169,7 +171,8 @@ await until(() => ["briefings", "usage", "voice"].every((kind) => document.query
 await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, 0));
 await page.waitForTimeout(600);
 await shot("12-lelu-presents-several");
-check("LÉLU presents several widgets at once", true, await page.locator('[data-widget-id][data-widget-updated-by="lelu"]').evaluateAll((all) => all.map((item) => item.dataset.widgetKind)));
+const presented = await page.locator('[data-widget-id][data-widget-updated-by="lelu"]').evaluateAll((all) => all.map((item) => `${item.dataset.widgetKind}: ${item.dataset.widgetLiveStatus}`));
+check("LÉLU presents several widgets at once", ["briefings: live", "usage: live", "voice: live"].every((item) => presented.includes(item)), presented);
 
 const clockNow = await card("calendar").locator("[data-widget-lines] li").first().textContent();
 check("the clock card kept itself current with no page reload", clockNow !== clockAt && (await page.evaluate(() => window.__sameLoad === true)), { atStart: clockAt, atEnd: clockNow });
