@@ -50,6 +50,14 @@ open(p, "w").write("".join(out))
 PY
 fi
 
+# The image's policy has DeveloperToolsAvailability=2, which refuses every DevTools attach: LÉLU could open a
+# page in Neko but never read or photograph it ("Not allowed", measured 2027-01-01). 0 allows it for pages and
+# still refuses it for the force-installed extensions. The port itself stays on loopback (flags above).
+POLICY="$ROOT/etc/chromium/policies/managed/policies.json"
+if [ -f "$POLICY" ]; then
+  sed -i 's/"DeveloperToolsAvailability": *[0-9]/"DeveloperToolsAvailability": 0/' "$POLICY"
+fi
+
 # Use normal desktop browser settings for Chromium (persistent profile,
 # desktop user agent, SwiftShader WebGL, en-US, America/New_York).
 bash "$(dirname "$0")/desktop-chromium.sh"
