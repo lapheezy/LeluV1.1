@@ -26,7 +26,7 @@ export default function AliveLayer() {
       raf = requestAnimationFrame(draw);
       const w = innerWidth, h = innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
       if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-      if (t - last < 33) return;
+      if (t - last < 90) return;
       last = t;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);

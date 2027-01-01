@@ -12,7 +12,7 @@ import sharp from "sharp";
 import { PICTURES, launch, open, settled, shot, state } from "./lib.mjs";
 const [id, second = "phone", third = "phone"] = process.argv.slice(2);
 if (!id) throw new Error("usage: round13.mjs <world|name|distort|invert> [phone|desktop]");
-const desktop = (id === "name" ? third : second) === "desktop", b = await launch(), SHEET = "[data-core-controls]";
+const device = id === "name" ? third : second, desktop = device === "desktop", b = await launch(), SHEET = "[data-core-controls]";
 let failed = 0;
 const check = (n, ok, d = "") => { console.log(`${ok ? "PASS" : "FAIL"} ${n} ${d}`); if (!ok) failed++; };
 const sleep = (page, ms) => page.waitForTimeout(ms);
@@ -89,7 +89,7 @@ async function distort() {
   check("Distort switch in the Mode row turns cosmos Distort on", set.show.cosmosDistort === true && set.on === "true", JSON.stringify({ cosmosDistort: set.show.cosmosDistort, on: set.on }));
   const sheetText = await page.evaluate(() => document.querySelector("[data-core-controls]")?.innerText ?? "");
   check("the controls name Distort and Invert beside Fixed, Cycle and Random", /Fixed/.test(sheetText) && /Cycle/.test(sheetText) && /Random/.test(sheetText) && /Distort/.test(sheetText) && /Invert/.test(sheetText));
-  await page.screenshot({ path: `/tmp/r13-raw-${desktop ? "desktop" : "phone"}-controls.png`, scale: "css", timeout: 90000, animations: "allow" });
+  await page.screenshot({ path: `/tmp/r13-raw-${device}-controls.png`, scale: "css", timeout: 90000, animations: "allow" });
   await page.click(".ccx-plus");
   await sleep(page, 400);
   let a = null;
@@ -98,14 +98,14 @@ async function distort() {
   check("the stage is alive: its creatures live and breathing is on", !!a && a.canvas && a.report.alive >= 6 && !!a.breath && a.report.does.length > 10, JSON.stringify(a && { alive: a.report.alive, born: a.report.born, era: a.report.era, breath: a.breath, does: a.report.does.slice(0, 40) }));
   const g = await bubbleClear(page);
   check("nothing covers the composer or chat bar", !!g.r && g.r.w === 40 && g.r.x + g.r.w === (desktop ? 1280 : 390) - 8 && (!g.bar || g.r.y + g.r.h < g.bar.y || g.r.x > g.bar.x + g.bar.w), JSON.stringify(g));
-  await page.screenshot({ path: `/tmp/r13-raw-${desktop ? "desktop" : "phone"}-a.png`, scale: "css", timeout: 90000, animations: "allow" });
+  await page.screenshot({ path: `/tmp/r13-raw-${device}-a.png`, scale: "css", timeout: 90000, animations: "allow" });
   const first = a.report.warp.slice();
   let moved = false;
   for (let i = 0; i < 16 && !moved; i++) { await sleep(page, 400); const r = await alive(page); if (r.report && r.report.warp.some((v, k) => Math.abs(v - first[k]) > 0.06)) moved = true; }
   const bb = await alive(page);
   check("the warp mix moves over time (not one frozen effect)", moved, JSON.stringify({ before: first, after: bb.report?.warp }));
-  await page.screenshot({ path: `/tmp/r13-raw-${desktop ? "desktop" : "phone"}-b.png`, scale: "css", timeout: 90000, animations: "allow" });
-  await compose(desktop ? "desktop" : "phone", "distort", ["controls", "a", "b"], ["Controls · Distort on", "World · warped (ripple, shear)", "A moment later · the warp moved"], `Distort on Matrix, warp ${first.map((v) => v.toFixed(2)).join("/")}`);
+  await page.screenshot({ path: `/tmp/r13-raw-${device}-b.png`, scale: "css", timeout: 90000, animations: "allow" });
+  await compose(device, "distort", ["controls", "a", "b"], ["Controls · Distort on", "World · warped (ripple, shear)", "A moment later · the warp moved"], `Distort on Matrix, warp ${first.map((v) => v.toFixed(2)).join("/")}`);
   check("no page errors", !errors.length, errors.join(" | ").slice(0, 300));
 }
 
@@ -122,7 +122,7 @@ async function invert() {
   await tapControl(page, `[data-show-invert="1"]`);
   const set = await page.evaluate(async () => { const o = (await import("/src/core/interface/InterfaceOrchestrator.ts")).default.getInstance(); const b = document.querySelector('[data-show-invert="1"]'); return { show: o.getLive().show, on: b?.getAttribute("data-on") }; });
   check("Invert switch in the Mode row turns cosmos Invert on", set.show.cosmosInvert === true && set.on === "true", JSON.stringify({ cosmosInvert: set.show.cosmosInvert, on: set.on }));
-  await page.screenshot({ path: `/tmp/r13-raw-${desktop ? "desktop" : "phone"}-controls.png`, scale: "css", timeout: 90000, animations: "allow" });
+  await page.screenshot({ path: `/tmp/r13-raw-${device}-controls.png`, scale: "css", timeout: 90000, animations: "allow" });
   await page.click(".ccx-plus");
   await sleep(page, 400);
   let turned = null;
@@ -133,13 +133,13 @@ async function invert() {
   check("the stage is alive: its creatures live and breathing is on", !!turned && turned.canvas && turned.report.alive >= 6 && !!turned.breath, JSON.stringify(turned && { alive: turned.report.alive, born: turned.report.born, era: turned.report.era, breath: turned.breath }));
   const g = await bubbleClear(page);
   check("nothing covers the composer or chat bar", !!g.r && g.r.w === 40 && g.r.x + g.r.w === (desktop ? 1280 : 390) - 8 && (!g.bar || g.r.y + g.r.h < g.bar.y || g.r.x > g.bar.x + g.bar.w), JSON.stringify(g));
-  await page.screenshot({ path: `/tmp/r13-raw-${desktop ? "desktop" : "phone"}-turned.png`, scale: "css", timeout: 90000, animations: "allow" });
+  await page.screenshot({ path: `/tmp/r13-raw-${device}-turned.png`, scale: "css", timeout: 90000, animations: "allow" });
   let back = null;
   for (let i = 0; i < 140; i++) { const r = await alive(page); if (r.report && r.report.world === world && r.report.invert < 0.05) { back = r; break; } await sleep(page, 400); }
   const lum2 = back && luminance(back.paper);
   check("it turns back to its own colours and light on its own", !!back && Math.abs((lum2 ?? 9) - lum0) < 0.02 && Math.abs((back.report?.invert ?? 9)) < 0.05, JSON.stringify({ backPaper: back?.paper, lum2, lum0, invert: back?.report?.invert }));
-  await page.screenshot({ path: `/tmp/r13-raw-${desktop ? "desktop" : "phone"}-back.png`, scale: "css", timeout: 90000, animations: "allow" });
-  await compose(desktop ? "desktop" : "phone", "invert", ["controls", "turned", "back"], ["Controls · Invert on", "Turned over · colours and light flipped", "Turned back · its own light"], `Invert on Graffiti, paper ${before.paper} -> ${turned?.paper} -> ${back?.paper}`);
+  await page.screenshot({ path: `/tmp/r13-raw-${device}-back.png`, scale: "css", timeout: 90000, animations: "allow" });
+  await compose(device, "invert", ["controls", "turned", "back"], ["Controls · Invert on", "Turned over · colours and light flipped", "Turned back · its own light"], `Invert on Graffiti, paper ${before.paper} -> ${turned?.paper} -> ${back?.paper}`);
   check("no page errors", !errors.length, errors.join(" | ").slice(0, 300));
 }
 
@@ -195,7 +195,7 @@ try {
     }
     const bubble = await bubbleClear(page);
     check("notification bubble rests at the right edge, small, count only (never notification text), clear of the composer", !!bubble.r && bubble.r.w === 40 && bubble.r.x + bubble.r.w === (desktop ? 1280 : 390) - 8 && (!bubble.text || /^\d+\+?$/.test(bubble.text)) && (!bubble.bar || bubble.r.y + bubble.r.h < bubble.bar.y || bubble.r.x > bubble.bar.x + bubble.bar.w), JSON.stringify(bubble));
-    await shot(page, `r13-${id}-${desktop ? "desktop" : "phone"}`);
+    await shot(page, `r13-${id}-${device}`);
     check("no page errors", !errors.length, errors.join(" | ").slice(0, 300));
   }
 } catch (e) { failed++; console.log("FAIL", String(e).slice(0, 400)); }

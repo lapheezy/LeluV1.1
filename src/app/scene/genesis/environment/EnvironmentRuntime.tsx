@@ -65,40 +65,42 @@ export default function EnvironmentRuntime() {
     // gets its distort (ripple, bend, stretch, shear) and invert (turned colours and light) from the same state.
     const alive = AliveEngine.getInstance(), root = document.documentElement;
     alive.still = reducedMotion();
-    let raf = 0, lastPaint = 0, lastPresence = 0;
+    let raf = 0, lastPaint = 0, lastPalette = 0, lastFilter = 0, lastPresence = 0, paletteKey = "", filterKey = "";
+    const keep = (key: string, value: string, prop: string) => { if (root.style.getPropertyValue(prop) !== value) root.style.setProperty(prop, value); return key; };
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       if (!document.hidden) alive.advance(t);
       if (t - lastPresence > 500) { lastPresence = t; try { alive.setActivity(PresenceCore.getInstance().get().activity); } catch { /* before presence starts */ } }
-      if (t - lastPaint < 66) return;
+      // Ten small steps a second: a heavy software renderer must not restyle the whole interface every frame.
+      if (t - lastPaint < 90) return;
       lastPaint = t;
       const eng = EnvironmentEngine.getInstance(), shownNow = eng.getView().shown;
       if (!shownNow) { root.style.setProperty("--alive-cosmos-filter", "none"); root.removeAttribute("data-alive-cosmos"); root.removeAttribute("data-alive-browsers"); return; }
       const form = shownNow.geometry.form, life = alive.life("cosmos", form), a = alive.alter.cosmos, tr = ALTER[form];
-      const warp = a.warp;
-      root.style.setProperty("--alive-ripple", warp[0].toFixed(4));
-      root.style.setProperty("--alive-bend", warp[1].toFixed(4));
-      root.style.setProperty("--alive-stretch", warp[2].toFixed(4));
-      root.style.setProperty("--alive-shear", warp[3].toFixed(4));
-      root.style.setProperty("--alive-breath", (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4));
-      root.style.setProperty("--alive-invert", a.invert.toFixed(3));
-      const filters: string[] = [];
-      if (warp[0] > 0.004) filters.push("url(#alive-warp)");
-      if (a.invert > 0.001) filters.push(`invert(${a.invert.toFixed(3)}) hue-rotate(${(a.invert * tr.hue).toFixed(1)}deg) saturate(${(1 + a.invert * (tr.chroma - 1)).toFixed(2)})`);
-      root.style.setProperty("--alive-cosmos-filter", filters.length ? filters.join(" ") : "none");
-      if (filters.length) root.setAttribute("data-alive-cosmos", "on"); else root.setAttribute("data-alive-cosmos", "off");
-      // The browsers: their own theme when they have one, else the cosmos they follow.
-      const bShown = BrowserThemeEngine.getInstance().getView().shown, bSlot = bShown ? "browsers" : "cosmos", bForm = (bShown ?? shownNow).geometry.form, ba = alive.alter[bSlot], bt = ALTER[bForm], bw = ba.warp;
-      const bf: string[] = [];
-      if (bw[0] > 0.004) bf.push("url(#alive-warp-b)");
-      if (ba.invert > 0.001) bf.push(`invert(${ba.invert.toFixed(3)}) hue-rotate(${(ba.invert * bt.hue).toFixed(1)}deg) saturate(${(1 + ba.invert * (bt.chroma - 1)).toFixed(2)})`);
-      root.style.setProperty("--alive-br-filter", bf.length ? bf.join(" ") : "none");
-      if (bf.length) root.setAttribute("data-alive-browsers", "on"); else root.removeAttribute("data-alive-browsers");
-      updateFilters(warp[0], bw[0], a.time, bForm, bt.pace);
+      const warp = a.warp, bShown = BrowserThemeEngine.getInstance().getView().shown, bSlot = bShown ? "browsers" : "cosmos", bForm = (bShown ?? shownNow).geometry.form, ba = alive.alter[bSlot], bt = ALTER[bForm], bw = ba.warp;
+      const fk = [shownNow.id, bShown?.id ?? "", warp[0].toFixed(4), warp[1].toFixed(4), warp[2].toFixed(4), warp[3].toFixed(4), (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4), a.invert.toFixed(3), bw[0].toFixed(4), ba.invert.toFixed(3)].join("|");
+      if (fk !== filterKey && t - lastFilter >= 90) {
+        filterKey = fk; lastFilter = t;
+        keep("", warp[0].toFixed(4), "--alive-ripple"); keep("", warp[1].toFixed(4), "--alive-bend"); keep("", warp[2].toFixed(4), "--alive-stretch"); keep("", warp[3].toFixed(4), "--alive-shear");
+        keep("", (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4), "--alive-breath"); keep("", a.invert.toFixed(3), "--alive-invert");
+        const filters: string[] = [];
+        if (warp[0] > 0.004) filters.push("url(#alive-warp)");
+        if (a.invert > 0.001) filters.push(`invert(${a.invert.toFixed(3)}) hue-rotate(${(a.invert * tr.hue).toFixed(1)}deg) saturate(${(1 + a.invert * (tr.chroma - 1)).toFixed(2)})`);
+        root.style.setProperty("--alive-cosmos-filter", filters.length ? filters.join(" ") : "none");
+        if (filters.length) root.setAttribute("data-alive-cosmos", "on"); else root.setAttribute("data-alive-cosmos", "off");
+        // The browsers: their own theme when they have one, else the cosmos they follow.
+        const bf: string[] = [];
+        if (bw[0] > 0.004) bf.push("url(#alive-warp-b)");
+        if (ba.invert > 0.001) bf.push(`invert(${ba.invert.toFixed(3)}) hue-rotate(${(ba.invert * bt.hue).toFixed(1)}deg) saturate(${(1 + ba.invert * (bt.chroma - 1)).toFixed(2)})`);
+        root.style.setProperty("--alive-br-filter", bf.length ? bf.join(" ") : "none");
+        if (bf.length) root.setAttribute("data-alive-browsers", "on"); else root.removeAttribute("data-alive-browsers");
+        if (warp[0] > 0.004 || bw[0] > 0.004) updateFilters(warp[0], bw[0], a.time, bForm, bt.pace);
+      }
       // The sky's colours live: season and inversion, repaired for contrast, only while no transition is running.
-      if (!eng.getView().running) {
-        const p = alive.palette("cosmos", eng.palette() ?? shownNow.palette);
-        for (const [k, v] of Object.entries(paletteVariables(p))) root.style.setProperty(k, v);
+      if (!eng.getView().running && t - lastPalette >= 180) {
+        lastPalette = t;
+        const p = alive.palette("cosmos", eng.palette() ?? shownNow.palette), vars = paletteVariables(p), pk = Object.values(vars).join("");
+        if (pk !== paletteKey) { paletteKey = pk; for (const [k, v] of Object.entries(vars)) keep("", v, k); }
       }
     };
     raf = requestAnimationFrame(tick);
