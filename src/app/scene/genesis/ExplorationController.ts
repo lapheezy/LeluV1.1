@@ -22,6 +22,7 @@
 
 import KvStore from "../../../core/storage/KvStore";
 import EarthCore from "../../../core/earth/EarthCore";
+import { widgetPlan } from "../../../core/widgets/commands";
 import { parseSpatialNavCommand } from "../../../core/router/spatialNavCommand";
 import { parseBodyModeCommand } from "../../../core/world/bodyMode";
 import { setBodyMode } from "./body/bodyState";
@@ -187,6 +188,9 @@ export default class ExplorationController {
     // "show me all of you", "come here", "walk to the studio" are her presence
     // commands (router → AvatarResolver), not places on Earth or camera moves.
     if (parseAvatarPresenceCommand(lower) !== null) return false;
+    // "show me the briefings and voice widgets" is a command to her widget
+    // board, not a place to fly to on Earth.
+    if (widgetPlan(text) !== null) return false;
 
     // Stop / focus commands
     if (

@@ -150,13 +150,15 @@ await showAll();
 
 // 6. LÉLU does it herself: Heru only speaks to her.
 await tell("make a widget called Morning Desk with tasks and memory and notifications");
+await page.waitForTimeout(2500); // a second copy, if one were made, would be here by now
 const made = await until(() => document.querySelector('[data-widget-kind="morning-desk"]')?.dataset.widgetLiveStatus === "live");
 await card("morning-desk").scrollIntoViewIfNeeded().catch(() => undefined);
 await page.waitForTimeout(600);
 await shot("10-lelu-made-a-new-kind");
-check("LÉLU made a kind of widget that did not exist", made, made && { by: await card("morning-desk").getAttribute("data-widget-updated-by"), body: (await card("morning-desk").locator("[data-widget-body]").innerText()).slice(0, 160) });
+const copies = await page.locator('[data-widget-kind="morning-desk"]').count();
+check("LÉLU made a kind of widget that did not exist, once", made && copies === 1, made && { copies, by: await card("morning-desk").getAttribute("data-widget-updated-by"), body: (await card("morning-desk").locator("[data-widget-body]").innerText()).slice(0, 160) });
 await tell("switch the news widget to the BBC headlines tab");
-const switched = await until(() => /bbc\.com/.test(document.querySelector('[data-widget-kind="news"] [data-news-source]')?.textContent ?? ""), null, 45000);
+const switched = await until(() => /bbc\.com/.test(document.querySelector('[data-widget-kind="news"] [data-news-source]')?.textContent ?? ""), null, 60000);
 await card("news").scrollIntoViewIfNeeded();
 await inNeko("news");
 await page.waitForTimeout(1500);

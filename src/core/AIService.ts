@@ -1380,7 +1380,11 @@ export default class AIService {
       // one reply inside the same turn, with the failure named; the first
       // reply and both verdicts stay in the record. A passing reply costs
       // no extra call. No account, session or credential is read here.
-      if (responseIsReal) {
+      //
+      // A command her own tools carried out is a record of what was done, not
+      // prose. Asking for it "again in a better voice" routes the sentence
+      // again and does the action twice: one request made two widgets.
+      if (responseIsReal && response.provider !== "lelu-direct") {
         try {
           const check = await this.checkReplyLimit({
             response,
