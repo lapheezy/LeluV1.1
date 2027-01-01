@@ -27,7 +27,7 @@ Branch: `mission/47.2-widget-system`, built on main `ce96ba8b`. Not merged.
 
 ## Proof
 
-Made with `node scripts/prove-widgets.mjs desktop` and `phone`, on the built app, stamp `58febcd`, no `+dirty`. **29 of 29 checks pass on each device** (`desktop.json`, `phone.json`). Every picture is also checked for a whole, uncovered chat bar.
+Made with `node scripts/prove-widgets.mjs desktop` and `phone`, on the built app, stamp `06dce15`, no `+dirty`. **29 of 29 checks pass on each device** (`desktop.json`, `phone.json`). Every picture is also checked for a whole, uncovered chat bar.
 
 | Picture | Shows |
 |---|---|
@@ -46,7 +46,7 @@ Made with `node scripts/prove-widgets.mjs desktop` and `phone`, on the built app
 
 ## Tests
 
-Run on `8227b597`, the last commit that changes the app. Later commits touch only the proof script and documents.
+Run on `06dce156`, the tip of the branch. The last commit that changes the app is `8227b597`; later commits touch only the proof script and documents.
 
 - **Full suite: 5,113 tests, 5,079 pass, 1 fail, 33 skipped.** The tests in `tests/`, in three parallel parts, without `autonomy-end-to-end`, which has its own line below.
 - **The one failure is on main too.** `p7-product-workflow` ("one vest workflow runs all 11 stages") reads `docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl`, which main's latest commit `ce96ba8b` deleted. The test was not edited.
