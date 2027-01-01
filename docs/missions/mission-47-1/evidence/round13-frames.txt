@@ -1,0 +1,40 @@
+Round 13 — phone frame times per world, 390 x 844, tier medium, cloud browser software graphics (not an iPhone).
+Clean build dba97c18d9daef46fa17191269a850e9db9fedbe, stamp LÉLU dba97c1 · mission/47.1-generative-environment · development (no +dirty).
+Measured one world per fresh browser context, chosen by the real '+' control, quality tier steady for 3 reads, 6 s of frames timed.
+Run alone after all captures finished.
+
+World       frame ms  p95 ms  worst ms  over 100 ms  frames  tier
+ocean             17     67      833           3     220  medium
+forest           333   1867     1867           5       7  medium
+flower            33    183      450          18     109  medium
+crystal           17    150      417          10     139  medium
+circuit           33    167      883          13      89  medium
+doodle            50    200      367          22      85  medium
+volcano           17    150     1050          12     119  medium
+matrix            50    317      633          14      64  medium
+graffiti          17    150     2900           9      84  medium
+peacock           17    183      950           8      96  medium
+chromium          17     33       67           0     317  medium
+boondocks        150   4283     4283           4       5  medium
+mirror            17     67      767           4     221  medium
+
+Raw frame13 output:
+{"world":"ocean","device":"phone","frameMs":17,"p95Ms":67,"worstMs":833,"over100ms":3,"frames":220,"tier":"medium","stageMs":null,"settleMs":29158}
+{"world":"forest","device":"phone","frameMs":333,"p95Ms":1867,"worstMs":1867,"over100ms":5,"frames":7,"tier":"medium","stageMs":null,"settleMs":41966}
+{"world":"flower","device":"phone","frameMs":33,"p95Ms":183,"worstMs":450,"over100ms":18,"frames":109,"tier":"medium","stageMs":null,"settleMs":21312}
+{"world":"crystal","device":"phone","frameMs":17,"p95Ms":150,"worstMs":417,"over100ms":10,"frames":139,"tier":"medium","stageMs":null,"settleMs":28626}
+{"world":"circuit","device":"phone","frameMs":33,"p95Ms":167,"worstMs":883,"over100ms":13,"frames":89,"tier":"medium","stageMs":null,"settleMs":26173}
+{"world":"doodle","device":"phone","frameMs":50,"p95Ms":200,"worstMs":367,"over100ms":22,"frames":85,"tier":"medium","stageMs":null,"settleMs":12589}
+{"world":"volcano","device":"phone","frameMs":17,"p95Ms":150,"worstMs":1050,"over100ms":12,"frames":119,"tier":"medium","stageMs":null,"settleMs":39417}
+{"world":"matrix","device":"phone","frameMs":50,"p95Ms":317,"worstMs":633,"over100ms":14,"frames":64,"tier":"medium","stageMs":null,"settleMs":28335}
+{"world":"graffiti","device":"phone","frameMs":17,"p95Ms":150,"worstMs":2900,"over100ms":9,"frames":84,"tier":"medium","stageMs":null,"settleMs":39024}
+{"world":"peacock","device":"phone","frameMs":17,"p95Ms":183,"worstMs":950,"over100ms":8,"frames":96,"tier":"medium","stageMs":null,"settleMs":18694}
+{"world":"chromium","device":"phone","frameMs":17,"p95Ms":33,"worstMs":67,"over100ms":0,"frames":317,"tier":"medium","stageMs":null,"settleMs":18284}
+{"world":"boondocks","device":"phone","frameMs":150,"p95Ms":4283,"worstMs":4283,"over100ms":4,"frames":5,"tier":"medium","stageMs":null,"settleMs":57847}
+{"world":"mirror","device":"phone","frameMs":17,"p95Ms":67,"worstMs":767,"over100ms":4,"frames":221,"tier":"medium","stageMs":null,"settleMs":26851}
+
+Note: the pictures were captured earlier on the same clean build while two capture streams shared this
+software-rendering VM, so the frame numbers printed inside the capture logs are higher and are not used here.
+Forest (333 ms median, 7 frames) and Boondocks (150 ms, 5 frames) are much worse than their neighbours;
+round 12 measured a 17 ms median in both without the living layer and breathing transform. A real slowdown on
+software graphics is therefore likely; no real iPhone was measured.

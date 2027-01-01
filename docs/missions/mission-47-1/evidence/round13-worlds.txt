@@ -1,0 +1,264 @@
+Round 13 — clean build dba97c18d9daef46fa17191269a850e9db9fedbe
+One clean Vite export served on port 3000; in-app stamp: LÉLU dba97c1 · mission/47.1-generative-environment · development ·
+built 2027-01-01 22:23Z (no +dirty). Pictures r13-<world>-{phone,desktop}.png for all thirteen worlds, plus three
+name-phone shots (boondocks, peacock, graffiti), plus r13-distort-{phone,desktop}.png and r13-invert-{phone,desktop}.png.
+Each block below is the final PASS run for that world and device. Transient failures on the shared software
+renderer (a tap before the sheet listed the world, a null galaxy read, settle or timeout) were rerun alone on
+the same build; the app code never changed after dba97c18.
+
+=== ocean phone ===
+PASS chosen by hand {"shown":"ocean@1","galaxy":"fluid:1.00","form":"fluid","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":18,"born":18,"died":0,"era":0,"generation":1,"season":[0.589,-0.533],"breath":"0.0053","does":"plankton bells rise and multiply, kelp grows back,"}
+{"world":"ocean","device":"phone","frameMs":17,"p95Ms":100,"worstMs":150,"over100ms":2,"frames":172,"tier":"medium","stageMs":null,"creatures":14,"born":23,"died":9,"era":0,"season":[0.862,-0.78]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-ocean-phone.png
+PASS no page errors 
+rc=0
+
+=== ocean desktop ===
+PASS chosen by hand {"shown":"ocean@1","galaxy":"fluid:1.00","form":"fluid","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":14,"born":23,"died":9,"era":0,"generation":2,"season":[0.166,-0.077],"breath":"-0.0150","does":"plankton bells rise and multiply, kelp grows back,"}
+{"world":"ocean","device":"desktop","creatures":14,"born":30,"died":16,"era":0,"season":[0.184,-0.086]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-ocean-desktop.png
+PASS no page errors 
+rc=0
+
+=== forest phone ===
+PASS chosen by hand {"shown":"forest@1","galaxy":"branching:1.00","form":"branching","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":15,"born":16,"died":1,"era":0,"generation":1,"season":[0.33,-0.601],"breath":"-0.0066","does":"sprigs sprout from the ground and put out leaves, "}
+{"world":"forest","device":"phone","frameMs":50,"p95Ms":233,"worstMs":233,"over100ms":7,"frames":20,"tier":"medium","stageMs":null,"creatures":15,"born":25,"died":10,"era":0,"season":[0.464,-0.846]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-forest-phone.png
+PASS no page errors 
+rc=0
+
+=== forest desktop ===
+PASS chosen by hand {"shown":"forest@1","galaxy":"branching:1.00","form":"branching","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":16,"born":16,"died":0,"era":0,"generation":1,"season":[0.15,0.544],"breath":"0.0028","does":"sprigs sprout from the ground and put out leaves, "}
+{"world":"forest","device":"desktop","creatures":15,"born":24,"died":9,"era":0,"season":[0.247,0.892]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-forest-desktop.png
+PASS no page errors 
+rc=0
+
+=== flower phone ===
+PASS chosen by hand {"shown":"flower@1","galaxy":"petal:1.00","form":"petal","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":15,"born":23,"died":8,"era":0,"generation":1,"season":[0.614,0.491],"breath":"0.0126","does":"blossoms open beside the one they came from, each "}
+{"world":"flower","device":"phone","frameMs":117,"p95Ms":400,"worstMs":1250,"over100ms":20,"frames":38,"tier":"medium","stageMs":null,"creatures":19,"born":37,"died":18,"era":0,"season":[0.692,0.553]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-flower-phone.png
+PASS no page errors 
+rc=0
+
+=== flower desktop ===
+PASS chosen by hand {"shown":"flower@1","galaxy":"petal:1.00","form":"petal","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":20,"born":24,"died":4,"era":0,"generation":2,"season":[-0.754,0.485],"breath":"0.0046","does":"blossoms open beside the one they came from, each "}
+{"world":"flower","device":"desktop","creatures":20,"born":28,"died":8,"era":0,"season":[-0.831,0.535]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-flower-desktop.png
+PASS no page errors 
+rc=0
+
+=== crystal phone ===
+PASS chosen by hand {"shown":"crystal@1","galaxy":"crystalline:1.00","form":"crystalline","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":19,"born":19,"died":0,"era":0,"generation":1,"season":[-0.801,-0.246],"breath":"-0.0058","does":"ice stars grow arm by arm, shards rise and sink ba"}
+{"world":"crystal","device":"phone","frameMs":150,"p95Ms":383,"worstMs":383,"over100ms":4,"frames":6,"tier":"medium","stageMs":null,"creatures":17,"born":25,"died":8,"era":0,"season":[-0.938,-0.288]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-crystal-phone.png
+PASS no page errors 
+rc=0
+
+=== crystal desktop ===
+PASS chosen by hand {"shown":"crystal@1","galaxy":"crystalline:1.00","form":"crystalline","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":16,"born":16,"died":0,"era":0,"generation":1,"season":[0.287,-0.152],"breath":"-0.0024","does":"ice stars grow arm by arm, shards rise and sink ba"}
+{"world":"crystal","device":"desktop","creatures":16,"born":22,"died":6,"era":0,"season":[0.546,-0.29]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-crystal-desktop.png
+PASS no page errors 
+rc=0
+
+=== circuit phone ===
+PASS chosen by hand {"shown":"circuit@1","galaxy":"circuit:1.00","form":"circuit","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":17,"born":20,"died":3,"era":0,"generation":2,"season":[0.21,0.517],"breath":"-0.0038","does":"traces extend from pad to pad, chips power up and "}
+{"world":"circuit","device":"phone","frameMs":17,"p95Ms":100,"worstMs":433,"over100ms":7,"frames":168,"tier":"medium","stageMs":null,"creatures":16,"born":26,"died":10,"era":0,"season":[0.305,0.75]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-circuit-phone.png
+PASS no page errors 
+rc=0
+
+=== circuit desktop ===
+PASS chosen by hand {"shown":"circuit@1","galaxy":"circuit:1.00","form":"circuit","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":6,"born":21,"died":15,"era":0,"generation":2,"season":[0.2,-0.368],"breath":"-0.0016","does":"traces extend from pad to pad, chips power up and "}
+{"world":"circuit","device":"desktop","creatures":6,"born":27,"died":21,"era":0,"season":[-0.261,0.07]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-circuit-desktop.png
+PASS no page errors 
+rc=0
+
+=== doodle phone ===
+PASS chosen by hand {"shown":"doodle@1","galaxy":"handdrawn:1.00","form":"handdrawn","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":14,"born":14,"died":0,"era":0,"generation":0,"season":[0.102,0.361],"breath":"-0.0119","does":"a pen keeps adding drawings that copy each other b"}
+{"world":"doodle","device":"phone","frameMs":17,"p95Ms":83,"worstMs":133,"over100ms":3,"frames":194,"tier":"medium","stageMs":null,"creatures":13,"born":16,"died":3,"era":0,"season":[0.174,0.617]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-doodle-phone.png
+PASS no page errors 
+rc=0
+
+=== doodle desktop ===
+PASS chosen by hand {"shown":"doodle@1","galaxy":"handdrawn:1.00","form":"handdrawn","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":10,"born":22,"died":12,"era":0,"generation":2,"season":[0.511,0.211],"breath":"-0.0029","does":"a pen keeps adding drawings that copy each other b"}
+{"world":"doodle","device":"desktop","creatures":9,"born":28,"died":19,"era":0,"season":[0.569,0.234]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-doodle-desktop.png
+PASS no page errors 
+rc=0
+
+=== volcano phone ===
+PASS chosen by hand {"shown":"volcano@1","galaxy":"molten:1.00","form":"molten","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":9,"born":20,"died":11,"era":0,"generation":2,"season":[0.433,0.273],"breath":"-0.0093","does":"embers break off, split and cool, basalt pushes up"}
+{"world":"volcano","device":"phone","frameMs":33,"p95Ms":100,"worstMs":167,"over100ms":10,"frames":150,"tier":"medium","stageMs":null,"creatures":7,"born":27,"died":20,"era":0,"season":[0.638,0.403]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-volcano-phone.png
+PASS no page errors 
+rc=0
+
+=== volcano desktop ===
+PASS chosen by hand {"shown":"volcano@1","galaxy":"molten:1.00","form":"molten","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":16,"born":45,"died":29,"era":0,"generation":4,"season":[-0.205,0.814],"breath":"0.0118","does":"embers break off, split and cool, basalt pushes up"}
+{"world":"volcano","device":"desktop","creatures":7,"born":56,"died":49,"era":0,"season":[-0.124,0.855]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-volcano-desktop.png
+PASS no page errors 
+rc=0
+
+=== matrix phone ===
+PASS chosen by hand {"shown":"matrix@1","galaxy":"code:1.00","form":"code","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":18,"born":23,"died":5,"era":0,"generation":2,"season":[0.444,0.334],"breath":"-0.0036","does":"glyphs copy themselves with errors and spread, col"}
+{"world":"matrix","device":"phone","frameMs":50,"p95Ms":1200,"worstMs":1800,"over100ms":8,"frames":30,"tier":"medium","stageMs":null,"creatures":15,"born":63,"died":48,"era":0,"season":[0.842,0.633]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-matrix-phone.png
+PASS no page errors 
+rc=0
+
+=== matrix desktop ===
+PASS chosen by hand {"shown":"matrix@1","galaxy":"code:1.00","form":"code","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":18,"born":48,"died":30,"era":0,"generation":5,"season":[-0.246,-0.503],"breath":"0.0045","does":"glyphs copy themselves with errors and spread, col"}
+{"world":"matrix","device":"desktop","creatures":12,"born":71,"died":59,"era":0,"season":[-0.264,-0.541]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-matrix-desktop.png
+PASS no page errors 
+rc=0
+
+=== graffiti phone ===
+PASS chosen by hand {"shown":"graffiti@1","galaxy":"sprayed:1.00","form":"sprayed","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":16,"born":18,"died":2,"era":0,"generation":1,"season":[-0.665,0.008],"breath":"-0.0058","does":"fresh paint lands beside old paint, runs down the "}
+{"world":"graffiti","device":"phone","frameMs":83,"p95Ms":450,"worstMs":467,"over100ms":19,"frames":46,"tier":"medium","stageMs":null,"creatures":11,"born":30,"died":19,"era":0,"season":[-0.944,0.012]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-graffiti-phone.png
+PASS no page errors 
+rc=0
+
+=== graffiti desktop ===
+PASS chosen by hand {"shown":"graffiti@1","galaxy":"sprayed:1.00","form":"sprayed","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":6,"born":15,"died":9,"era":0,"generation":1,"season":[-0.444,-0.623],"breath":"0.0014","does":"fresh paint lands beside old paint, runs down the "}
+{"world":"graffiti","device":"desktop","creatures":6,"born":19,"died":13,"era":0,"season":[-0.546,-0.767]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-graffiti-desktop.png
+PASS no page errors 
+rc=0
+
+=== peacock phone ===
+PASS chosen by hand {"shown":"peacock@1","galaxy":"plumed:1.00","form":"plumed","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":11,"born":19,"died":8,"era":0,"generation":1,"season":[-0.207,0.466],"breath":"-0.0141","does":"feathers moult and grow again, loose eyes hatch an"}
+{"world":"peacock","device":"phone","frameMs":50,"p95Ms":183,"worstMs":367,"over100ms":19,"frames":96,"tier":"medium","stageMs":null,"creatures":12,"born":26,"died":14,"era":0,"season":[-0.247,0.556]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-peacock-phone.png
+PASS no page errors 
+rc=0
+
+=== peacock desktop ===
+PASS chosen by hand {"shown":"peacock@1","galaxy":"plumed:1.00","form":"plumed","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":15,"born":15,"died":0,"era":0,"generation":1,"season":[-0.011,0.051],"breath":"0.0148","does":"feathers moult and grow again, loose eyes hatch an"}
+{"world":"peacock","device":"desktop","creatures":10,"born":15,"died":5,"era":0,"season":[-0.019,0.09]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-peacock-desktop.png
+PASS no page errors 
+rc=0
+
+=== chromium phone ===
+PASS chosen by hand {"shown":"chromium@1","galaxy":"chromed:1.00","form":"chromed","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":11,"born":23,"died":12,"era":0,"generation":3,"season":[-0.241,0.234],"breath":"0.0073","does":"drops bead, swell, divide and run together, the me"}
+{"world":"chromium","device":"phone","frameMs":67,"p95Ms":283,"worstMs":350,"over100ms":17,"frames":66,"tier":"medium","stageMs":null,"creatures":13,"born":29,"died":16,"era":0,"season":[-0.269,0.261]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-chromium-phone.png
+PASS no page errors 
+rc=0
+
+=== chromium desktop ===
+PASS chosen by hand {"shown":"chromium@1","galaxy":"chromed:1.00","form":"chromed","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":16,"born":24,"died":8,"era":0,"generation":2,"season":[-0.01,-0.585],"breath":"0.0077","does":"drops bead, swell, divide and run together, the me"}
+{"world":"chromium","device":"desktop","creatures":7,"born":26,"died":19,"era":0,"season":[-0.012,-0.714]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-chromium-desktop.png
+PASS no page errors 
+rc=0
+
+=== boondocks phone ===
+PASS chosen by hand {"shown":"boondocks@1","galaxy":"inked:1.00","form":"inked","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":14,"born":14,"died":0,"era":0,"generation":0,"season":[-0.198,0.337],"breath":"-0.0020","does":"leaves let go and fall across the street, the even"}
+{"world":"boondocks","device":"phone","frameMs":67,"p95Ms":250,"worstMs":317,"over100ms":21,"frames":70,"tier":"medium","stageMs":null,"creatures":7,"born":21,"died":14,"era":0,"season":[-0.429,0.44]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-boondocks-phone.png
+PASS no page errors 
+rc=0
+
+=== boondocks desktop ===
+PASS chosen by hand {"shown":"boondocks@1","galaxy":"inked:1.00","form":"inked","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":7,"born":22,"died":15,"era":0,"generation":1,"season":[0.784,0.49],"breath":"-0.0026","does":"leaves let go and fall across the street, the even"}
+{"world":"boondocks","device":"desktop","creatures":6,"born":26,"died":20,"era":0,"season":[0.92,0.13]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-boondocks-desktop.png
+PASS no page errors 
+rc=0
+
+=== mirror phone ===
+PASS chosen by hand {"shown":"mirror@1","galaxy":"mirrored:1.00","form":"mirrored","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":11,"born":17,"died":6,"era":0,"generation":1,"season":[0.063,-0.089],"breath":"0.0022","does":"panes split off the corridor, show it again smalle"}
+{"world":"mirror","device":"phone","frameMs":17,"p95Ms":150,"worstMs":200,"over100ms":16,"frames":117,"tier":"medium","stageMs":null,"creatures":16,"born":29,"died":13,"era":0,"season":[0.083,-0.116]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-mirror-phone.png
+PASS no page errors 
+rc=0
+
+=== mirror desktop ===
+PASS chosen by hand {"shown":"mirror@1","galaxy":"mirrored:1.00","form":"mirrored","tier":"medium","errors":""}
+PASS the world is alive: its own creatures live, grow, drift and breathe {"alive":8,"born":16,"died":8,"era":0,"generation":1,"season":[0.268,0.215],"breath":"-0.0039","does":"panes split off the corridor, show it again smalle"}
+{"world":"mirror","device":"desktop","creatures":6,"born":21,"died":15,"era":0,"season":[0.32,0.256]}
+PASS notification bubble rests at the right edge, small, count only (never notification text), clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+picture docs/missions/mission-47-1/pictures/r13-mirror-desktop.png
+PASS no page errors 
+rc=0
+
+=== name shots ===
+=== name boondocks ===
+PASS chosen by hand {"shown":"boondocks@1","form":"inked"}
+PASS the sheet names the world and shows its button chosen {"label":"Boondocks Cosmos","on":"true"}
+picture docs/missions/mission-47-1/pictures/r13-boondocks-name-phone.png
+PASS no page errors 
+rc=0
+
+=== name peacock ===
+PASS chosen by hand {"shown":"peacock@1","form":"plumed"}
+PASS the sheet names the world and shows its button chosen {"label":"Peacock Cosmos","on":"true"}
+picture docs/missions/mission-47-1/pictures/r13-peacock-name-phone.png
+PASS no page errors 
+rc=0
+
+=== name graffiti ===
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS the sheet names the world and shows its button chosen {"label":"Graffiti Cosmos","on":"true"}
+picture docs/missions/mission-47-1/pictures/r13-graffiti-name-phone.png
+PASS no page errors 
+rc=0
+

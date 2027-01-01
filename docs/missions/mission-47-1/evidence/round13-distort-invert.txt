@@ -1,0 +1,71 @@
+Round 13 — Distort and Invert on the clean build dba97c18d9daef46fa17191269a850e9db9fedbe (no +dirty stamp)
+
+Both are boolean switches beside Fixed, Cycle and Random in the Mode row of the real controls; they are not
+items in SHOW_MODES, so Cycle/Random still rotate themes. Distort drives the two SVG filters #alive-warp and
+#alive-warp-b plus --alive-* mix variables; Invert flips colours and light with the repaired palette and a
+contrast-safe CSS filter. Both respect transition time (the palette is held while a transition runs) and follow
+reduced motion (warp and breath stop, invert snaps).
+
+=== DISTORT · desktop 1280 x 800 ===
+=== distort desktop ===
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS Distort switch in the Mode row turns cosmos Distort on {"cosmosDistort":true,"on":"true"}
+PASS the controls name Distort and Invert beside Fixed, Cycle and Random 
+PASS Matrix warps: ripple filter on and a nonzero ripple, bend, stretch and shear mix {"world":"matrix","form":"code","warp":[0.973,0,0.106,0.074],"attr":"on","filter":"url(#alive-warp)"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":21,"born":83,"era":0,"breath":"-0.0049","does":"glyphs copy themselves with errors and s"}
+PASS nothing covers the composer or chat bar {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS the warp mix moves over time (not one frozen effect) {"before":[0.973,0,0.106,0.074],"after":[0.79,0,-0.447,0.039]}
+picture docs/missions/mission-47-1/pictures/r13-distort-desktop.png 3888x888
+{"distort":"desktop","width":3888,"height":888,"sha":"dba97c18","labels":["Controls · Distort on","World · warped (ripple, shear)","A moment later · the warp moved"]}
+PASS no page errors 
+rc=0
+
+=== DISTORT · phone 390 x 844 ===
+=== distort phone ===
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS Distort switch in the Mode row turns cosmos Distort on {"cosmosDistort":true,"on":"true"}
+PASS the controls name Distort and Invert beside Fixed, Cycle and Random 
+PASS Matrix warps: ripple filter on and a nonzero ripple, bend, stretch and shear mix {"world":"matrix","form":"code","warp":[0.792,0,-0.04,-0.289],"attr":"on","filter":"url(#alive-warp)"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":10,"born":54,"era":0,"breath":"0.0019","does":"glyphs copy themselves with errors and s"}
+PASS nothing covers the composer or chat bar {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS the warp mix moves over time (not one frozen effect) {"before":[0.792,0,-0.04,-0.289],"after":[0.933,0,-0.066,-0.237]}
+picture docs/missions/mission-47-1/pictures/r13-distort-phone.png 1218x932
+{"distort":"phone","width":1218,"height":932,"sha":"dba97c18","labels":["Controls · Distort on","World · warped (ripple, shear)","A moment later · the warp moved"]}
+PASS no page errors 
+rc=0
+
+=== INVERT · phone 390 x 844 ===
+=== invert phone ===
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS Invert switch in the Mode row turns cosmos Invert on {"cosmosInvert":true,"on":"true"}
+PASS Graffiti turns over: colours and light flip dark to light {"beforePaper":"#14101c","turnedPaper":"#dadfcd","lum0":0.006,"lum1":0.7209,"invert":1,"filter":"invert(1.000) hue-rotate(180.0deg) saturate(1.20)"}
+PASS text stays readable through the turn (ink and paper are different colours) {"ink":"#0b121c","paper":"#dadfcd"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":6,"born":25,"era":0,"breath":"0.0020"}
+PASS nothing covers the composer or chat bar {"r":{"x":342,"y":490,"w":40,"h":40},"text":"1","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS it turns back to its own colours and light on its own {"backPaper":"#14101c","lum2":0.006,"lum0":0.006,"invert":0}
+picture docs/missions/mission-47-1/pictures/r13-invert-phone.png 1218x932
+{"invert":"phone","width":1218,"height":932,"sha":"dba97c18","labels":["Controls · Invert on","Turned over · colours and light flipped","Turned back · its own light"]}
+PASS no page errors 
+rc=0
+
+=== INVERT · desktop 1280 x 800 ===
+=== invert desktop ===
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS Invert switch in the Mode row turns cosmos Invert on {"cosmosInvert":true,"on":"true"}
+PASS Graffiti turns over: colours and light flip dark to light {"beforePaper":"#14101c","turnedPaper":"#dadfcd","lum0":0.006,"lum1":0.7209,"invert":1,"filter":"invert(1.000) hue-rotate(180.0deg) saturate(1.20)"}
+PASS text stays readable through the turn (ink and paper are different colours) {"ink":"#0b121c","paper":"#dadfcd"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":6,"born":21,"era":0,"breath":"0.0056"}
+PASS nothing covers the composer or chat bar {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS it turns back to its own colours and light on its own {"backPaper":"#14101c","lum2":0.006,"lum0":0.006,"invert":0}
+picture docs/missions/mission-47-1/pictures/r13-invert-desktop.png 3888x888
+{"invert":"desktop","width":3888,"height":888,"sha":"dba97c18","labels":["Controls · Invert on","Turned over · colours and light flipped","Turned back · its own light"]}
+PASS no page errors 
+rc=0
+
+Notes on capture-script failures (app code unchanged since dba97c18):
+- distort phone first failed with "no [data-show-distort=1]" because the controls sheet was still closing after
+  the world tap; the script now waits for the sheet to close and opens the Mode row for the switch.
+- invert desktop first failed with page.click timeout on .ccx-plus under the slow software renderer; the script
+  now clicks through the DOM and waits for the sheet to close. It then passed on the same build.
+- The earlier t18/first-pass probes on the same code showed warp [0.683,0.002,-0.208,0.2], filter url(#alive-warp),
+  Graffiti paper #14101c -> #dadfcd -> #14101c, filter invert(1.000) hue-rotate(180.0deg) saturate(1.20).
