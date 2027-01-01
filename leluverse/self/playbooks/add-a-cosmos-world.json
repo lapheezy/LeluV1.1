@@ -62,6 +62,17 @@
       "title": "Lift a world's colour or space and keep the hero art clear of the phone controls",
       "kind": "note",
       "why": "On the 390 x 844 phone the world camera sits at height 6, distance 30, fov 55, tilted up 0.13 rad; the notice panel hides the top ~150 px, the workspace button sits about 560-605 px and the chat bar 660-720 px, so keep the hero piece roughly between phone y 170 and 550 (and above the desktop chat bar at 460-515 on 1280 x 800). Place it by real projection: at depth d from the camera one world unit is 422/(0.5206*d) phone pixels and the horizon is near y 528. For colour, add the missing hue stops as layer params (color4..color7), lift saturation, add view-dependent shimmer and glints, and preview with the working-tree live server on another port. For space, replace scattered props with one big environment (an atlas of painted skins on many walls plus one tall hero canvas) and lower the floor reflections: linear values above 0.3 turn pale in sRGB. Stop the live server before the clean-build pictures."
+    },
+    {
+      "id": "depth",
+      "title": "Give every world depth, contrast and detail without washing out its darks",
+      "kind": "tsx",
+      "script": "scripts/environment/round7.mjs",
+      "args": [
+        "boondocks",
+        "phone"
+      ],
+      "why": "Each world takes five shared depth layers from depthLayers(style, colours, mode) in worlds.ts: a hazy far silhouette (z -95), mid-depth props, near foreground pieces at the lens, drifting haze bands and additive light shafts. Filter out parallax-fg and parallax-mid where the world already has big near and mid forms (Boondocks, Chromium, Mirror), and keep light shafts to 3-4 at opacity 0.5 or less in dark rooms so their darks survive. Pair the layers with a per-world contrast/saturate/brightness filter on .ws-canvas and a vignette on .ws::after; keep world shapes, fonts and controls. For a cel-drawn world, check a hero title card against the notice panel: keep its top below phone y 200. Prove the layers in a new test file (tests/cosmos-round7.test.ts) without editing older tests, commit, then serve one clean HEAD export and run this script for every world on phone and desktop and scripts/environment/cycle7.mjs phone cycle|random for all thirteen worlds."
     }
   ]
 }
