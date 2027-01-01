@@ -56,6 +56,12 @@
       "title": "Draw a person or title from Heru's own reference photos",
       "kind": "note",
       "why": "Look at the photos first. Draw the figure in code as geometry and shaders, never as a picture pasted into the 3D scene. Commit the photos under docs/missions/mission-47-1/references/<name>/ with a README saying whose they are, that use is personal and non-commercial, and where copies came from if the local reference/user folder is absent. Then correct any report lines that said there was no character or title art."
+    },
+    {
+      "id": "lift",
+      "title": "Lift a world's colour or space and keep the hero art clear of the phone controls",
+      "kind": "note",
+      "why": "On the 390 x 844 phone the world camera sits at height 6, distance 30, fov 55, tilted up 0.13 rad; the notice panel hides the top ~150 px, the workspace button sits about 560-605 px and the chat bar 660-720 px, so keep the hero piece roughly between phone y 170 and 550 (and above the desktop chat bar at 460-515 on 1280 x 800). Place it by real projection: at depth d from the camera one world unit is 422/(0.5206*d) phone pixels and the horizon is near y 528. For colour, add the missing hue stops as layer params (color4..color7), lift saturation, add view-dependent shimmer and glints, and preview with the working-tree live server on another port. For space, replace scattered props with one big environment (an atlas of painted skins on many walls plus one tall hero canvas) and lower the floor reflections: linear values above 0.3 turn pale in sRGB. Stop the live server before the clean-build pictures."
     }
   ]
 }
