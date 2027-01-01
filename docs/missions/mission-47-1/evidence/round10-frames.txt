@@ -1,0 +1,14 @@
+Round 10 phone frame times — one clean build 9d59d6b, 390 x 844, 6 s, tier medium (cloud browser, software graphics; not an iPhone)
+{"world":"ocean","device":"phone","frameMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"frames":355,"tier":"medium","stageMs":null}
+{"world":"forest","device":"phone","frameMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"frames":359,"tier":"medium","stageMs":null}
+{"world":"flower","device":"phone","frameMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"frames":359,"tier":"medium","stageMs":null}
+{"world":"crystal","device":"phone","frameMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"frames":359,"tier":"medium","stageMs":null}
+{"world":"circuit","device":"phone","frameMs":17,"p95Ms":17,"worstMs":50,"over100ms":0,"frames":357,"tier":"medium","stageMs":null}
+{"world":"doodle","device":"phone","frameMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"frames":357,"tier":"medium","stageMs":null}
+{"world":"volcano","device":"phone","frameMs":17,"p95Ms":33,"worstMs":50,"over100ms":0,"frames":338,"tier":"medium","stageMs":null}
+{"world":"matrix","device":"phone","frameMs":17,"p95Ms":33,"worstMs":183,"over100ms":1,"frames":333,"tier":"medium","stageMs":null}
+{"world":"graffiti","device":"phone","frameMs":17,"p95Ms":17,"worstMs":50,"over100ms":0,"frames":348,"tier":"medium","stageMs":null}
+{"world":"peacock","device":"phone","frameMs":17,"p95Ms":17,"worstMs":50,"over100ms":0,"frames":353,"tier":"medium","stageMs":null}
+{"world":"chromium","device":"phone","frameMs":17,"p95Ms":17,"worstMs":17,"over100ms":0,"frames":360,"tier":"medium","stageMs":null}
+{"world":"boondocks","device":"phone","frameMs":17,"p95Ms":17,"worstMs":50,"over100ms":0,"frames":353,"tier":"medium","stageMs":null}
+{"world":"mirror","device":"phone","frameMs":17,"p95Ms":17,"worstMs":50,"over100ms":0,"frames":350,"tier":"medium","stageMs":null}
