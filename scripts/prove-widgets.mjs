@@ -184,6 +184,10 @@ await card("memory").scrollIntoViewIfNeeded();
 await press(card("memory").locator('[data-widget-action="restore"]'));
 await until(() => document.querySelector('[data-widget-kind="memory"]')?.dataset.widgetMinimized === "false");
 await page.waitForTimeout(700);
+await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, area.scrollHeight));
+await page.waitForTimeout(400);
+const barsSeen = await page.locator("[data-widget-area]").evaluate((area) => { const view = area.getBoundingClientRect(); return [...area.querySelectorAll('[data-widget-minimized="true"]')].filter((item) => { const r = item.getBoundingClientRect(); return r.top >= view.top && r.bottom <= view.bottom + 1; }).length; });
+check("the minimized bars are whole in the picture", barsSeen >= 4, barsSeen);
 await shot("13-old-info-minimized-one-opened");
 check("LÉLU minimized one widget and a tap opened an older one", (await card("briefings").getAttribute("data-widget-minimized")) === "true" && (await card("memory").getAttribute("data-widget-minimized")) === "false", { stillMinimized: await page.locator('[data-widget-minimized="true"]').evaluateAll((all) => all.map((item) => item.dataset.widgetKind)) });
 
