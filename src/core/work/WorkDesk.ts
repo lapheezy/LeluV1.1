@@ -17,6 +17,7 @@ import MultiChatStore, { type ChatMessage } from "../multichat/MultiChatStore";
 import { bindTask, ownerForTask } from "../multichat/TurnOwnership";
 import { emptyActivity, finishActivity, reduceActivity, type ChatActivity } from "../multichat/TurnActivity";
 import ProjectStore from "../projects/ProjectStore";
+import { speechWorkerRtf } from "../voice/elevenLabsTts";
 import { nekoBrowser, type LiveBrowser } from "./liveBrowser";
 import { hostOf, researchTopic, type Finding } from "./liveResearch";
 import { readOrders, type OrderIntent, type OrderRef } from "./orderLanguage";
@@ -86,9 +87,17 @@ const aiTurn: TurnRunner = async (conversationId, topic, signal) => {
 
 const list = (items: string[]): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 const lower = (title: string): string => (/^[A-Z][a-z]/.test(title) ? title.charAt(0).toLowerCase() + title.slice(1) : title);
+/**
+ * What a page said, as she says it. Her voice on a machine without a GPU needs
+ * many seconds for each second of speech, so there she picks the short point:
+ * the whole of it is in the chat, and a long sentence would come after the
+ * moment for it has passed.
+ */
 const firstPoint = (finding: Finding): string => {
-  const point = finding.points[0] ?? finding.title;
-  return point.length > 170 ? `${point.slice(0, 160).replace(/\s+\S*$/, "")}…` : point;
+  const slow = (speechWorkerRtf() ?? 0) > 1;
+  const point = (slow ? finding.points.slice().sort((a, b) => a.length - b.length)[0] : finding.points[0]) ?? finding.title;
+  const most = slow ? 90 : 170;
+  return point.length > most ? `${point.slice(0, most - 10).replace(/[\s,;:(]+\S*$/, "")}…` : point;
 };
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
 const safe = (text: string): string => text.replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim();
@@ -194,7 +203,7 @@ export default class WorkDesk {
     const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
     // Short fixed sentences first: her voice has those ready (services/voxcpm/phrases.txt).
     const opening = fresh.length > 1
-      ? `${fresh.length === 2 ? "Two" : fresh.length === 3 ? "Three" : fresh.length} separate jobs. ${capital(list(names))}. I'm starting them side by side.`
+      ? `${fresh.length === 2 ? "Two" : fresh.length === 3 ? "Three" : fresh.length} separate jobs. I'm starting them side by side. ${capital(list(names))}.`
       : `On it. ${capital(names[0])}, in its own chat.`;
     if (others + fresh.length > MAX_WORKING) return `${opening} ${others >= MAX_WORKING ? "It starts" : "The last one starts"} as soon as one finishes.`;
     return others ? `${opening} I'm keeping the ${others === 1 ? "other one" : "others"} going.` : opening;

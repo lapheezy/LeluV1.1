@@ -335,3 +335,28 @@ test("a customer's story never outranks the answer", () => {
   const text = "When Vicki had trouble with the breaker for her solar panels at home, she turned to the company.\nTry our solar panel cost calculator for an instant estimate of home solar costs.\nMost home solar panels cost $20,000 to $27,000 before incentives.";
   assert.equal(keyPoints(text, "what home solar panels cost")[0], "Most home solar panels cost $20,000 to $27,000 before incentives.");
 });
+
+test("with a voice slower than speech she says the short point; the chat keeps all of it", async () => {
+  const { elevenLabsReady, forgetElevenLabsStatus } = await import("../src/core/voice/elevenLabsTts");
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({ configured: true, workerRtf: 9.8 }), { headers: { "Content-Type": "application/json" } })) as typeof fetch;
+  forgetElevenLabsStatus();
+  try {
+    assert.equal(await elevenLabsReady(), true);
+    const t = setup();
+    await t.desk.consider("Research the best electric bikes for steep hills.", t.main);
+    await t.live.step();
+    await t.live.step();
+    const order = t.desk.orders()[0];
+    const said = t.news[0].say;
+    assert.match(said, /^I found something\. site1/);
+    const point = said.split(" says: ")[1];
+    assert.ok(point.length <= 90, `${point.length} characters to say`);
+    assert.match(t.words(order.conversationId), /which is better than most\./);
+    await t.live.finish();
+    t.unregister();
+  } finally {
+    globalThis.fetch = realFetch;
+    forgetElevenLabsStatus();
+  }
+});
