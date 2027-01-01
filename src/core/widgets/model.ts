@@ -238,7 +238,9 @@ export function moveWidget(
     if (widget.id !== id) return widget;
     const maxW = viewport?.width ?? Number.POSITIVE_INFINITY;
     // The chat bar stays clear, whoever moves the widget.
-    const maxH = viewport ? viewport.height - (insets?.bottom ?? 0) : Number.POSITIVE_INFINITY;
+    // The board scrolls: a card may go as far down as the lowest card already reaches.
+    const lowest = Math.max(...widgets.map((item) => item.y + item.height));
+    const maxH = viewport ? Math.max(viewport.height - (insets?.bottom ?? 0), lowest) : Number.POSITIVE_INFINITY;
     const nx = Number.isFinite(x) ? clamp(Math.round(x), 0, Math.max(0, maxW - widget.width)) : widget.x;
     const ny = Number.isFinite(y) ? clamp(Math.round(y), 0, Math.max(0, maxH - widget.height)) : widget.y;
     return touch({ ...widget, x: nx, y: ny, manual: true }, by);
@@ -258,8 +260,9 @@ export function resizeWidget(
   const minH = 96;
   return widgets.map((widget) => {
     if (widget.id !== id) return widget;
+    // No taller than what is visible at once; lower down, the board scrolls and still ends above the chat bar.
     const maxW = viewport ? Math.max(minW, viewport.width - widget.x) : Number.POSITIVE_INFINITY;
-    const maxH = viewport ? Math.max(minH, viewport.height - (insets?.bottom ?? 0) - widget.y) : Number.POSITIVE_INFINITY;
+    const maxH = viewport ? Math.max(minH, viewport.height - (insets?.bottom ?? 0) - (insets?.top ?? 0)) : Number.POSITIVE_INFINITY;
     const w = Number.isFinite(width) ? clamp(Math.round(width), minW, maxW) : widget.width;
     const h = Number.isFinite(height) ? clamp(Math.round(height), minH, maxH) : widget.height;
     return touch({ ...widget, width: w, height: h, manual: true }, by);

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 import WidgetStore from "../src/core/widgets/WidgetStore";
 import { BUILTIN_WIDGETS, WIDGET_SOURCES, addressToUrl } from "../src/core/widgets/catalog";
-import { boardInsets, createWidget, layoutWidgets } from "../src/core/widgets/model";
+import { boardInsets, createWidget, layoutWidgets, moveWidget, resizeWidget } from "../src/core/widgets/model";
 import { loadNews } from "../src/core/widgets/news";
 import { SUBSYSTEMS, watchers } from "../src/core/widgets/subsystems";
 import { widgetPlan } from "../src/core/widgets/commands";
@@ -338,4 +338,17 @@ test("sentences about widgets become LÉLU's own widget tools, without a model",
     assert.deepEqual([plan?.steps[0]?.tool, plan?.steps[0]?.args, plan?.explicit], [tool, args, true], said);
   }
   for (const said of ["what is a widget?", "how do I write a React widget component", "show me the news", "the market for widgets fell today"]) assert.equal(widgetPlan(said), null, said);
+});
+
+test("a card low on a scrolled phone board still moves and grows under the finger", () => {
+  const phone = { width: 390, height: 760 };
+  const insets = boardInsets(phone, 484);
+  const low = { ...createWidget("system", { id: "low", x: 8, y: 720, width: 183, height: 138 }) };
+  const high = createWidget("news", { id: "high", x: 8, y: insets.top, width: 374, height: 248 });
+  const moved = moveWidget([high, low], "low", 60, 690, phone, "heru", insets);
+  assert.deepEqual([moved[1].x, moved[1].y], [60, 690]);
+  const grown = resizeWidget(moved, "low", 253, 228, phone, "heru", insets)[1];
+  assert.deepEqual([grown.width, grown.height], [253, 228]);
+  const huge = resizeWidget(moved, "low", 253, 5000, phone, "heru", insets)[1];
+  assert.equal(huge.height, phone.height - insets.top - insets.bottom);
 });

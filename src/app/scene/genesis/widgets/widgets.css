@@ -199,6 +199,8 @@ body[data-lelu-widget-board] .cw { display: none; }
 /* Small cards show their data; "show large" has the rest. */
 @container widget (max-width: 330px) { .wg-titles small, .wg-wide-only, .wg-address select, .wg-address [data-widget-action="popout"] { display: none; } }
 @container widget (max-height: 340px) { [data-news-address] { display: none; } }
+/* A small news card gives its room to the headlines; the strip above them stays the live page. */
+@container widget (max-height: 280px) { .wg-news-from { display: none; } .wg-news-page .wg-neko-screen { aspect-ratio: 1280 / 190; } .wg-news-list li { padding: 6px 0; } }
 @container widget (max-height: 200px) {
   .wg-foot, .wg-address { display: none; }
   .wg-news-page .wg-neko { display: none; }
