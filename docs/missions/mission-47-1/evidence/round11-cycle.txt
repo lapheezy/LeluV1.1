@@ -1,0 +1,35 @@
+Round 11 Cycle and Random — one clean build 20bd261, phone 390 x 844
+## Cycle
+PASS the controls sheet lists all thirteen worlds ocean,forest,flower,crystal,circuit,doodle,volcano,matrix,graffiti,peacock,chromium,boondocks,mirror
+PASS starts on Ocean by a tap ocean@1
+PASS Cycle, every 10 s, Quick 1.2 s by taps {"cosmos":"ocean","browsers":null,"mode":"cycle/fixed","every":10,"time":1.2}
+PASS Cycle visits all thirteen worlds in their order forest → flower → crystal → circuit → doodle → volcano → matrix → graffiti → peacock → chromium → boondocks → mirror → ocean
+PASS Cycle returns to Ocean after one full loop ocean
+PASS each cycle change ran at the chosen Quick 1.2 s forest 2531, flower 1573, crystal 2846, circuit 2399, doodle 868, volcano 3189, matrix 1525, graffiti 9680, peacock 1408, chromium 2583, boondocks 15115, mirror 9323, ocean 2722
+PASS no page errors 
+# cycle_rc=0
+## Random
+PASS the controls sheet lists all thirteen worlds ocean,forest,flower,crystal,circuit,doodle,volcano,matrix,graffiti,peacock,chromium,boondocks,mirror
+PASS starts on Ocean by a tap ocean@1
+PASS Random, Natural 2.4 s by taps {"cosmos":"ocean","browsers":null,"mode":"random/fixed","every":300,"time":2.4}
+jump 1: ocean → graffiti took 4950 ms
+jump 2: graffiti → crystal took 9711 ms
+jump 3: crystal → circuit took 12003 ms
+jump 4: circuit → ocean took 9046 ms
+jump 5: ocean → peacock took 9455 ms
+jump 6: peacock → matrix took 10009 ms
+jump 7: matrix → flower took 11638 ms
+jump 8: flower → matrix took 12685 ms
+jump 9: matrix → volcano took 13658 ms
+jump 10: volcano → peacock took 10436 ms
+jump 11: peacock → volcano took 9020 ms
+jump 12: volcano → graffiti took 14204 ms
+jump 13: graffiti → crystal took 12959 ms
+jump 14: crystal → matrix took 9688 ms
+PASS Random made 14 changes and each settled graffiti → crystal → circuit → ocean → peacock → matrix → flower → matrix → volcano → peacock → volcano → graffiti → crystal → matrix
+PASS Random never repeated the same world twice in a row graffiti → crystal → circuit → ocean → peacock → matrix → flower → matrix → volcano → peacock → volcano → graffiti → crystal → matrix
+PASS Random draws from the whole thirteen-world pool distinct 8: graffiti,crystal,circuit,ocean,peacock,matrix,flower,volcano
+PASS each random change ran at the chosen Natural 2.4 s graffiti 2400, crystal 2400, circuit 2400, ocean 2400, peacock 2400, matrix 2400, flower 2400, matrix 2400, volcano 2400, peacock 2400, volcano 2400, graffiti 2400, crystal 2400, matrix 2400
+PASS the chosen settings are kept {"cosmos":"matrix","mode":"random/fixed","time":2.4}
+PASS no page errors 
+# random_rc=0
