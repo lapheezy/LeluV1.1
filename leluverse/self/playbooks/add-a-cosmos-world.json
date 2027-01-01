@@ -84,6 +84,17 @@
         "phone"
       ],
       "why": "Each world takes five shared depth layers from depthLayers(style, colours, mode) in worlds.ts: a hazy far silhouette (z -95), mid-depth props, near foreground pieces at the lens, drifting haze bands and additive light shafts. Filter out parallax-fg and parallax-mid where the world already has big near and mid forms (Boondocks, Chromium, Mirror), and keep light shafts to 3-4 at opacity 0.5 or less in dark rooms so their darks survive. Pair the layers with a per-world contrast/saturate/brightness filter on .ws-canvas and a vignette on .ws::after; keep world shapes, fonts and controls. For a cel-drawn world, check a hero title card against the notice panel: keep its top below phone y 200. Prove the layers in a new test file (tests/cosmos-round7.test.ts) without editing older tests, commit, then serve one clean HEAD export and run this script for every world on phone and desktop and scripts/environment/cycle7.mjs phone cycle|random for all thirteen worlds."
+    },
+    {
+      "id": "framing",
+      "title": "Make the road one surface, the lawns graded grass, faces clear of the composer bar, and pin the workspace tab to the frame edge",
+      "kind": "tsx",
+      "script": "scripts/environment/round9.mjs",
+      "args": [
+        "boondocks",
+        "phone"
+      ],
+      "why": "Painted rectangles with tar borders read as a chessboard under road perspective: never fill boxed patches on asphalt. Draw one continuous road texture with fine aggregate grain, hairline branching cracks, thin wavy tar-sealed seams, a faded double centre line and edge lines, soft wear bands, wet sunset reflection, oil stains, gutter grime, grates and worn crosswalk bars; map it once on the road strip. Replace flat alternating green strips with one graded grass canvas per side: blade grain, soft mowing bands across the lawn width, lit and shaded clouds, a kerb shade gradient and tree-base dark ovals painted at the trees' world positions (map x,z to uv; never stack flat discs on a sloped hill). Keep the cut-out CAST at height 6.3-6.4, x -4.0/0.2/4.2 and z -6.5/-6.35/-6.9 on the crest so all three faces sit inside 390 x 844 and fully above the 1280 x 800 composer bar (about 25 px of clear space); verify with real screenshots of both sizes. For a world whose foreground tubes still cover its walls, set parallax-fg params count 0 and let ParallaxFg return null when count <= 0 (keep the layer so the round 7 depth guard stays true). Pin the workspace pill as a small tab on the right frame edge under the notice row (.cw-pill right: 0, top: 108px) so it never covers the main subject in any of the thirteen worlds. Prove it in tests/cosmos-round9.test.ts, commit, serve one clean HEAD export and run this script for every world on phone and desktop plus the name pictures, then scripts/environment/cycle9.mjs phone cycle|random."
     }
   ]
 }
