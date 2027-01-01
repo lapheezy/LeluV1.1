@@ -113,9 +113,9 @@ function CameraRig({ world, morph }: { world: WorldConfig; morph: StageMorph | n
     const t = morph ? morph.progress.current : 1, e = t * t * (3 - 2 * t);
     const pull = morph ? Math.sin(e * Math.PI) * 2.5 : 0;
     // An environment looks a little upward: on a tall phone the ground stays under the chat box and the galaxy above it.
-    // Round 11: Boondocks pitches 0.03 rad higher so the three whole figures stand clear above the desktop
-    // composer bar (y 458 on 1280 x 800); the other twelve worlds keep 0.13.
-    camera.rotation.set(world.id === "env-boondocks" ? 0.16 : world.id.startsWith("env-") ? 0.13 : 0, 0, 0);
+    // Round 11: Boondocks looks a little lower (pitch 0.09) so the three whole figures and the title card stand
+    // clear above the desktop composer bar (y 458 on 1280 x 800); the other twelve worlds keep 0.13.
+    camera.rotation.set(world.id === "env-boondocks" ? 0.09 : world.id.startsWith("env-") ? 0.13 : 0, 0, 0);
     camera.position.set(0, (a?.height ?? b.height) * (1 - e) + b.height * e, (a?.distance ?? b.distance) * (1 - e) + b.distance * e + pull);
   });
   return null;

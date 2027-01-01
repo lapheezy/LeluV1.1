@@ -636,11 +636,11 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
       for (let x = 0; x <= W; x += 32) g.lineTo(x, contour(x, k));
       for (let x = W; x >= 0; x -= 32) g.lineTo(x, contour(x, k + 1));
       g.closePath();
-      g.fillStyle = k % 2 === 0 ? "rgba(216,176,96,0.15)" : "rgba(16,22,12,0.16)";
+      g.fillStyle = k % 2 === 0 ? "rgba(228,188,104,0.24)" : "rgba(14,20,11,0.26)";
       g.fill();
       g.beginPath();
       for (let x = 0; x <= W; x += 32) { const y = contour(x, k); if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
-      g.strokeStyle = "rgba(18,24,14,0.11)"; g.lineWidth = 3; g.stroke();
+      g.strokeStyle = "rgba(18,24,14,0.18)"; g.lineWidth = 4; g.stroke();
     }
     // thin mown tracks down the lanes
     for (let i = 0; i < 22; i++) { const x = (i + 0.5) * W / 22; g.strokeStyle = "rgba(226,186,110,0.06)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
@@ -649,21 +649,21 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
       const cx = r() * W, cy = r() * H, rad = 55 + r() * 170, dry = r() > 0.52;
       g.save(); g.translate(cx, cy); g.scale(1, 0.62 + r() * 0.34); g.rotate(r() * 3.14);
       const pr = g.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad);
-      pr.addColorStop(0, dry ? "rgba(190,150,78,0.32)" : "rgba(34,58,30,0.34)"); pr.addColorStop(0.65, dry ? "rgba(172,136,70,0.16)" : "rgba(30,50,26,0.16)"); pr.addColorStop(1, "rgba(0,0,0,0)");
+      pr.addColorStop(0, dry ? "rgba(198,156,80,0.44)" : "rgba(28,56,26,0.46)"); pr.addColorStop(0.65, dry ? "rgba(176,138,70,0.22)" : "rgba(26,48,24,0.22)"); pr.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = pr; g.beginPath();
       for (let j = 0; j <= 16; j++) { const th = (j / 16) * Math.PI * 2, rr = rad * (0.74 + 0.26 * Math.sin(th * 3 + i * 1.7)); g.lineTo(Math.cos(th) * rr, Math.sin(th) * rr); }
       g.closePath(); g.fill(); g.restore();
     }
     // blade grain: dense short strokes in olive and warm ochre greens, longer and stronger toward the near edge
     const blades = ["#6b6a38", "#7d763c", "#968344", "#b0954c", "#4a5029", "#3c421f", "#c4a558", "#a48a44", "#d4b566"];
-    for (let i = 0; i < 82000; i++) {
-      const x = r() * W, y = r() * H, k = 0.75 + 1.15 * (y / H), len = (3 + r() * 8) * k, ang = -0.35 + r() * 0.7;
-      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.17 + r() * 0.36; g.lineWidth = 0.9 + r() * 1.5;
+    for (let i = 0; i < 110000; i++) {
+      const x = r() * W, y = r() * H, k = 0.75 + 1.15 * (y / H), len = (3 + r() * 9) * k, ang = -0.35 + r() * 0.7;
+      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.24 + r() * 0.44; g.lineWidth = 1 + r() * 1.8;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); g.stroke();
     }
     g.globalAlpha = 1;
     // grass tufts: fans of curved blades, larger toward the near edge, dark green with sunlit tips
-    for (let i = 0; i < 340; i++) {
+    for (let i = 0; i < 520; i++) {
       const x = r() * W, y = r() * H, sc = 0.55 + 1.6 * (y / H), n = 4 + Math.floor(r() * 5);
       for (let k = 0; k < n; k++) {
         const an = -0.6 + (k / Math.max(1, n - 1)) * 1.2 + (r() - 0.5) * 0.24, len = (9 + r() * 17) * sc;
@@ -708,7 +708,7 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
     const sun = g.createLinearGradient(0, 0, W, 0);
     sun.addColorStop(0, "rgba(255,176,92,0)"); sun.addColorStop(0.7, "rgba(255,170,88,0.10)"); sun.addColorStop(1, "rgba(255,158,80,0.16)");
     g.fillStyle = sun; g.fillRect(0, 0, W, H);
-  }, 8);
+  }, 16);
 }
 
 /** Round 10: warm ochre sunlight wash laid over each lawn, coming from the side where the low sun sits in the sky
@@ -818,14 +818,14 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
       add(stripGeo(s * 6.35, s * 9.2, gz + 0.07, gz - 0.07, 0.063, 2), "#8a7a6a");
     }
     // round 11: foreground flagstone walkways from the kerb into each lawn (jointed slabs, sunlit and shaded edges)
-    for (const [s, wz] of [[-1, 7.4], [1, 4.4]] as const) {
-      add(stripGeo(s * 6.36, s * 13.3, wz + 0.9, wz - 0.9, 0.045, 2), "#8f7f68");
-      for (let j = 0; j < 7; j++) {
-        const xa = s * (6.45 + j * 0.97), xb = s * (6.45 + j * 0.97 + 0.85), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
-        add(stripGeo(x0, x1, wz + 0.78, wz - 0.78, 0.055, 2), j % 3 === 0 ? "#d9c7a6" : j % 3 === 1 ? "#cdb995" : "#e2d2b4");
-        add(stripGeo(x0, x1, wz + 0.78, wz + 0.64, 0.062, 2), "#f6ead0");
-        add(stripGeo(x0, x1, wz - 0.64, wz - 0.78, 0.062, 2), "#9d8a70");
-        add(stripGeo(Math.max(x0, x1 - 0.08), x1, wz + 0.74, wz - 0.74, 0.066, 2), "#74665a");
+    for (const [s, wz] of [[-1, 5.4], [1, 1.4]] as const) {
+      add(stripGeo(s * 6.36, s * 14.6, wz + 1.08, wz - 1.08, 0.045, 3), "#8f7f68");
+      for (let j = 0; j < 8; j++) {
+        const xa = s * (6.45 + j * 1.02), xb = s * (6.45 + j * 1.02 + 0.9), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+        add(stripGeo(x0, x1, wz + 0.95, wz - 0.95, 0.055, 3), j % 3 === 0 ? "#d9c7a6" : j % 3 === 1 ? "#cdb995" : "#e2d2b4");
+        add(stripGeo(x0, x1, wz + 0.95, wz + 0.8, 0.062, 3), "#f6ead0");
+        add(stripGeo(x0, x1, wz - 0.8, wz - 0.95, 0.062, 3), "#9d8a70");
+        add(stripGeo(Math.max(x0, x1 - 0.09), x1, wz + 0.9, wz - 0.9, 0.066, 3), "#74665a");
       }
     }
 

@@ -84,11 +84,11 @@ async function faceLayer({ crop, poly, box }) {
   // Round 11: sharpen the source at NATIVE resolution (an unsharp mask and a small colour lift), never an upsample.
   const tuned = await sharp(rgba, raw)
     .modulate({ brightness: 1.025, saturation: 1.1 })
-    .sharpen({ sigma: 1.25, m1: 1.15, m2: 2.3 })
+    .sharpen({ sigma: 1.5, m1: 1.3, m2: 2.7 })
     .raw().toBuffer({ resolveWithObject: true });
   const scaled = await sharp(tuned.data, raw)
     .resize(box.w, box.h, { fit: "fill", kernel: "lanczos3" })
-    .sharpen({ sigma: 0.65, m1: 0.7, m2: 1.35 })
+    .sharpen({ sigma: 0.8, m1: 0.85, m2: 1.6 })
     .png().toBuffer();
   return { scaled, box };
 }
@@ -240,8 +240,8 @@ async function buildRiley() {
       hi: ["M 636 836 L 700 852 L 712 1060 L 688 1060 Z"],
       shCol: "#383d40", liCol: "#757c80",
       folds: creases("M 320 920 C 340 966 340 1030 322 1076", "M 356 1132 C 410 1152 470 1158 522 1156", "M 676 930 C 656 972 660 1020 682 1062", "M 560 1136 C 594 1152 628 1156 664 1150") })}
-    <!-- cream chest band: lit upper strip and shaded lower strip -->
-    ${cel("M 330 1010 C 430 970 560 900 668 845 L 690 900 C 580 960 450 1030 340 1070 Z", "#e8e1ca", { lw: 0, sh: ["M 316 1048 C 430 1010 570 940 696 884 L 700 934 C 570 996 432 1066 320 1104 Z"], li: ["M 340 1004 C 440 962 560 894 664 842 L 676 870 C 570 920 448 992 344 1034 Z"], shCol: "#c6bea6", liCol: "#fbf6e6" })}
+    <!-- cream chest band: horizontal stripe across the hoodie chest, lit top strip and shaded lower strip -->
+    ${cel("M 318 952 C 420 968 560 968 686 950 L 684 1014 C 560 1032 420 1032 316 1016 Z", "#e8e1ca", { lw: 0, sh: ["M 310 996 C 420 1016 560 1016 690 996 L 688 1026 C 560 1046 420 1046 312 1026 Z"], li: ["M 318 952 C 420 968 560 968 686 950 L 686 966 C 560 984 420 984 318 968 Z"], shCol: "#c6bea6", liCol: "#fbf6e6" })}
     <!-- hoodie pocket and drawstrings -->
     ${seam("M 390 1132 L 610 1132 M 390 1132 L 360 1200 M 610 1132 L 640 1200", 8, "#2c2f31", 0.9)}
     ${seam("M 468 800 C 468 846 472 878 478 905", 10, "#ded8c2", 1)}
