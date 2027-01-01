@@ -105,9 +105,16 @@ async function pickReadyWorker(pool: VoxcpmPool): Promise<Awaited<ReturnType<Vox
   if (first) return first;
   const until = Date.now() + BUSY_WORKER_WAIT_MS;
   while (Date.now() < until) {
+    const now = Date.now();
     const busy = pool
       .snapshot()
-      .workers.filter((worker) => worker.last && (worker.last.reason === "timeout" || worker.last.reason === "busy"));
+      .workers.filter(
+        (worker) =>
+          worker.last &&
+          (worker.last.reason === "timeout" ||
+            worker.last.reason === "busy" ||
+            (worker.cooldownUntil !== null && worker.cooldownUntil > now && worker.last.available)),
+      );
     if (busy.length === 0) return null;
     for (const worker of busy) pool.markSuccess(worker.id);
     await new Promise((resolve) => setTimeout(resolve, 700));
@@ -204,7 +211,9 @@ export async function relayWorkerSpeech(options: {
     }
     if (upstream.status === 503 && upstream.body) {
       const detail = await upstream.clone().text().catch(() => "");
-      if (/queue is full/i.test(detail)) {
+      // The worker's queue is full, or its llama.cpp child was still letting go
+      // of a cancelled generation and answered 503 for a moment.
+      if (/queue is full|busy:|llama\.cpp answered 50\d/i.test(detail)) {
         busy = true;
         busyUntil ||= Date.now() + BUSY_WORKER_WAIT_MS;
         if (Date.now() < busyUntil && !controller.signal.aborted) {
