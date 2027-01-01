@@ -31,7 +31,7 @@ const shot = async (name) => {
     const area = document.querySelector("[data-widget-area]")?.getBoundingClientRect();
     return chat && area ? { chatTop: Math.round(chat.top), chatBottom: Math.round(chat.bottom), boardBottom: Math.round(area.bottom), screen: innerHeight } : null;
   });
-  await page.screenshot({ path: `${OUT}/${DEVICE}-${name}.png` });
+  await page.screenshot({ path: `${OUT}/${DEVICE}-${name}.jpg`, type: "jpeg", quality: 88 });
   check(`${name}: the chat bar is whole and uncovered`, over && over.boardBottom <= over.chatTop && over.chatBottom <= over.screen, over);
 };
 /** A finger on the phone, the mouse on the desktop. */

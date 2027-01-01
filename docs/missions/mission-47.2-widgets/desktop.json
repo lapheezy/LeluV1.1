@@ -1,0 +1,302 @@
+{
+  "device": "desktop",
+  "build": "LÉLU 58febcd · mission/47.2-widget-system · production · built 2027-01-01 20:22Z",
+  "at": "2027-01-01T20:25:33.475Z",
+  "passed": 25,
+  "of": 25,
+  "checks": [
+    {
+      "name": "01-several-widgets: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "six widgets are live at once",
+      "ok": true,
+      "seen": [
+        "news: live",
+        "browser: live",
+        "notifications: live",
+        "calendar: live",
+        "system: live",
+        "memory: live"
+      ]
+    },
+    {
+      "name": "02-editing-a-widget: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "the edited card has its new title, look and sources",
+      "ok": true,
+      "seen": {
+        "title": "Heru's desk",
+        "look": "neon",
+        "lines": [
+          "— Tasks & Missions —",
+          "0 task(s): 0 running · 0 queued · 0 done",
+          "No tasks in the engine yet.",
+          "— Memory —",
+          "Stored memories: 8",
+          "Memory providers: 4 registered · 2 available",
+          "local: ready"
+        ]
+      }
+    },
+    {
+      "name": "03-moved-and-resized: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "dragging a card does not open the workspace over the board",
+      "ok": true,
+      "seen": null
+    },
+    {
+      "name": "it moved and grew under the hand",
+      "ok": true,
+      "seen": {
+        "before": {
+          "x": 548,
+          "y": 376,
+          "w": 432,
+          "h": 300
+        },
+        "moved": {
+          "x": 338,
+          "y": 256,
+          "w": 432,
+          "h": 300
+        },
+        "resized": {
+          "x": 338,
+          "y": 256,
+          "w": 582,
+          "h": 390
+        }
+      }
+    },
+    {
+      "name": "04-system-widget-removed: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "05-system-widget-added-back: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "removed, then back and live",
+      "ok": true,
+      "seen": {
+        "afterRemove": 0,
+        "afterAdd": 1
+      }
+    },
+    {
+      "name": "06-news-live-in-neko: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "current headlines with source and time, beside the page open in Neko",
+      "ok": true,
+      "seen": {
+        "headlines": [
+          {
+            "title": "Rose Bowl moved to 4 p.m. ET Saturday because of torrential rain in Southern California",
+            "source": "Yahoo Sports",
+            "time": "2h ago"
+          },
+          {
+            "title": "Read what intelligence agencies told Congress about Cuba after U.S. strikes",
+            "source": "PBS",
+            "time": "2h ago"
+          },
+          {
+            "title": "Tornado hits Altadena in Los Angeles as storm upends New Year celebrations",
+            "source": "BBC",
+            "time": "4h ago"
+          },
+          {
+            "title": "East Village box truck explosion injures 8 on East 10th Street",
+            "source": "ABC7 New York",
+            "time": "1h ago"
+          },
+          {
+            "title": "Panel advances Trump plan to build plaza at Lincoln Memorial, paint Eisenhower building",
+            "source": "The Washington Post",
+            "time": "6h ago"
+          }
+        ],
+        "neko": [
+          {
+            "title": "Google News",
+            "url": "https://news.google.com/home?hl=en-US&gl=US&ceid=US:en"
+          }
+        ]
+      }
+    },
+    {
+      "name": "07-browser-tab-one: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "08-browser-new-tab: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "09-same-page-in-the-reader: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 676,
+        "screen": 900
+      }
+    },
+    {
+      "name": "the widget went to a new tab, came back, and changed browser",
+      "ok": true,
+      "seen": {
+        "seenTabs": [
+          {
+            "tab": "E\nWikipedia",
+            "address": "https://en.wikipedia.org/wiki/Bioluminescence"
+          },
+          {
+            "tab": "N\nnasa.gov",
+            "address": "https://www.nasa.gov/"
+          },
+          {
+            "tab": "E\nWikipedia",
+            "address": "https://en.wikipedia.org/wiki/Bioluminescence"
+          }
+        ],
+        "reader": "Bioluminescence - Wikipedia\n\nBioluminescence - Wikipedia Jump to content Main menu Main menu move to sidebar hide Naviga"
+      }
+    },
+    {
+      "name": "10-lelu-made-a-new-kind: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 430,
+        "screen": 900
+      }
+    },
+    {
+      "name": "LÉLU made a kind of widget that did not exist, once",
+      "ok": true,
+      "seen": {
+        "copies": 1,
+        "by": "lelu",
+        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 11\nMemory providers: 4 registered · 2 avai"
+      }
+    },
+    {
+      "name": "11-lelu-switched-the-news-tab: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 409,
+        "screen": 900
+      }
+    },
+    {
+      "name": "LÉLU switched the News widget to another page",
+      "ok": true,
+      "seen": {
+        "by": "lelu",
+        "tab": "B\nBBC headlines",
+        "first": "Inside Havana shipyard targeted by US strikes\nbbc.com 3 hrs ago"
+      }
+    },
+    {
+      "name": "12-lelu-presents-several: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 430,
+        "screen": 900
+      }
+    },
+    {
+      "name": "LÉLU presents several widgets at once",
+      "ok": true,
+      "seen": [
+        "briefings: live",
+        "usage: live",
+        "voice: live",
+        "news: live",
+        "morning-desk: live"
+      ]
+    },
+    {
+      "name": "the clock card kept itself current with no page reload",
+      "ok": true,
+      "seen": {
+        "atStart": "08:24:25 PM",
+        "atEnd": "08:25:32 PM"
+      }
+    },
+    {
+      "name": "the build stamp is clean",
+      "ok": true,
+      "seen": "LÉLU 58febcd · mission/47.2-widget-system · production · built 2027-01-01 20:22Z"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "seen": []
+    }
+  ]
+}
