@@ -126,6 +126,7 @@ const SignRing = memo(function SignRing({ wide }: { wide: boolean }) {
             <Html center style={{ pointerEvents: "none" }} zIndexRange={[5, 0]}>
               <div
                 data-zodiac-sign={sign.name}
+                data-cosmos-chip="zodiac-sign"
                 style={{ ...label(hue, SIGN_NAME_PX), letterSpacing: 0, lineHeight: "15px", fontWeight: 600 }}
               >
                 <div data-zodiac-glyph={sign.name} style={{ fontSize: 13, lineHeight: "11px", height: 11, marginBottom: 1 }}>{sign.symbol}</div>
@@ -197,7 +198,7 @@ const Earth = memo(function Earth({ sky }: { sky: LiveSky }) {
         <meshBasicMaterial color="#66bbff" transparent opacity={0.13} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       <Html position={[0, -SKY.earth - 1.4, 0]} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[9, 0]}>
-        <div style={{ ...label(200, 11), fontWeight: 800 }}>EARTH</div>
+        <div data-cosmos-chip="earth" style={{ ...label(200, 11), fontWeight: 800 }}>EARTH</div>
       </Html>
     </group>
   );
@@ -238,7 +239,7 @@ const Bodies = memo(function Bodies({ sky, wide }: { sky: LiveSky; wide: boolean
                   Desktop: the glyph label is kept beside its orb. */}
               {wide ? (
                 <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[6, 0]}>
-                  <div style={{ ...label(hue, 14), fontWeight: 700, letterSpacing: 0 }}>{b.symbol}</div>
+                  <div data-cosmos-chip="body" style={{ ...label(hue, 14), fontWeight: 700, letterSpacing: 0 }}>{b.symbol}</div>
                 </Html>
               ) : null}
             </group>
@@ -278,7 +279,7 @@ const Angles = memo(function Angles({ sky, wide }: { sky: LiveSky; wide: boolean
           </mesh>
           {wide ? (
             <Html position={ecl(-7, m.lon)} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[7, 0]}>
-              <div style={{ ...label(m.key === "asc" ? 42 : 200, 10), fontWeight: 800 }}>{m.text}</div>
+              <div data-cosmos-chip="angle" style={{ ...label(m.key === "asc" ? 42 : 200, 10), fontWeight: 800 }}>{m.text}</div>
             </Html>
           ) : null}
         </group>
@@ -349,7 +350,7 @@ const Constellations = memo(function Constellations({ at, lean, wide }: { at: nu
         return (
           <group key={c.id} position={p}>
             <Html center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[4, 0]}>
-              <div style={{ ...label(c.id === "Oph" ? 165 : 262, 9), opacity: 0.72, letterSpacing: "0.04em" }}>
+              <div data-cosmos-chip="constellation" style={{ ...label(c.id === "Oph" ? 165 : 262, 9), opacity: 0.72, letterSpacing: "0.04em" }}>
                 {c.name.toUpperCase()}
                 {c.id === "Oph" ? <div style={{ fontSize: 7, opacity: 0.8 }}>THE 13TH</div> : null}
               </div>
@@ -360,7 +361,7 @@ const Constellations = memo(function Constellations({ at, lean, wide }: { at: nu
       {!lean && wide && stars.filter((s) => s.name && s.mag <= 1.45).map((s) => (
         <group key={s.name} position={ecl(SKY.shell, s.lon, s.lat)}>
           <Html position={[0, -1.6, 0]} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[3, 0]}>
-            <div style={{ ...label(215, 8), opacity: 0.8, letterSpacing: "0.04em" }}>{s.name}</div>
+            <div data-cosmos-chip="star" style={{ ...label(215, 8), opacity: 0.8, letterSpacing: "0.04em" }}>{s.name}</div>
           </Html>
         </group>
       ))}
@@ -416,7 +417,7 @@ export default function ZodiacSky({ lean = false }: { lean?: boolean }) {
       <Angles sky={sky} wide={wide} />
       {wide ? (
         <Html position={[0, SKY.shell + 14, 0]} center distanceFactor={LABEL_DF} style={{ pointerEvents: "none" }} zIndexRange={[8, 0]}>
-          <div style={{ ...label(200, 11), letterSpacing: "0.28em" }}>✦ ZODIAC ✦</div>
+          <div data-cosmos-chip="zodiac-title" style={{ ...label(200, 11), letterSpacing: "0.28em" }}>✦ ZODIAC ✦</div>
         </Html>
       ) : null}
     </group>

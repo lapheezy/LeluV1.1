@@ -144,7 +144,7 @@ function LeluCore({ entity }: { entity: CosmosEntity }) {
       <Html position={[0, 1.8, 0]} center distanceFactor={20} style={{ pointerEvents: "none" }}>
         <WorldLabelGuard>
 
-        <div style={{
+        <div data-cosmos-chip="lelu" style={{
           color: "rgba(220, 240, 255, 0.95)",
           fontSize: "11px",
           fontWeight: 700,

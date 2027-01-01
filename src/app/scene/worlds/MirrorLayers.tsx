@@ -108,7 +108,7 @@ void main(){
 }
 `;
 
-type Shared = Record<string, { value: THREE.Color }> & { uHaze: { value: THREE.Color } };
+type Shared = Record<string, { value: number | THREE.Color }> & { uHaze: { value: THREE.Color } };
 
 function mirrorUniforms(layer: Props["layer"], time: { value: number }): Shared {
   const haze = new THREE.Color(typeof layer.params.haze === "string" ? (layer.params.haze as string) : "#26305e");

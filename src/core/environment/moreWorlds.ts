@@ -109,7 +109,8 @@ const DEFS: DefinitionInput[] = [
       L("objects3d", "toon-title", {}, { transform: { y: 23.2, z: -49.5 } }),
       L("objects3d", "suburban-street", { glow: "#ffd66b" }),
       L("objects3d", "toon-characters", {}),
-      L("objects3d", "form-galaxy", { form: "inked", color: "#ffd166", color2: "#f08a24", points: 4200, radius: 7.6 }, { transform: { x: -11.5, y: 15.5, z: -20 } }),
+      // Round 11: the inked form-galaxy is now a small soft golden sun-dust cluster high by the sun, not a 7.6-radius brush cluster over the left tree (read as fire on the leaves).
+      L("objects3d", "form-galaxy", { form: "inked", color: "#ffe7bd", color2: "#ffcf94", points: 900, radius: 2.1 }, { transform: { x: 11, y: 27.5, z: -70 }, opacity: 0.3 }),
       L("atmosphere", "fireflies", { count: 150, color: "#ffe29a" }), L("atmosphere", "glints", { count: 110, color: "#ffd166" }),
       ...depthLayers("boondocks", { far: "#3a1f33", haze: "#c96a4a", glow: "#ffd98a", mid: "#3a2a24", mid2: "#d9763a", fg: "#1c1210", fg2: "#c85a26", haze2: "#5a2a3e", shaft: "#fff0c0", shaft2: "#ffb05a" }, "sun").filter((l) => l.kind !== "parallax-fg" && l.kind !== "parallax-mid"),
     ], { wind: 0.2, height: 4.4 }),

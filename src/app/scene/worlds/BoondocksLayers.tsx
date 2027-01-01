@@ -19,7 +19,7 @@
  * fan tribute to The Boondocks, not for commercial use.
  */
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rng } from "../../../core/worlds/noise";
@@ -54,12 +54,6 @@ const rr = (g: G, x: number, y: number, w: number, h: number, r: number) => {
 const line = (g: G, x1: number, y1: number, x2: number, y2: number, colour = INK, lw = 5) => {
   g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = colour; g.lineWidth = lw; g.lineCap = "round"; g.stroke();
 };
-const strokePts = (g: G, pts: Array<[number, number]>, colour = INK, lw = 5) => {
-  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length - 1; i++) { const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc); }
-  const n = pts.length - 1; g.lineTo(pts[n][0], pts[n][1]);
-  g.strokeStyle = colour; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round"; g.stroke();
-};
 const tex = (w: number, h: number, draw: (g: G) => void, aniso = 8): THREE.CanvasTexture => {
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const g = cv.getContext("2d")!; g.lineJoin = "round"; g.lineCap = "round"; draw(g);
@@ -82,7 +76,7 @@ function inked(g: THREE.BufferGeometry, t: number): THREE.BufferGeometry {
   return o;
 }
 /** Flat colour meshes (one per colour) and one merged ink hull behind them. */
-function celMeshes(parts: Part[], hull = 0.15): { fills: THREE.Mesh[]; ink: THREE.Mesh } {
+function celMeshes(parts: Part[]): { fills: THREE.Mesh[]; ink: THREE.Mesh } {
   const byColour = new Map<string, THREE.BufferGeometry[]>(), hulls: THREE.BufferGeometry[] = [];
   for (const q of parts) {
     const a = byColour.get(q.colour) ?? []; a.push(q.geo); byColour.set(q.colour, a);
@@ -609,42 +603,90 @@ function roadTexture(): THREE.CanvasTexture {
  *  warm ochre lit patches, kerb shade and a dark patch at every tree base (positions are painted into the grass so
  *  nothing clips the slope). The warm sunlight itself is laid on top from the sun side by sunWashTexture. */
 function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasTexture {
-  const W = 1024, H = 2048, r = rng(909);
+  const W = 2048, H = 2048, r = rng(909);
   return tex(W, H, (g) => {
+    // Round 11: graded dusk lawn: contour-following mowing bands, grass tufts, clover and dry patches, kerb dirt,
+    // blade grain, dark ground at every tree base and kerb shade.
     // sunset olive base across the lawn: deep olive shade at the kerb (x=0), warm olive-ochre mid tones toward the gardens, shaded again far out
     const base = g.createLinearGradient(0, 0, W, 0);
     base.addColorStop(0, "#242b1b"); base.addColorStop(0.07, "#2f351e"); base.addColorStop(0.22, "#414424"); base.addColorStop(0.55, "#58532b"); base.addColorStop(0.85, "#6a5f30"); base.addColorStop(1, "#4a4727");
     g.fillStyle = base; g.fillRect(0, 0, W, H);
     // soft value clouds: warm ochre sunlit patches and darker olive shade patches
-    for (let i = 0; i < 52; i++) {
-      const x = r() * W, y = r() * H, rx = 70 + r() * 190, ry = 140 + r() * 420, rad = Math.max(rx, ry), light = r() > 0.50;
+    for (let i = 0; i < 74; i++) {
+      const x = r() * W, y = r() * H, rx = 80 + r() * 230, ry = 150 + r() * 460, rad = Math.max(rx, ry), light = r() > 0.48;
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, rad);
       gr.addColorStop(0, light ? "rgba(214,166,84,0.26)" : "rgba(28,36,20,0.34)"); gr.addColorStop(1, "rgba(0,0,0,0)");
       g.save(); g.translate(x, y); g.scale(rx / rad, ry / rad); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad, 0, 7); g.fill(); g.restore();
     }
-    // mowing bands along the street: soft alternating warm ochre and darker olive strips across the lawn width
+    // mowing bands as soft alternating strips across the lawn width (mown lanes running up the slope)
     const bands = 10, bw = W / bands;
     for (let i = 0; i < bands; i++) {
       const x = i * bw, light = i % 2 === 0;
       const grad = g.createLinearGradient(x, 0, x + bw, 0);
-      const a = light ? 0.19 : 0.0, b = light ? 0.0 : 0.20;
-      grad.addColorStop(0, `rgba(${light ? "224,178,96" : "20,26,14"},${a})`);
-      grad.addColorStop(0.5, `rgba(${light ? "196,158,86" : "22,28,16"},${light ? a * 0.55 : b})`);
-      grad.addColorStop(1, `rgba(${light ? "168,140,76" : "24,30,16"},${b})`);
+      grad.addColorStop(0, `rgba(${light ? "224,178,96" : "18,24,14"},${light ? 0.13 : 0.15})`);
+      grad.addColorStop(0.5, `rgba(${light ? "196,158,86" : "20,26,14"},${light ? 0.07 : 0.15})`);
+      grad.addColorStop(1, `rgba(${light ? "168,140,76" : "22,28,16"},${light ? 0.13 : 0.06})`);
       g.fillStyle = grad; g.fillRect(x, 0, bw, H);
     }
-    // thin mown tracks down the bands
+    // contour-following mowing bands: wide curves that follow the hill contour across the lawn width, alternating warm
+    // cut and deeper shaded cut, each with a faint mown edge
+    const contour = (x: number, k: number) => (k / 15) * H + Math.sin((x / W) * Math.PI * 2.4 + k * 1.31) * (20 + (k % 3) * 9) + Math.sin((x / W) * Math.PI * 5.7 + k * 2.17) * 8;
+    for (let k = 0; k < 15; k++) {
+      g.beginPath();
+      for (let x = 0; x <= W; x += 32) g.lineTo(x, contour(x, k));
+      for (let x = W; x >= 0; x -= 32) g.lineTo(x, contour(x, k + 1));
+      g.closePath();
+      g.fillStyle = k % 2 === 0 ? "rgba(216,176,96,0.15)" : "rgba(16,22,12,0.16)";
+      g.fill();
+      g.beginPath();
+      for (let x = 0; x <= W; x += 32) { const y = contour(x, k); if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.strokeStyle = "rgba(18,24,14,0.11)"; g.lineWidth = 3; g.stroke();
+    }
+    // thin mown tracks down the lanes
     for (let i = 0; i < 22; i++) { const x = (i + 0.5) * W / 22; g.strokeStyle = "rgba(226,186,110,0.06)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
-    // blade grain: tens of thousands of short strokes in olive and warm ochre greens with darker and sunlit blades
-    const blades = ["#6b6a38", "#7d763c", "#968344", "#b0954c", "#4a5029", "#3c421f", "#c4a558", "#a48a44"];
-    for (let i = 0; i < 42000; i++) {
-      const x = r() * W, y = r() * H, len = 3 + r() * 8, ang = -0.35 + r() * 0.7;
-      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.16 + r() * 0.34; g.lineWidth = 0.8 + r() * 1.3;
+    // irregular patches: dry straw-brown sun-bleached patches and deep clover-green patches, soft-edged
+    for (let i = 0; i < 30; i++) {
+      const cx = r() * W, cy = r() * H, rad = 55 + r() * 170, dry = r() > 0.52;
+      g.save(); g.translate(cx, cy); g.scale(1, 0.62 + r() * 0.34); g.rotate(r() * 3.14);
+      const pr = g.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad);
+      pr.addColorStop(0, dry ? "rgba(190,150,78,0.32)" : "rgba(34,58,30,0.34)"); pr.addColorStop(0.65, dry ? "rgba(172,136,70,0.16)" : "rgba(30,50,26,0.16)"); pr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = pr; g.beginPath();
+      for (let j = 0; j <= 16; j++) { const th = (j / 16) * Math.PI * 2, rr = rad * (0.74 + 0.26 * Math.sin(th * 3 + i * 1.7)); g.lineTo(Math.cos(th) * rr, Math.sin(th) * rr); }
+      g.closePath(); g.fill(); g.restore();
+    }
+    // blade grain: dense short strokes in olive and warm ochre greens, longer and stronger toward the near edge
+    const blades = ["#6b6a38", "#7d763c", "#968344", "#b0954c", "#4a5029", "#3c421f", "#c4a558", "#a48a44", "#d4b566"];
+    for (let i = 0; i < 82000; i++) {
+      const x = r() * W, y = r() * H, k = 0.75 + 1.15 * (y / H), len = (3 + r() * 8) * k, ang = -0.35 + r() * 0.7;
+      g.strokeStyle = blades[Math.floor(r() * blades.length)]; g.globalAlpha = 0.17 + r() * 0.36; g.lineWidth = 0.9 + r() * 1.5;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); g.stroke();
     }
     g.globalAlpha = 1;
+    // grass tufts: fans of curved blades, larger toward the near edge, dark green with sunlit tips
+    for (let i = 0; i < 340; i++) {
+      const x = r() * W, y = r() * H, sc = 0.55 + 1.6 * (y / H), n = 4 + Math.floor(r() * 5);
+      for (let k = 0; k < n; k++) {
+        const an = -0.6 + (k / Math.max(1, n - 1)) * 1.2 + (r() - 0.5) * 0.24, len = (9 + r() * 17) * sc;
+        const bright = r();
+        g.strokeStyle = bright > 0.66 ? "#d2b466" : bright > 0.4 ? "#93873f" : "#3a4624";
+        g.globalAlpha = 0.45 + r() * 0.35; g.lineWidth = 1.2 + r() * 1.7; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.sin(an) * len * 0.5, y - len * 0.62, x + Math.sin(an) * len, y - Math.cos(an) * len); g.stroke();
+      }
+    }
+    g.globalAlpha = 1; g.lineCap = "round";
     // dry tufts, small weeds and bare earth flecks
-    for (let i = 0; i < 900; i++) { const x = r() * W, y = r() * H; g.fillStyle = r() > 0.55 ? "rgba(176,144,78,0.40)" : "rgba(52,60,34,0.42)"; g.fillRect(x, y, 1.5 + r() * 2.5, 1 + r() * 2); }
+    for (let i = 0; i < 1400; i++) { const x = r() * W, y = r() * H; g.fillStyle = r() > 0.55 ? "rgba(182,148,80,0.42)" : "rgba(46,56,32,0.46)"; g.fillRect(x, y, 1.6 + r() * 2.8, 1 + r() * 2.2); }
+    // small clover and wildflower specks toward the near edge
+    for (let i = 0; i < 110; i++) {
+      const x = r() * W, y = H * (0.5 + r() * 0.5);
+      g.fillStyle = i % 3 === 0 ? "rgba(242,228,168,0.85)" : i % 3 === 1 ? "rgba(255,214,120,0.8)" : "rgba(196,170,210,0.6)";
+      g.beginPath(); g.arc(x, y, 1.6 + r() * 2.2, 0, 7); g.fill();
+    }
+    // worn dirt and gravel where the grass meets the kerb (left edge of the texture)
+    const dirt = g.createLinearGradient(0, 0, 46, 0);
+    dirt.addColorStop(0, "rgba(64,48,32,0.72)"); dirt.addColorStop(0.5, "rgba(72,56,36,0.34)"); dirt.addColorStop(1, "rgba(72,56,36,0)");
+    g.fillStyle = dirt; g.fillRect(0, 0, 46, H);
+    for (let i = 0; i < 420; i++) { const x = r() * 54, y = r() * H; g.fillStyle = r() > 0.5 ? "rgba(176,156,124,0.5)" : "rgba(34,26,18,0.5)"; g.fillRect(x, y, 1.4 + r() * 2.4, 1 + r() * 2); }
     // dark ground at every tree base (world positions mapped onto the grass texture): deep olive shade
     for (const [ax, z, rad] of shadows) {
       if (ax > 19.6 || z > 15.5 || z < -45.5) continue;
@@ -652,16 +694,16 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
       const x = u * W, y = (1 - v) * H, rx = (rad / 13.65) * W, ry = (rad * 1.4 / 62) * H;
       g.save(); g.translate(x, y); g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry));
       const rr = Math.max(rx, ry), sh = g.createRadialGradient(0, 0, 0, 0, 0, rr);
-      sh.addColorStop(0, "rgba(10,15,9,0.76)"); sh.addColorStop(0.5, "rgba(12,18,10,0.46)"); sh.addColorStop(1, "rgba(12,18,10,0)");
+      sh.addColorStop(0, "rgba(10,15,9,0.78)"); sh.addColorStop(0.5, "rgba(12,18,10,0.48)"); sh.addColorStop(1, "rgba(12,18,10,0)");
       g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fill(); g.restore();
     }
     // falloff into shade along the kerb
     const kerbShade = g.createLinearGradient(0, 0, 100, 0);
-    kerbShade.addColorStop(0, "rgba(8,12,8,0.76)"); kerbShade.addColorStop(0.45, "rgba(10,15,9,0.36)"); kerbShade.addColorStop(1, "rgba(10,15,9,0)");
+    kerbShade.addColorStop(0, "rgba(8,12,8,0.78)"); kerbShade.addColorStop(0.45, "rgba(10,15,9,0.38)"); kerbShade.addColorStop(1, "rgba(10,15,9,0)");
     g.fillStyle = kerbShade; g.fillRect(0, 0, 100, H);
     // shade at the far end and beyond the gardens, then a gentle warm sunset top light
     const farShade = g.createLinearGradient(0, 0, 0, H);
-    farShade.addColorStop(0, "rgba(10,14,9,0.46)"); farShade.addColorStop(0.2, "rgba(10,14,9,0)"); farShade.addColorStop(0.86, "rgba(10,14,9,0)"); farShade.addColorStop(1, "rgba(10,14,9,0.32)");
+    farShade.addColorStop(0, "rgba(10,14,9,0.48)"); farShade.addColorStop(0.2, "rgba(10,14,9,0)"); farShade.addColorStop(0.86, "rgba(10,14,9,0)"); farShade.addColorStop(1, "rgba(10,14,9,0.34)");
     g.fillStyle = farShade; g.fillRect(0, 0, W, H);
     const sun = g.createLinearGradient(0, 0, W, 0);
     sun.addColorStop(0, "rgba(255,176,92,0)"); sun.addColorStop(0.7, "rgba(255,170,88,0.10)"); sun.addColorStop(1, "rgba(255,158,80,0.16)");
@@ -683,7 +725,7 @@ function sunWashTexture(side: number): THREE.CanvasTexture {
     gr.addColorStop(1, "rgba(255,150,70,0)");
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     // broad warm light bars slanting in from the sun corner across the grass
-    g.globalAlpha = 0.10; g.fillStyle = "#ffce86";
+    g.globalAlpha = 0.07; g.fillStyle = "#ffce86";
     for (let i = 0; i < 5; i++) { g.save(); g.translate(sunX, 0); g.rotate((side > 0 ? Math.PI * 0.62 : Math.PI * 0.38) + (i - 2) * 0.13); g.fillRect(0, -9 - i * 3, 330, 16 + i * 4); g.restore(); }
     g.globalAlpha = 1;
     // warm rim from the sunset sky along the far end (top of the texture)
@@ -705,7 +747,7 @@ function leafClumpTexture(variant: number): THREE.CanvasTexture {
   return tex(S, S, (g) => {
     const lobes: Array<[number, number, number, number, number]> = [];
     for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2 + 0.22, rr = (i % 2 ? 0.4 : 0.31) * S;
+      const a = (i / 16) * Math.PI * 2 + 0.22;
       lobes.push([S / 2 + Math.cos(a) * body * 0.34 + (r() - 0.5) * 26, S / 2 + Math.sin(a) * body * 0.3 + (r() - 0.5) * 24 + S * 0.02, 70 + r() * 46, 62 + r() * 40, r() * 3]);
     }
     lobes.push([S / 2, S / 2, S * 0.27, S * 0.24, 0], [S / 2, S / 2 - S * 0.1, S * 0.24, S * 0.22, 0]);
@@ -763,6 +805,8 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
       // Round 9: the lawn is one graded grass surface with mowing bands and kerb shade (textured meshes added below);
       // only a narrow shaded verge strip stays here at the kerb edge.
       add(stripGeo(s * 6.35, s * 6.9, 16, -46, 0.032, 28), "#333a22");
+      // round 11 kerb detail: joint ticks on the kerb stone course
+      for (let z = 13.5; z > -46; z -= 1.6) add(stripGeo(s * 4.3, s * 4.62, z, z - 0.06, 0.078, 1), "#b6a58c");
     }
     // garden paths to the near houses
     const nearLo = [-9.2, -19.6, -30.0], nearRo = [-11.8, -22.2, -32.6];
@@ -770,6 +814,19 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
       add(stripGeo(s * 6.35, s * 9.2, gz + 0.72, gz - 0.72, 0.055, 2), "#d8c8ae");
       add(stripGeo(s * 6.35, s * 9.2, gz + 0.72, gz + 0.66, 0.06, 2), "#8a7a6a");
       add(stripGeo(s * 6.35, s * 9.2, gz - 0.66, gz - 0.72, 0.06, 2), "#8a7a6a");
+      for (let j = 0; j < 4; j++) { const xa = s * (6.62 + j * 0.72), xb = s * (6.62 + j * 0.72 + 0.07); add(stripGeo(Math.min(xa, xb), Math.max(xa, xb), gz + 0.66, gz - 0.66, 0.062, 2), "#8a7a6a"); }
+      add(stripGeo(s * 6.35, s * 9.2, gz + 0.07, gz - 0.07, 0.063, 2), "#8a7a6a");
+    }
+    // round 11: foreground flagstone walkways from the kerb into each lawn (jointed slabs, sunlit and shaded edges)
+    for (const [s, wz] of [[-1, 7.4], [1, 4.4]] as const) {
+      add(stripGeo(s * 6.36, s * 13.3, wz + 0.9, wz - 0.9, 0.045, 2), "#8f7f68");
+      for (let j = 0; j < 7; j++) {
+        const xa = s * (6.45 + j * 0.97), xb = s * (6.45 + j * 0.97 + 0.85), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
+        add(stripGeo(x0, x1, wz + 0.78, wz - 0.78, 0.055, 2), j % 3 === 0 ? "#d9c7a6" : j % 3 === 1 ? "#cdb995" : "#e2d2b4");
+        add(stripGeo(x0, x1, wz + 0.78, wz + 0.64, 0.062, 2), "#f6ead0");
+        add(stripGeo(x0, x1, wz - 0.64, wz - 0.78, 0.062, 2), "#9d8a70");
+        add(stripGeo(Math.max(x0, x1 - 0.08), x1, wz + 0.74, wz - 0.74, 0.066, 2), "#74665a");
+      }
     }
 
     /* ---- houses: near rows angled to show their porches, a second row, and a far row closing the block ---- */
@@ -937,7 +994,7 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     void r;
 
     /* ---- merge the cel geometry ---- */
-    const cel = celMeshes(parts, 0.12);
+    const cel = celMeshes(parts);
     group.add(cel.ink, ...cel.fills);
 
     /* ---- road: ONE textured asphalt surface — grain, hairline cracks, tar seams, faded markings, oil stains, gutters, drains and wet sunset light ---- */
@@ -1068,7 +1125,7 @@ function cutoutMaterial(url: string, sun: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
     uniforms: { uMap: { value: map }, uInk: { value: new THREE.Color(INK) }, uRim: { value: new THREE.Color("#ff9a45") }, uRim2: { value: new THREE.Color("#ffe3a8") }, uSun: { value: sun } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = (uv - 0.5) / ${CUT_PAD.toFixed(2)} + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = (uv - 0.5) * ${CUT_PAD.toFixed(2)} + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform sampler2D uMap; uniform vec3 uInk, uRim, uRim2; uniform float uSun; varying vec2 vUv;
       // Round 10: every figure texture has transparent padding on all four sides, so the alpha is zero outside
       // the art; aAt never clamps or repeats an edge pixel, and no ink ring can ever draw a box around the quad.
@@ -1106,7 +1163,42 @@ function cutoutMaterial(url: string, sun: number): THREE.ShaderMaterial {
   });
 }
 
+/* Round 11: no star-sign chip may cover a Boondocks figure. The zodiac and core labels are drei <Html> nodes in the
+ * document; in the street world they are not part of the scene. Every 240 ms this hides each sign chip and the LÉLU
+ * chip outright while Boondocks is mounted, and hides any other labelled chip (constellation name, body glyph, angle)
+ * that would overlap a figure's box on the phone or desktop layout. Visibility is restored on unmount. */
+type ChipRect = { x0: number; y0: number; x1: number; y1: number };
+const hidChips = new WeakSet<HTMLElement>();
+function figureRects(camera: THREE.Camera): ChipRect[] {
+  const v = new THREE.Vector3(), out: ChipRect[] = [], w = window.innerWidth, h = window.innerHeight;
+  for (const key of CAST_ORDER) {
+    const c = CAST[key], base = hill(c.z) + 0.012, hw = c.height * 0.27;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const sx of [-1, 1]) for (const yy of [base + c.height * 0.04, base + c.height * 1.0]) for (const dz of [-0.2, 0.2]) {
+      v.set(c.x + sx * hw, yy, c.z + dz).project(camera);
+      const px = (v.x * 0.5 + 0.5) * w, py = (1 - (v.y * 0.5 + 0.5)) * h;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    out.push({ x0: x0 - 8, y0: y0 - 8, x1: x1 + 8, y1: y1 + 8 });
+  }
+  return out;
+}
+function guardChips(rects: ChipRect[]) {
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cosmos-chip]"))) {
+    const r = el.getBoundingClientRect();
+    const chipKind = el.dataset.cosmosChip;
+    const overlaps = r.width > 1 && r.height > 1 && rects.some((q) => r.right > q.x0 && r.left < q.x1 && r.bottom > q.y0 && r.top < q.y1);
+    const hide = chipKind === "zodiac-sign" || chipKind === "lelu" || overlaps;
+    if (hide) { if (!hidChips.has(el)) { el.style.setProperty("visibility", "hidden", "important"); hidChips.add(el); } }
+    else if (hidChips.has(el)) { el.style.removeProperty("visibility"); hidChips.delete(el); }
+  }
+}
+function restoreChips() {
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>("[data-cosmos-chip]"))) if (hidChips.has(el)) { el.style.removeProperty("visibility"); hidChips.delete(el); }
+}
+
 export function BoondocksCharacters({ layer, time }: Props) {
+  const camera = useThree((s) => s.camera);
   const built = useMemo(() => {
     const all = new THREE.Group();
     type Person = { root: THREE.Group; baseY: number; phase: number };
@@ -1145,6 +1237,12 @@ export function BoondocksCharacters({ layer, time }: Props) {
     return { all, people };
   }, [layer]);
   useEffect(() => () => disposeGroup(built.all), [built]);
+  useEffect(() => {
+    const run = () => guardChips(figureRects(camera));
+    const t0 = window.setTimeout(run, 400), iv = window.setInterval(run, 240);
+    run();
+    return () => { window.clearTimeout(t0); window.clearInterval(iv); restoreChips(); };
+  }, [camera]);
   useFrame(() => {
     const t = time.value;
     for (const p of built.people) {

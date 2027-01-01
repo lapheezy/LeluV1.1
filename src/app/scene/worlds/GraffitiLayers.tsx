@@ -116,6 +116,7 @@ function sticker(g: Pen, x: number, y: number, size: number, bg: string, ink: st
 }
 
 const VIOLET = "#7a3cff", LIME = "#b9ff4a", ORANGE = "#ff8a2e", BLUE = "#2f7bff";
+void BLUE;
 
 /** The end wall: a tall sheet (1024 x 2048) with the big LÉLU COSMOS piece high in the readable band, then more pieces, posters, tags, stickers and paint below. */
 function mainSheet(a: string, b: string, c: string): THREE.CanvasTexture {

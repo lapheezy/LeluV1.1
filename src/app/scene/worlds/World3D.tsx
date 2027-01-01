@@ -647,6 +647,17 @@ function Aurora({ layer, time }: { layer: WorldLayer; time: { value: number } })
   );
 }
 
+/** Soft round cloud puff sprite: white radial gradient fading to transparent edges. */
+function softTexture() {
+  if (typeof document === "undefined") return null;
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, "rgba(255,255,255,0.62)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
 function Clouds({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudget; time: { value: number } }) {
   const n = Math.max(4, Math.round(num(layer, "count", 20) * budget.scale));
   const ref = useRef<THREE.Group>(null);
@@ -662,7 +673,7 @@ function Clouds({ layer, budget, time }: { layer: WorldLayer; budget: RenderBudg
     <group ref={ref}>
       {items.map((c, i) => (
         <sprite key={i} position={[c.x, c.y, c.z]} scale={[c.s, c.s * 0.55, 1]}>
-          <spriteMaterial map={tex} color={str(layer, "color", "#5b6278")} transparent opacity={0.75 * layer.opacity} depthWrite={false} />
+          <spriteMaterial map={tex ?? undefined} color={str(layer, "color", "#5b6278")} transparent opacity={0.75 * layer.opacity} depthWrite={false} />
         </sprite>
       ))}
     </group>
@@ -1504,7 +1515,7 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
           case "petals":
             return <Petals key={k} layer={l} scale={budget.scale} time={time} />;
           case "haze-bands":
-            return <HazeBands key={k} layer={l} time={time} />;
+            return <HazeBands key={k} layer={l} scale={budget.scale} time={time} />;
           case "light-shafts":
             return <LightShafts key={k} layer={l} scale={budget.scale} time={time} />;
           default:
