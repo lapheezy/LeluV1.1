@@ -51,6 +51,33 @@ curl -s -X POST localhost:8788/v1/audio/speech \
   -d '{"input":"Hello. I am Lélu.","response_format":"wav"}' -o /tmp/lelu.wav
 ```
 
+## Without a GPU: the llama.cpp worker
+
+`server_gguf.py` answers the same routes as `server.py`, with VoxCPM2 run by
+llama.cpp from 8-bit weights. On the same 4-core processor it is about four
+times faster than PyTorch. It is still **slower than speech** there: 5 to 7
+seconds of work for each second she speaks, more when the machine is busy. A
+GPU worker stays the way to real time.
+
+```bash
+bash services/voxcpm/gguf/install.sh .voxcpm-gguf      # builds llama-server, fetches 2.8 GB
+python services/voxcpm/server_gguf.py --port 8788
+python services/voxcpm/test_gguf_engine.py             # the contract, no weights needed
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `VOXCPM_GGUF_DIR` | `.voxcpm-gguf` | `llama-server` and the two weight files |
+| `VOXCPM_THREADS` | up to 4 | processor threads |
+| `VOXCPM_TIMESTEPS` | `4` | diffusion steps for a live sentence |
+| `VOXCPM_PHRASE_TIMESTEPS` | `8` | steps for the prepared phrases |
+| `VOXCPM_LLAMA_PORT` | `8799` | where llama-server listens (loopback only) |
+
+**Prepared phrases.** The short fixed sentences in `phrases.txt` ("On it.") are
+made once by the same model in the same voice and kept in the cache folder.
+Only these start at once on a slow machine. They are marked `X-Lelu-Cached: 1`;
+everything else she says is generated while she says it.
+
 ## Environment
 
 | Variable | Default | Meaning |

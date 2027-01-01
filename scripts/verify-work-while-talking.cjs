@@ -107,8 +107,10 @@ function observe() {
 }
 
 (async () => {
+  // Without a GPU, forcing page compositing through an emulated one froze the
+  // page and its microphone for 27 s per picture (measured); the default takes 0.2 s.
   const browser = await chromium.launch({
-    args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+    args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required", "--enable-unsafe-swiftshader"],
     ...(process.env.PW_LIBS ? { env: { ...process.env, LD_LIBRARY_PATH: process.env.PW_LIBS } } : {}),
   });
   const context = await browser.newContext({
@@ -133,7 +135,7 @@ function observe() {
       const voice = window.__leluVoice;
       const at = Date.now();
       return {
-        at, phase: voice?.phase, active: voice?.active, turns: voice?.turns ?? [], userSpeaking: voice?.diagnostics?.userSpeaking ?? false,
+        at, phase: voice?.phase, active: voice?.active, heard: voice?.heard ?? [], userSpeaking: voice?.diagnostics?.userSpeaking ?? false,
         sounding: window.__acc.sound.some((piece) => piece.from <= at && piece.to > at),
         soundFrom: window.__acc.sound.filter((piece) => piece.from <= at && piece.to > at).map((piece) => piece.from)[0] ?? null,
         pending: window.__acc.sound.some((piece) => piece.to > at),
@@ -199,15 +201,17 @@ function observe() {
   await new Promise((resolve) => setTimeout(resolve, 2500));
 
   const turns = [];
+  const heardId = new Map();
   for (const line of scenario) {
     const met = await until(line.when ?? "free", line.wait ?? 75);
     if (line.after) await new Promise((resolve) => setTimeout(resolve, line.after * 1000));
     const before = last;
-    const known = before.turns.length;
+    const known = before.heard.length;
     const spoke = await page.evaluate(([id, data]) => window.__speak(id, data), [line.id, fs.readFileSync(path.join(clips, `${line.id}.wav`)).toString("base64")]);
     const limit = now() + 60_000;
-    while (now() < limit && (last?.turns.length ?? 0) <= known) await new Promise((resolve) => setTimeout(resolve, 100));
-    const heard = last?.turns[known] ?? null;
+    while (now() < limit && (last?.heard.length ?? 0) <= known) await new Promise((resolve) => setTimeout(resolve, 100));
+    const heard = last?.heard[known] ?? null;
+    if (heard) heardId.set(line.id, heard.id);
     const turn = { id: line.id, said: line.text, when: line.when ?? "free", conditionMet: met, saidFrom: t(spoke.from), saidTo: t(spoke.to), heard: heard?.text ?? null, heardAt: heard ? t(heard.at) : null, workBefore: before.orders };
     turns.push(turn);
     console.log(`[${turn.saidTo}s] ${line.text}\n        heard: ${turn.heard}`);
@@ -273,7 +277,7 @@ function observe() {
     turn.firstSoundSeconds = reply ? +(t(reply.from) - turn.saidTo).toFixed(2) : null;
     const was = stretches.find((stretch) => t(stretch.from) < turn.saidFrom && t(stretch.to) > turn.saidFrom);
     if (was) turn.herVoiceStoppedSeconds = +(t(was.to) - turn.saidFrom).toFixed(2);
-    turn.outcome = raw.turns.find((entry) => entry.text === turn.heard)?.outcome ?? null;
+    turn.outcome = raw.turns.find((entry) => entry.turnId === heardId.get(turn.id) || entry.text === turn.heard)?.outcome ?? null;
   }
   const orders = (raw.work?.orders ?? []).map((order) => ({
     title: order.title, project: order.project, topics: order.topics, state: order.state, folded: order.folded, conversationId: order.conversationId,

@@ -46,6 +46,8 @@ declare global {
        * (M23.0). A turn still without an outcome is an unexplained silence.
        */
       turns: ReturnType<VoiceEngine["getTurnLog"]>;
+      /** What was understood, the moment it was: `turns` has it only once answered. */
+      heard: Array<{ id: string; text: string; at: number }>;
     };
   }
 }
@@ -55,6 +57,7 @@ export default function VoiceBridge() {
 
   useEffect(() => {
     const engine = VoiceEngine.getInstance();
+    const heard: Array<{ id: string; text: string; at: number }> = [];
 
     const publish = (diagnostics: VoiceDiagnostics) => {
       const state = engine.getState();
@@ -65,8 +68,16 @@ export default function VoiceBridge() {
         diagnostics,
         turnLatency: engine.getTurnLatency(),
         turns: engine.getTurnLog(),
+        heard,
       };
     };
+
+    const unsubTurn = engine.onTurn((turn) => {
+      if (!turn || heard.some((entry) => entry.id === turn.id)) return;
+      heard.push({ id: turn.id, text: turn.user, at: Date.now() });
+      if (heard.length > 200) heard.shift();
+      publish(engine.getDiagnostics());
+    });
 
     const unsubState = engine.onStateChange((next) => {
       setVoice(next.phase);
@@ -91,6 +102,7 @@ export default function VoiceBridge() {
 
     return () => {
       unsubState();
+      unsubTurn();
       unsubDiagnostics();
       unsubUtterance();
       unsubError();
