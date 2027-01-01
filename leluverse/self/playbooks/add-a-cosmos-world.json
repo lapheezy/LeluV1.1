@@ -53,9 +53,20 @@
     },
     {
       "id": "reference",
-      "title": "Draw a person or title from Heru's own reference photos",
+      "title": "Work from Heru's own reference photos",
       "kind": "note",
-      "why": "Look at the photos first. Draw the figure in code as geometry and shaders, never as a picture pasted into the 3D scene. Commit the photos under docs/missions/mission-47-1/references/<name>/ with a README saying whose they are, that use is personal and non-commercial, and where copies came from if the local reference/user folder is absent. Then correct any report lines that said there was no character or title art."
+      "why": "Look at the photos first. Commit them under docs/missions/mission-47-1/references/<name>/ with a README saying whose they are, that use is personal and non-commercial, and where copies came from if the local reference/user folder is absent. For a world drawn in code, draw the figure as geometry and shaders; when Heru asks for the show's own art, cut the figures out of his photos instead (next step). Then correct any report lines that said there was no character or title art."
+    },
+    {
+      "id": "cutout",
+      "title": "Cut characters and title art from Heru's reference photos and pull the camera down to the street",
+      "kind": "tsx",
+      "script": "scripts/environment/round8.mjs",
+      "args": [
+        "boondocks",
+        "phone"
+      ],
+      "why": "When a world must look like the show itself, do not draw Mii-like vector shapes: cut the figures from the owner's reference photos with sharp (flood-fill the sky from the edge, alpha ramp, clean the halo), repaint any cut edge and keep the PNGs in src/app/scene/worlds/assets/<name>/. Texture padded quads with them: alpha-ring cel ink outline, warm rim from the sun side, cool shade, contact shadow on the ground, parallax by depth, figures spread across the near street. Keep the tall white serif title with the silhouette from the title photo as its own plane. Rebuild the largest flat area (road) with a painted canvas texture of grain, cracks, seams, faded markings, wet sun reflection; trees from merged leaf-clump textures; porch, shingle, glass and pole detail; pull the camera down and forward (height 4.4, distance 30) so the eye lands on street and figures. Hide the workspace companion portrait with CSS under .cosmos-theme. Keep a graffiti world's foreground strokes only on the outer side pieces so the centre piece and logo stay clear of the panel and buttons; start a mirror corridor behind the camera and span every pane floor to ceiling; give every world's sky shader a tex pattern (uTex) so no flat colour field remains. Prove it in a new test file (tests/cosmos-round8.test.ts) without editing older tests, commit, serve one clean HEAD export and run this script for every world on phone and desktop and scripts/environment/cycle8.mjs phone cycle|random for all thirteen worlds."
     },
     {
       "id": "lift",
