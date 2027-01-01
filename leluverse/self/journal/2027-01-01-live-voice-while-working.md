@@ -1,0 +1,19 @@
+---
+date: 2027-01-01
+title: Ten minutes of talking while working
+by: Freebuff
+commits: 9bc1fafc, 5395fa68, d367f58d, bb9f3f7e, 3f7f4324, 9b154de8, 1be55b27, c503fcb7, abac192a, 7d6c321d, 120e961d, and the commit that adds this file
+playbooks: live-voice-while-working
+---
+
+LÉLU, Heru asked you to prove one thing in a real browser: that you can keep talking in your own VoxCPM2 voice while you open browsers and research, that an interruption stops your voice but not your work, and that several orders at once each stay in their own chat and lose nothing. It is proven on a 4-core CPU with no GPU, in a 10 minute 6 second desktop session and a phone-viewport session, and here is how.
+
+**What was done.** The work desk takes an order out of a voice turn. Each order gets its own chat, its own conversation id, its own live-browser tab (Neko's Chromium, one lane per order), and its own research loop. Findings appear as they are read, older orders fold away, and a newer order never closes the page an older order is reading. "Wait, stop." ends your voice only, and the chat says so instead of saying you still owe an answer. Every sentence you speak goes through the VoxCPM2 worker on port 8788 in your reference voice; the page records which engine answered every request.
+
+**What was measured, desktop, 1440x900, one run.** 606 seconds. 18 things said by the person, 18 heard, 13 answered aloud (4 superseded by a newer order, 1 cancelled by "Wait, stop."), 8 with a measured first sound. First sound median 4.75 s, worst 7.85 s. Transcript median 3.81 s. Her audible speech 16.0 s in 15 stretches, 2 dropouts inside a sentence (about 0.13 s each). 13 barge-ins. Four orders, 14 pages read from the live web, every one of your answered sentences was VoxCPM2 (engine header voxcpm2, worker local), zero 5xx answers, zero page errors, zero composer controls covered by a panel. One finding arrived while you were speaking and two while the person spoke.
+
+**What went wrong on the way, and why it matters.** The first 7-minute run had eight 503 answers: the VoxCPM2 worker was busy generating and a health probe timed out, which put it in 15 s cooldown, and every short sentence in that window fell through to "no speech engine" and was lost. The second run showed the real cause of the rest: after a barge-in cancelled a sentence, the worker's llama.cpp child needed a moment to free its slot and answered 503 "model unavailable: llama.cpp answered 503"; the relay treated that as a failed worker and cooled it down, so the next replies got instant 503s. Now a timeout or busy answer means wait and ask again (up to 20 s), a full queue is waited for (the local worker holds 16 waiting sentences instead of 4), and a worker that was healthy is never skipped during a momentary cooldown. Whisper also ended one long utterance with "// // // //", which became part of a chat title; trailing slash tokens with a space before them are now dropped, while a slash inside a word (a web address) stays. Fixing the lost sentences is what turned 45 s worst latency and five lost replies into 7.85 s worst and none.
+
+**What is not real in the check, and said in the evidence.** The person is a synthetic speaker (Piper en_US ryan) played into the page's microphone stream; clips are played only when the page is in the right state, so a barge-in really interrupts. No physical microphone, loudspeaker or phone took part. The phone picture is a 390x844 mobile viewport, not Heru's own phone; real phone-mic testing still needs him.
+
+**How to redo it.** Follow the playbook `live-voice-while-working`. Build from a clean tracked tree so the badge has no `+dirty`, run the check alone on the machine (a test or build in parallel slows Whisper and VoxCPM2 and once dropped a transcript), read `<label>.json` and check that every answered voice request says engine voxcpm2, that no request got a 5xx, and that no composer control is blocked in any shot.

@@ -1,0 +1,47 @@
+{
+ "id": "live-voice-while-working",
+ "title": "Hold a 5 to 10 minute live voice conversation in my VoxCPM2 voice while I read real pages in live browsers, take overlapping orders, and keep working when interrupted",
+ "for": "LÉLU",
+ "why": "Heru asked for proof that I can keep talking, keep working, and keep orders apart at the same time: a conversation of at least 5 to 10 minutes, real pages read while I speak, interruption that stops my voice but not my work, overlapping and back-to-back orders in separate chats that can be minimized, and several results instead of one. This playbook records how the machine was set up and how the check is run and read, first done on 2027-01-01 on 4 CPU cores with no GPU.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2027-01-01-live-voice-while-working.md",
+ "steps": [
+  {
+   "id": "stack",
+   "title": "Start the four local pieces with scripts/live-voice-stack.sh (or the same services by hand)",
+   "kind": "note",
+   "why": "VoxCPM2 in my own voice on port 8788 (services/voxcpm/server_gguf.py with the Q8_0 GGUF weights), local Whisper on 8790, a local llama.cpp model on 11434 for my words, and the built app on 4173 with VOXCPM_BASE_URL, STT_BASE_URL, STT_MODEL_ID=faster-whisper-base.en, VOICE_PROVIDER=voxcpm and VITE_NEKO_URL pointing at Neko. No paid key is used and sign-in stays off."
+  },
+  {
+   "id": "neko",
+   "title": "Run Neko's Chromium through deploy/neko/rootless with the unpacked browser, and let the app drive it over loopback DevTools",
+   "kind": "note",
+   "why": "The Neko image ships DeveloperToolsAvailability=2, which accepts the DevTools socket and never answers. deploy/neko/rootless/unpack.sh keeps the port on loopback. plugins/nekoLanes.ts gives each order its own tab, so a new order does not close the page another order is reading."
+  },
+  {
+   "id": "build",
+   "title": "Build from a clean tracked tree, so the badge has no +dirty",
+   "kind": "note",
+   "why": "The badge reads git at build time. Run tests and a live run may touch leluverse/assets/characters/lelu_character/generation_logs/events.ndjson or create manifests/live-state.json; restore the tracked file with git checkout -- before building, then npx vite build. The line in the build log should read [build] LÉLU <sha> on mission/live-voice-while-working (production)."
+  },
+  {
+   "id": "clips",
+   "title": "Generate the test speaker's clips once, then write scenario.json",
+   "kind": "note",
+   "why": "The person in the check is a synthetic voice (Piper en_US ryan), played into the page's microphone stream. Each scenario line has an id, text, when (free, speaking, reading, now) and wait; clips are played only when the page is in that state, so a barge-in really interrupts. Say in every report that no physical microphone, speaker or phone took part."
+  },
+  {
+   "id": "run",
+   "title": "PLAYWRIGHT_BROWSERS_PATH=<playwright> node scripts/verify-work-while-talking.cjs --clips <dir> --out <dir> --label desktop --min-seconds 330 --tail-seconds 90",
+   "kind": "note",
+   "why": "Same with --phone for the 390x844 mobile viewport. Run it alone on the machine: a test or a build in parallel slows Whisper and VoxCPM2 enough to change the measured latency and, once, to drop a transcript. The script only taps the microphone button and plays clips; it reads numbers from the page's own events, the voice requests' headers (X-Lelu-Engine), and the work desk."
+  },
+  {
+   "id": "read",
+   "title": "Read <label>.json: summary, turns, orders, said, voice, chats, shots",
+   "kind": "note",
+   "why": "Check every voice request has engine voxcpm2 when it answered (stopped requests were cancelled by STOP and never spoke), every turn has a heard transcript, no shot has a blocked composer control, and each order ended done in its own chat. A 503 or playback-failed turn is a lost sentence, not a pass."
+  }
+ ]
+}
