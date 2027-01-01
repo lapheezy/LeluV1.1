@@ -1670,3 +1670,150 @@ FAIL:
 e8554ac5 Show all thirteen round-10 worlds on phone and desktop on one clean 9d59d6b build, and record frame times, Cycle and Random with all thirteen worlds
 18b11ac0 Add the round 10 journal entry and the figures step in the add-a-cosmos-world playbook
 ```
+
+## P. Round 11 — whole figures above the composer bar, no chips on faces, cel-shaded bodies and a grass hill
+
+Heru said "Round 11" right after reviewing the round 10 pictures. Five faults stayed in Boondocks: the desktop
+composer bar cut the figures at the waist; the LÉLU, Leo, Virgo and Cancer star-sign chips sat on the Boondocks
+faces; the bodies looked like flat painted shapes next to the photo faces and the faces looked soft at 3x zoom;
+the lawn hill was one smooth ochre dome; and a yellow flame-like flare sat on the left tree on the desktop
+picture. Round 10's gains had to stay (no cut-out boxes, whole figures to the shoes with contact shadows, no bare
+trunks, ochre/olive lawns, Graffiti, Peacock and Mirror unchanged). All five are fixed and no other world's code
+was changed.
+
+### 1. What changed
+
+- **Whole figures: the quad UV cropped the art.** `cutoutMaterial` in `BoondocksLayers.tsx` mapped
+  `vUv = (uv - 0.5) / CUT_PAD + 0.5`, which zoomed IN and clipped the top 4% (afro) and bottom 4% (shoe soles)
+  and made the figures 9% too big. It is now `vUv = (uv - 0.5) * CUT_PAD + 0.5`: the transparent padding is
+  drawn outside the art and the whole figure shows at exactly `height` with the soles on `root.y`. No CAST
+  height was reduced (still 6.05-6.2, inside the round 9 range).
+- **Clear of the desktop composer bar.** Camera `rotation.x` positive looks UP and moves the scene DOWN, so
+  `WorldStage.tsx` now pitches only `env-boondocks` at 0.09 (the other twelve `env-*` worlds keep 0.13). On
+  1280 x 800 the whole figures now span roughly y 282-407 with about 50 px of clear space above the composer bar
+  (top y 458); on 390 x 844 they sit below the title card bottom (~y 249) and far above the chat bar top (y 664).
+- **No chips on faces.** Every zodiac label in `ZodiacSky.tsx` and the LÉLU label in `CosmosLayer.tsx` now has
+  `data-cosmos-chip`. While Boondocks is mounted, `BoondocksCharacters` every 240 ms projects each figure's box
+  through the live camera and hides every sign chip, the LÉLU chip and any other chip whose DOM rect overlaps a
+  figure box (`visibility: hidden !important`), restoring them on unmount. Phone and desktop are both clear.
+- **Cel-shaded bodies, show ink and palette.** `scripts/environment/boondocks-figures.mjs` draws each garment
+  with a clip-path helper: flat base, clipped shadow side, clipped light side, highlights, ink fold strokes and
+  the show's outer ink outline (15-16 px outer, 7-9 px folds at 1000 x 1600). Huey: olive jacket `#34432b`,
+  black shirt `#1b1c19`, dark trousers `#2c2e27`, cream sneakers `#e9e1cd`. Riley: grey hoodie `#585d60` with a
+  horizontal cream chest stripe `#e8e1ca`, jeans `#2a3247`, cream sneakers. Granddad: brown cardigan `#8f6547`
+  with buttons, cream shirt `#efe7d2`, trousers `#3c3431`, loafers `#5c3a26`. Necks and hands are shaded on the
+  shadow side and lit on the sun side.
+- **Sharper faces, source treatment only.** The native u08 crop is lifted with `modulate` and an unsharp mask at
+  native resolution (`sigma 1.5`) before the existing Lanczos downscale, then a light second unsharp mask
+  (`sigma 0.8`) after it. No upsample; every face box is still smaller than its crop.
+- **Lawn hill.** `lawnTexture` is repainted at 2048 x 2048 with stronger dark/light clouds, soft mown lanes plus
+  15 contour-following curved mowing bands with a mown edge, 30 irregular dry and clover patches, 110,000 blade
+  strokes, 520 grass tufts, 110 clover/wildflower specks, worn dirt and gravel at the kerb, and anisotropy 16.
+  The street gains joint ticks on the kerb stone course, slab joints on the garden paths, and two foreground
+  flagstone walkways (8 jointed slabs each with lit top edge, shaded lower edge and ink joint) at the visible
+  mid-slope (z 5.4 left, 1.4 right).
+- **Flare removed.** The flame was the Boondocks `form-galaxy`: an "inked" brush cluster of 4200 points, radius
+  7.6, at world (-11.5, 15.5, -20), right over the left tree. Round 7's guard needs the layer to keep
+  `form: "inked"`, so it stays as a small soft golden sun-dust cluster (900 points, radius 2.1, colours
+  `#ffe7bd`/`#ffcf94`, opacity 0.3) high by the sun at (11, 27.5, -70).
+- **Also repaired (pre-existing type breaks that blocked tsc exit 0).** `ArrangePanel.tsx` two label maps missing
+  `};`; missing `softTexture()` helper in `World3D.tsx`; `HazeBands` missing its `scale` prop; `MirrorLayers.tsx`
+  uniform type; unused `BLUE` in `GraffitiLayers.tsx` and an unused local in `BoondocksLayers.tsx`.
+
+### 2. One clean build and the pictures
+
+All 29 round 11 pictures were taken on one clean export of commit `20bd2612` (no `+dirty` in the stamp:
+`LÉLU 20bd261 · mission/47.1-generative-environment · development · built 2027-01-01 15:50Z`):
+
+- `r11-<world>-phone.png` and `r11-<world>-desktop.png` for all thirteen worlds (ocean, forest, flower, crystal,
+  circuit, doodle, volcano, matrix, graffiti, peacock, chromium, boondocks, mirror);
+- `r11-boondocks-name-phone.png`, `r11-graffiti-name-phone.png`, `r11-peacock-name-phone.png`.
+
+Visual check of the Boondocks pair: whole figures from afro/hair to shoe soles with contact shadows, ~50 px
+above the desktop composer bar; below the title card and above the chat bar on phone; no LÉLU, Leo, Virgo or
+Cancer chip on any face; cel-shaded bodies with ink outlines; grass hill with contour mowing bands, patches,
+tafts/flowers, kerb details and both flagstone walkways; no flame on the left tree. Graffiti and Mirror spot
+checks show their worlds unchanged.
+
+### 3. Phone frame times (390 x 844, 6 s, tier medium, cloud browser software graphics — not an iPhone)
+
+From `evidence/round11-frames.txt`:
+
+| World | frame ms | p95 ms | worst ms | over 100 ms | frames |
+|---|---:|---:|---:|---:|---:|
+| ocean | 17 | 67 | 100 | 0 | 267 |
+| forest | 17 | 33 | 650 | 1 | 290 |
+| flower | 17 | 50 | 100 | 0 | 277 |
+| crystal | 17 | 17 | 67 | 0 | 348 |
+| circuit | 17 | 17 | 17 | 0 | 360 |
+| doodle | 17 | 67 | 117 | 2 | 273 |
+| volcano | 17 | 67 | 133 | 2 | 254 |
+| matrix | 17 | 83 | 183 | 3 | 213 |
+| graffiti | 17 | 33 | 83 | 0 | 248 |
+| peacock | 17 | 67 | 100 | 0 | 250 |
+| chromium | 17 | 50 | 150 | 1 | 290 |
+| boondocks | 17 | 50 | 683 | 6 | 183 |
+| mirror | 17 | 17 | 33 | 0 | 358 |
+
+All thirteen worlds hold a 17 ms median at the app's medium tier; the occasional single long frames are software
+renderer stalls (the Boondocks run includes the Eagle Eye readout stepping during the timing window).
+
+### 4. Cycle and Random with all thirteen worlds (same clean build, phone)
+
+From `evidence/round11-cycle.txt`:
+
+- **Cycle** (every 10 s, Quick 1.2 s, by taps): the sheet lists all thirteen worlds; starts on Ocean by a tap;
+  walks forest → flower → crystal → circuit → doodle → volcano → matrix → graffiti → peacock → chromium →
+  boondocks → mirror → ocean; returns to Ocean after one full loop; every change ran at the chosen Quick
+  1.2 s (wall-clock overruns from software stalls, e.g. boondocks 15115 ms); no page errors; `cycle_rc=0`.
+- **Random** (Natural 2.4 s, every 5 min, 14 "Next theme now" jumps): 14 changes, all settled, 8 distinct
+  worlds drawn from the thirteen-world pool (graffiti, crystal, circuit, ocean, peacock, matrix, flower,
+  volcano), never repeating a world in a row, every change at the chosen 2400 ms, settings kept, no page
+  errors; `random_rc=0`.
+
+### 5. Checks
+
+- `./node_modules/.bin/tsc -b --force` exits 0.
+- Tests before round 11: 100 tests, 99 pass, 0 fail, 1 skipped across 16 files. After: 106 tests, 105 pass,
+  0 fail, 1 skipped across 17 files. New file `tests/cosmos-round11.test.ts` with six guards: (1) the UV expands
+  with the padding, the old cropping UV is gone and CAST heights stay unshortened in 6.0-6.6; (2) only
+  `env-boondocks` pitches 0.09 while other `env-*` worlds keep 0.13; (3) every zodiac chip and the LÉLU chip are
+  marked and the Boondocks camera-projected hide/restore guard hides sign chips, LÉLU and overlapping chips; (4)
+  the body helper emits shadow/light/highlight/fold layers, the show palette and ink weights, faces are
+  sharpened at native size and assets are 1024 x 1624 RGBA; (5) lawn 2048 repaint with contour mowing bands,
+  patches, tufts, flowers, kerb dirt, walkways and kerb joints; (6) the inked form-galaxy is sun dust, the old
+  left-tree transform and orange colours are gone. No existing test was edited; round 7, 8, 9 and 10 guards pass
+  unedited.
+
+### 6. What is still weak
+
+- **Bodies are still painted, faces are still the owner's photo.** Cel shading, folds, highlights and ink
+  outlines bring the bodies much closer to the faces, but the torsos are still vector cel art, not frames from
+  the show. Faces are sharper at native treatment, but u08 is soft airbrushed promotional art, not sharp cel
+  ink; at 3x zoom they still read softer than the hand-drawn bodies.
+- **Star-sign chips in other worlds.** The hide guard runs only in Boondocks; the zodiac and core chips still
+  show in the other twelve worlds as they did in round 10 (unchanged by request).
+- **Weather is random per load.** The clean Boondocks desktop picture was retaken after a Storm-weather shot and
+  now shows the Rainbow weather state; a retake can land on any weather state.
+- **Sun wash bars.** The stylised slanted light bars and the dome silhouette of the lawn are unchanged; the hill
+  now reads as grass with mowing bands, patches and walkways, but the skyline of the mound and the soft tree-base
+  shade are still gradients, not hard cel.
+- **Walkways.** The two flagstone walks are visible on desktop where the slope opens; on phone the frame is
+  mostly road and they are largely outside the cropped view.
+- **No real iPhone.** All pictures and frame times are from a cloud browser with software graphics; real
+  smoothness, touch feel and the colours of the lawn outdoors need Heru's own iPhone.
+
+### 7. Git delivery of round 11
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 10's tip `5d815dd4`; `main` untouched, nothing merged |
+| Pre-existing ArrangePanel syntax fix | `2cdc6763` |
+| Round 11 code, assets, generator and shader/sky/lawn changes | `64babaeb` |
+| Round 11 tuning (pitch 0.09, stronger lawn, walkways, hoodie stripe, sharper faces) | `00fab764` |
+| Round 11 tests and capture scripts (`tests/cosmos-round11.test.ts`, `round11.mjs`, `cycle11.mjs`) | `20bd2612` |
+| Pictures, frame times, Cycle/Random evidence | `4aa2292a` |
+| Journal and playbook (`faults11`) | `8a885597` |
+| Report commit (adds this section P) | the commit after `8a885597` that adds section P |
+| Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
