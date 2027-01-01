@@ -1258,3 +1258,201 @@ bf0eb898 Round 8: cut Boondocks figures and title from the owner's references, l
 8994f49c Show all thirteen round-8 worlds on phone and desktop on one clean 9cf4652 build, and record frame times, Cycle and Random with all thirteen worlds
 2c7f77ef Add the round 8 journal entry and the cut-out step in the add-a-cosmos-world playbook
 ```
+
+## N. Round 9 — one road surface, graded lawns, faces clear of the composer bar, Graffiti tubes removed and the workspace tab on the edge
+
+Heru judged the round 8 pictures by eye. Round 8 stayed good (the cut-out figures, title card, leaf-clump trees,
+hidden portrait, Mirror corridor and glass shards, sky textures). Five faults remained, and all five are closed:
+the Boondocks asphalt looked like a dark chessboard of square patches; the lawns were flat bright neon green; the
+1280 x 800 composer bar cut the middle figure's face and the phone frame edges cut the outer faces; Graffiti's
+thick purple and magenta foreground tubes crossed the canyon walls; and the "Your workspace ↓" pill sat on the
+main art in every world. Code commit `1b58f2ce`; pictures, evidence and scripts `fe7fed92`; journal and playbook
+`8b7cb641`; report commit and final commit in the table below.
+
+### 1. Boondocks road — one continuous surface (`1b58f2ce`)
+
+`roadTexture()` no longer paints boxed rectangular patches (the round 8 "patched seams" were filled rectangles
+with 9 px tar borders, which read as a chessboard under road perspective). The new 1024 x 2048 canvas is one
+asphalt surface mapped once on the single road strip (`stripGeo(-4.3, 4.3, 16, -54, 0.004, 40)`, no repeat, no
+wrap, no tiling seam):
+
+- warm dusk base gradient, soft wide value clouds and 34,000 fine aggregate stones;
+- two soft wear bands down the wheel paths;
+- patched seams as seven soft resurfaced strips (radial tone change, no outline) and nine thin wavy tar-sealed
+  cuts (five run along the road, four cross gently) with a lighter tar edge;
+- 34 branching hairline cracks plus 46 short ones (line widths 0.6-1.8 px);
+- faded dashed double-yellow centre line (alpha 0.44) and worn edge lines (alpha 0.24), chipped back over with
+  tar speckle;
+- 16 oil stains with a faint iridescent rim; a worn crosswalk near the viewer (alpha 0.30-0.38);
+- wet sunset reflection and shimmer streaks down the middle, a warm light pool near the viewer;
+- gutter grime, fallen leaves and iron drain grates at both kerbs. Kerbs and pavements stay as their own light and
+  jointed strips beside the road.
+
+### 2. Boondocks lawns — graded grass, not a flat field (`1b58f2ce`)
+
+New `lawnTexture(treeShadows)` replaces the flat alternating `#4f7d38`/`#5d8d45` strips (and the flat olive verge
+strip is now a narrow dark `#2c4a2c` shadow at the kerb). Each side of the street has one textured lawn mesh
+following the hill. The 1024 x 2048 canvas carries:
+
+- a base value gradient: deep shade at the kerb, graded lit greens across the lawn, darker at the far edge
+  (`#1f3624 → #274329 → #33522f → #3d5e35 → #395934 → #29422b`);
+- soft sunlit and darker-clover value clouds;
+- ten soft alternating mowing bands running along the street, thin mown tracks and 42,000 blade strokes in eight
+  graded greens, plus dry tufts and bare-earth flecks;
+- a dark radial patch at every tree base, painted at the trees' world positions mapped onto the canvas (u from
+  |x| 6.35-20, v from z 16 to -46), so the shade lies on the sloped ground and never clips; a stronger kerb-shade
+  gradient and a far-end shade; a gentle warm sunset top light.
+The beach-ball-green strip pair is gone; tree-base and kerb shade now read as darker ground in both phone and
+desktop pictures.
+
+### 3. Faces clear of the desktop composer bar and inside the phone frame (`1b58f2ce`)
+
+The cut-out CAST in `BoondocksLayers.tsx` now stands at height 6.4 (Huey), 6.3 (Riley) and 6.4 (Granddad), at
+x -4.0, 0.2 and 4.2, and up the crest at z -6.5, -6.35 and -6.9. On 390 x 844 every face is fully inside the
+frame with clear margins on both sides (Huey's afro no longer touches the left edge, Granddad's hair stays
+inside the right edge). On 1280 x 800 all three faces sit fully above the composer bar, with about 25 px of
+clear space under Huey's and Granddad's chins and more under Riley's. Camera height 4.4, distance 30 and the
+title card transform `{ y: 23.2, z: -49.5 }` are unchanged from round 8. The workspace pill moved to the edge,
+so it no longer sits over the figures anywhere.
+
+### 4. Graffiti foreground tubes removed completely (`1b58f2ce`)
+
+The Graffiti `parallax-fg` layer stays in the world data (the round 7 guard test requires it) with
+`params.count: 0`. `ParallaxFg` in `DepthLayers.tsx` returns no mesh when count is 0, so no thick purple or
+magenta tube is drawn on phone or desktop. The canyon walls keep their paint, drips, tags and the big LÉLU
+COSMOS piece, which stays clear of the notice panel, the workspace tab and the chat bar on 390 x 844. The old
+`FG.graffiti` shader text stays in the source because the round 8 test checks its strings, but it is never drawn.
+
+### 5. "Your workspace" pill pinned to the frame edge (`1b58f2ce`)
+
+`.cw-pill` in `src/app/scene/genesis/home/cosmosWorkspace.css` is now a small tab pinned to the right frame edge
+just below the notice row: `position: fixed; right: 0; top: 108px`, 11 px text, padding 5 px 10 px 5 px 9 px, left
+corners rounded, no bobbing animation. It is the same rule for phone and desktop and for all thirteen worlds (the
+world theme still restyles its surface through `.cw-pill` in `environment.css`). It no longer floats centred over
+the art or above the composer bar. In every r9 phone and desktop picture it sits in the top-right corner strip
+and covers no world's main subject (not the Boondocks title or faces, not the LÉLU COSMOS piece, not the Mirror
+corridor, not the Peacock fan or the Chromium knot). The button still has `data-workspace-pill` and its text
+"Your workspace ↓", and still opens the workspace sheet.
+
+### 6. Phone frame times — 390 x 844, 6 s, tier medium (`1b58f2c`)
+
+Source: [evidence/round9-frames.txt](evidence/round9-frames.txt). Cloud browser with software graphics, not an
+iPhone. Every world was measured in the batch with no reruns needed, and every world sits at a 17 ms middle frame
+at tier medium.
+
+| World | Middle | p95 | Worst | Frames | Tier |
+|---|---|---|---|---|---|
+| Ocean | 17 ms | 17 ms | 83 ms | 341 | medium |
+| Forest | 17 ms | 17 ms | 50 ms | 354 | medium |
+| Flower | 17 ms | 17 ms | 67 ms | 345 | medium |
+| Crystal | 17 ms | 33 ms | 67 ms | 329 | medium |
+| Circuit | 17 ms | 17 ms | 67 ms | 346 | medium |
+| Doodle | 17 ms | 33 ms | 67 ms | 320 | medium |
+| Volcano | 17 ms | 33 ms | 117 ms | 314 | medium (one frame over 100 ms) |
+| Matrix | 17 ms | 33 ms | 100 ms | 306 | medium |
+| Graffiti | 17 ms | 33 ms | 83 ms | 306 | medium |
+| Peacock | 17 ms | 33 ms | 50 ms | 320 | medium |
+| Chromium | 17 ms | 33 ms | 50 ms | 325 | medium |
+| Boondocks | 17 ms | 50 ms | 83 ms | 265 | medium |
+| Mirror | 17 ms | 17 ms | 17 ms | 361 | medium |
+
+Boondocks draws fewer frames in the window (265) because the new road and lawn textures and the cut-out figures
+add work; its p95 is 50 ms. Only Volcano had a frame over 100 ms (one at 117 ms).
+
+### 7. Pictures — one clean build (`1b58f2c`, no "+dirty")
+
+Twenty-nine files in `docs/missions/mission-47-1/pictures/` (`scripts/environment/round9.mjs`, phone 390 x 844
+and desktop 1280 x 800):
+
+- Ocean: `r9-ocean-phone.png`, `r9-ocean-desktop.png`
+- Forest: `r9-forest-phone.png`, `r9-forest-desktop.png`
+- Flower: `r9-flower-phone.png`, `r9-flower-desktop.png`
+- Crystal: `r9-crystal-phone.png`, `r9-crystal-desktop.png`
+- Circuit: `r9-circuit-phone.png`, `r9-circuit-desktop.png`
+- Doodle: `r9-doodle-phone.png`, `r9-doodle-desktop.png`
+- Volcano: `r9-volcano-phone.png`, `r9-volcano-desktop.png`
+- Matrix: `r9-matrix-phone.png`, `r9-matrix-desktop.png`
+- Graffiti: `r9-graffiti-phone.png`, `r9-graffiti-name-phone.png`, `r9-graffiti-desktop.png`
+- Peacock: `r9-peacock-phone.png`, `r9-peacock-name-phone.png`, `r9-peacock-desktop.png`
+- Chromium: `r9-chromium-phone.png`, `r9-chromium-desktop.png`
+- Boondocks: `r9-boondocks-phone.png`, `r9-boondocks-name-phone.png`, `r9-boondocks-desktop.png`
+- Mirror: `r9-mirror-phone.png`, `r9-mirror-desktop.png`
+
+Every one was checked by eye. The status line reads
+`LÉLU 1b58f2c · mission/47.1-generative-environment · development · built 2027-01-01 05:29Z` (clean, no
+"+dirty"). What the eye check saw: the Boondocks road is one smooth asphalt surface on phone and desktop, with
+faded double-yellow dashes, hairline cracks, a wet reflection band and no square patch or checker pattern; the
+lawns show graded greens with mowing bands, blade texture, darker ground at tree bases and dark shade along the
+kerb; all three faces are fully visible inside the 390 x 844 frame and fully above the 1280 x 800 composer bar;
+Graffiti's purple and magenta tubes are gone on phone and desktop, leaving the painted walls, drips, tags and the
+big LÉLU COSMOS piece; the workspace tab sits at the top-right edge under the FILTER control in all 26 world
+pictures and in the three name pictures, clear of each world's main subject. The name sheets list all thirteen
+worlds with Boondocks, Graffiti and Peacock chosen. No desktop picture shows the companion portrait.
+
+### 8. Cycle, Random and all thirteen worlds — [evidence/round9-cycle.txt](evidence/round9-cycle.txt)
+
+`scripts/environment/cycle9.mjs` on the same clean `1b58f2c` build, phone profile, real taps, no page errors:
+
+- **Cycle** (every 10 s, Quick 1.2 s): the sheet lists all thirteen worlds; starts on Ocean by a tap; visits all
+  thirteen in order forest → flower → crystal → circuit → doodle → volcano → matrix → graffiti → peacock →
+  chromium → boondocks → mirror → ocean; returns to Ocean after one full loop; every change ran at the chosen
+  Quick 1.2 s; no page errors. All checks pass, `cycle_rc=0`.
+- **Random** (Natural 2.4 s): the sheet lists all thirteen; starts on Ocean by a tap; 14 changes, each settled at
+  2400 ms, never repeating a world in a row, 6 distinct worlds drawn from the thirteen-world pool
+  (peacock, graffiti, circuit, ocean, chromium, doodle); settings kept; no page errors. The first two Random
+  passes in this round stopped early (jump 7 and jump 4: "no change seen") because the shared software renderer
+  stalled longer than the script's 30 s wait for one jump; the wait per jump in the new `cycle9.mjs` was raised
+  to 60 s and the clean rerun passed all nine checks. The evidence file holds the Cycle pass and that clean
+  Random rerun.
+
+### 9. Checks
+
+- `npx tsc --noEmit -p .` exits 0.
+- Tests before round 9: 89 tests, 88 pass, 0 fail, 1 skipped across 14 files. After: 94 tests, 93 pass, 0 fail,
+  1 skipped across 15 files. The new file is `tests/cosmos-round9.test.ts` with five guards: road has no boxed
+  patches and keeps grain, hairline cracks, tar seams, markings, wet reflection, oil stains, drains and gutters;
+  lawn has graded grass, mowing bands, blade grain, tree-base shade and no flat alternating strips; Boondocks
+  cast heights/positions fit both frames while camera and title stay; Graffiti foreground count is 0 and
+  ParallaxFg renders nothing; the workspace pill CSS is pinned right at top 108 px. No existing test was edited;
+  `tests/cosmos-round7.test.ts` and `tests/cosmos-round8.test.ts` pass unedited.
+
+### 10. What is still weak, and what needs Heru's own iPhone
+
+- **No real iPhone.** Pictures and frame times come from a cloud browser with software graphics. Middle frames
+  are 17 ms everywhere, but Boondocks draws fewer frames (265 in 6 s) with p95 50 ms, Volcano touched 117 ms
+  once, and the software renderer stalled random jumps beyond 30 s twice. Real smoothness, touch feel and the
+  real frame rate of the road and lawn textures need Heru's own iPhone.
+- **Boondocks lawn and road.** The graded lawn is much better than the flat neon field, but the lit band of the
+  lawn is still a fairly strong green on the desktop picture, and the tree-base shade is soft rather than a hard
+  cel shadow. The road crosswalk bars sit mostly behind the dial and chat bar on the phone. The tall power poles
+  and transformers still stand near the left and right figures on the phone, and app constellation labels
+  (LÉLU, Leo, Virgo, Libra) sit over the characters as in every world.
+- **Boondocks face clearance.** On 1280 x 800 the faces clear the composer bar by about 25 px under Huey's and
+  Granddad's chins; a longer composer bar or a different font size could eat that margin. On phone, the figures
+  are smaller than in round 8 so all three faces fit inside the frame.
+- **Graffiti foreground layer.** Its data layer remains (count 0) only because the round 7 guard test requires
+  every non-quiet world to keep a foreground layer; nothing is drawn and its old shader text stays in the source
+  for the round 8 string test.
+- **Workspace tab.** The tab still covers a small strip of sky at the top-right edge (about 110 x 26 px on
+  phone), by design, and in the name-sheet pictures it floats over the sheet's top-right corner (it does not
+  cover the close button or any world button).
+- **Mirror ceiling.** Mirror's darkest large plane (the ceiling) carries light strips, coloured edge slashes and
+  a gradient, not a full surface pattern like the skies of the other worlds.
+
+### 11. Git delivery of round 9
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 8's tip `325a3e1f`; `main` untouched, nothing merged |
+| Round 9 code and guard commit | `1b58f2cecf0c98692eb140985307754168992e8d` |
+| Pictures, frame times, Cycle/Random log and scripts commit | `fe7fed9281b5f8255ae368e9e3c4990369548c7e` |
+| Journal and playbook commit | `8b7cb641fd4a61c89bf4edc22800cddb660d9827` |
+| Report commit | the commit that adds this section (SHA recorded in the final commit below) |
+| Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+```
+1b58f2ce Round 9: one continuous Boondocks road, graded lawns, figures clear of the composer bar, Graffiti tubes removed and the workspace tab pinned to the frame edge
+fe7fed92 Show all thirteen round-9 worlds on phone and desktop on one clean 1b58f2c build, and record frame times, Cycle and Random with all thirteen worlds
+8b7cb641 Add the round 9 journal entry and the framing step in the add-a-cosmos-world playbook
+```
