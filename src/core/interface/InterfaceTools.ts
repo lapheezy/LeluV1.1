@@ -34,9 +34,12 @@ import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS } from "./EnvironmentLibrary";
 import { FONT_LIBRARY } from "./FontLibrary";
 import { SCENE_KINDS } from "./SceneModel";
 import { SPATIAL_DESTINATIONS } from "../../app/scene/spatial/SpatialScenes";
+import { widgetKindsLine } from "../widgets/catalog";
 import {
+  arrangeWidgetsAction,
   browseWidgetAction,
   createWidgetAction,
+  defineWidgetAction,
   listWidgetsAction,
   presentWidgetsAction,
   refreshWidgetsAction,
@@ -124,14 +127,28 @@ export const INTERFACE_TOOLS: ToolDefinition[] = [
   tool(
     "widgets.create",
     "Create a Widget",
-    "Create a live widget on the board and open it. kind: brain, agents, memory, tasks, missions, system, notifications, eagle-eye, cosmos, calendar, news, browser. Optional title, body, source, skin (cosmos, terminal, editorial, hud, browser, neon), url (opens as a browser tab), views, x, y, width, height, refreshSec. No code change is needed: the registry and scheduler pick it up immediately",
+    "Create a live widget on the board and open it. Use kind note with content to tell the user something on a card. Optional title, body, source (a subsystem, several joined with commas, or an address), content, skin (cosmos, terminal, editorial, hud, browser, neon), url (opens as a browser tab), views, x, y, width, height, refreshSec. No code change is needed: the registry and scheduler pick it up immediately",
     0,
     ["WRITE"],
   ),
   tool(
     "widgets.update",
     "Change a Widget",
-    "Change an existing widget by id (or kind): title, body, source, skin, x, y, width, height, refreshSec. The change is live at once, without a page reload, and the widget refreshes from its new source",
+    "Change an existing widget by id (or kind): title, body, source, content, skin, x, y, width, height, refreshSec. The change is live at once, without a page reload, and the widget refreshes from its new source",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.define",
+    "Make a New Kind of Widget",
+    "Make a new kind of widget that did not exist before, with no code change, and put one on the board: title, source (one or more subsystems joined with commas), urls (real pages as tabs), content (your own words), skin, glyph, refreshSec. It is kept and appears in the Add list",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.arrange",
+    "Arrange the Widget Board",
+    "Arrange the whole board: tidy puts every widget back in the grid, focus shows one widget large (id), unfocus shows all again, open and close the board",
     0,
     ["WRITE"],
   ),
@@ -152,7 +169,7 @@ export const INTERFACE_TOOLS: ToolDefinition[] = [
   tool(
     "widgets.browse",
     "Multi-Browse in a Widget",
-    "Every widget is multi-browsing and infinite-browsing: action add|open opens a new tab/window (give url, label, kind, source) on the widget, switch changes to an existing view (viewId, label or url), back goes to the previous view, close closes one view, transform changes the real look (skin). Use for 'switch this widget to the BBC tab', 'open another browser window in that card', 'go back' or 'show the news widget in a terminal look'",
+    "Every widget is multi-browsing and infinite-browsing: action add|open opens a new tab (give url, label, kind, source) on the widget, go opens url in the current tab, switch changes to an existing view (viewId, label or url), next and previous step through the tabs, back goes to the previous page or tab, close closes one view, popout moves a tab into its own window, engine changes which browser shows it (neko, reader or frame), transform changes the real look (skin). Use for 'switch this widget to the BBC tab', 'open another browser window in that card', 'go back' or 'show the news widget in a terminal look'",
     0,
     ["WRITE"],
   ),
@@ -511,8 +528,9 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
   {
     id: "widgets.create",
     parameters: OBJ({
-      kind: { type: "string", description: "brain, agents, memory, tasks, missions, system, notifications, eagle-eye, cosmos, calendar, news or browser" },
+      kind: { type: "string", description: widgetKindsLine() },
       title: { type: "string" },
+      content: { type: "string", description: "for kind note: what the card says, one line per row" },
       body: { type: "string" },
       source: { type: "string" },
       skin: { type: "string", enum: ["cosmos", "terminal", "editorial", "hud", "browser", "neon"] },
@@ -535,6 +553,7 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
     parameters: OBJ({
       id: { type: "string", description: "widget id (or kind) from widgets.list" },
       title: { type: "string" },
+      content: { type: "string", description: "what a note card says" },
       body: { type: "string" },
       source: { type: "string" },
       skin: { type: "string", enum: ["cosmos", "terminal", "editorial", "hud", "browser", "neon"] },
@@ -548,6 +567,26 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
       const result = updateWidgetAction(args);
       return { ok: result.ok, content: result.content, data: result.data };
     },
+  },
+  {
+    id: "widgets.define",
+    parameters: OBJ({
+      title: { type: "string" },
+      kind: { type: "string", description: "short name; made from the title when left out" },
+      body: { type: "string" },
+      glyph: { type: "string", description: "one symbol" },
+      source: { type: "string", description: "subsystems joined with commas, or an address" },
+      urls: { type: "array", items: { type: "string" }, description: "real pages opened as tabs" },
+      content: { type: "string" },
+      skin: { type: "string", enum: ["cosmos", "terminal", "editorial", "hud", "browser", "neon"] },
+      refreshSec: { type: "number" },
+    }, ["title"]),
+    run: async (args) => defineWidgetAction(args),
+  },
+  {
+    id: "widgets.arrange",
+    parameters: OBJ({ action: { type: "string", enum: ["tidy", "focus", "unfocus", "open", "close"] }, id: { type: "string" } }, ["action"]),
+    run: async (args) => arrangeWidgetsAction(args),
   },
   {
     id: "widgets.remove",
@@ -569,7 +608,8 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
     id: "widgets.browse",
     parameters: OBJ({
       id: { type: "string", description: "widget id (or kind) from widgets.list" },
-      action: { type: "string", enum: ["add", "open", "window", "switch", "back", "close", "transform"] },
+      action: { type: "string", enum: ["add", "open", "window", "go", "switch", "next", "previous", "back", "close", "popout", "engine", "transform"] },
+      engine: { type: "string", enum: ["neko", "reader", "frame"] },
       url: { type: "string" },
       label: { type: "string" },
       kind: { type: "string" },

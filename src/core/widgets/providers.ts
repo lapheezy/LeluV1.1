@@ -8,11 +8,22 @@
  */
 
 import type { WidgetInstance, WidgetSnapshot } from "./types";
+import { WIDGET_SOURCES, sourcesIn } from "./catalog";
 import { loadNews, openLivePage, type FetchLike } from "./news";
+import { SUBSYSTEMS } from "./subsystems";
 
 export interface WidgetRefreshContext {
   now: number;
   fetchImpl?: FetchLike;
+  /** Someone asked for this page now, so it may take Neko's screen. A timer refresh may not. */
+  front?: boolean;
+  /** Load the page again instead of reading the tab that is already open. */
+  reload?: boolean;
+}
+
+/** The Neko tab that belongs to one view of one widget. */
+export function nekoTabKey(widgetId: string, viewId: string): string {
+  return `${widgetId}:${viewId}`;
 }
 
 export type WidgetCollector = (
@@ -238,34 +249,26 @@ async function readBrowser(widget: WidgetInstance, context: WidgetRefreshContext
   if (!url) {
     return snap("browser", view?.label ?? "Browser", ["No address in this tab yet. Add one with + tab or the address bar."], context.now);
   }
-  const previous = widget.snapshot?.livePage;
-  // Re-using the same live page: inspect only, do not reload the page Neko already shows.
-  if (previous?.ok && previous.url === url && widget.lastRefreshedAt > 0) {
-    try {
-      const fetchImpl = context.fetchImpl ?? ((input: string, init?: RequestInit) => fetch(input, init));
-      const inspect = await fetchImpl("/api/neko/inspect", { signal: AbortSignal.timeout(5000) });
-      const page = (await inspect.json().catch(() => ({}))) as { ok?: boolean; url?: string; title?: string; text?: string; error?: string };
-      if (inspect.ok && page.ok) {
-        return snap("neko", page.title || url, [
-          `Live in Neko: ${page.title || url}`,
-          `URL: ${page.url || url}`,
-          ...(page.text ? page.text.split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 3) : []),
-        ], context.now, {
-          livePage: { url: page.url || url, title: page.title || url, ok: true, detail: "Neko live" },
-          meta: { url, via: "neko", nekoOk: true },
-        });
-      }
-    } catch {
-      // fall through to a fresh navigation/read
-    }
+  const engine = view.engine ?? "neko";
+  if (engine === "frame") {
+    return snap("web frame", view.label, [`Framed page: ${url}`], context.now, {
+      livePage: { url, title: view.label, ok: true, detail: "shown directly by this device" },
+      meta: { url, via: "frame", nekoOk: false },
+    });
   }
-  const live = await openLivePage(url, { fetchImpl: context.fetchImpl });
+  const live = await openLivePage(url, {
+    fetchImpl: context.fetchImpl,
+    neko: engine === "neko",
+    tab: nekoTabKey(widget.id, view.id),
+    front: context.front === true,
+    reload: context.reload === true,
+  });
+  const words = (live.text ?? "").split(/\n+|(?<=[.!?])\s+/).map((line) => line.trim()).filter((line) => line.length > 30);
   return snap(live.via === "neko" ? "neko" : "browser tools", live.title || url, [
-    `Live page: ${live.title || url} (${live.via === "neko" ? "Neko live browser" : live.ok ? "existing browser reader" : "unavailable"})`,
-    `URL: ${url}`,
-    ...(live.detail ? [live.detail] : []),
-    ...(live.text ? live.text.split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 3) : []),
+    ...(live.detail && !live.ok ? [live.detail] : []),
+    ...words.slice(0, live.via === "neko" ? 3 : 40),
   ], context.now, {
+    status: live.ok ? "live" : "error",
     livePage: { url: live.url, title: live.title, ok: live.ok, detail: live.detail },
     error: live.ok ? undefined : live.detail,
     meta: { url, via: live.via, nekoOk: live.via === "neko" },
@@ -274,7 +277,45 @@ async function readBrowser(widget: WidgetInstance, context: WidgetRefreshContext
 
 async function readNewsWidget(widget: WidgetInstance, context: WidgetRefreshContext): Promise<WidgetSnapshot> {
   const view = widget.views.find((item) => item.id === widget.activeViewId) ?? widget.views[0];
-  return loadNews({ fetchImpl: context.fetchImpl, pageUrl: view?.url, now: context.now });
+  return loadNews({
+    fetchImpl: context.fetchImpl,
+    pageUrl: view?.url,
+    now: context.now,
+    neko: view?.engine !== "reader",
+    tab: view ? nekoTabKey(widget.id, view.id) : undefined,
+    front: context.front === true,
+    reload: context.reload === true,
+  });
+}
+
+/** One subsystem by name, or null when nothing carries that name. */
+async function readSource(source: string, widget: WidgetInstance, context: WidgetRefreshContext): Promise<WidgetSnapshot | null> {
+  switch (source) {
+    case "brain": return readBrain(context.now);
+    case "agents": return readAgents(context.now);
+    case "memory": return readMemory(context.now);
+    case "tasks": return readTasks(context.now);
+    case "missions": return readMissions(context.now);
+    case "runtime":
+    case "system": return readRuntime(context.now);
+    case "notifications": return readNotifications(context.now);
+    case "earth":
+    case "eagle-eye": return readEarth(context.now);
+    case "cosmos": return readCosmos(context.now);
+    case "clock":
+    case "calendar": return readClock(context.now, false);
+    case "clock-world": return readClock(context.now, true);
+    case "news": return readNewsWidget(widget, context);
+    case "browser":
+    case "neko": return readBrowser(widget, context);
+    case "note": {
+      const text = typeof widget.settings.content === "string" ? widget.settings.content : "";
+      return snap("note", widget.title, text ? text.split("\n").map((line) => line.trim()).filter(Boolean) : ["Nothing written yet. Edit this card, or ask LÉLU to write here."], context.now);
+    }
+  }
+  if (!Object.hasOwn(SUBSYSTEMS, source)) return null;
+  const reading = await SUBSYSTEMS[source].read();
+  return snap(source, reading.title, reading.lines, context.now, { meta: reading.meta });
 }
 
 /** The live collector a widget uses when no test override is registered. */
@@ -285,67 +326,16 @@ export async function collectWidgetData(
   const view = widget.views.find((item) => item.id === widget.activeViewId) ?? widget.views[0];
   if (view?.kind === "news") return readNewsWidget(widget, context);
   if (view?.kind === "browser") return readBrowser(widget, context);
-  const source = view?.source ?? widget.source ?? widget.kind;
-  switch (source) {
-    case "brain":
-      return readBrain(context.now);
-    case "agents":
-      return readAgents(context.now);
-    case "memory":
-      return readMemory(context.now);
-    case "tasks":
-      return readTasks(context.now);
-    case "missions":
-      return readMissions(context.now);
-    case "runtime":
-    case "system":
-      return readRuntime(context.now);
-    case "notifications":
-      return readNotifications(context.now);
-    case "earth":
-    case "eagle-eye":
-      return readEarth(context.now);
-    case "cosmos":
-      return readCosmos(context.now);
-    case "clock":
-      return readClock(context.now, false);
-    case "clock-world":
-      return readClock(context.now, true);
-    case "news":
-      return loadNews({ fetchImpl: context.fetchImpl, pageUrl: widget.views.find((v) => v.kind === "news")?.url, now: context.now });
-    case "browser":
-    case "neko":
-      return readBrowser(widget, context);
-    default:
-      switch (widget.kind) {
-        case "brain":
-          return readBrain(context.now);
-        case "agents":
-          return readAgents(context.now);
-        case "memory":
-          return readMemory(context.now);
-        case "tasks":
-          return readTasks(context.now);
-        case "missions":
-          return readMissions(context.now);
-        case "system":
-          return readRuntime(context.now);
-        case "notifications":
-          return readNotifications(context.now);
-        case "eagle-eye":
-          return readEarth(context.now);
-        case "cosmos":
-          return readCosmos(context.now);
-        case "calendar":
-          return readClock(context.now, false);
-        case "news":
-          return readNewsWidget(widget, context);
-        case "browser":
-          return readBrowser(widget, context);
-        default:
-          return snap(String(widget.kind), widget.title, [widget.body], context.now);
-      }
+  const wanted = sourcesIn(view?.source ?? widget.source);
+  const readings = await Promise.all(wanted.map(async (source) => ({ source, reading: await readSource(source, widget, context) })));
+  const unknown = readings.filter((item) => !item.reading).map((item) => item.source);
+  if (unknown.length || readings.length === 0) {
+    const message = `No source named ${unknown.map((name) => `"${name}"`).join(", ") || "here"}. Use an address, or one of: ${WIDGET_SOURCES.join(", ")}.`;
+    return snap("unknown", widget.title, [message], context.now, { status: "error", error: message });
   }
+  if (readings.length === 1) return readings[0].reading!;
+  // Several sources joined in one card.
+  return snap(wanted.join(" + "), widget.title, readings.flatMap(({ reading }) => [`— ${reading!.title} —`, ...reading!.lines.slice(0, 4)]), context.now, { meta: { sources: wanted.length } });
 }
 
 export { loadNews, openLivePage };

@@ -163,6 +163,7 @@ const PREFIX_FAMILIES: Array<[string, CapabilityFamily[]]> = [
   ["world", ["world"]],
   ["cosmos", ["world"]],
   ["interface", ["world"]],
+  ["widgets", ["world"]],
   ["spatial", ["world"]],
   ["earth", ["location"]],
   ["deflock", ["location"]],

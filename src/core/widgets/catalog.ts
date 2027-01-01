@@ -166,7 +166,8 @@ export const BUILTIN_WIDGETS: WidgetDefinition[] = [
     refreshMs: 60000,
     views: [
       view("Top stories", "news", { url: NEWS_HOME_URL, source: "news", skin: "editorial" }),
-      view("BBC News", "browser", { url: BBC_NEWS_URL, source: "browser", skin: "browser" }),
+      view("BBC headlines", "news", { url: BBC_NEWS_URL, source: "news", skin: "editorial" }),
+      view("Al Jazeera headlines", "news", { url: "https://www.aljazeera.com/news/", source: "news", skin: "editorial" }),
       view("News in Neko", "browser", { url: NEWS_HOME_URL, source: "browser", skin: "browser" }),
     ],
   },
@@ -186,12 +187,111 @@ export const BUILTIN_WIDGETS: WidgetDefinition[] = [
       view("BBC News", "browser", { url: BBC_NEWS_URL, source: "neko", skin: "browser" }),
     ],
   },
+  ...([
+    ["executive", "Executive", "What LÉLU is doing now, her goal and what waits for you", "♛", "hud", 5000, "brain", "Brain"],
+    ["briefings", "Briefings", "What LÉLU prepared for you to read", "✉", "editorial", 8000, "notifications", "Inbox"],
+    ["conversations", "Conversations", "Your chats with LÉLU, newest first", "❝", "cosmos", 8000, "memory", "Memory"],
+    ["voice", "Voice", "Microphone, speech and the live voice pipeline", "🎙", "neon", 4000, "runtime", "Runtime"],
+    ["curiosity", "Curiosity", "Questions LÉLU is following on her own", "?", "cosmos", 10000, "learning", "Learning"],
+    ["learning", "Learning", "Words and beliefs LÉLU learned from you", "✎", "cosmos", 15000, "skills", "Skills"],
+    ["skills", "Skills", "Skill files LÉLU can read", "✚", "terminal", 30000, "learning", "Learning"],
+    ["workflows", "Workflows", "Saved multi-step workflows", "⇶", "terminal", 12000, "tasks", "Tasks"],
+    ["improvements", "Self-improvement", "Changes LÉLU proposes to herself", "↻", "hud", 12000, "journal", "Journal"],
+    ["journal", "Daily Journal", "LÉLU's own record of today", "☾", "editorial", 20000, "improvements", "Improvements"],
+    ["sentinel", "Sentinel", "Warnings and errors the sentinel caught", "⛨", "hud", 6000, "runtime", "Runtime"],
+    ["usage", "Usage", "Model and service calls made today", "∑", "terminal", 8000, "brain", "Brain"],
+    ["studio", "Studio", "Designs and documents LÉLU made", "▣", "neon", 12000, "renders", "Renders"],
+    ["renders", "Renders", "Rendered images, video and 3D output", "◩", "neon", 12000, "studio", "Studio"],
+    ["worlds", "Worlds", "Saved worlds and the active one", "◍", "cosmos", 12000, "cosmos", "Cosmos"],
+  ] as const).map(([kind, title, body, glyph, skin, refreshMs, second, secondLabel]): WidgetDefinition => ({
+    kind, title, body, glyph, skin, refreshMs,
+    source: kind,
+    width: 380,
+    height: 190,
+    views: [view(title, "panel", { source: kind }), view(secondLabel, "panel", { source: second })],
+  })),
+  {
+    kind: "note",
+    title: "From LÉLU",
+    body: "A card LÉLU or you write; it changes the moment it is edited",
+    glyph: "✍",
+    source: "note",
+    skin: "neon",
+    width: 380,
+    height: 190,
+    refreshMs: 30000,
+    views: [view("Note", "panel", { source: "note" })],
+  },
 ];
+
+/** Every subsystem a panel view can read. Joining several with commas shows them in one card. */
+export const WIDGET_SOURCES: string[] = [
+  "brain", "agents", "memory", "tasks", "missions", "runtime", "notifications", "earth", "cosmos", "clock", "clock-world",
+  "executive", "briefings", "conversations", "voice", "curiosity", "learning", "skills", "workflows", "improvements",
+  "journal", "sentinel", "usage", "studio", "renders", "worlds", "note",
+];
+
+export function sourcesIn(source: string): string[] {
+  return source.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
+}
+
+/** Real pages offered as one-tap tabs. Any other address can be typed. */
+export const QUICK_PAGES: Array<{ label: string; url: string }> = [
+  { label: "Google News", url: NEWS_HOME_URL },
+  { label: "BBC News", url: BBC_NEWS_URL },
+  { label: "AP News", url: "https://apnews.com/" },
+  { label: "Al Jazeera", url: "https://www.aljazeera.com/news/" },
+  { label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Main_Page" },
+  { label: "YouTube", url: "https://www.youtube.com/" },
+  { label: "DuckDuckGo", url: "https://duckduckgo.com/" },
+];
+
+/** A typed address, or a search when it is plain words. Only http(s) ever opens. */
+export function addressToUrl(input: string): string | null {
+  const text = input.trim();
+  if (!text) return null;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(text) && !/^https?:\/\//i.test(text) && !/^[^\s/]+:\d+/.test(text)) return null;
+  const looksLikeHost = /^https?:\/\//i.test(text) || /^[^\s/]+\.[a-z]{2,}(?:[/:?#]\S*)?$/i.test(text) || /^localhost(?::\d+)?(?:\/\S*)?$/i.test(text);
+  if (!looksLikeHost) return `https://duckduckgo.com/?q=${encodeURIComponent(text)}`;
+  try {
+    return new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`).href;
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------ the registry ----------------------------- */
+
+let definitions: WidgetDefinition[] = [...BUILTIN_WIDGETS];
+
+/** Add or replace a definition while LÉLU runs. */
+export function registerDefinition(definition: WidgetDefinition): void {
+  definitions = definitions.some((item) => item.kind === definition.kind)
+    ? definitions.map((item) => (item.kind === definition.kind ? definition : item))
+    : [...definitions, definition];
+}
+
+export function registeredDefinitions(): WidgetDefinition[] {
+  return [...definitions];
+}
+
+/** The kinds as one line for the tool schema, so the list a model sees is the list that exists. */
+export function widgetKindsLine(): string {
+  return BUILTIN_WIDGETS.map((definition) => definition.kind).join(", ");
+}
+
+export function isBuiltinKind(kind: string): boolean {
+  return BUILTIN_WIDGETS.some((definition) => definition.kind === kind);
+}
+
+export function resetDefinitions(): void {
+  definitions = [...BUILTIN_WIDGETS];
+}
 
 export const WIDGET_KINDS: WidgetKind[] = BUILTIN_WIDGETS.map((definition) => definition.kind);
 
 export function definitionFor(kind: WidgetKind): WidgetDefinition | undefined {
-  return BUILTIN_WIDGETS.find((definition) => definition.kind === kind);
+  return definitions.find((definition) => definition.kind === kind);
 }
 
 /** Real looks, guarded so an unknown skin falls back to the default. */

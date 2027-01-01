@@ -12,18 +12,20 @@
  */
 
 import KvStore from "../storage/KvStore";
-import { BUILTIN_WIDGETS, definitionFor } from "./catalog";
+import { addressToUrl, definitionFor, isBuiltinKind, registerDefinition, registeredDefinitions, resetDefinitions, sourcesIn } from "./catalog";
 import {
   WIDGET_STORAGE_KEY,
   WIDGET_STATE_VERSION,
   addView,
   addWidget,
   backView,
+  boardInsets,
   bringToFront,
   editView,
   editWidget,
   layoutWidgets,
   moveWidget,
+  navigateView,
   readWidgetState,
   removeView,
   removeWidget,
@@ -34,12 +36,15 @@ import {
   switchView,
   transformWidget,
   type AddViewInput,
+  type BoardInsets,
   type CreateWidgetOptions,
   type WidgetEditPatch,
 } from "./model";
-import { collectWidgetData, type WidgetCollector, type WidgetRefreshContext } from "./providers";
+import { collectWidgetData, nekoTabKey, type WidgetCollector, type WidgetRefreshContext } from "./providers";
 import type { FetchLike } from "./news";
+import { watchers } from "./subsystems";
 import type {
+  BrowserEngine,
   WidgetBoardState,
   WidgetDefinition,
   WidgetInstance,
@@ -55,6 +60,27 @@ export interface RefreshOptions {
   fetchImpl?: FetchLike;
   /** Refresh even if the timer has not elapsed. */
   force?: boolean;
+  /** Bring a browser view's tab to Neko's screen. */
+  front?: boolean;
+  /** Load the page again. */
+  reload?: boolean;
+}
+
+type Actor = "heru" | "lelu" | "system";
+
+const DEFINITIONS_KEY = "widgets.definitions.v1";
+/** Pages are fetched from real sites; no setting makes a card ask more often than this. */
+const PAGE_REFRESH_FLOOR_MS = 15_000;
+
+/** Everything a card reads now, so a change in any of it reaches the card. */
+function sourcesOf(widget: WidgetInstance): string[] {
+  const view = widget.views.find((item) => item.id === widget.activeViewId);
+  return [...new Set([widget.kind, ...sourcesIn(widget.source), ...sourcesIn(view?.source ?? "")])];
+}
+
+function isPageView(widget: WidgetInstance): boolean {
+  const view = widget.views.find((item) => item.id === widget.activeViewId);
+  return view?.kind === "browser" || view?.kind === "news";
 }
 
 function currentViewport(): WidgetViewport {
@@ -68,14 +94,18 @@ function currentViewport(): WidgetViewport {
 export default class WidgetStore {
   private static instance: WidgetStore | null = null;
 
-  private static definitions: WidgetDefinition[] = [...BUILTIN_WIDGETS];
-
   private state: WidgetBoardState;
   private listeners = new Set<Listener>();
   private collectors = new Map<string, WidgetCollector>();
   private fetchImpl: FetchLike | undefined;
   private timer: ReturnType<typeof setInterval> | null = null;
   private eventUnsubscribers: Array<() => void> = [];
+  private watched = new Set<string>();
+  private changedSources = new Set<string>();
+  private changeTimer: ReturnType<typeof setTimeout> | null = null;
+  private clearFrom: number | null = null;
+  /** What each view last showed, so going back to a tab shows it at once. */
+  private viewSnapshots = new Map<string, WidgetSnapshot>();
   private inFlight = new Map<string, Promise<WidgetSnapshot>>();
   private schedulerTicks = 0;
 
@@ -100,23 +130,26 @@ export default class WidgetStore {
 
   /* ------------------------------ registry ------------------------------ */
 
-  /** Register a new widget definition at runtime — no code change needed. */
+  /** Register a new widget definition at runtime; it is kept across reloads. */
   static register(definition: WidgetDefinition): void {
-    const index = WidgetStore.definitions.findIndex((item) => item.kind === definition.kind);
-    if (index >= 0) WidgetStore.definitions[index] = definition;
-    else WidgetStore.definitions.push(definition);
+    registerDefinition(definition);
+    try {
+      KvStore.getInstance().set(DEFINITIONS_KEY, registeredDefinitions().filter((item) => !isBuiltinKind(item.kind)));
+    } catch {
+      // It still works in this session.
+    }
   }
 
   static definitionsList(): WidgetDefinition[] {
-    return [...WidgetStore.definitions];
+    return registeredDefinitions();
   }
 
   static definition(kind: WidgetKind): WidgetDefinition | undefined {
-    return WidgetStore.definitions.find((item) => item.kind === kind) ?? definitionFor(kind);
+    return definitionFor(kind);
   }
 
   static resetDefinitionsForTests(): void {
-    WidgetStore.definitions = [...BUILTIN_WIDGETS];
+    resetDefinitions();
   }
 
   /* ------------------------------ load/save ----------------------------- */
@@ -124,6 +157,10 @@ export default class WidgetStore {
   private load(): WidgetBoardState {
     let stored: unknown = null;
     try {
+      // Her own kinds first: a saved card of a kind nobody knows would be dropped.
+      for (const definition of KvStore.getInstance().get<WidgetDefinition[]>(DEFINITIONS_KEY) ?? []) {
+        if (typeof definition?.kind === "string" && Array.isArray(definition.views) && !isBuiltinKind(definition.kind)) registerDefinition(definition);
+      }
       stored = KvStore.getInstance().get<WidgetBoardState>(WIDGET_STORAGE_KEY);
     } catch {
       stored = null;
@@ -136,7 +173,8 @@ export default class WidgetStore {
 
   private persist(): void {
     try {
-      KvStore.getInstance().set(WIDGET_STORAGE_KEY, this.state);
+      // Arrangement only. Live data is read again after a reload, never shown stale as if it were current.
+      KvStore.getInstance().set(WIDGET_STORAGE_KEY, { ...this.state, widgets: this.state.widgets.map((widget) => ({ ...widget, snapshot: null, lastRefreshedAt: 0 })) });
     } catch {
       // Persistence must never take the board down.
     }
@@ -153,18 +191,54 @@ export default class WidgetStore {
     };
   }
 
+  private publish(): void {
+    for (const listener of [...this.listeners]) listener(this.state);
+  }
+
   private commit(widgets: WidgetInstance[], extra: Partial<WidgetBoardState> = {}): WidgetBoardState {
     this.state = { ...this.state, ...extra, widgets, updatedAt: Date.now() };
     this.persist();
-    for (const listener of this.listeners) listener(this.state);
+    this.publish();
     return this.state;
   }
 
   private commitState(patch: Partial<WidgetBoardState>): WidgetBoardState {
-    this.state = { ...this.state, ...patch, updatedAt: Date.now() };
-    this.persist();
-    for (const listener of this.listeners) listener(this.state);
-    return this.state;
+    return this.commit(this.state.widgets, patch);
+  }
+
+  /** Live data arrives every second: it is shown, not saved. */
+  private showSnapshot(id: string, snapshot: WidgetSnapshot, now: number): void {
+    this.state = { ...this.state, widgets: setSnapshot(this.state.widgets, id, snapshot, now) };
+    this.publish();
+  }
+
+  /** A card whose view changed shows what that view last had, or nothing; never the other page. */
+  private withOwnSnapshot(widgets: WidgetInstance[], id: string): WidgetInstance[] {
+    return widgets.map((widget) => {
+      if (widget.id !== id) return widget;
+      const before = this.find(id);
+      const view = widget.views.find((item) => item.id === widget.activeViewId);
+      const old = before?.views.find((item) => item.id === widget.activeViewId);
+      const samePage = Boolean(old) && old?.url === view?.url && old?.source === view?.source && old?.engine === view?.engine;
+      if (before?.activeViewId === widget.activeViewId && samePage) return widget;
+      return { ...widget, snapshot: samePage ? this.viewSnapshots.get(widget.activeViewId) ?? null : null };
+    });
+  }
+
+  private insets(viewport: WidgetViewport): BoardInsets {
+    return boardInsets(viewport, this.clearFrom);
+  }
+
+  /** The measured top of the chat bar. Widgets end above it wherever it sits. */
+  setClearFrom(top: number | null): void {
+    const next = top === null ? null : Math.round(top);
+    if (next === this.clearFrom) return;
+    this.clearFrom = next;
+    if (this.state.open) this.reflow();
+  }
+
+  boardArea(viewport: WidgetViewport = currentViewport()): BoardInsets {
+    return this.insets(viewport);
   }
 
   /* ------------------------------ board open ---------------------------- */
@@ -189,49 +263,74 @@ export default class WidgetStore {
     // Place the new widget where it fits, unless the caller gave a position.
     const laidOut = options.x !== undefined && options.y !== undefined
       ? widgets
-      : layoutWidgets(widgets, viewport);
-    this.commit(laidOut);
+      : layoutWidgets(widgets, viewport, this.insets(viewport));
+    this.commit(laidOut, { focusedId: null });
     return laidOut.find((item) => item.id === widget.id) ?? widget;
   }
 
   remove(id: string): boolean {
-    const next = removeWidget(this.state.widgets, id);
-    if (next.length === this.state.widgets.length) return false;
-    this.commit(next);
+    const gone = this.state.widgets.find((widget) => widget.id === id);
+    if (!gone) return false;
+    const viewport = currentViewport();
+    this.commit(layoutWidgets(removeWidget(this.state.widgets, id), viewport, this.insets(viewport)), this.state.focusedId === id ? { focusedId: null } : {});
+    this.closeTabs(id, gone.views.map((view) => view.id));
     return true;
   }
 
-  update(id: string, patch: WidgetEditPatch, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  update(id: string, patch: WidgetEditPatch, by: Actor = "heru"): boolean {
     const before = this.state.widgets.find((widget) => widget.id === id);
     if (!before) return false;
     const viewport = currentViewport();
-    const next = editWidget(this.state.widgets, id, patch, by, viewport);
-    this.commit(next);
+    const next = editWidget(this.state.widgets, id, patch, by, viewport, this.insets(viewport));
+    this.commit(this.withOwnSnapshot(next, id));
     return true;
   }
 
-  move(id: string, x: number, y: number, viewport?: WidgetViewport, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  move(id: string, x: number, y: number, viewport?: WidgetViewport, by: Actor = "heru"): boolean {
     if (!this.find(id)) return false;
-    this.commit(moveWidget(this.state.widgets, id, x, y, viewport ?? currentViewport(), by));
+    const screen = viewport ?? currentViewport();
+    this.commit(moveWidget(this.state.widgets, id, x, y, screen, by, this.insets(screen)));
     return true;
   }
 
-  resize(id: string, width: number, height: number, viewport?: WidgetViewport, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  resize(id: string, width: number, height: number, viewport?: WidgetViewport, by: Actor = "heru"): boolean {
     if (!this.find(id)) return false;
-    this.commit(resizeWidget(this.state.widgets, id, width, height, viewport ?? currentViewport(), by));
+    const screen = viewport ?? currentViewport();
+    this.commit(resizeWidget(this.state.widgets, id, width, height, screen, by, this.insets(screen)));
     return true;
   }
 
-  reorder(id: string, toIndex: number, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  reorder(id: string, toIndex: number, by: Actor = "heru"): boolean {
     if (!this.find(id)) return false;
-    this.commit(reorderWidget(this.state.widgets, id, toIndex, by));
+    // Taking a place in the order means taking a place in the grid.
+    const reordered = reorderWidget(this.state.widgets, id, toIndex, by).map((widget) => (widget.id === id ? { ...widget, manual: false } : widget));
+    const viewport = currentViewport();
+    this.commit(layoutWidgets(reordered, viewport, this.insets(viewport)));
     return true;
   }
 
-  raise(id: string, by: "heru" | "lelu" | "system" = "heru"): boolean {
-    if (!this.find(id)) return false;
-    this.commit(bringToFront(this.state.widgets, id, by));
+  /** Bring a card above the others. Touching a card is not changing it, so who last changed it stays. */
+  raise(id: string, by?: Actor): boolean {
+    const widget = this.find(id);
+    if (!widget) return false;
+    if (this.state.widgets.every((other) => other.id === widget.id || other.z < widget.z)) return true;
+    this.commit(bringToFront(this.state.widgets, widget.id, by ?? widget.updatedBy));
     return true;
+  }
+
+  /** Show one widget large, or give the board back with null. */
+  focus(ref: string | null): boolean {
+    const id = ref === null ? null : this.resolveId(ref);
+    if (ref !== null && !id) return false;
+    this.commitState({ focusedId: id, ...(id ? { open: true } : {}) });
+    return true;
+  }
+
+  /** Put every widget back in the grid, hand-placed ones too. */
+  arrange(by: Actor = "heru"): void {
+    const viewport = currentViewport();
+    const free = this.state.widgets.map((widget) => (widget.manual ? { ...widget, manual: false, updatedBy: by, updatedAt: Date.now() } : widget));
+    this.commit(layoutWidgets(free, viewport, this.insets(viewport)), { focusedId: null });
   }
 
   find(ref: string): WidgetInstance | undefined {
@@ -244,63 +343,115 @@ export default class WidgetStore {
 
   /* ---------------------------- multi-browsing -------------------------- */
 
-  addView(widgetRef: string, input: AddViewInput = {}, by: "heru" | "lelu" | "system" = "heru"): string | null {
+  addView(widgetRef: string, input: AddViewInput = {}, by: Actor = "heru"): string | null {
     const id = this.resolveId(widgetRef);
     if (!id) return null;
     const { widgets, view } = addView(this.state.widgets, id, input, by);
     if (!view) return null;
-    this.commit(widgets);
-    void this.refresh(id, { force: true });
+    this.commit(this.withOwnSnapshot(widgets, id));
+    void this.refresh(id, { force: true, front: true });
     return view.id;
   }
 
-  switchView(widgetRef: string, viewRef: string, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  switchView(widgetRef: string, viewRef: string, by: Actor = "heru"): boolean {
     const id = this.resolveId(widgetRef);
     if (!id) return false;
     const before = this.state.widgets.find((widget) => widget.id === id);
     const next = switchView(this.state.widgets, id, viewRef, by);
     const after = next.find((widget) => widget.id === id);
     if (!before || !after || before.activeViewId === after.activeViewId) return false;
-    this.commit(next);
-    void this.refresh(id, { force: true });
+    this.commit(this.withOwnSnapshot(next, id));
+    void this.refresh(id, { force: true, front: true });
     return true;
   }
 
-  backView(widgetRef: string, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  backView(widgetRef: string, by: Actor = "heru"): boolean {
     const id = this.resolveId(widgetRef);
     if (!id) return false;
     const before = this.state.widgets.find((widget) => widget.id === id);
     const next = backView(this.state.widgets, id, by);
     const after = next.find((widget) => widget.id === id);
-    if (!before || !after || before.activeViewId === after.activeViewId) return false;
-    this.commit(next);
-    void this.refresh(id, { force: true });
+    if (!before || !after || before === after) return false;
+    this.commit(this.withOwnSnapshot(next, id));
+    void this.refresh(id, { force: true, front: true });
     return true;
   }
 
-  removeView(widgetRef: string, viewId: string, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  /** Open an address in a tab (the active one unless named). Back returns to the page before it. */
+  navigate(widgetRef: string, address: string, by: Actor = "heru", viewId?: string): string | null {
+    const widget = this.find(widgetRef);
+    const url = addressToUrl(address);
+    if (!widget || !url) return null;
+    this.commit(this.withOwnSnapshot(navigateView(this.state.widgets, widget.id, viewId ?? widget.activeViewId, url, by), widget.id));
+    void this.refresh(widget.id, { force: true, front: true });
+    return url;
+  }
+
+  /** Show the active page in another of the existing browsers. */
+  setEngine(widgetRef: string, engine: BrowserEngine, by: Actor = "heru"): boolean {
+    const widget = this.find(widgetRef);
+    if (!widget || !isPageView(widget)) return false;
+    return this.editView(widget.id, widget.activeViewId, { engine }, by);
+  }
+
+  /** Move one tab out into a window of its own. Returns the new widget. */
+  popOut(widgetRef: string, viewRef?: string, by: Actor = "heru"): WidgetInstance | null {
+    const widget = this.find(widgetRef);
+    const view = widget?.views.find((item) => item.id === (viewRef ?? widget.activeViewId) || item.label === viewRef);
+    if (!widget || !view) return null;
+    const made = this.add(view.kind === "browser" ? "browser" : widget.kind, {
+      title: view.label,
+      skin: view.kind === "browser" ? "browser" : widget.skin,
+      source: view.source,
+      views: [{ label: view.label, kind: view.kind, url: view.url, source: view.source, skin: view.skin, engine: view.engine }],
+      by,
+    });
+    if (widget.views.length > 1) this.removeView(widget.id, view.id, by);
+    void this.refresh(made.id, { force: true, front: true });
+    return this.find(made.id) ?? made;
+  }
+
+  /** Neko closes the tabs of a view that is gone. Nothing waits for it, and Neko being away is fine. */
+  private closeTabs(widgetId: string, viewIds: string[]): void {
+    for (const viewId of viewIds) this.viewSnapshots.delete(viewId);
+    if (typeof window === "undefined") return;
+    for (const viewId of viewIds) {
+      void (this.fetchImpl ?? ((input: string, init?: RequestInit) => fetch(input, init)))("/api/neko/navigate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tab: nekoTabKey(widgetId, viewId), close: true }),
+      }).catch(() => undefined);
+    }
+  }
+
+  removeView(widgetRef: string, viewId: string, by: Actor = "heru"): boolean {
     const id = this.resolveId(widgetRef);
     if (!id) return false;
+    const before = this.find(id);
     const next = removeView(this.state.widgets, id, viewId, by);
-    if (next === this.state.widgets) return false;
-    this.commit(next);
+    const after = next.find((widget) => widget.id === id);
+    if (!before || !after || after.views.length === before.views.length) return false;
+    const switched = after.activeViewId !== before.activeViewId;
+    this.commit(this.withOwnSnapshot(next, id));
+    this.closeTabs(id, [viewId]);
+    if (switched) void this.refresh(id, { force: true, front: true });
     return true;
   }
 
   editView(
     widgetRef: string,
     viewId: string,
-    patch: { label?: string; url?: string; kind?: WidgetInstance["views"][number]["kind"]; source?: string; skin?: string },
-    by: "heru" | "lelu" | "system" = "heru",
+    patch: { label?: string; url?: string; kind?: WidgetInstance["views"][number]["kind"]; source?: string; skin?: string; engine?: BrowserEngine },
+    by: Actor = "heru",
   ): boolean {
     const id = this.resolveId(widgetRef);
     if (!id) return false;
-    this.commit(editView(this.state.widgets, id, viewId, patch, by));
-    void this.refresh(id, { force: true });
+    this.commit(this.withOwnSnapshot(editView(this.state.widgets, id, viewId, patch, by), id));
+    void this.refresh(id, { force: true, front: true });
     return true;
   }
 
-  transform(widgetRef: string, skin?: string, viewId?: string, by: "heru" | "lelu" | "system" = "heru"): boolean {
+  transform(widgetRef: string, skin?: string, viewId?: string, by: Actor = "heru"): boolean {
     const id = this.resolveId(widgetRef);
     if (!id) return false;
     this.commit(transformWidget(this.state.widgets, id, skin, viewId, by));
@@ -308,7 +459,7 @@ export default class WidgetStore {
   }
 
   /** Present several widgets at once (create missing ones, open the board, raise them). */
-  present(refs: string[], by: "heru" | "lelu" | "system" = "lelu"): string[] {
+  present(refs: string[], by: Actor = "lelu"): string[] {
     let widgets = this.state.widgets;
     const ids: string[] = [];
     for (const ref of refs) {
@@ -323,15 +474,19 @@ export default class WidgetStore {
       widgets = created.widgets;
       ids.push(created.widget.id);
     }
+    if (ids.length === 0) return ids;
     for (const id of ids) widgets = bringToFront(widgets, id, by);
-    widgets = layoutWidgets(widgets, currentViewport());
-    this.commit(widgets, { open: true });
+    // What was asked for comes first; the rest keep their order behind it.
+    for (const id of [...new Set(ids)].reverse()) widgets = reorderWidget(widgets, id, 0, by);
+    const viewport = currentViewport();
+    this.commit(layoutWidgets(widgets, viewport, this.insets(viewport)), { open: true, focusedId: null });
+    for (const id of ids) void this.refresh(id, {});
     return ids;
   }
 
   /** Tile all hand-free widgets inside the safe board area for this viewport. */
   reflow(viewport: WidgetViewport = currentViewport()): void {
-    this.commit(layoutWidgets(this.state.widgets, viewport));
+    this.commit(layoutWidgets(this.state.widgets, viewport, this.insets(viewport)));
   }
 
   /* ------------------------------ live data ----------------------------- */
@@ -360,12 +515,21 @@ export default class WidgetStore {
       this.collectors.get(widget.kind) ??
       this.collectors.get(widget.source) ??
       collectWidgetData;
-    const context: WidgetRefreshContext = { now, fetchImpl: options.fetchImpl ?? this.fetchImpl };
+    const context: WidgetRefreshContext = { now, fetchImpl: options.fetchImpl ?? this.fetchImpl, front: options.front, reload: options.reload };
+    this.watch(widget);
+    // The card may have moved on to another tab, or be gone, while this page was loading.
+    const view = widget.views.find((item) => item.id === widget.activeViewId);
+    const deliver = (snapshot: WidgetSnapshot): void => {
+      const current = this.find(id);
+      const shown = current?.views.find((item) => item.id === current.activeViewId);
+      if (!current || current.id !== id || shown?.id !== view?.id || shown?.url !== view?.url || shown?.source !== view?.source || shown?.engine !== view?.engine) return;
+      this.viewSnapshots.set(widget.activeViewId, snapshot);
+      this.showSnapshot(id, snapshot, now);
+    };
     const work = (async (): Promise<WidgetSnapshot> => {
       try {
         const snapshot = await collector(widget, context);
-        const next = setSnapshot(this.state.widgets, id, snapshot, now);
-        this.commit(next);
+        deliver(snapshot);
         return snapshot;
       } catch (error) {
         const failed: WidgetSnapshot = {
@@ -376,7 +540,7 @@ export default class WidgetStore {
           fetchedAt: now,
           error: error instanceof Error ? error.message : String(error),
         };
-        this.commit(setSnapshot(this.state.widgets, id, failed, now));
+        deliver(failed);
         return failed;
       } finally {
         this.inFlight.delete(id);
@@ -401,7 +565,7 @@ export default class WidgetStore {
 
   async refreshKinds(kinds: WidgetKind[], options: RefreshOptions = {}): Promise<number> {
     const ids = this.state.widgets
-      .filter((widget) => kinds.includes(widget.kind) || kinds.includes(widget.source as WidgetKind))
+      .filter((widget) => sourcesOf(widget).some((source) => kinds.includes(source)))
       .map((widget) => widget.id);
     return this.refreshMany(ids, options);
   }
@@ -414,8 +578,11 @@ export default class WidgetStore {
     this.schedulerTicks += 1;
     const due = this.state.widgets.filter((widget) => {
       if (options.force) return true;
+      // Still loading: asking again would only queue a second read behind the first.
+      if (this.inFlight.has(widget.id)) return false;
       if (widget.lastRefreshedAt === 0) return true;
-      return now - widget.lastRefreshedAt >= widget.settings.refreshMs;
+      const every = isPageView(widget) ? Math.max(PAGE_REFRESH_FLOOR_MS, widget.settings.refreshMs) : widget.settings.refreshMs;
+      return now - widget.lastRefreshedAt >= every;
     });
     let count = 0;
     await Promise.all(
@@ -431,29 +598,49 @@ export default class WidgetStore {
     return this.schedulerTicks;
   }
 
-  /** Start the self-update loop: a timer plus real data-change events. */
+  /** Start the self-update loop: each widget's own timer, plus what its store announces. */
   startScheduler(intervalMs = 1000): void {
     if (this.timer) return;
     this.timer = setInterval(() => {
+      // Nobody is looking: no reads, and Neko's screen is left alone.
+      if (!this.state.open || (typeof document !== "undefined" && document.hidden)) return;
       void this.tick();
     }, Math.max(250, intervalMs));
-    // Data changes in the existing subsystems update their widgets at once.
-    void import("../notifications/NotificationProvider").then(({ default: NotificationProvider }) => {
-      if (this.timer === null) return;
-      const unsubscribe = NotificationProvider.getInstance().subscribeHistory(() => {
-        void this.refreshKinds(["notifications"]);
-      });
-      this.eventUnsubscribers.push(unsubscribe);
-    }).catch(() => undefined);
+    for (const widget of this.state.widgets) this.watch(widget);
+    // Her own work moves these, whichever store it lands in.
     void import("../agent/AgentEvents").then(({ default: AgentEventBus }) => {
       if (this.timer === null) return;
-      const unsubscribe = AgentEventBus.getInstance().subscribe((event) => {
-        if (event.type === "tool_result" || event.type === "tool_started" || event.type === "tool_progress") {
-          void this.refreshKinds(["brain", "agents", "tasks", "missions", "system"]);
+      this.eventUnsubscribers.push(AgentEventBus.getInstance().subscribe((event) => {
+        if (event.type === "tool_result" || event.type === "tool_started") {
+          for (const source of ["brain", "agents", "tasks", "missions", "memory", "runtime"]) this.sourceChanged(source);
         }
-      });
-      this.eventUnsubscribers.push(unsubscribe);
+      }));
     }).catch(() => undefined);
+  }
+
+  /** Listen to the stores this card reads, once each and only while the board runs. */
+  private watch(widget: WidgetInstance): void {
+    if (!this.timer) return;
+    const wanted = sourcesOf(widget);
+    for (const [source, subscribe] of watchers()) {
+      if (this.watched.has(source) || !wanted.includes(source)) continue;
+      this.watched.add(source);
+      void subscribe(() => this.sourceChanged(source)).then((unsubscribe) => {
+        if (this.timer === null) unsubscribe();
+        else this.eventUnsubscribers.push(unsubscribe);
+      }).catch(() => this.watched.delete(source));
+    }
+  }
+
+  /** A store announced a change. A burst of them becomes one refresh. */
+  sourceChanged(source: string): void {
+    this.changedSources.add(source);
+    this.changeTimer ??= setTimeout(() => {
+      this.changeTimer = null;
+      const sources = [...this.changedSources];
+      this.changedSources.clear();
+      if (this.state.open) void this.refreshKinds(sources);
+    }, 200);
   }
 
   stopScheduler(): void {
@@ -461,6 +648,9 @@ export default class WidgetStore {
       clearInterval(this.timer);
       this.timer = null;
     }
+    if (this.changeTimer) clearTimeout(this.changeTimer);
+    this.changeTimer = null;
+    this.watched.clear();
     for (const unsubscribe of this.eventUnsubscribers.splice(0)) {
       try {
         unsubscribe();

@@ -9,6 +9,8 @@
 import net from "node:net";
 import { request as httpRequest } from "node:http";
 import { appendFileSync, existsSync, readFileSync, renameSync, statSync } from "node:fs";
+import { readHeadings, type PageHeading } from "./pageHeadings.ts";
+import { createNekoTabs } from "./nekoTabs.ts";
 
 interface ConnectLikeReq {
   method?: string;
@@ -50,10 +52,21 @@ function readBody(req: ConnectLikeReq): Promise<string> {
 // Navigations run one at a time. Two at once (React dev mode runs effects twice) each closed the other's
 // new tab, leaving an empty New Tab: measured.
 let navQueue: Promise<unknown> = Promise.resolve();
-function nekoNavigate(cdp: string, target: string): Promise<{ ok: boolean; detail: string }> {
-  const run = navQueue.then(() => nekoNavigateNow(cdp, target));
+function queued<T>(job: () => Promise<T>): Promise<T> {
+  const run = navQueue.then(job);
   navQueue = run.catch(() => undefined);
   return run;
+}
+/**
+ * Widget tabs: real tabs of this same Chromium, one per widget view, so several
+ * browser widgets never overwrite each other (or the Browser window's page).
+ */
+const nekoTabs = createNekoTabs();
+function nekoNavigate(cdp: string, target: string): Promise<{ ok: boolean; detail: string }> {
+  return queued(() => {
+    nekoTabs.sharedPageIsInFront();
+    return nekoNavigateNow(cdp, target);
+  });
 }
 async function nekoNavigateNow(cdp: string, target: string): Promise<{ ok: boolean; detail: string }> {
   // A new tab per address, brought to the front; the previous tab LÉLU opened is closed.
@@ -64,7 +77,7 @@ async function nekoNavigateNow(cdp: string, target: string): Promise<{ ok: boole
   // Close every other page tab, not only the one remembered here: that memory is lost when the dev
   // server restarts, and tabs piled up (7 open, measured). One page at a time in her one shared browser.
   const tabs = (await (await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) })).json().catch(() => [])) as { id: string; type: string }[];
-  await Promise.all(tabs.filter((t) => t.type === "page" && t.id !== created.id).map((t) => fetch(`${cdp}/json/close/${t.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined)));
+  await Promise.all(tabs.filter((t) => t.type === "page" && t.id !== created.id && !nekoTabs.owns(t.id)).map((t) => fetch(`${cdp}/json/close/${t.id}`, { signal: AbortSignal.timeout(4000) }).catch(() => undefined)));
   // Wait for the page to really load (a real title or URL, no chrome-error page).
   // The reply must say "opened" only after this succeeds.
   const deadline = Date.now() + 12000;
@@ -94,6 +107,8 @@ interface CdpSnapshotResult {
   url?: string;
   title?: string;
   text?: string;
+  /** Headings of the page with their links and any "3 hrs ago" printed beside them. */
+  headings?: PageHeading[];
   error?: string;
 }
 
@@ -102,7 +117,7 @@ interface CdpSnapshotResult {
  * Used to detect a sign-in wall in the Neko path and to confirm, after Heru signs
  * in himself, that the page is no longer a login screen. Never returns cookies.
  */
-async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
+async function nekoInspectNow(cdp: string, tabId?: string): Promise<CdpSnapshotResult> {
   let targets: Array<{ id?: string; type?: string; url?: string; title?: string; webSocketDebuggerUrl?: string }> = [];
   try {
     const response = await fetch(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) });
@@ -111,7 +126,9 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
   } catch (error) {
     return { ok: false, error: `Neko DevTools is not reachable: ${error instanceof Error ? error.message : String(error)}` };
   }
-  const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl && !/^(devtools|chrome|about):/i.test(t.url ?? ""));
+  const page = tabId
+    ? targets.find((t) => t.id === tabId)
+    : targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl && !nekoTabs.owns(t.id ?? "") && !/^(devtools|chrome|about):/i.test(t.url ?? ""));
   if (!page?.webSocketDebuggerUrl) return { ok: false, error: "Neko's browser has no open page to inspect" };
 
   const fallback = async (): Promise<CdpSnapshotResult> => {
@@ -119,6 +136,7 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
     // page text is a best-effort server fetch of that exact URL, because some
     // Chromium builds ignore Runtime.evaluate on the page socket.
     let text = "";
+    let headings: PageHeading[] | undefined;
     if (page.url && /^https?:/i.test(page.url)) {
       try {
         const response = await fetch(page.url, {
@@ -126,11 +144,15 @@ async function nekoInspectNow(cdp: string): Promise<CdpSnapshotResult> {
           headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/155 Safari/537.36" },
         });
         const html = await response.text();
+        headings = readHeadings(html, page.url);
         text = html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 4000);
       } catch { /* no text; title still classifies a sign-in wall */ }
     }
-    return { ok: Boolean(page.title || page.url), url: page.url ?? "", title: page.title ?? "", text };
+    return { ok: Boolean(page.title || page.url), url: page.url ?? "", title: page.title ?? "", text, headings };
   };
+  // A widget tab asks for the page's headlines, which only the HTML carries; Neko's own policy
+  // refuses script evaluation anyway, so there is nothing to wait two seconds for.
+  if (tabId) return fallback();
 
   const expression = "JSON.stringify({url:location.href,title:document.title,text:(document.body?.innerText||'').slice(0,4000)})";
   const read = new Promise<CdpSnapshotResult>((resolve) => {
@@ -176,6 +198,11 @@ function sendJson(res: ConnectLikeRes, payload: unknown, status = 200): void {
 
 function configuredUrl(env: EnvReader): string {
   return (env("VITE_NEKO_URL") ?? env("NEKO_URL") ?? "").trim().replace(/\/$/, "");
+}
+
+/** Where the frame publisher writes Neko's newest picture. */
+function frameFileOf(env: EnvReader): string {
+  return env("NEKO_FRAME_FILE") || "/tmp/neko-frames/frame.jpg";
 }
 
 function validHttpUrl(value: string): boolean {
@@ -401,25 +428,56 @@ export function createNekoApi(env: EnvReader): {
         if (!isLoopback(req)) return sendJson(res, { ok: false, detail: "Neko navigation is only available on this machine" }, 403);
         void readBody(req).then(async (body) => {
           let target = "";
+          let tab = "";
+          let request: { url?: string; tab?: string; front?: boolean; reload?: boolean; close?: boolean } = {};
           try {
-            target = String((JSON.parse(body || "{}") as { url?: string }).url ?? "");
+            request = JSON.parse(body || "{}") as typeof request;
+            target = String(request.url ?? "");
+            tab = String(request.tab ?? "").slice(0, 160);
           } catch {
             target = "";
           }
+          const cdp = (env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, "");
+          if (tab && request.close) {
+            const closed = await queued(() => nekoTabs.close(cdp, tab)).catch(() => false);
+            return sendJson(res, { ok: closed, tab }, closed ? 200 : 404);
+          }
           if (!validHttpUrl(target)) return sendJson(res, { ok: false, detail: "an http(s) url is required" }, 400);
           try {
-            const r = await nekoNavigate((env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, ""), target);
+            if (tab) {
+              const opened = await queued(() => nekoTabs.open(cdp, { key: tab, url: target, front: request.front !== false, reload: request.reload === true, frameFile: frameFileOf(env) }));
+              return sendJson(res, opened, opened.ok ? 200 : 502);
+            }
+            const r = await nekoNavigate(cdp, target);
             sendJson(res, { ...r, url: target }, r.ok ? 200 : 502);
           } catch (error) {
             sendJson(res, { ok: false, detail: error instanceof Error ? error.message : String(error) }, 502);
           }
         });
       });
+      // The widget tabs Neko holds now, and the last real picture of each one.
+      middlewares.use("/api/neko/tabs", (req, res, next) => {
+        if ((req.method ?? "GET") !== "GET") return next();
+        if (!isLoopback(req) && env("NEKO_ALLOW_PUBLIC_JOIN") !== "true") return sendJson(res, { ok: false, error: "Neko tabs are only available on this machine" }, 403);
+        const key = new URL(req.originalUrl ?? req.url ?? "/", "http://local").searchParams.get("frame");
+        if (!key) return sendJson(res, { ok: true, tabs: nekoTabs.list() });
+        const frame = nekoTabs.frame(key, frameFileOf(env));
+        if (!frame) return sendJson(res, { ok: false, error: "no picture of this tab yet" }, 404);
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "image/jpeg");
+        res.setHeader("Cache-Control", "no-store, max-age=0");
+        res.setHeader("X-Neko-Tab-State", frame.live ? "live" : "last-picture");
+        res.setHeader("X-Neko-Frame-At", String(frame.at));
+        res.end(frame.jpeg);
+      });
       middlewares.use("/api/neko/inspect", (req, res, next) => {
         if ((req.method ?? "GET") !== "GET") return next();
         if (!isLoopback(req)) return sendJson(res, { ok: false, error: "Neko inspection is only available on this machine" }, 403);
         const cdp = (env("NEKO_CDP_URL") || "http://127.0.0.1:9222").replace(/\/$/, "");
-        void nekoInspectNow(cdp)
+        const tab = String(req.headers?.["x-neko-tab"] ?? "");
+        const tabId = tab ? nekoTabs.targetOf(tab) : undefined;
+        if (tab && !tabId) return sendJson(res, { ok: false, error: "this widget tab is not open in Neko" }, 404);
+        void nekoInspectNow(cdp, tabId)
           .then((snapshot) => sendJson(res, snapshot, snapshot.ok ? 200 : 502))
           .catch((error) => sendJson(res, { ok: false, error: error instanceof Error ? error.message : String(error) }, 502));
       });

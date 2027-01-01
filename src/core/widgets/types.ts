@@ -22,7 +22,28 @@ export type WidgetKind =
   | "cosmos"
   | "calendar"
   | "news"
-  | "browser";
+  | "browser"
+  | "executive"
+  | "voice"
+  | "curiosity"
+  | "workflows"
+  | "briefings"
+  | "usage"
+  | "sentinel"
+  | "improvements"
+  | "studio"
+  | "renders"
+  | "worlds"
+  | "skills"
+  | "learning"
+  | "journal"
+  | "conversations"
+  | "note"
+  /** A kind LÉLU or Heru defined at runtime; the registry keeps it across reloads. */
+  | (string & {});
+
+/** Who shows a browser view: Neko's live Chromium, the page reader, or the page framed directly. */
+export type BrowserEngine = "neko" | "reader" | "frame";
 
 export type WidgetViewKind = "panel" | "browser" | "news" | "earth" | "cosmos" | "calendar";
 
@@ -36,6 +57,10 @@ export interface WidgetView {
   source?: string;
   /** Real look the view asks for (browser chrome, editorial, …). */
   skin?: string;
+  /** Which of the existing browsers shows this view. */
+  engine?: BrowserEngine;
+  /** Addresses visited earlier in this tab, newest last. Back walks these first. */
+  trail?: string[];
   createdAt: number;
 }
 
@@ -133,6 +158,8 @@ export interface WidgetBoardState {
   version: 1;
   open: boolean;
   widgets: WidgetInstance[];
+  /** The widget shown large over the others, if any. */
+  focusedId?: string | null;
   updatedAt: number;
 }
 

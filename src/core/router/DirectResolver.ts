@@ -26,6 +26,7 @@ import CreativeObjects from "../couture/objects";
 import { resolveCreativeReferent } from "../couture/continuity";
 
 import { parseWorkspaceCommand } from "../interface/WorkspaceSteward";
+import { widgetPlan } from "../widgets/commands";
 import CosmosObjectStore from "../cosmos/objects/CosmosObjectStore";
 
 /**
@@ -128,6 +129,9 @@ function readingOf(content: string, max = 420): string {
 export function directPlanFor(prompt: string, options: { referentId?: string | null } = {}): DirectPlan | null {
   const iface = interfacePlan(prompt);
   if (iface) return iface;
+  // Her widgets: only a sentence that says "widget" is claimed.
+  const widgets = widgetPlan(prompt);
+  if (widgets) return widgets;
   const workspace = workspacePlan(prompt);
   const creative = compileDirect(prompt, options);
   if (!workspace) return creative;
@@ -236,7 +240,7 @@ export default class DirectResolver {
       // interface.* results are short, structured lists written for the
       // reply; the page-extract trimmer (readingOf) cut their header and
       // claimed "the page is open above". (M17.1)
-      const detail = step.tool === "browser.read" ? pageLine(step.args, result) : step.tool.startsWith("interface.") ? result.content : readingOf(result.content);
+      const detail = step.tool === "browser.read" ? pageLine(step.args, result) : /^(interface|widgets)\./.test(step.tool) ? result.content : readingOf(result.content);
       lines.push(`${result.ok ? "✓" : "✗"} ${step.label} (${step.tool})\n${detail.split("\n").map((l) => `  ${l}`).join("\n")}`);
     }
     const attempted = ran.filter((r) => !r.skipped);
@@ -247,7 +251,7 @@ export default class DirectResolver {
     // interface.* summaries are written as the REQUEST ("Open LÉLU's Room"),
     // so the preface can say truthfully whether it happened. (M17.1: a
     // refused "/open a toaster" used to begin "Opened a toaster. Done…".)
-    const interfaces = plan.steps.every((step) => step.tool.startsWith("interface."));
+    const interfaces = plan.steps.every((step) => /^(interface|widgets)\./.test(step.tool));
     const isDiagnostics = plan.steps.length > 0 && plan.steps.every((step) => step.tool === "diagnostics.run");
     const isNeuralMap = plan.steps.length > 0 && plan.steps.every((step) => step.tool === "neural.show");
     const isWeight = plan.steps.length > 0 && plan.steps.every((step) => step.tool === "performance.mode" || step.tool === "theme.set" || step.tool === "workspace.format");

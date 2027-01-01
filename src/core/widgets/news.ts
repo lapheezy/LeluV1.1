@@ -124,7 +124,11 @@ export interface LivePageResult {
   via: "neko" | "reader" | "none";
   detail?: string;
   text?: string;
+  headings?: PageHeadline[];
 }
+
+/** A headline as the page printed it. */
+interface PageHeadline { title: string; url?: string; time?: string }
 
 /**
  * Load a real page in the existing Neko live browser, then fall back to the
@@ -132,10 +136,11 @@ export interface LivePageResult {
  */
 export async function openLivePage(
   url: string,
-  options: { fetchImpl?: FetchLike; neko?: boolean; timeoutMs?: number } = {},
+  options: { fetchImpl?: FetchLike; neko?: boolean; timeoutMs?: number; tab?: string; front?: boolean; reload?: boolean } = {},
 ): Promise<LivePageResult> {
   const fetchImpl = options.fetchImpl ?? ((input: string, init?: RequestInit) => fetch(input, init));
-  const timeout = options.timeoutMs ?? 12000;
+  // Widget tabs open one after another in Neko, so the last of several waits for the others.
+  const timeout = options.timeoutMs ?? (options.tab ? 45000 : 12000);
   let nekoDetail = "";
 
   if (options.neko !== false) {
@@ -143,17 +148,21 @@ export async function openLivePage(
       const nav = await fetchImpl("/api/neko/navigate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify(options.tab ? { url, tab: options.tab, front: options.front === true, reload: options.reload === true } : { url }),
         signal: timeoutSignal(timeout),
       });
       const navJson = (await nav.json().catch(() => ({}))) as { ok?: boolean; detail?: string; url?: string };
       if (nav.ok && navJson.ok !== false) {
-        const inspect = await fetchImpl("/api/neko/inspect", { signal: timeoutSignal(Math.min(timeout, 7000)) });
+        const inspect = await fetchImpl("/api/neko/inspect", {
+          ...(options.tab ? { headers: { "X-Neko-Tab": options.tab } } : {}),
+          signal: timeoutSignal(Math.min(timeout, 7000)),
+        });
         const page = (await inspect.json().catch(() => ({}))) as {
           ok?: boolean;
           url?: string;
           title?: string;
           text?: string;
+          headings?: PageHeadline[];
           error?: string;
         };
         if (inspect.ok && page.ok) {
@@ -164,6 +173,7 @@ export async function openLivePage(
             via: "neko",
             detail: navJson.detail ?? "loaded in Neko",
             text: page.text,
+            headings: page.headings,
           };
         }
         nekoDetail = page.error ? `Neko: ${page.error}` : "Neko did not answer with the page";
@@ -221,6 +231,9 @@ export interface LoadNewsOptions {
   neko?: boolean;
   limit?: number;
   timeoutMs?: number;
+  tab?: string;
+  front?: boolean;
+  reload?: boolean;
 }
 
 /**
@@ -237,8 +250,11 @@ export async function loadNews(options: LoadNewsOptions = {}): Promise<WidgetSna
   let headlines: NewsHeadline[] = [];
   let via = "";
 
+  // A named news page is read from that page; the feed is for the top-stories tab.
+  const ownPage = hostOf(pageUrl) !== hostOf(NEWS_HOME_URL);
+
   // 1. Existing server RSS bridge — real configured feeds + Google News fallback.
-  try {
+  if (!ownPage) try {
     const response = await fetchImpl("/api/rss/search?query=top%20stories", { signal: timeoutSignal(options.timeoutMs ?? 12000) });
     const payload = (await response.json().catch(() => ({}))) as {
       ok?: boolean;
@@ -267,9 +283,20 @@ export async function loadNews(options: LoadNewsOptions = {}): Promise<WidgetSna
   }
 
   // 2. Existing browser reader on the real news page (also used for live page).
-  const live = await openLivePage(pageUrl, { fetchImpl, neko: options.neko, timeoutMs: options.timeoutMs });
+  const live = await openLivePage(pageUrl, { fetchImpl, neko: options.neko, timeoutMs: options.timeoutMs, tab: options.tab, front: options.front, reload: options.reload });
 
   // 3. If the feed path was empty, take real headlines from the page itself.
+  if (headlines.length === 0 && live.headings?.length) {
+    headlines = live.headings.slice(0, limit).map((heading, index) => ({
+      id: heading.url ?? `page-${index}`,
+      title: heading.title,
+      source: hostOf(live.url) || "live page",
+      url: heading.url,
+      // The page's own words; a headline printed without a time says when it was read instead.
+      timeLabel: heading.time ?? "on the page now",
+    }));
+    via = "neko-page";
+  }
   if (headlines.length === 0) {
     const pageText = live.text ?? "";
     if (pageText) {
