@@ -37,7 +37,7 @@ export function useNekoAvailability(): NekoAvailability {
   return state;
 }
 
-export default function NekoLive({ url, height = 360, surface }: { url: string; height?: number | string; surface: string }) {
+export default function NekoLive({ url, height = 360, surface, fixedSize = false }: { url: string; height?: number | string; surface: string; fixedSize?: boolean }) {
   const [client, setClient] = useState<string | null>(null);
   const [nav, setNav] = useState<{ ok: boolean; url: string } | null>(null);
 
@@ -69,7 +69,7 @@ export default function NekoLive({ url, height = 360, surface }: { url: string; 
   const anchor = useRef<HTMLDivElement | null>(null);
   const [large, setLarge] = useState<boolean | null>(null);
   useLayoutEffect(() => {
-    if (large !== null || !anchor.current) return;
+    if (fixedSize || large !== null || !anchor.current) return;
     // Too narrow, or inside an object too short to show a page (Ribbon rows are ~200 px: measured).
     const box = anchor.current.getBoundingClientRect();
     const holder = anchor.current.closest<HTMLElement>("[data-thread-object], .rd-drop");
@@ -89,7 +89,7 @@ export default function NekoLive({ url, height = 360, surface }: { url: string; 
   const btn: CSSProperties = { font: "inherit", fontSize: 11, color: "#ede9fe", background: "rgba(139,92,246,0.35)", border: "1px solid rgba(196,181,253,0.5)", borderRadius: 999, padding: "2px 10px", cursor: "pointer" };
   const attrs = { "data-neko-surface": surface, "data-neko-nav": nav ? (nav.ok ? "ok" : "failed") : "", "data-neko-live": nav?.ok ? nav.url : "", "data-neko-size": large ? "large" : "inline" };
 
-  if (large && typeof document !== "undefined") {
+  if (large && !fixedSize && typeof document !== "undefined") {
     return (
       <div ref={anchor} style={{ fontSize: 11, color: "#c4b5fd", padding: "4px 0" }}>
         ◉ Live beside the chat{" "}

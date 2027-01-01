@@ -29,6 +29,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExtern
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel } from "./GenesisCore";
 import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
+import WidgetBoard from "./widgets/WidgetBoard";
 import InterfaceRuntime from "./interface/InterfaceRuntime";
 import InterfaceConsentBar from "./interface/InterfaceConsentBar";
 import InterfaceLayoutPreview from "./interface/InterfaceLayoutPreview";
@@ -1135,6 +1136,10 @@ export default function GenesisInterface() {
       {/* H1.21E: one grounded offer to resume interrupted work. It renders
           nothing unless the continuity ledger holds an open item. */}
       <PreviousWorkRestore />
+
+      {/* Live widget board — small self-contained cards for every non-UI
+          subsystem. Beside the shell, never over the composer. */}
+      <WidgetBoard />
 
     </div>
   );

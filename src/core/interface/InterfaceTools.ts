@@ -34,6 +34,16 @@ import { ENVIRONMENT_PRESETS, TYPOGRAPHY_SYSTEMS } from "./EnvironmentLibrary";
 import { FONT_LIBRARY } from "./FontLibrary";
 import { SCENE_KINDS } from "./SceneModel";
 import { SPATIAL_DESTINATIONS } from "../../app/scene/spatial/SpatialScenes";
+import {
+  browseWidgetAction,
+  createWidgetAction,
+  listWidgetsAction,
+  presentWidgetsAction,
+  refreshWidgetsAction,
+  removeWidgetAction,
+  reorderWidgetAction,
+  updateWidgetAction,
+} from "../widgets/WidgetActions";
 
 interface InterfaceExecutor {
   id: string;
@@ -96,6 +106,62 @@ export const INTERFACE_TOOLS: ToolDefinition[] = [
     "Remove a portal from LÉLU's spatial ring by its id (the id returned by spatial.portal.create). Built-in destinations are not portals a person created, so removing one is refused; the ring keeps its identity",
     1,
     ["WRITE"],
+  ),
+  tool(
+    "widgets.list",
+    "List My Widgets",
+    "List every live widget on the board with its id, kind, title, position, size, look (skin) and views/tabs. Widgets are the live cards for LÉLU's non-UI subsystems: brain, agents, memory, tasks, missions, system, notifications, eagle-eye, cosmos, calendar, news and browser",
+    0,
+    ["READ"],
+  ),
+  tool(
+    "widgets.present",
+    "Present My Widgets",
+    "Open the widget board and present several widgets at once (creates any named kind that is not on the board yet) and tile them live. Use when the user asks to see multiple widgets or when you want to update Heru through several live cards instead of only the notification panel",
+    0,
+    ["READ"],
+  ),
+  tool(
+    "widgets.create",
+    "Create a Widget",
+    "Create a live widget on the board and open it. kind: brain, agents, memory, tasks, missions, system, notifications, eagle-eye, cosmos, calendar, news, browser. Optional title, body, source, skin (cosmos, terminal, editorial, hud, browser, neon), url (opens as a browser tab), views, x, y, width, height, refreshSec. No code change is needed: the registry and scheduler pick it up immediately",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.update",
+    "Change a Widget",
+    "Change an existing widget by id (or kind): title, body, source, skin, x, y, width, height, refreshSec. The change is live at once, without a page reload, and the widget refreshes from its new source",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.remove",
+    "Remove a Widget",
+    "Remove a widget from the board by id (or kind). The subsystem keeps running; only its card is removed. It can be added back with widgets.create",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.reorder",
+    "Reorder a Widget",
+    "Move a widget to a new position in the board order (index 0 = first) so LÉLU can reorganise the live cards",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.browse",
+    "Multi-Browse in a Widget",
+    "Every widget is multi-browsing and infinite-browsing: action add|open opens a new tab/window (give url, label, kind, source) on the widget, switch changes to an existing view (viewId, label or url), back goes to the previous view, close closes one view, transform changes the real look (skin). Use for 'switch this widget to the BBC tab', 'open another browser window in that card', 'go back' or 'show the news widget in a terminal look'",
+    0,
+    ["WRITE"],
+  ),
+  tool(
+    "widgets.refresh",
+    "Refresh Widgets",
+    "Refresh one widget (by id or kind) or every widget right now from its live source. The scheduler also refreshes widgets on their own timer and when their subsystem data changes",
+    0,
+    ["READ"],
   ),
 ];
 
@@ -422,6 +488,107 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
       return reply.ok
         ? { ok: true, content: `Removed the portal ${id}. The destination itself is untouched.`, data: { id } }
         : { ok: false, content: `The portal was not removed: ${id} is not in the registry.` };
+    },
+  },
+  {
+    id: "widgets.list",
+    parameters: OBJ({}),
+    run: async () => {
+      const result = listWidgetsAction();
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.present",
+    parameters: OBJ({
+      widgets: { type: "array", items: { type: "string" }, description: "widget kinds or ids to present (e.g. news, browser, notifications, calendar)" },
+    }, ["widgets"]),
+    run: async (args) => {
+      const result = presentWidgetsAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.create",
+    parameters: OBJ({
+      kind: { type: "string", description: "brain, agents, memory, tasks, missions, system, notifications, eagle-eye, cosmos, calendar, news or browser" },
+      title: { type: "string" },
+      body: { type: "string" },
+      source: { type: "string" },
+      skin: { type: "string", enum: ["cosmos", "terminal", "editorial", "hud", "browser", "neon"] },
+      url: { type: "string", description: "opens this real page as a browser tab in the new widget" },
+      label: { type: "string" },
+      views: { type: "array", items: OBJ({ label: { type: "string" }, kind: { type: "string" }, url: { type: "string" }, source: { type: "string" }, skin: { type: "string" } }) },
+      x: { type: "number" },
+      y: { type: "number" },
+      width: { type: "number" },
+      height: { type: "number" },
+      refreshSec: { type: "number" },
+    }, ["kind"]),
+    run: async (args) => {
+      const result = createWidgetAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.update",
+    parameters: OBJ({
+      id: { type: "string", description: "widget id (or kind) from widgets.list" },
+      title: { type: "string" },
+      body: { type: "string" },
+      source: { type: "string" },
+      skin: { type: "string", enum: ["cosmos", "terminal", "editorial", "hud", "browser", "neon"] },
+      x: { type: "number" },
+      y: { type: "number" },
+      width: { type: "number" },
+      height: { type: "number" },
+      refreshSec: { type: "number" },
+    }, ["id"]),
+    run: async (args) => {
+      const result = updateWidgetAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.remove",
+    parameters: OBJ({ id: { type: "string", description: "widget id (or kind) from widgets.list" } }, ["id"]),
+    run: async (args) => {
+      const result = removeWidgetAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.reorder",
+    parameters: OBJ({ id: { type: "string" }, index: { type: "number", description: "0 = first" } }, ["id", "index"]),
+    run: async (args) => {
+      const result = reorderWidgetAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.browse",
+    parameters: OBJ({
+      id: { type: "string", description: "widget id (or kind) from widgets.list" },
+      action: { type: "string", enum: ["add", "open", "window", "switch", "back", "close", "transform"] },
+      url: { type: "string" },
+      label: { type: "string" },
+      kind: { type: "string" },
+      source: { type: "string" },
+      viewId: { type: "string" },
+      view: { type: "string" },
+      skin: { type: "string", enum: ["cosmos", "terminal", "editorial", "hud", "browser", "neon"] },
+    }, ["id", "action"]),
+    run: async (args) => {
+      const result = browseWidgetAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
+    },
+  },
+  {
+    id: "widgets.refresh",
+    parameters: OBJ({ id: { type: "string", description: "widget id or kind; omit to refresh all" } }),
+    run: async (args) => {
+      const result = await refreshWidgetsAction(args);
+      return { ok: result.ok, content: result.content, data: result.data };
     },
   },
 ];
