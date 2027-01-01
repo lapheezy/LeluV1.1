@@ -1732,7 +1732,7 @@ All 29 round 11 pictures were taken on one clean export of commit `20bd2612` (no
 Visual check of the Boondocks pair: whole figures from afro/hair to shoe soles with contact shadows, ~50 px
 above the desktop composer bar; below the title card and above the chat bar on phone; no LÉLU, Leo, Virgo or
 Cancer chip on any face; cel-shaded bodies with ink outlines; grass hill with contour mowing bands, patches,
-tafts/flowers, kerb details and both flagstone walkways; no flame on the left tree. Graffiti and Mirror spot
+tufts/flowers, kerb details and both flagstone walkways; no flame on the left tree. Graffiti and Mirror spot
 checks show their worlds unchanged.
 
 ### 3. Phone frame times (390 x 844, 6 s, tier medium, cloud browser software graphics — not an iPhone)
@@ -1814,6 +1814,6 @@ From `evidence/round11-cycle.txt`:
 | Round 11 tests and capture scripts (`tests/cosmos-round11.test.ts`, `round11.mjs`, `cycle11.mjs`) | `20bd2612` |
 | Pictures, frame times, Cycle/Random evidence | `4aa2292a` |
 | Journal and playbook (`faults11`) | `8a885597` |
-| Report commit (adds this section P) | the commit after `8a885597` that adds section P |
+| Report commit (adds this section P) | `03871e77f4da8a14fe78f599573e212aee698f99` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
