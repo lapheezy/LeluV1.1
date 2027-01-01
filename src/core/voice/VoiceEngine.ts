@@ -161,6 +161,16 @@ export function chunkForSpeech(text: string): string[] {
   return chunks.length > 0 ? chunks : [text];
 }
 
+/**
+ * What a reply is sent to her voice as. A worker slower than real time gets one
+ * sentence at a time: joined sentences would hold the first word back until all
+ * of them were made.
+ */
+export function segmentsForVoice(text: string, workerRtf: number | null): string[] {
+  if (workerRtf === null || workerRtf <= 1) return chunkForSpeech(text);
+  return text.split(/(?<=[.!?])\s+(?=[\p{Lu}\p{N}"“])/u).flatMap(chunkForSpeech).filter((part) => part.trim());
+}
+
 const ECHO_MIN_TOKEN_OVERLAP = 0.7;
 
 /**
@@ -2130,8 +2140,12 @@ class VoiceEngine {
         }
         this.emitInterim("");
         // Recorded transcription (server Whisper / Scribe): show the words in
-        // the composer so the person can read and fix them before sending.
-        if (provenance.source === "elevenlabs-scribe" || provenance.source === "groq-whisper") {
+        // the composer so the person can read and fix them before sending —
+        // where she has no voice to answer with. With her voice there, this is
+        // a conversation: closing the microphone after every sentence ended it
+        // at the first one (measured 2027-01-01, one utterance per session).
+        await this.probeElevenLabs().catch(() => undefined);
+        if (!this.elevenLabs && (provenance.source === "elevenlabs-scribe" || provenance.source === "groq-whisper")) {
           for (const listener of this.composerTranscriptListeners) {
             try { listener(heard); } catch { /* listener must not break voice */ }
           }
@@ -3226,7 +3240,7 @@ class VoiceEngine {
    * the pipeline to the browser engine instead of going silent.
    */
   private speakThroughElevenLabs(text: string): void {
-    const segments = chunkForSpeech(text);
+    const segments = segmentsForVoice(text, speechWorkerRtf());
     if (segments.length === 0) {
       this.patchDiagnostics({ ttsRequested: false, ttsStage: "idle" });
       this.settleSpeech();

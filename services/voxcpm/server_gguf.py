@@ -27,6 +27,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import wave
 from pathlib import Path
@@ -51,6 +52,8 @@ class GgufEngine(server.Engine):
         # the clip is read once, and five seconds of it carry her voice.
         config.reference_seconds = float(server._env("VOXCPM_REFERENCE_SECONDS", "5"))
         config.timesteps = int(server._env("VOXCPM_TIMESTEPS", "4"))
+        # Made once and kept, so they can take the steps a live sentence cannot.
+        self.phrase_steps = int(server._env("VOXCPM_PHRASE_TIMESTEPS", "8"))
         config.model_id = "ggml-org/VoxCPM2-GGUF (Q8_0)"
         config.device = "cpu (llama.cpp)"
         self._child: "subprocess.Popen | None" = None
@@ -143,7 +146,65 @@ class GgufEngine(server.Engine):
                 self._set_state("FAILED", f"selftest: {self.selftest_result}")
                 raise RuntimeError(f"self-test failed: {self.selftest_result}")
             self._set_state("READY")
+            threading.Thread(target=self._prepare_phrases, daemon=True).start()
             return self._model
+
+    # Her fixed short sentences ("On it.") are generated once by the same model,
+    # in the same voice, and kept on disk, so the first thing she says does not
+    # wait for a slow processor. Such a reply is marked X-Lelu-Cached: 1, and
+    # /health counts them apart from generated speech.
+    def _phrase_file(self, text: str) -> Path:
+        key = self._cache_key(text, self.config.cfg_value, self.phrase_steps)
+        return self.config.cache_dir / "phrases" / f"{key[:32]}.pcm"
+
+    def _prepare_phrases(self) -> None:
+        listed = Path(__file__).with_name("phrases.txt")
+        for text in listed.read_text().splitlines() if listed.exists() else []:
+            text = text.strip()
+            target = self._phrase_file(text)
+            if not text or target.exists():
+                continue
+            # Somebody waiting to hear her always goes first.
+            while self.pending:
+                time.sleep(0.5)
+            try:
+                with self._generation_lock:
+                    samples = self._generate(self, text, self.config.cfg_value, self.phrase_steps)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                part = target.with_suffix(".part")
+                part.write_bytes((np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
+                part.rename(target)
+            except Exception as exc:
+                sys.stderr.write(json.dumps({"event": "phrase_failed", "text": text, "error": str(exc)[:200]}) + "\n")
+        sys.stderr.write(json.dumps({"event": "phrases_ready"}) + "\n")
+
+    def _phrase(self, text: str, cfg_value, timesteps) -> "bytes | None":
+        if cfg_value is not None or timesteps is not None:
+            return None
+        self.prepare_reference()
+        path = self._phrase_file(text)
+        return path.read_bytes() if path.exists() else None
+
+    def prepared(self, text: str, cfg_value, timesteps) -> bool:
+        return self._phrase(text, cfg_value, timesteps) is not None
+
+    def stream_for(self, text, cfg_value=None, timesteps=None, cancelled=None):
+        pcm = self._phrase(text, cfg_value, timesteps)
+        if pcm is None:
+            yield from super().stream_for(text, cfg_value, timesteps, cancelled)
+            return
+        self.ensure_model()
+        self.served_from_cache += 1
+        yield pcm
+
+    def wav_for(self, text, cfg_value=None, timesteps=None, cancelled=None, use_cache=True):
+        pcm = self._phrase(text, cfg_value, timesteps) if use_cache else None
+        if pcm is None:
+            return super().wav_for(text, cfg_value, timesteps, cancelled, use_cache)
+        self.ensure_model()
+        self.served_from_cache += 1
+        samples = np.frombuffer(pcm, dtype="<i2").astype("float32") / 32768.0
+        return self._wav_bytes(samples), {"cached": True, "ms": 0, "audioSeconds": round(len(samples) / SAMPLE_RATE, 2), "rtf": None}
 
     def _wav_bytes(self, samples) -> bytes:
         buffer = io.BytesIO()

@@ -910,6 +910,7 @@ export default function GenesisInterface() {
    * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
    */
   const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
+  const chatWindowOpen = Object.entries(state.modules).some(([id, m]) => conversationIdOf(id) !== null && m.presentation !== "minimized" && m.presentation !== "closed");
   const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
   const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
   // In the Cosmos the dial stays at the bottom centre, under the core chat box (owner: "the dial menu at
@@ -1236,12 +1237,13 @@ export default function GenesisInterface() {
       {/* The controls for the creations travel with the world, not a panel:
           in the Cosmos a gown can be picked up and moved without opening a
           window first. Portalled to the body so the canvas never paints over
-          it and a thumb press lands on a button. */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
+          it and a thumb press lands on a button. Not over an open chat: it sat
+          on the microphone and Send of whichever window reached the corner. */}
+      {!state.minimized && !chatWindowOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
 
       {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
           only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
+      {!state.minimized && !chatWindowOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
 
       {/* H1.21E: one grounded offer to resume interrupted work. It renders
           nothing unless the continuity ledger holds an open item. */}

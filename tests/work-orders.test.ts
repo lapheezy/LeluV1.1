@@ -205,7 +205,7 @@ test("a second, a third and another project's order keep to their own chats", as
   await t.live.step();
   await t.live.step();
   const second = await t.desk.consider("Okay, can you also look up what home solar panels cost?", t.main);
-  assert.match(second!.reply, /still working on best electric bikes/);
+  assert.match(second!.reply, /keeping the other one going/);
   await t.desk.consider("For my home office project, find quiet mechanical keyboards.", t.main);
   const fourth = await t.desk.consider("Look into how to grow tomatoes indoors", t.main);
   assert.match(fourth!.reply, /as soon as one finishes/);
@@ -251,7 +251,7 @@ test("the newest two are side by side; the named one folds and keeps running", a
   assert.equal(bikes.folded, true, "the oldest one stepped aside by itself");
 
   const answer = await t.desk.consider("Minimize the solar one.", t.main);
-  assert.match(answer!.reply, /Folded away home solar panels cost\. It's still running\./);
+  assert.match(answer!.reply, /^Folded away\. It's still running\.$/);
   assert.equal(t.actions[t.actions.length - 1].target, `chat:${solar.id}`);
   assert.deepEqual([solar.folded, solar.state, keys.folded], [true, "working", false]);
 
@@ -268,6 +268,7 @@ test("stopping one order stops that one, keeps what it found, and it can go on",
   const t = setup();
   await t.desk.consider("Research the best electric bikes for steep hills, and also look up what home solar panels cost.", t.main);
   const [bikes, solar] = t.desk.orders();
+  assert.equal(t.chat(bikes.conversationId).messages[0].text, "The best electric bikes for steep hills", "each chat opens with its own order");
   await t.live.step(`order-${bikes.id}`);
   await t.live.step(`order-${bikes.id}`);
   await t.desk.consider("Stop the bikes research", t.main);
@@ -328,4 +329,9 @@ test("news waits its turn: finished orders first, old findings are not said", ()
   queue.said(queue.next(2000)!);
   assert.equal(queue.next(2000)!.say, "a-finding-1000");
   assert.equal(queue.next(60_000), null);
+});
+
+test("a customer's story never outranks the answer", () => {
+  const text = "When Vicki had trouble with the breaker for her solar panels at home, she turned to the company.\nTry our solar panel cost calculator for an instant estimate of home solar costs.\nMost home solar panels cost $20,000 to $27,000 before incentives.";
+  assert.equal(keyPoints(text, "what home solar panels cost")[0], "Most home solar panels cost $20,000 to $27,000 before incentives.");
 });

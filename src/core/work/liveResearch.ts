@@ -32,7 +32,7 @@ export const PAGES_WANTED = 5;
 const PAGES_TRIED = 8;
 
 const NOISE =
-  /cookie|javascript|subscribe|newsletter|sign (?:in|up)|log ?in|advertis|affiliate|commission|privacy policy|terms of (?:use|service)|all rights reserved|©|click here|read more|share this|min(?:ute)? read|table of contents|skip to|add to cart|free shipping|last updated|we independently|editor'?s note|follow us|in this (?:guide|article|post)|learn more|as an amazon/i;
+  /cookie|javascript|subscribe|newsletter|sign (?:in|up)|log ?in|advertis|affiliate|commission|privacy policy|terms of (?:use|service)|all rights reserved|©|click here|read more|share this|min(?:ute)? read|table of contents|skip to|add to cart|free shipping|last updated|we independently|editor'?s note|follow us|in this (?:guide|article|post)|learn more|as an amazon|^use (?:our|this|the)\b|to find out|see if (?:you|they)|get (?:a|your) (?:free )?quote|contact us|request a|sponsored/i;
 
 export function hostOf(url: string): string {
   try {
@@ -42,7 +42,10 @@ export function hostOf(url: string): string {
   }
 }
 
-/** The sentences of a page that say the most about the question. */
+/** Somebody's story or a shop talking about itself: true, and no answer. */
+const TELLING = /^when [A-Z][a-z]+ (?!is|are|was|were|it)|\b(?:she|he|his|her)\b|\bour (?:calculator|team|installers|experts|customers|solar|products)\b|\bcalculator\b|^step \d/i;
+
+/** The sentences of a page that say the most about the question, strongest first: the first is the one she says. */
 export function keyPoints(text: string, topic: string, max = 3): string[] {
   const wanted = subjectWords(topic);
   const seen = new Set<string>();
@@ -63,13 +66,12 @@ export function keyPoints(text: string, topic: string, max = 3): string[] {
     const hits = wanted.filter((word) => words.includes(word)).length;
     const facts = (sentence.match(/[$£€]\s?\d|\d+(?:\.\d+)?\s?(?:%|mph|km|miles?|kwh|kw|wh|nm|lbs?|kg|dba?|years?|hours?|watts?|inch(?:es)?|cm|mm|ft|feet)\b/gi) ?? []).length;
     const claim = /\b(?:best|better|worst|because|should|recommend|average|costs?|typically|most|least|need|requires?|compared|than)\b/i.test(sentence) ? 1 : 0;
-    return { sentence, index, hits, score: hits * 2 + Math.min(facts, 3) * 1.5 + claim - index / Math.max(40, sentences.length * 4) };
+    return { sentence, index, hits, score: hits * 2 + Math.min(facts, 3) * 1.5 + claim - (TELLING.test(sentence) ? 3 : 0) - index / Math.max(40, sentences.length * 4) };
   });
   return scored
     .filter((entry) => entry.hits > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, max)
-    .sort((a, b) => a.index - b.index)
     .map((entry) => entry.sentence);
 }
 

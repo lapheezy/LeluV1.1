@@ -413,6 +413,8 @@ html[data-lelu-universe="open"] [data-lelu-notifications] { display: none !impor
   position: static; order: -1; flex: 1 0 100%; max-width: none; width: auto; box-sizing: border-box; margin: 0 0 6px;
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; pointer-events: auto; box-shadow: none; text-align: left;
 }
+/* The line takes its own row; without the wrap it pushed the box, the microphone and Send out of the window. */
+.lcu-win-composer:has(.lelu-voice-status) { flex-wrap: wrap; }
 .lcu-composer { align-items: flex-end; }
 .lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status { padding: 4px 10px; font-size: 12px; gap: 4px 8px; }
 

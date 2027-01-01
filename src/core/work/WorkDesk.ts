@@ -163,7 +163,9 @@ export default class WorkDesk {
     const fresh: WorkOrder[] = [];
     for (const intent of intents) {
       if (intent.kind === "new") {
-        const order = this.add(intent.topic, intent.title, intent.project, text);
+        // Two orders in one breath: each chat is opened with its own.
+        const own = intents.length > 1 ? `${intent.topic.charAt(0).toUpperCase()}${intent.topic.slice(1)}` : text;
+        const order = this.add(intent.topic, intent.title, intent.project, own);
         fresh.push(order);
         touched.push(order.id);
       } else if (intent.kind === "hush") {
@@ -187,12 +189,15 @@ export default class WorkDesk {
   }
 
   private startedWords(fresh: WorkOrder[]): string {
-    const others = this.orders().filter((order) => order.state === "working" && !fresh.includes(order));
+    const others = this.orders().filter((order) => order.state === "working" && !fresh.includes(order)).length;
     const names = fresh.map((order) => (order.project ? `${lower(order.title)}, for ${order.project}` : lower(order.title)));
-    const opening = fresh.length > 1 ? `That's ${fresh.length} separate jobs: ${list(names)}. I'm starting them side by side.` : `On it: ${names[0]}, in its own chat.`;
-    const running = this.jobs.filter((job) => job.order.state === "working").length;
-    if (running + fresh.length > MAX_WORKING) return `${opening} ${running >= MAX_WORKING ? "It starts" : "The last one starts"} as soon as one finishes.`;
-    return others.length ? `${opening} I'm still working on ${list(others.map((order) => lower(order.title)))}.` : opening;
+    const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+    // Short fixed sentences first: her voice has those ready (services/voxcpm/phrases.txt).
+    const opening = fresh.length > 1
+      ? `${fresh.length === 2 ? "Two" : fresh.length === 3 ? "Three" : fresh.length} separate jobs. ${capital(list(names))}. I'm starting them side by side.`
+      : `On it. ${capital(names[0])}, in its own chat.`;
+    if (others + fresh.length > MAX_WORKING) return `${opening} ${others >= MAX_WORKING ? "It starts" : "The last one starts"} as soon as one finishes.`;
+    return others ? `${opening} I'm keeping the ${others === 1 ? "other one" : "others"} going.` : opening;
   }
 
   private add(topic: string, title: string, project: string | null, words: string): WorkOrder {
@@ -215,7 +220,7 @@ export default class WorkDesk {
 
   private act(intent: Exclude<OrderIntent, { kind: "new" | "hush" | "talk" }>, saidIn: string | null): { reply: string; ids: string[] } {
     if (intent.kind === "unclear") {
-      return { reply: `Which one: ${list(this.orders().map((order) => lower(order.title)))}?`, ids: [] };
+      return { reply: `Which one? ${list(this.orders().map((order) => lower(order.title)))}.`, ids: [] };
     }
     if (intent.kind === "status") return { reply: this.statusWords(), ids: [] };
     if (intent.kind === "add") {
@@ -225,7 +230,7 @@ export default class WorkDesk {
       // Said in the order's own chat, the words are kept there once, below.
       if (saidIn !== job.order.conversationId) MultiChatStore.getInstance().addMessage(job.order.conversationId, { id: crypto.randomUUID(), role: "user", text: intent.topic, timestamp: Date.now(), source: "local" });
       if (job.order.state === "done" || job.order.state === "stopped") this.reopen(job);
-      return { reply: `Adding that to ${lower(job.order.title)}.`, ids: [job.order.id] };
+      return { reply: "On it. Adding that to the same chat.", ids: [job.order.id] };
     }
     const targets = intent.orderIds.map((id) => this.job(id)).filter((job): job is Job => Boolean(job));
     if (!targets.length) return { reply: "There's nothing else open.", ids: [] };
@@ -235,18 +240,18 @@ export default class WorkDesk {
       case "minimize": {
         for (const job of targets) this.fold1(job.order);
         const working = targets.filter((job) => job.order.state === "working").length;
-        return { reply: `Folded away ${names}.${working ? ` ${working === 1 ? "It's" : "They're"} still running.` : ""}`, ids };
+        return { reply: `Folded away.${ids.length > 1 ? ` ${names.charAt(0).toUpperCase()}${names.slice(1)}.` : ""}${working ? ` ${working === 1 ? "It's" : "They're"} still running.` : ""}`, ids };
       }
       case "show":
         this.focused = ids[0];
         this.present(ids);
-        return { reply: `Here's ${names}.`, ids };
+        return { reply: ids.length > 1 ? `Here's ${names}.` : "Here it is.", ids };
       case "stop":
         for (const job of targets) this.stop(job.order.id);
-        return { reply: `Stopped ${names}. What it found stays in its chat.`, ids };
+        return { reply: `Stopped.${ids.length > 1 ? ` ${names.charAt(0).toUpperCase()}${names.slice(1)}.` : " What it found stays in its chat."}`, ids };
       case "resume":
         for (const job of targets) if (job.order.state !== "working" && job.order.state !== "waiting") { job.queue.push(job.order.topics[job.order.topics.length - 1]); this.reopen(job); }
-        return { reply: `Picking ${names} back up.`, ids };
+        return { reply: ids.length > 1 ? `Picking ${names} back up.` : "Picking it back up.", ids };
       case "report":
         this.focused = ids[0];
         this.present(ids);
@@ -388,7 +393,7 @@ export default class WorkDesk {
       const first = order.findings[before];
       this.news({
         orderId: order.id, kind: "done", at: Date.now(),
-        say: found > before ? `${order.title} is done: ${plural(found, "result")} in its chat. ${first ? `${first.host} says: ${firstPoint(first)}` : ""}`.trim()
+        say: found > before ? `One is finished. ${order.title}: ${plural(found, "result")}. ${first ? `${first.host} says: ${firstPoint(first)}` : ""}`.trim()
           : error || live ? `I couldn't get results for ${lower(order.title)}. ${error ? `The reason: ${error}.` : "The pages had nothing on it."}`
           : this.turnWords(order),
       });
@@ -439,7 +444,7 @@ export default class WorkDesk {
       finding: (finding: Finding) => {
         order.findings.push(finding);
         this.writeProgress(job);
-        this.news({ orderId: order.id, kind: "finding", at: Date.now(), say: `On ${lower(order.title)}, ${finding.host} says: ${firstPoint(finding)}` });
+        this.news({ orderId: order.id, kind: "finding", at: Date.now(), say: `I found something. ${finding.host} says: ${firstPoint(finding)}` });
       },
     };
   }
