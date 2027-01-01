@@ -461,7 +461,7 @@ test("the news fetch path reads the real RSS bridge and loads the page in Neko l
   assert.match(snapshot.livePage?.title ?? "", /Google News/);
   assert.equal(snapshot.meta?.nekoOk, true, "the real page was loaded through Neko");
   assert.equal(snapshot.meta?.via, "rss");
-  assert.ok(calls.includes("/api/rss/search?q=top%20stories"));
+  assert.ok(calls.includes("/api/rss/search?query=top%20stories"));
   assert.ok(calls.includes("/api/neko/navigate"));
   assert.ok(calls.includes("/api/neko/inspect"));
 });

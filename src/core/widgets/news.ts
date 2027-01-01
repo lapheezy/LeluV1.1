@@ -239,7 +239,7 @@ export async function loadNews(options: LoadNewsOptions = {}): Promise<WidgetSna
 
   // 1. Existing server RSS bridge — real configured feeds + Google News fallback.
   try {
-    const response = await fetchImpl("/api/rss/search?q=top%20stories", { signal: timeoutSignal(options.timeoutMs ?? 12000) });
+    const response = await fetchImpl("/api/rss/search?query=top%20stories", { signal: timeoutSignal(options.timeoutMs ?? 12000) });
     const payload = (await response.json().catch(() => ({}))) as {
       ok?: boolean;
       data?: Array<{ id?: string; title?: string; content?: string; url?: string; source?: string; timestamp?: string }>;
