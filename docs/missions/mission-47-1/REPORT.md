@@ -1248,7 +1248,7 @@ page errors:
 | Title art recut commit (clean build used for all pictures and logs) | `9cf4652ab3718b58ccaf9a037bb21a48ca9db520` |
 | Pictures, frame times, Cycle/Random log and scripts commit | `8994f49c5128c510da53d9314476d9b66e0dde49` |
 | Journal and playbook commit | `2c7f77ef80f6793bb0c887758dc8f19ec1c2a079` |
-| Report commit | the commit that adds this section (SHA recorded in the final commit below) |
+| Report commit | `eac1fea0d8191cd6c63cd9a76e754163bee1fb74` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
 
