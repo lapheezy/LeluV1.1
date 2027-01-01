@@ -192,7 +192,8 @@ export default class WorkDesk {
     }
     this.pump();
     const reply = say.filter(Boolean).join(" ");
-    if (saidIn) this.keepWords(saidIn, text, reply);
+    // "Stop" is answered by her silence. Written down, so the chat does not hold it as a question she still owes.
+    if (saidIn) this.keepWords(saidIn, text, reply || "Quiet now. The work goes on.");
     this.changed();
     return { reply, orderIds: [...new Set(touched)], intents };
   }

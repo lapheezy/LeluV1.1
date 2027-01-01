@@ -190,6 +190,7 @@ test("being told to stop talking does not stop the work", async () => {
   await t.live.step();
   const answer = await t.desk.consider("Wait, stop.", t.main);
   assert.deepEqual([answer!.reply, answer!.intents[0].kind], ["", "hush"]);
+  assert.equal(t.chat(t.main).messages.at(-1)!.role, "assistant", "her silence reads as a question left unanswered");
   assert.equal(t.desk.orders()[0].state, "working");
   // Plain talk is left to the conversation, and the work is not touched by it either.
   assert.equal(await t.desk.consider("How was your day?", t.main), null);
@@ -315,7 +316,7 @@ test("a page closed mid-order does not leave a chat that says it is still workin
 /* --------------------------- what is kept and said --------------------------- */
 
 test("key points are the page's own sentences about the question", () => {
-  const text = "Menu Home About\nWe use cookies to improve solar panels pages for everyone here.\nA typical home needs 20 solar panels, which cost $2.80 per watt before incentives.\nThe cat sat on the mat in the sun for most of the day.";
+  const text = "Menu Home About\nWe use cookies to improve solar panels pages for everyone here.\nA typical home needs 20 solar panels, which cost $2.80 per watt before incentives.\nWhat do solar panels cost for a home like yours today?\nThe cat sat on the mat in the sun for most of the day.";
   assert.deepEqual(keyPoints(text, "what home solar panels cost"), ["A typical home needs 20 solar panels, which cost $2.80 per watt before incentives."]);
 });
 

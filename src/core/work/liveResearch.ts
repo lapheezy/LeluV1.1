@@ -32,7 +32,7 @@ export const PAGES_WANTED = 5;
 const PAGES_TRIED = 8;
 
 const NOISE =
-  /cookie|javascript|subscribe|newsletter|sign (?:in|up)|log ?in|advertis|affiliate|commission|privacy policy|terms of (?:use|service)|all rights reserved|©|click here|read more|share this|min(?:ute)? read|table of contents|skip to|add to cart|free shipping|last updated|we independently|editor'?s note|follow us|in this (?:guide|article|post)|learn more|as an amazon|^use (?:our|this|the)\b|to find out|see if (?:you|they)|get (?:a|your) (?:free )?quote|contact us|request a|sponsored/i;
+  /cookie|javascript|subscribe|newsletter|sign (?:in|up)|log ?in|advertis|affiliate|commission|privacy policy|terms of (?:use|service)|all rights reserved|©|click here|read more|share this|min(?:ute)? read|table of contents|skip to|add to cart|free shipping|last updated|we independently|editor'?s note|follow us|in this (?:guide|article|post)|learn more|as an amazon|^use (?:our|this|the)\b|to find out|see if (?:you|they)|get (?:a|your) (?:free )?quote|contact us|request a|sponsored|zip code|(?:home)?owners? (?:who|that) qualify|limited time/i;
 
 export function hostOf(url: string): string {
   try {
@@ -56,7 +56,7 @@ export function keyPoints(text: string, topic: string, max = 3): string[] {
     .map((sentence, index) => ({ sentence, index }))
     .filter(({ sentence }) => {
       const key = sentence.toLowerCase();
-      if (sentence.length < 45 || sentence.length > 280 || !/[.!?]["”')]?$/.test(sentence) || NOISE.test(sentence) || seen.has(key)) return false;
+      if (sentence.length < 45 || sentence.length > 280 || !/[.!]["”')]?$/.test(sentence) || NOISE.test(sentence) || seen.has(key)) return false;
       seen.add(key);
       // A sentence, not a row of a table or a menu.
       return (sentence.match(/\b[a-z]{2,}\b/g) ?? []).length >= 6;

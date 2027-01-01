@@ -122,6 +122,23 @@ function observe() {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error).slice(0, 300)));
+  // Who made each sound, and how long it took: her voice has to be VoxCPM2 every time.
+  const voice = [];
+  page.on("request", (request) => {
+    if (!request.url().endsWith("/api/voice/tts")) return;
+    const entry = { at: Date.now(), text: String(request.postDataJSON()?.text ?? "") };
+    voice.push(entry);
+    void request.response().then(async (response) => {
+      if (!response) return;
+      entry.status = response.status();
+      entry.firstByteMs = Date.now() - entry.at;
+      const head = response.headers();
+      Object.assign(entry, { engine: head["x-lelu-engine"] ?? null, worker: head["x-lelu-worker"] ?? null, prepared: head["x-lelu-cached"] === "1" });
+      await response.finished();
+      entry.doneMs = Date.now() - entry.at;
+    }).catch(() => { entry.stopped = true; });
+    request.frame().page().on("requestfailed", (failed) => { if (failed === request) { entry.stopped = true; entry.stoppedMs = Date.now() - entry.at; } });
+  });
   await page.addInitScript(observe);
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(window.__leluWork), null, { timeout: 90_000 });
@@ -312,7 +329,7 @@ function observe() {
     label, viewport: phone ? "390x844" : "1440x900", startedAt: new Date(began).toISOString(),
     speaker: "synthetic clips (Piper, en_US ryan) played into the page's microphone stream; no physical microphone, loudspeaker or phone",
     summary, turns, orders, said: (raw.work?.said ?? []).map((item) => ({ t: t(item.saidAt), kind: item.kind, say: item.say })),
-    speech, holes, layout: raw.layout, shots, errors, chats, diagnostics: raw.diagnostics, samples,
+    speech, holes, voice: voice.map((entry) => ({ ...entry, at: t(entry.at) })), layout: raw.layout, shots, errors, chats, diagnostics: raw.diagnostics, samples,
   };
   fs.writeFileSync(path.join(out, `${label}.json`), JSON.stringify(result, null, 1));
   console.log(JSON.stringify(summary, null, 1));
