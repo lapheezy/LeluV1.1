@@ -129,6 +129,8 @@ test("Carried weak points: Boondocks lawn and walkways, Peacock near fronds, Gra
   assert.ok(peacock.includes("the two foreground teal fronds that crossed the front and hid the fans are not drawn at all"), "round 12 Peacock fix documented");
   assert.equal(peacock.includes("fill(near, 2)"), false, "no near-frond instances are drawn");
   assert.equal(peacock.includes("two big plumes that grow from the bottom corners and sway past the camera"), false, "old crossing fronds removed");
+  assert.ok(peacock.includes("float z = mod(aAt.z + uTime * (1.6 + aOwn.y * 1.8), 36.0) - 52.0;"), "loose feathers drift behind the fans, never across the front");
+  assert.equal(peacock.includes("78.0) - 52.0"), false, "old near-lens drift removed");
   const graffiti = read("src/app/scene/worlds/GraffitiLayers.tsx");
   assert.ok(graffiti.includes("the LÉLU COSMOS piece sits lower on the end wall so its letters always clear the phone's Eagle Eye panel"), "letters lowered");
   assert.ok(graffiti.includes('piece(g, "LÉLU", 42, 190, 940, 440, [c, a], "#4b1fa8", r);'), "LÉLU piece moved down the sheet");

@@ -207,7 +207,7 @@ export function PlumeDrift({ layer, scale, time }: Props) {
     const n = Math.max(6, Math.round(num(layer, "count", 16) * Math.max(0.55, scale))), r = rng(83), geo = new THREE.PlaneGeometry(1, 1), at = new Float32Array(n * 4), own = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
       const z0 = r() * 78, wide = 16 + r() * 10;
-      at.set([(r() - 0.5) * 2 * wide, -7 + r() * 30, z0, 1.6 + r() * 2.8], i * 4);
+      at.set([(r() - 0.5) * 2 * wide, -3 + r() * 26, z0, 1.0 + r() * 1.8], i * 4);
       own.set([r(), r(), r(), r()], i * 4);
     }
     geo.setAttribute("aAt", new THREE.InstancedBufferAttribute(at, 4)); geo.setAttribute("aOwn", new THREE.InstancedBufferAttribute(own, 4));
@@ -221,7 +221,8 @@ export function PlumeDrift({ layer, scale, time }: Props) {
       vertexShader: `attribute vec4 aAt, aOwn; uniform float uTime; varying vec2 vUv; varying float vSeed, vDepth; varying vec3 vTint;
         void main(){
           vUv = uv; vSeed = aOwn.x; vDepth = aAt.z;
-          float z = mod(aAt.z + uTime * (1.6 + aOwn.y * 1.8), 78.0) - 52.0;
+          // Round 12: loose feathers drift in the sky BEHIND the fans (z -52..-16) instead of crossing the front of the lens.
+          float z = mod(aAt.z + uTime * (1.6 + aOwn.y * 1.8), 36.0) - 52.0;
           vec3 p = vec3(aAt.x + sin(uTime * 0.4 + aOwn.w * 6.283) * 2.2, aAt.y + cos(uTime * 0.33 + aOwn.w * 4.0) * 1.4, z);
           p.x += (z + 52.0) * (aOwn.z - 0.5) * 0.12;
           float a = uTime * (0.35 + aOwn.z * 0.6) + aOwn.w * 6.283, b = uTime * (0.2 + aOwn.x * 0.4) + aOwn.y * 5.0;
