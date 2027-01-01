@@ -24,6 +24,7 @@ import {
   editView,
   editWidget,
   layoutWidgets,
+  minimizeWidgets,
   moveWidget,
   navigateView,
   readWidgetState,
@@ -322,8 +323,24 @@ export default class WidgetStore {
   focus(ref: string | null): boolean {
     const id = ref === null ? null : this.resolveId(ref);
     if (ref !== null && !id) return false;
+    if (id) this.minimize(id, false);
     this.commitState({ focusedId: id, ...(id ? { open: true } : {}) });
     return true;
+  }
+
+  /** Fold a card to its title bar, or open it again. No name means every card. */
+  minimize(ref: string | null, minimized: boolean, by: Actor = "heru"): string[] {
+    const id = ref === null ? null : this.resolveId(ref);
+    const ids = this.state.widgets
+      .filter((widget) => (ref === null || widget.id === id) && Boolean(widget.minimized) !== minimized)
+      .map((widget) => widget.id);
+    if (ids.length === 0) return ids;
+    const viewport = currentViewport();
+    const next = minimizeWidgets(this.state.widgets, ids, minimized, by);
+    const hidden = minimized && ids.includes(this.state.focusedId ?? "");
+    this.commit(layoutWidgets(next, viewport, this.insets(viewport)), hidden ? { focusedId: null } : {});
+    if (!minimized) for (const opened of ids) void this.refresh(opened, {});
+    return ids;
   }
 
   /** Put every widget back in the grid, hand-placed ones too. */
@@ -478,6 +495,12 @@ export default class WidgetStore {
     for (const id of ids) widgets = bringToFront(widgets, id, by);
     // What was asked for comes first; the rest keep their order behind it.
     for (const id of [...new Set(ids)].reverse()) widgets = reorderWidget(widgets, id, 0, by);
+    // New information gets the room: what was there before folds to its title bar, one tap from open.
+    const before = widgets.filter((widget) => !ids.includes(widget.id)).map((widget) => widget.id);
+    // Folding is not editing: who last changed those cards stays as it was.
+    const changedBy = new Map(widgets.map((widget) => [widget.id, widget.updatedBy]));
+    widgets = minimizeWidgets(minimizeWidgets(widgets, ids, false, by), before, true, by)
+      .map((widget) => (before.includes(widget.id) ? { ...widget, updatedBy: changedBy.get(widget.id) ?? widget.updatedBy } : widget));
     const viewport = currentViewport();
     this.commit(layoutWidgets(widgets, viewport, this.insets(viewport)), { open: true, focusedId: null });
     for (const id of ids) void this.refresh(id, {});
@@ -502,6 +525,8 @@ export default class WidgetStore {
   }
 
   async refresh(id: string, options: RefreshOptions = {}): Promise<WidgetSnapshot | null> {
+    // Somebody asked to see this page now, so its card opens.
+    if (options.front) this.minimize(id, false, this.find(id)?.updatedBy);
     const widget = this.state.widgets.find((item) => item.id === id);
     if (!widget) return null;
     const pending = this.inFlight.get(id);
@@ -580,6 +605,8 @@ export default class WidgetStore {
       if (options.force) return true;
       // Still loading: asking again would only queue a second read behind the first.
       if (this.inFlight.has(widget.id)) return false;
+      // A folded page is not on screen; it loads again when opened.
+      if (widget.minimized && isPageView(widget)) return false;
       if (widget.lastRefreshedAt === 0) return true;
       const every = isPageView(widget) ? Math.max(PAGE_REFRESH_FLOOR_MS, widget.settings.refreshMs) : widget.settings.refreshMs;
       return now - widget.lastRefreshedAt >= every;

@@ -155,6 +155,7 @@ export function normalizeWidget(raw: unknown): WidgetInstance | null {
     z: Number.isFinite(value.z) ? Number(value.z) : 1,
     skin: skinFor(typeof value.skin === "string" ? value.skin : definition.skin).id,
     manual: value.manual === true,
+    minimized: value.minimized === true,
     views,
     activeViewId,
     history: Array.isArray(value.history) ? value.history.filter((id): id is string => typeof id === "string") : [activeViewId],
@@ -197,6 +198,18 @@ function nextOrder(widgets: WidgetInstance[]): number {
 
 function nextZ(widgets: WidgetInstance[]): number {
   return widgets.reduce((max, widget) => Math.max(max, widget.z), 0) + 1;
+}
+
+/** Fold cards to their title bars, or open them. An opened card takes its place in the grid again. */
+export function minimizeWidgets(
+  widgets: WidgetInstance[],
+  ids: readonly string[],
+  minimized: boolean,
+  by: "heru" | "lelu" | "system" = "heru",
+): WidgetInstance[] {
+  return widgets.map((widget) =>
+    ids.includes(widget.id) && Boolean(widget.minimized) !== minimized ? touch({ ...widget, minimized, manual: false }, by) : widget,
+  );
 }
 
 export function addWidget(
@@ -588,6 +601,9 @@ export function setSnapshot(
 
 /* --------------------------------- layout ---------------------------------- */
 
+/** Height of a card folded to its title bar. */
+export const MINIMIZED_HEIGHT = 44;
+
 export interface BoardInsets { top: number; bottom: number; left: number; right: number }
 
 /**
@@ -620,9 +636,14 @@ export function layoutWidgets(
   const availableW = Math.max(120, viewport.width - insets.left - insets.right);
   const availableH = Math.max(120, viewport.height - insets.top - insets.bottom);
 
+  // Folded cards are bars below the open ones, whatever their place in the order.
+  const folded = ordered(widgets).filter((widget) => widget.minimized);
+  const bar = compact ? MINIMIZED_HEIGHT + 4 : MINIMIZED_HEIGHT;
+  const barsH = Math.ceil(folded.length / columns) * (bar + gap);
+
   const rows: Array<{ tall: boolean; cells: Array<{ id: string; col: number; span: number }>; used: number }> = [];
   for (const widget of ordered(widgets)) {
-    if (widget.manual) continue;
+    if (widget.manual || widget.minimized) continue;
     const wide = compact && (widget.kind === "news" || widget.kind === "browser");
     const span = wide ? columns : 1;
     let row = rows[rows.length - 1];
@@ -637,7 +658,7 @@ export function layoutWidgets(
   const smallest = (tall: boolean) => (compact ? (tall ? 168 : 112) : 220);
   // Once the board scrolls anyway, cards take the height that reads well.
   const scrolling = (tall: boolean) => (compact ? (tall ? 250 : 138) : 300);
-  const unit = (availableH - gap * Math.max(0, rows.length - 1)) / Math.max(1, rows.reduce((sum, row) => sum + weight(row.tall), 0));
+  const unit = (availableH - barsH - gap * Math.max(0, rows.length - 1)) / Math.max(1, rows.reduce((sum, row) => sum + weight(row.tall), 0));
   const fits = rows.every((row) => unit * weight(row.tall) >= smallest(row.tall));
   const cellW = (availableW - gap * (columns - 1)) / columns;
   const placed = new Map<string, { x: number; y: number; width: number; height: number }>();
@@ -654,6 +675,12 @@ export function layoutWidgets(
     }
     y += height + gap;
   }
+  folded.forEach((widget, index) => placed.set(widget.id, {
+    x: Math.round(insets.left + (index % columns) * (cellW + gap)),
+    y: Math.round(y + Math.floor(index / columns) * (bar + gap)),
+    width: Math.round(cellW),
+    height: bar,
+  }));
   return widgets.map((widget) => {
     const slot = placed.get(widget.id);
     if (slot) return { ...widget, ...slot };

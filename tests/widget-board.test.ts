@@ -352,3 +352,42 @@ test("a card low on a scrolled phone board still moves and grows under the finge
   const huge = resizeWidget(moved, "low", 253, 5000, phone, "heru", insets)[1];
   assert.equal(huge.height, phone.height - insets.top - insets.bottom);
 });
+
+test("what LÉLU presents gets the room, and older cards fold to one tap from open", async () => {
+  WidgetStore.resetForTests();
+  const store = WidgetStore.getInstance();
+  const reads: string[] = [];
+  for (const kind of BUILTIN_WIDGETS.map((item) => item.kind)) store.setCollector(kind, (widget) => { reads.push(widget.kind); return { status: "live", title: kind, lines: [kind], source: kind, fetchedAt: 1 }; });
+  for (const widget of store.getState().widgets) store.remove(widget.id);
+  for (const kind of ["news", "browser", "notifications", "calendar", "system", "memory"]) store.add(kind);
+  store.move(store.find("memory")!.id, 300, 300);
+  const said = await act("widgets.present", { widgets: ["briefings", "usage"] });
+  assert.match(said.content, /6 older widget\(s\) are minimized/);
+  const folded = () => store.getState().widgets.filter((item) => item.minimized).map((item) => item.kind);
+  assert.equal(folded().length, 6);
+  assert.ok(folded().includes("memory"), "a hand-placed card folds as well");
+  assert.notEqual(store.find("memory")!.updatedBy, "lelu", "folding is not changing");
+  const lowestOpen = Math.max(...["briefings", "usage"].map((kind) => store.find(kind)!.y + store.find(kind)!.height));
+  for (const kind of folded()) {
+    assert.ok(store.find(kind)!.y >= lowestOpen, `${kind} is below the new cards`);
+    assert.ok(store.find(kind)!.height < 60, kind);
+  }
+
+  // Folded pages leave Neko alone; the rest keep reading.
+  reads.length = 0;
+  await store.tick(Date.now() + 3_600_000);
+  assert.ok(reads.includes("memory") && !reads.includes("browser") && !reads.includes("news"), reads.join());
+
+  // It survives a reload, and a tap or a request for its page opens it.
+  WidgetStore.resetForTests();
+  const again = WidgetStore.getInstance();
+  assert.equal(again.find("memory")!.minimized, true);
+  again.minimize("memory", false);
+  assert.equal(again.find("memory")!.minimized, false);
+  again.setCollector("browser", () => ({ status: "live", title: "b", lines: [], source: "browser", fetchedAt: 1 }));
+  again.navigate("browser", "example.com", "lelu");
+  assert.equal(again.find("browser")!.minimized, false);
+  for (const [words, args] of [["minimize the usage widget", { action: "minimize", id: "usage" }], ["minimize my widgets", { action: "minimize" }], ["restore all widgets", { action: "restore" }]] as const) {
+    assert.deepEqual([widgetPlan(words)?.steps[0].tool, widgetPlan(words)?.steps[0].args], ["widgets.arrange", args], words);
+  }
+});

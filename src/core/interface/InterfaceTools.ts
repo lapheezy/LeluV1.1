@@ -148,7 +148,7 @@ export const INTERFACE_TOOLS: ToolDefinition[] = [
   tool(
     "widgets.arrange",
     "Arrange the Widget Board",
-    "Arrange the whole board: tidy puts every widget back in the grid, focus shows one widget large (id), unfocus shows all again, open and close the board",
+    "Arrange the whole board: tidy puts every widget back in the grid, focus shows one widget large (id), unfocus shows all again, minimize folds older cards to their title bar and restore opens them (id, or every card), open and close the board",
     0,
     ["WRITE"],
   ),
@@ -585,7 +585,7 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
   },
   {
     id: "widgets.arrange",
-    parameters: OBJ({ action: { type: "string", enum: ["tidy", "focus", "unfocus", "open", "close"] }, id: { type: "string" } }, ["action"]),
+    parameters: OBJ({ action: { type: "string", enum: ["tidy", "focus", "unfocus", "minimize", "restore", "open", "close"] }, id: { type: "string" } }, ["action"]),
     run: async (args) => arrangeWidgetsAction(args),
   },
   {

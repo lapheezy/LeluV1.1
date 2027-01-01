@@ -43,7 +43,7 @@ const str = (value: unknown): string => (typeof value === "string" ? value.trim(
 
 function summarize(widget: WidgetInstance): string {
   const active = widget.views.find((view) => view.id === widget.activeViewId) ?? widget.views[0];
-  return `${widget.id} "${widget.title}" [${widget.kind}] ${widget.width}×${widget.height} at ${widget.x},${widget.y} skin=${widget.skin} views=${widget.views.length} active="${active?.label ?? ""}"${active?.url ? ` (${active.url})` : ""}`;
+  return `${widget.id} "${widget.title}" [${widget.kind}] ${widget.width}×${widget.height} at ${widget.x},${widget.y}${widget.minimized ? " minimized" : ""} skin=${widget.skin} views=${widget.views.length} active="${active?.label ?? ""}"${active?.url ? ` (${active.url})` : ""}`;
 }
 
 export function listWidgetsAction(): WidgetActionResult {
@@ -64,9 +64,10 @@ export function presentWidgetsAction(args: Record<string, unknown>): WidgetActio
   const ids = store.present(refs, "lelu");
   if (ids.length === 0) return { ok: false, content: `No widget matched: ${refs.join(", ")}.` };
   const widgets = store.getState().widgets.filter((widget) => ids.includes(widget.id));
+  const folded = store.getState().widgets.filter((widget) => widget.minimized).length;
   return {
     ok: true,
-    content: `Presented ${widgets.length} widget(s) at once: ${widgets.map((widget) => `${widget.title} (${widget.kind})`).join(", ")}. The board is open and they refresh live.`,
+    content: `Presented ${widgets.length} widget(s) at once: ${widgets.map((widget) => `${widget.title} (${widget.kind})`).join(", ")}. The board is open and they refresh live.${folded ? ` ${folded} older widget(s) are minimized below.` : ""}`,
     data: { ids, widgets: widgets.map(summarize) },
   };
 }
@@ -336,7 +337,15 @@ export function arrangeWidgetsAction(args: Record<string, unknown>): WidgetActio
     store.openBoard();
     return { ok: true, content: `Opened the widget board with ${store.getState().widgets.length} widget(s).` };
   }
-  if (action !== "tidy") return { ok: false, content: `Unknown action "${action}". Use tidy, focus, unfocus, open or close.` };
+  if (action === "minimize" || action === "restore") {
+    const ref = str(args.id);
+    if (ref && !store.find(ref)) return { ok: false, content: `No widget matched "${ref}".` };
+    const ids = store.minimize(ref || null, action === "minimize", "lelu");
+    store.openBoard();
+    const names = ids.map((id) => `"${store.find(id)?.title}"`).join(", ");
+    return { ok: true, content: ids.length ? `${action === "minimize" ? "Folded to the title bar" : "Opened again"}: ${names}.` : `Nothing to ${action}: already so.`, data: { ids } };
+  }
+  if (action !== "tidy") return { ok: false, content: `Unknown action "${action}". Use tidy, focus, unfocus, minimize, restore, open or close.` };
   store.arrange("lelu");
   store.openBoard();
   return { ok: true, content: "Put every widget back in the grid." };

@@ -60,6 +60,8 @@ export function widgetPlan(prompt: string): DirectPlan | null {
 
   if (/^(?:please )?(?:list|name)\b/.test(text)) return plan("widgets.list", {}, "List the widgets on the board");
   if (/\b(?:close|hide)\b.*\b(?:all|the|my) widgets\b|\b(?:close|hide)\b.*\bwidget board\b/.test(text) && !target) return plan("widgets.arrange", { action: "close" }, "Close the widget board");
+  const fold = /\b(?:minimi[sz]e|fold|collapse|shrink)\b/.test(text) ? "minimize" : /\b(?:restore|unfold|un-?minimi[sz]e|expand)\b/.test(text) ? "restore" : "";
+  if (fold && (target || /\bwidgets\b/.test(text))) return plan("widgets.arrange", { action: fold, ...(target ? { id: target } : {}) }, `${fold === "minimize" ? "Minimize" : "Open"} ${target ? `the ${target} widget` : "every widget"}`);
   if (/\b(?:tidy|arrange|organi[sz]e|line up)\b/.test(text)) return plan("widgets.arrange", { action: "tidy" }, "Tidy the widget board");
   if (/\b(?:refresh|update|reload)\b.*\b(?:all|every|my|the) widgets\b/.test(text) && !target) return plan("widgets.refresh", {}, "Refresh every widget");
 

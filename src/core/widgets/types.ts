@@ -122,6 +122,8 @@ export interface WidgetInstance {
   skin: string;
   /** A rect a person or LÉLU placed by hand: live layout leaves it alone. */
   manual: boolean;
+  /** Older information, folded to its title bar below the open cards. */
+  minimized?: boolean;
   views: WidgetView[];
   activeViewId: string;
   /** Visited view ids, newest last, so "back" always returns. */

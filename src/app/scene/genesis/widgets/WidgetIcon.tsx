@@ -8,6 +8,8 @@ const PATHS = {
   shrink: "M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7",
   reload: "M20 11a8 8 0 1 0-2 6M20 5v6h-6",
   window: "M9 4h11v11H9zM15 15v5H4V9h5",
+  minimize: "M6 15h12",
+  open: "M6 9l6 6 6-6",
   up: "M12 19V5M6 11l6-6 6 6",
   down: "M12 5v14M6 13l6 6 6-6",
 } as const;

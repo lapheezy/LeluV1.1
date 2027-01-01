@@ -52,6 +52,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
   const status = snapshot?.status ?? "loading";
   const isPage = view.kind === "browser" || view.kind === "news";
   const engine: BrowserEngine = view.engine ?? "neko";
+  const folded = Boolean(widget.minimized) && !focused;
   const shownUrl = snapshot?.livePage?.ok ? snapshot.livePage.url : view.url;
   const canGoBack = Boolean(view.trail?.length) || widget.history.filter((id) => widget.views.some((item) => item.id === id)).length > 1;
 
@@ -86,7 +87,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
   }
 
   function startDrag(event: ReactPointerEvent<HTMLElement>) {
-    if (event.button !== 0 || focused || (event.target as HTMLElement).closest("button,input,select,textarea,a")) return;
+    if (event.button !== 0 || focused || folded || (event.target as HTMLElement).closest("button,input,select,textarea,a")) return;
     event.preventDefault();
     const { x, y } = widget;
     follow(event, (dx, dy) => {
@@ -154,6 +155,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
       data-skin={widget.skin}
       data-view={view.kind}
       data-focused={focused ? "true" : "false"}
+      data-widget-minimized={folded ? "true" : "false"}
       data-widget-manual={widget.manual ? "true" : "false"}
       data-widget-updated-by={widget.updatedBy}
       data-widget-refreshed-at={widget.lastRefreshedAt}
@@ -164,21 +166,24 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
       style={{ ...frame, "--site": siteHue(view.url) } as CSSProperties}
       onPointerDown={() => store.raise(widget.id)}
     >
-      <header className="wg-head" data-widget-drag-handle title={focused ? undefined : "Drag to move"} onPointerDown={startDrag} onDoubleClick={() => store.focus(focused ? null : widget.id)}>
+      <header className="wg-head" data-widget-drag-handle title={folded ? "Tap to open" : focused ? undefined : "Drag to move"} onPointerDown={startDrag} onClick={folded ? () => store.minimize(widget.id, false) : undefined} onDoubleClick={folded ? undefined : () => store.focus(focused ? null : widget.id)}>
         <span className="wg-glyph" aria-hidden>{WidgetStore.definition(widget.kind)?.glyph ?? skin.glyph}</span>
         <div className="wg-titles">
           <strong data-widget-title>{widget.title}</strong>
           <small>{widget.body}</small>
         </div>
         {widget.updatedBy === "lelu" ? <span className="wg-lelu-badge" data-widget-lelu-badge title="LÉLU changed this last">LÉLU</span> : null}
-        <div className="wg-head-actions">
+        {folded ? <span className="wg-status-dot" data-live-status={status} aria-hidden /> : null}
+        {folded ? <button type="button" className="wg-iconbtn" data-widget-action="restore" aria-label={`Open ${widget.title}`} title="Open"><WidgetIcon name="open" /></button> : <div className="wg-head-actions">
           <button type="button" className="wg-iconbtn wg-wide-only" data-widget-action="transform" aria-label={`Change the look of ${widget.title}`} title={`Look: ${skin.name}. Tap for the next one.`} onClick={() => store.transform(widget.id, undefined, undefined, "heru")}><WidgetIcon name="look" /></button>
           <button type="button" className="wg-iconbtn wg-wide-only" data-widget-action="edit" aria-label={`Edit ${widget.title}`} title="Edit" aria-expanded={panel === "edit"} onClick={() => openPanel("edit")}><WidgetIcon name="edit" /></button>
           <button type="button" className="wg-iconbtn" data-widget-action="focus" aria-label={focused ? "Show all widgets" : `Show ${widget.title} large`} title={focused ? "Show all widgets" : "Show large"} onClick={() => store.focus(focused ? null : widget.id)}><WidgetIcon name={focused ? "shrink" : "expand"} /></button>
+          <button type="button" className="wg-iconbtn wg-wide-only" data-widget-action="minimize" aria-label={`Minimize ${widget.title}`} title="Minimize" onClick={() => store.minimize(widget.id, true)}><WidgetIcon name="minimize" /></button>
           <button type="button" className="wg-iconbtn wg-wide-only" data-widget-action="remove" data-danger="true" aria-label={`Remove ${widget.title}`} title="Remove" onClick={() => store.remove(widget.id)}><WidgetIcon name="close" /></button>
-        </div>
+        </div>}
       </header>
 
+      {folded ? null : <>
       <div className="wg-tabs" data-widget-views>
         <button type="button" className="wg-tabbtn" data-widget-action="back" aria-label={`Go back in ${widget.title}`} title="Back" disabled={!canGoBack} onClick={() => store.backView(widget.id, "heru")}><WidgetIcon name="back" /></button>
         <div className="wg-tabstrip" ref={tabs}>
@@ -270,7 +275,8 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
         <button type="button" className="wg-tabbtn" data-widget-action="order-up" aria-label={`Move ${widget.title} earlier`} title="Earlier" disabled={index === 0} onClick={() => store.reorder(widget.id, index - 1, "heru")}><WidgetIcon name="up" /></button>
         <button type="button" className="wg-tabbtn" data-widget-action="order-down" aria-label={`Move ${widget.title} later`} title="Later" disabled={index === total - 1} onClick={() => store.reorder(widget.id, index + 1, "heru")}><WidgetIcon name="down" /></button>
       </footer>
-      {focused ? null : <div className="wg-resize" data-widget-resize role="slider" tabIndex={0} aria-label={`Resize ${widget.title}`} aria-valuenow={widget.width} title="Drag to resize" onPointerDown={startResize} onKeyDown={resizeByKey} />}
+      </>}
+      {focused || folded ? null : <div className="wg-resize" data-widget-resize role="slider" tabIndex={0} aria-label={`Resize ${widget.title}`} aria-valuenow={widget.width} title="Drag to resize" onPointerDown={startResize} onKeyDown={resizeByKey} />}
     </article>
   );
 }

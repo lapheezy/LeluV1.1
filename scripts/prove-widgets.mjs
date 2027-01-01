@@ -171,9 +171,23 @@ await until(() => ["briefings", "usage", "voice"].every((kind) => document.query
 await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, 0));
 await page.waitForTimeout(600);
 await shot("12-lelu-presents-several");
+const old = await page.locator('[data-widget-minimized="true"]').evaluateAll((all) => all.map((item) => ({ kind: item.dataset.widgetKind, top: item.offsetTop, h: item.offsetHeight })));
+const openBottom = await page.locator('[data-widget-minimized="false"]').evaluateAll((all) => Math.max(...all.map((item) => item.offsetTop + item.offsetHeight)));
+check("older widgets are minimized below the new ones", old.length >= 6 && old.every((item) => item.h < 60 && item.top >= openBottom), old);
 const presented = await page.locator('[data-widget-id][data-widget-updated-by="lelu"]').evaluateAll((all) => all.map((item) => `${item.dataset.widgetKind}: ${item.dataset.widgetLiveStatus}`));
 check("LÉLU presents several widgets at once", ["briefings: live", "usage: live", "voice: live"].every((item) => presented.includes(item)), presented);
 
+// 7. Old information is one tap away, and folds again.
+await tell("minimize the briefings widget");
+await until(() => document.querySelector('[data-widget-kind="briefings"]')?.dataset.widgetMinimized === "true");
+await card("memory").scrollIntoViewIfNeeded();
+await press(card("memory").locator('[data-widget-action="restore"]'));
+await until(() => document.querySelector('[data-widget-kind="memory"]')?.dataset.widgetMinimized === "false");
+await page.waitForTimeout(700);
+await shot("13-old-info-minimized-one-opened");
+check("LÉLU minimized one widget and a tap opened an older one", (await card("briefings").getAttribute("data-widget-minimized")) === "true" && (await card("memory").getAttribute("data-widget-minimized")) === "false", { stillMinimized: await page.locator('[data-widget-minimized="true"]').evaluateAll((all) => all.map((item) => item.dataset.widgetKind)) });
+
+await press(card("calendar").locator('[data-widget-action="restore"]'));
 const clockNow = await card("calendar").locator("[data-widget-lines] li").first().textContent();
 check("the clock card kept itself current with no page reload", clockNow !== clockAt && (await page.evaluate(() => window.__sameLoad === true)), { atStart: clockAt, atEnd: clockNow });
 const stamp = (await page.locator("body").innerText()).match(/LÉLU [0-9a-f]{7,}\S* · [^\n]+/)?.[0];
