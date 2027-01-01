@@ -889,7 +889,7 @@ piece is fully readable above the "Your workspace" button and the chat bar.
 | Clean build stamp of pictures and Cycle/Random log | `d3c3d23` (no "+dirty") |
 | Pictures and evidence commit | `dbe8a1d20d4b7ae755008bcf0394a2b92fc5b8cf` |
 | Journal and playbook commit | `f1bf25b273a12bd4f7069c001245ac700b322d87` |
-| Report commit | this section's commit (the commit that adds it) |
+| Report commit | `0e3e58a67490f9fdb183ae7b5839d49766400dcf` |
 | Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
 
