@@ -442,19 +442,23 @@ const FG: Record<string, string> = {
     c *= 0.82 + 0.45 * bright;
     a = step(abs(p.x), 0.52) * cell * on * (0.26 + 0.34 * bright);`,
   graffiti: `
-    float bend = sin(p.y * 2.0 + t * 0.3 + s * 4.0) * 0.16;
-    float cx = p.x - bend;
-    float w = 0.26 * (1.0 - 0.35 * abs(p.y + 0.3)) * (0.9 + 0.1 * sin(p.y * 9.0 + s * 8.0));
-    float body = smoothstep(w + 0.03, w - 0.03, abs(cx)) * step(-0.75, p.y) * step(p.y, 0.96);
-    float outline = smoothstep(w + 0.1, w + 0.05, abs(cx)) * step(-0.75, p.y) * step(p.y, 0.96) * (1.0 - smoothstep(w + 0.03, w, abs(cx)));
-    float shine = smoothstep(0.075, 0.0, abs(cx + 0.12)) * body * 0.5;
+    // Round 8: wall-painting strokes at the frame edges only (the middle of the view stays clear).
+    // Kinds 0/2 are the left-hand pieces, 1/3 the right-hand ones; the centre piece carries no stroke.
+    float q = (vKind < 0.5 || (vKind > 1.5 && vKind < 2.5)) ? -p.x : (vKind < 1.5 || (vKind > 2.5 && vKind < 3.5)) ? p.x : -9.0;
+    float bend = sin(p.y * 2.2 + t * 0.3 + s * 4.0) * 0.07;
+    float cx = q - 0.19 - bend;
+    float w = 0.115 * (1.0 - 0.28 * abs(p.y + 0.2)) * (0.9 + 0.1 * sin(p.y * 9.0 + s * 8.0));
+    float body = smoothstep(w + 0.025, w - 0.025, abs(cx)) * step(-0.92, p.y) * step(p.y, 0.96);
+    float outline = smoothstep(w + 0.07, w + 0.03, abs(cx)) * step(-0.92, p.y) * step(p.y, 0.96) * (1.0 - smoothstep(w + 0.025, w, abs(cx)));
+    float shine = smoothstep(0.05, 0.0, abs(cx + 0.06)) * body * 0.45;
     float drops = 0.0;
-    for (int i = 0; i < 3; i++) { float fi = float(i); float dy = -0.75 - fi * 0.1 - 0.05 * sin(s * 9.0 + fi); drops = max(drops, smoothstep(0.08, 0.04, length(vec2(p.x - bend - (fi - 1.0) * 0.5 * w, (p.y - dy) * 0.6)))); }
+    for (int i = 0; i < 2; i++) { float fi = float(i); float dy = -0.92 - fi * 0.04; drops = max(drops, smoothstep(0.055, 0.025, length(vec2(cx - (fi - 0.5) * w * 0.7, (p.y - dy) * 0.6)))); }
     c = mix(uColor, uColor2, clamp(0.5 + 0.45 * sin(p.y * 4.0 + s * 6.0), 0.0, 1.0));
     c *= 0.86 + 0.24 * fbm21(vec2(cx * 7.0 + s, p.y * 5.0));
     c += uGlow * shine;
     c = mix(c, vec3(0.03, 0.02, 0.04), max(outline, drops * 0.65));
-    a = max(max(body, outline * 0.95), drops);`,
+    a = max(max(body, outline * 0.95), drops);
+    a *= smoothstep(0.02, 0.1, q);`,
   peacock: `
     float bend = sin(p.y * 2.1 + t * 0.4 + s * 4.0) * 0.22;
     float x = p.x - bend;

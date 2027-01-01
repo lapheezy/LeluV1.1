@@ -62,6 +62,7 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
       uGrid: { value: num(layer, "grid", 0) },
       uRays: { value: num(layer, "rays", 0) },
       uPaper: { value: num(layer, "paper", 0) },
+      uTex: { value: num(layer, "tex", 0) },
       uClouds: { value: num(layer, "clouds", 0.42) },
       // Environments author the sky as the colours a person sees; the older theme families were tuned without this.
       uSrgb: { value: num(layer, "srgb", 0) },
@@ -79,7 +80,7 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
         ref={share(uniforms)} uniforms={uniforms}
         vertexShader={`varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
         fragmentShader={`
-          uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uFlash, uSrgb, uClouds; uniform float uTime;
+          uniform vec3 uTop, uMid, uLow, uGlow; uniform float uSun, uGrid, uRays, uPaper, uFlash, uSrgb, uClouds, uTex; uniform float uTime;
           varying vec3 vDir;
           float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
           float n2s(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1.0,0.0)), f.x), mix(h(i+vec2(0.0,1.0)), h(i+vec2(1.0,1.0)), f.x), f.y); }
@@ -107,6 +108,108 @@ function Sky({ world, layer, time }: { world: WorldConfig; layer: WorldLayer; ti
             if (uRays > 0.0) { float r = pow(max(0.0, sin(atan(vDir.x, vDir.z) * 18.0 + uTime * 0.2) * 0.5 + 0.5), 8.0); c += uGlow * r * smoothstep(0.0, 0.9, y) * 0.24 * uRays; }
             // holographic floor grid seen on the lower sky
             if (uGrid > 0.0 && y < 0.0) { vec2 g = vDir.xz / max(0.05, -y) * 4.0; vec2 f = abs(fract(g) - 0.5); float line = smoothstep(0.47, 0.5, max(f.x, f.y)); c += uGlow * line * 0.35 * uGrid * smoothstep(-0.02, -0.4, y); }
+            // Per-world sky surface texture, value contrast and light source (round 8): no flat colour field behind the props.
+            if (uTex > 0.5) {
+              float ang = atan(vDir.x, -vDir.z);
+              vec2 sp = vec2(ang * 2.2, y);
+              if (uTex < 1.5) { // ocean: caustic web and a bright surface pool
+                vec2 w = sp * vec2(5.0, 8.0) + vec2(uTime * 0.05, 0.0);
+                float c1 = sin(w.x * 2.0 + sin(w.y * 1.7 + uTime * 0.25) * 2.0), c2 = sin(w.y * 2.3 - uTime * 0.2 + sin(w.x * 1.9) * 2.0);
+                float ca = pow(clamp(1.0 - abs(c1 + c2) * 0.42, 0.0, 1.0), 5.0);
+                c += mix(uGlow, vec3(0.8, 1.0, 0.95), 0.4) * ca * 0.5 * smoothstep(-0.1, 0.45, y + 0.15);
+                c += uGlow * 0.14 * smoothstep(0.05, 0.7, y);
+              } else if (uTex < 2.5) { // forest: dappled canopy light and drifting mist
+                float dap = sin(sp.x * 21.0 + sin(sp.x * 6.0 + uTime * 0.25) * 2.0) * sin(y * 16.0 + sp.x * 4.0 + uTime * 0.1);
+                float mist = fbmS(vec2(sp.x * 3.0 + uTime * 0.02, y * 6.0 + 2.0));
+                c = mix(c, mix(uLow, uGlow, 0.5), smoothstep(0.45, 0.8, mist) * 0.34 * smoothstep(0.0, 0.35, y));
+                c += mix(uGlow, uMid, 0.35) * pow(max(0.0, dap), 3.0) * 0.42 * smoothstep(-0.05, 0.3, y);
+                c += uGlow * 0.12 * smoothstep(0.4, 0.85, y);
+              } else if (uTex < 3.5) { // flower: petal bokeh and a warm sunrise bloom
+                for (int i = 0; i < 3; i++) {
+                  float fi = float(i);
+                  vec2 qb = vec2(sp.x * (2.1 + fi * 0.9), y * (5.0 + fi * 2.0)) + vec2(uTime * 0.02 * (fi + 1.0), fi * 3.7);
+                  vec2 fq = fract(qb) - 0.5;
+                  float petals = smoothstep(0.34, 0.0, length(fq) - 0.13 * sin(atan(fq.y, fq.x) * 5.0 + fi * 2.0));
+                  c += mix(uGlow, vec3(1.0, 0.85, 0.9), 0.5) * petals * (0.2 - fi * 0.05) * smoothstep(-0.02, 0.35, y);
+                }
+                float bloom = exp(-abs(y - 0.16) * 9.0) * (0.5 + 0.5 * sin(sp.x * 3.0 + uTime * 0.1));
+                c += uGlow * bloom * 0.32;
+              } else if (uTex < 4.5) { // crystal: prismatic glints and aurora bands
+                float band = sin(sp.x * 7.0 + y * 12.0 + sin(sp.x * 2.0 + uTime * 0.15) * 2.0 + uTime * 0.2);
+                vec3 prism = 0.5 + 0.5 * cos(vec3(0.0, 2.1, 4.2) + band * 2.2 + y * 6.0);
+                c += prism * pow(max(0.0, band), 6.0) * 0.42 * smoothstep(0.0, 0.5, y);
+                float glint = pow(max(0.0, sin(sp.x * 53.0 + y * 41.0 + uTime * 0.9)), 24.0);
+                c += vec3(0.9, 0.95, 1.0) * glint * 0.55;
+                c += uGlow * 0.12 * smoothstep(0.2, 0.75, y);
+              } else if (uTex < 5.5) { // circuit: board grid, trace runs and pulsing nodes
+                vec2 gb = vec2(sp.x * 8.0, y * 22.0);
+                vec2 gf = abs(fract(gb) - 0.5);
+                float gridL = smoothstep(0.46, 0.5, max(gf.x, gf.y));
+                vec2 cid = floor(gb);
+                float runH = step(0.72, h(cid)) * step(0.44, 1.0 - abs(gf.y)) * step(0.2, gf.x);
+                float node = smoothstep(0.2, 0.06, length(gf - vec2(0.32, 0.5))) * step(0.8, h(cid + 7.0));
+                float pulse = 0.55 + 0.45 * sin(uTime * 2.4 + cid.x * 1.7 + cid.y);
+                c += uGlow * (gridL * 0.14 + runH * 0.32 * pulse + node * 0.75 * pulse) * smoothstep(-0.02, 0.25, y);
+              } else if (uTex < 6.5) { // doodle: ruled paper, margin line and pencil hatching
+                float rule = smoothstep(0.46, 0.5, abs(fract(y * 15.0) - 0.5));
+                float margin = smoothstep(0.02, 0.0, abs(sp.x - 1.35));
+                float hatch = step(0.92, fract(sp.x * 34.0 + y * 11.0 + sin(y * 20.0) * 0.25));
+                c = mix(c, vec3(0.35, 0.55, 0.85), rule * 0.24 * smoothstep(0.0, 0.3, y) + margin * 0.34);
+                c = mix(c, vec3(0.25, 0.25, 0.35), hatch * 0.16);
+                c *= 0.93 + 0.07 * sin(sp.x * 30.0) * sin(y * 24.0);
+              } else if (uTex < 7.5) { // volcano: rolling smoke lit from below and glowing ash veins
+                float sm = fbmS(vec2(sp.x * 2.6 + uTime * 0.04, y * 4.4));
+                float vein = pow(clamp(1.0 - abs(fbmS(vec2(sp.x * 5.0 - uTime * 0.03, y * 7.0)) - 0.5) * 5.0, 0.0, 1.0), 4.0);
+                c = mix(c, vec3(0.16, 0.1, 0.11), smoothstep(0.42, 0.78, sm) * 0.5 * smoothstep(0.05, 0.45, y));
+                c += uGlow * vein * 0.5 * smoothstep(0.55, 0.05, y) * (0.7 + 0.3 * sin(uTime * 0.8 + sp.x * 6.0));
+                c += mix(uLow, uGlow, 0.6) * 0.22 * smoothstep(0.4, 0.0, y);
+              } else if (uTex < 8.5) { // matrix: falling code rain columns and a green horizon glow
+                vec2 gb = vec2(sp.x * 14.0, y * 5.0);
+                vec2 cid = floor(gb); vec2 cf = fract(gb);
+                float colOn = step(0.45, h(vec2(cid.x, 3.0)));
+                float drop = fract(cf.y * 0.6 + h(vec2(cid.x, 9.0)) + uTime * (0.12 + 0.12 * h(vec2(cid.x, 5.0))));
+                float glyph = step(0.42, h(cid + floor(uTime * 2.0) + 4.0)) * step(abs(cf.x - 0.5), 0.26) * step(abs(cf.y - 0.5), 0.28);
+                float trail = pow(1.0 - drop, 2.5);
+                c += uGlow * colOn * glyph * (0.16 + 0.5 * trail) * smoothstep(-0.1, 0.3, y);
+                c += uGlow * 0.12 * exp(-abs(y - 0.05) * 7.0);
+              } else if (uTex < 9.5) { // graffiti: brick courses, spray speckle and wall-wash lights
+                vec2 gb = vec2(sp.x * 5.5, y * 13.0);
+                float row = floor(gb.y), bx = fract(gb.x + 0.5 * mod(row, 2.0));
+                float mortar = smoothstep(0.47, 0.5, abs(fract(gb.y) - 0.5)) + smoothstep(0.46, 0.5, abs(bx - 0.5));
+                float specks = step(0.94, h(floor(vec2(sp.x * 90.0, y * 70.0)) + floor(uTime * 0.3)));
+                float wash = pow(max(0.0, sin(sp.x * 3.0 + 0.6 + sin(y * 3.0))), 6.0);
+                c = mix(c, c * 0.72, clamp(mortar * 0.45, 0.0, 0.45));
+                c += mix(uMid, uGlow, 0.45) * specks * 0.16 + uGlow * wash * 0.18 * smoothstep(-0.05, 0.4, y);
+              } else if (uTex < 10.5) { // peacock: shimmering eye-spots and iridescent bands
+                for (int i = 0; i < 3; i++) {
+                  float fi = float(i);
+                  vec2 qb = vec2(sp.x * (1.7 + fi * 0.8), y * (4.6 + fi * 1.5)) + vec2(uTime * 0.025, fi * 2.3);
+                  vec2 cell = fract(qb) - 0.5; float rr = length(cell * vec2(1.0, 1.15));
+                  float eye = smoothstep(0.26, 0.1, rr);
+                  float ring = smoothstep(0.34, 0.26, rr) * smoothstep(0.18, 0.26, rr);
+                  vec3 ec = mix(mix(uLow, uGlow, 0.6), uMid, 0.4) + 0.35 * cos(vec3(0.0, 2.0, 4.0) + qb.x * 2.0 + qb.y * 3.0 + uTime * 0.15);
+                  c = mix(c, ec, max(eye, ring) * (0.32 - fi * 0.07) * smoothstep(0.0, 0.35, y));
+                }
+                c += uGlow * 0.14 * (0.5 + 0.5 * sin(sp.x * 5.0 + y * 14.0 + uTime * 0.2));
+              } else if (uTex < 11.5) { // chromium: brushed metal streaks, studio softboxes and light sweep
+                float sweep = exp(-pow((sp.x - 0.55 - 0.35 * sin(uTime * 0.15)) * 2.2, 2.0));
+                float brush = 0.5 + 0.5 * sin(y * 110.0 + fbmS(vec2(sp.x * 8.0, y * 30.0)) * 5.0);
+                float soft = smoothstep(0.35, 0.0, abs(y - 0.42 - 0.05 * sin(sp.x * 2.0 + uTime * 0.2)));
+                c = mix(c, c * 0.74, brush * 0.32 * smoothstep(0.0, 0.3, y));
+                c += uGlow * (sweep * 0.28 + soft * 0.16) * smoothstep(0.05, 0.4, y);
+                c += uGlow * 0.1 * smoothstep(0.35, 0.7, y);
+              } else if (uTex < 12.5) { // boondocks: dusk cloud bands and warm dust haze
+                float bands = fbmS(vec2(sp.x * 2.2 + uTime * 0.02, y * 9.0)) * (0.6 + 0.4 * sin(sp.x * 3.0));
+                float warm = smoothstep(0.0, 0.5, y) * exp(-abs(y - 0.2) * 4.0);
+                c = mix(c, mix(uMid, uLow, 0.5), smoothstep(0.48, 0.8, bands) * 0.35 * smoothstep(0.02, 0.3, y));
+                c += uGlow * warm * 0.28 * (0.7 + 0.3 * sin(sp.x * 4.0 + uTime * 0.1));
+              } else { // mirror: violet space dust and glass glints
+                float dustN = fbmS(vec2(sp.x * 4.0 + uTime * 0.02, y * 9.0));
+                float glintM = pow(max(0.0, sin(sp.x * 41.0 + y * 63.0 + uTime * 0.4)), 26.0);
+                c += mix(uMid, uGlow, 0.5) * smoothstep(0.5, 0.85, dustN) * 0.24;
+                c += vec3(0.85, 0.92, 1.0) * glintM * 0.5;
+              }
+            }
             // paper grain
             if (uPaper > 0.0) { c *= 0.95 + 0.05 * n2s(vDir.xy * 140.0); }
             c += vec3(uFlash) * 0.6 * smoothstep(-0.1, 0.6, y);

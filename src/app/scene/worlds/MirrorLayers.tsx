@@ -11,7 +11,9 @@ import * as THREE from "three";
 import { rng } from "../../../core/worlds/noise";
 import { col, num, OUT, useDispose, type Props } from "./ElementalLayers";
 
-const HALF = 6.35, FLOOR = -5.4, CEIL = 12.6, BAY = 8.0, START = -1.5;
+const HALF = 6.35, FLOOR = -5.4, CEIL = 12.6, BAY = 8.0, START = 36.0, SPAN = CEIL - FLOOR;
+// Round 8: the corridor starts behind the camera (z 36 > camera z 30), so the viewer stands inside it:
+// the mirror rows, floor and ceiling run out of the frame instead of sitting as a small model under open sky.
 
 const PALETTE = `
 uniform vec3 uA, uB, uC, uD, uE, uWarm;
@@ -85,9 +87,23 @@ void main(){
   c = mix(c, c * vec3(0.9, 0.96, 1.07), 0.32);
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   c += uCool * fres * 0.38;
-  // Shards are a touch brighter and cut the light at their edges.
-  float shard = step(0.5, vKind);
-  c += uEdge * shard * 0.22 * (1.0 - rim);
+  // Round 8: shards are thick glass. Faces carry two refracted images of the corridor; cut side faces are bright bevels.
+  if (vKind > 0.5) {
+    float facing = abs(dot(N, V));
+    float bevel = smoothstep(0.62, 0.16, facing);
+    float bz2 = (H.z - ${START.toFixed(2)}) / ${BAY.toFixed(2)};
+    vec3 glow2 = pal(floor(bz2) * 0.173 + 0.31 + vIndex * 0.05);
+    // body of the glass: darker than the hall, with an inner bounce of the next bay's colour
+    c *= 0.62;
+    c = mix(c, c * 0.72 + glow2 * 0.38, 0.5);
+    // internal thickness bands: light caught between the two faces of the shard
+    float band = smoothstep(0.05, 0.0, abs(fract(vUv.x * 3.0 + vUv.y * 2.0 - uTime * 0.08) - 0.5));
+    c += (uEdge * 0.35 + glow2 * 0.65) * band * 0.28;
+    // cut edges: coloured glass thickness, never flat white
+    vec3 edgeCol = mix(uEdge, glow2, 0.55) + uWarm * (0.35 + 0.5 * glint);
+    c = mix(c, edgeCol, clamp(bevel * 0.82 + rim * 0.35, 0.0, 1.0));
+    c += uCool * pow(1.0 - facing, 2.0) * 0.25;
+  }
   gl_FragColor = vec4(c, uOpacity);${OUT}
 }
 `;
@@ -112,7 +128,7 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
 
     // ---- Mirror panes: one instanced box per mirror on each wall, the front face looking into the corridor.
-    const paneGeo = new THREE.BoxGeometry(0.5, 11.6, BAY - 1.8);
+    const paneGeo = new THREE.BoxGeometry(0.5, SPAN + 1.2, BAY - 1.8);
     const paneAttr = new Float32Array(slabs * 2), kindAttr = new Float32Array(slabs * 2);
     for (let i = 0; i < slabs * 2; i++) { paneAttr[i] = i / (slabs * 2); kindAttr[i] = 0; }
     paneGeo.setAttribute("aIndex", new THREE.InstancedBufferAttribute(paneAttr, 1));
@@ -129,7 +145,7 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
     g.add(panes);
 
     // ---- Lit frames: a glowing plate just behind each mirror, so its edge shows as a lit rim inside the corridor.
-    const frameGeo = new THREE.BoxGeometry(0.12, 12.3, BAY - 1.0);
+    const frameGeo = new THREE.BoxGeometry(0.12, SPAN + 2.0, BAY - 1.0);
     const fIdx = new Float32Array(slabs * 2);
     for (let i = 0; i < slabs * 2; i++) fIdx[i] = i / (slabs * 2);
     frameGeo.setAttribute("aIndex", new THREE.InstancedBufferAttribute(fIdx, 1));
@@ -149,7 +165,7 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
 
     // ---- Glowing light doors in every gap between mirrors: the other worlds' colours standing between them.
     const gaps = slZ.slice(0, -1).map((z) => z - BAY / 2);
-    const doorGeo = new THREE.PlaneGeometry(1.9, 12.0);
+    const doorGeo = new THREE.PlaneGeometry(1.9, SPAN + 0.8);
     const dIdx = new Float32Array(gaps.length * 2), dSide = new Float32Array(gaps.length * 2);
     let di = 0; for (const s of [-1, 1]) for (let i = 0; i < gaps.length; i++, di++) { dIdx[di] = i / Math.max(1, gaps.length) + (s > 0 ? 0.19 : 0); dSide[di] = s; }
     doorGeo.setAttribute("aIndex", new THREE.InstancedBufferAttribute(dIdx, 1));
@@ -203,7 +219,7 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
     g.add(veils);
 
     // ---- Black glass floor: a polished plane that mirrors the stripes of bay colour and the seams between bays.
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF + 0.6, 104), new THREE.ShaderMaterial({
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF + 0.6, 150), new THREE.ShaderMaterial({
       uniforms: uniform,
       vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
       fragmentShader: `uniform float uTime; uniform vec3 uCool, uHaze; varying vec3 vP;
@@ -230,11 +246,11 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
           gl_FragColor = vec4(c, 1.0);${OUT}
         }`,
     }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, -34);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, START + 6 - 75);
     g.add(floor);
 
     // ---- Ceiling: dark, with glowing light slots running along it over every bay.
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF + 0.6, 104), new THREE.ShaderMaterial({
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALF + 0.6, 150), new THREE.ShaderMaterial({
       uniforms: uniform,
       vertexShader: `varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
       fragmentShader: `uniform float uTime; uniform vec3 uCool, uHaze; varying vec3 vP;
@@ -252,7 +268,7 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
           gl_FragColor = vec4(c, 1.0);${OUT}
         }`,
     }));
-    ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL + 0.05, -34);
+    ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL + 0.05, START + 6 - 75);
     g.add(ceil);
 
     // ---- Far mirror closing the corridor: the same glass shader, so the hall seems to go on forever.
@@ -275,10 +291,37 @@ export function MirrorCorridor({ layer, scale, time }: Props) {
   return <primitive object={group} />;
 }
 
+/** A thick, irregular glass shard: a six-sided prism with a raised facet and real depth (round 8). */
+function shardGeometry(): THREE.BufferGeometry {
+  const n = 6, rad = [1, 0.76, 0.94, 0.68, 0.9, 0.74], t = 0.26;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let side = 0; side < 2; side++) {
+    const z = side ? t / 2 : -t / 2, sgn = side ? 1 : -1;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + 0.35, rr = rad[i] * 0.62;
+      const x = Math.cos(a) * rr, y = Math.sin(a) * rr * 1.25;
+      pos.push(x, y, z); uv.push(x + 0.5, y * 0.8 + 0.5);
+    }
+    pos.push(0, 0, z + sgn * 0.045); uv.push(0.5, 0.5);
+  }
+  const cf = 2 * n, cb = 2 * n + 1;
+  for (let i = 0; i < n; i++) {
+    const a = i, b = (i + 1) % n;
+    idx.push(cf, a, b); // front cap (+z)
+    idx.push(cb, n + b, n + a); // back cap (-z)
+    idx.push(a, n + a, n + b, a, n + b, b); // side walls (glass thickness)
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
 /** Glass shards drifting between the camera and the corridor: each turns slowly and catches the corridor's colours. */
 export function MirrorShards({ layer, scale, time }: Props) {
   const mesh = useMemo(() => {
-    const n = Math.max(8, Math.round(num(layer, "count", 16) * Math.max(0.55, scale))), r = rng(71), geo = new THREE.BoxGeometry(1, 1, 0.1);
+    const n = Math.max(8, Math.round(num(layer, "count", 16) * Math.max(0.55, scale))), r = rng(71), geo = shardGeometry();
     const own = new Float32Array(n * 4), vec2 = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { own.set([r(), r(), 0.3 + r() * 0.7, 0.4 + r() * 1.2], i * 4); vec2.set([r() * 6.283, (r() - 0.5) * 2.4], i * 2); }
     geo.setAttribute("aOwn", new THREE.InstancedBufferAttribute(own, 4));

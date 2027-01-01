@@ -93,12 +93,20 @@
 .cosmos-theme, .cosmos-theme * { pointer-events: none !important; }
 body:has(.cosmos-theme:not([data-over-cosmos])) #root canvas[data-engine]:not(.tw-world canvas):not(.cosmos-theme canvas):not([data-lelu-companion] canvas),
 body:has(.cosmos-theme:not([data-over-cosmos])) [data-cosmos-sky] { visibility: hidden; } /* the DOM sky painted over the theme (measured) */
+/* Round 8: the companion portrait does not belong to the cosmos scene (it showed at the right edge of desktop pictures). */
+body:has(.cosmos-theme:not([data-over-cosmos])) [data-testid="lelu-companion"] { visibility: hidden !important; }
 
 /* A traced motif (Mission 47.1): one mask, coloured by the environment. */
 .w2-motif i { position: absolute; left: 50%; top: 34%; width: min(120vw, 90vh); aspect-ratio: 1; margin: calc(min(120vw, 90vh) / -2) 0 0 calc(min(120vw, 90vh) / -2); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; }
 /* While an environment arrives over the primary Cosmos (or leaves it), the Cosmos is one of the two worlds: it stays visible. */
 .cosmos-theme[data-over-cosmos] .ws { background: none; }
 
+
+/* ---------------- Round 8: surface tooth over every world ----------------
+   A fine grain pass (soft-light) gives the canvas an even tooth, so no sky or floor reads as one flat field. */
+.ws::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.55; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 220px 220px; }
 
 /* ---------------- Round 7: value-range grade and lens vignette ----------------
    One contrast/saturation pass per world keeps its own palette but kills the flat pastel wash; the vignette

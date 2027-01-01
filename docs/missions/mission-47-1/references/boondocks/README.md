@@ -2,9 +2,12 @@
 
 Heru asked for the Boondocks reference photos to be committed with the project for the
 `boondocks` cosmos world. They are kept here for **personal, non-commercial reference only**:
-they are artwork from *The Boondocks* and remain the property of its rights holders. They are
-not loaded by the app; the 3D characters, street and title card are drawn in code
-(`src/app/scene/worlds/BoondocksLayers.tsx`).
+they are artwork from *The Boondocks* and remain the property of its rights holders. Since round 8
+they are the source of the cut-out art: the figures of Huey, Riley and Granddad (background removed,
+painted edges completed) are cut from `u08` and the white serif title with the Huey silhouette and
+grass line is cut from `u07` into `src/app/scene/worlds/assets/boondocks/` (`huey.png`, `riley.png`,
+`granddad.png`, `title-art.png`), and those textures are used in the scene. The street, houses, trees
+and scenery are drawn in code (`src/app/scene/worlds/BoondocksLayers.tsx`).
 
 | File | Owner label | What it shows |
 | --- | --- | --- |
