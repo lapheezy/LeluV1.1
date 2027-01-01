@@ -80,10 +80,11 @@ export function isPromptEcho(transcript: string, prompt: string = WHISPER_NAME_H
 /**
  * Whisper sometimes ends a sentence on a quiet recording with slashes
  * ("Start a project … // // //"). They are not words the person said: a
- * long run of slash tokens at the end is dropped, the words before it kept.
+ * trailing run of slash tokens is dropped, the words before it kept. A slash
+ * with no space before it (a web address) is part of the word, not noise.
  */
 export function cleanTranscript(text: string): string {
-  return text.replace(/(?:\s*\/+){2,}\s*$/u, "").trim();
+  return text.replace(/(?:\s+\/+)+\s*$/u, "").trim();
 }
 
 /**

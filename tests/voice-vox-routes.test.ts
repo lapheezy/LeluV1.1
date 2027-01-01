@@ -126,6 +126,40 @@ test("a worker that is busy generating is waited for, not answered with a 503", 
   }
 });
 
+test("a full worker queue is waited for, not lost as a 503", async () => {
+  let speechCalls = 0;
+  const server = http.createServer((req, res) => {
+    if (req.url === "/health") {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ ok: true, state: "READY", ready: true, loaded: true, sampleRate: 48000, device: "cpu" }));
+      return;
+    }
+    req.resume();
+    req.on("end", () => {
+      speechCalls += 1;
+      if (speechCalls === 1) {
+        res.writeHead(503, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false, error: "busy: the generation queue is full", retryAfterSeconds: 5 }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "audio/wav", "X-Lelu-Engine": "voxcpm2" });
+      res.end(Buffer.from("RIFF....WAVEfake"));
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  const api = await app({ VOXCPM_BASE_URL: `http://127.0.0.1:${port}`, VOXCPM_LOCAL_FALLBACK: "0" });
+  try {
+    const response = await post(api.base, { input: "On it." });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("x-lelu-engine"), "voxcpm2");
+    assert.equal(speechCalls, 2, "the busy answer was retried, not returned");
+  } finally {
+    await api.close();
+    await new Promise((r) => server.close(() => r()));
+  }
+});
+
 test("WAV is relayed with the worker's measurements", async () => {
   const worker = await fakeWorker("READY");
   const server = await app({ VOXCPM_BASE_URL: worker.url, VOXCPM_LOCAL_FALLBACK: "0" });

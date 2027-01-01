@@ -178,26 +178,47 @@ export async function relayWorkerSpeech(options: {
     if (!res.writableFinished) controller.abort(new Error("client closed"));
   });
 
+  /* The worker keeps a small bounded queue and answers 503 "queue is full"
+   * when it is full (VOXCPM_MAX_QUEUE). A live conversation asks for several
+   * sentences at once; that busy answer is not a failure, so wait a little
+   * and ask again instead of handing the sentence a 503 and losing it. */
   let upstream: Response;
-  try {
-    upstream = await doFetch(`${worker.url}/v1/audio/speech`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...workerHeaders(worker) },
-      body: JSON.stringify({ input: text, response_format: format, stream }),
-      signal: controller.signal,
-    });
-  } catch (error) {
-    clearTimeout(timer);
-    if (controller.signal.aborted && String(controller.signal.reason).includes("client closed")) return "handled";
-    pool.markFailure(worker.id);
-    const timedOut = String(controller.signal.reason ?? "").includes("timeout");
-    if (!res.headersSent) json(res, timedOut ? 504 : 502, { ok: false, reason: timedOut ? "timeout" : "unreachable", error: (error as Error).message });
-    return "handled";
+  let busy = false;
+  let busyUntil = 0;
+  for (;;) {
+    busy = false;
+    try {
+      upstream = await doFetch(`${worker.url}/v1/audio/speech`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...workerHeaders(worker) },
+        body: JSON.stringify({ input: text, response_format: format, stream }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      clearTimeout(timer);
+      if (controller.signal.aborted && String(controller.signal.reason).includes("client closed")) return "handled";
+      pool.markFailure(worker.id);
+      const timedOut = String(controller.signal.reason ?? "").includes("timeout");
+      if (!res.headersSent) json(res, timedOut ? 504 : 502, { ok: false, reason: timedOut ? "timeout" : "unreachable", error: (error as Error).message });
+      return "handled";
+    }
+    if (upstream.status === 503 && upstream.body) {
+      const detail = await upstream.clone().text().catch(() => "");
+      if (/queue is full/i.test(detail)) {
+        busy = true;
+        busyUntil ||= Date.now() + BUSY_WORKER_WAIT_MS;
+        if (Date.now() < busyUntil && !controller.signal.aborted) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          continue;
+        }
+      }
+    }
+    break;
   }
 
   if (!upstream.ok || !upstream.body) {
     clearTimeout(timer);
-    if (upstream.status >= 500) pool.markFailure(worker.id);
+    if (upstream.status >= 500 && !busy) pool.markFailure(worker.id);
     const detail = await upstream.text().catch(() => "");
     res.statusCode = upstream.status;
     res.setHeader("Content-Type", upstream.headers.get("content-type") ?? "application/json");

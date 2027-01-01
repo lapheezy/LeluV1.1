@@ -267,7 +267,7 @@ class Config:
         # sentence and is not used (docs/missions/live-voice-evidence/perf/timesteps).
         self.timesteps = int(_env("VOXCPM_TIMESTEPS", "8"))
         self.max_chars = int(_env("VOXCPM_MAX_CHARS", "900"))
-        self.max_queue = int(_env("VOXCPM_MAX_QUEUE", "4"))
+        self.max_queue = int(_env("VOXCPM_MAX_QUEUE", "16"))
         self.cache_entries = int(_env("VOXCPM_CACHE_ENTRIES", "48"))
         self.token = _env("VOXCPM_TOKEN", "")
         self.warmup = _env("VOXCPM_WARMUP", "1") == "1"

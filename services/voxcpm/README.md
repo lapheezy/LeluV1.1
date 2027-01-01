@@ -90,7 +90,7 @@ everything else she says is generated while she says it.
 | `VOXCPM_CFG_VALUE` | `2.0` | guidance scale |
 | `VOXCPM_TIMESTEPS` | `8` | diffusion steps (lower = faster; 8 measured equal to 10 for her voice, 6 was not, see docs/missions/live-voice-evidence/perf/timesteps) |
 | `VOXCPM_MAX_CHARS` | `900` | one segment |
-| `VOXCPM_MAX_QUEUE` | `4` | waiting requests before 503 |
+| `VOXCPM_MAX_QUEUE` | `16` | waiting requests before 503 |
 | `VOXCPM_CACHE_ENTRIES` | `48` | identical-text LRU |
 | `VOXCPM_TOKEN` | empty | bearer token; **required for any public tunnel** |
 | `VOXCPM_WARMUP` | `1` | load weights at start |
