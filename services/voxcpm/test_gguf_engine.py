@@ -93,16 +93,28 @@ class GgufEngineTest(unittest.TestCase):
         self.assertGreater(rest, 0)
         self.assertLess(first, (time.time() - started) / 2)
 
-    def test_stopping_her_stops_the_generation(self):
-        stop = threading.Event()
-        stream = self.engine.stream_for(" ".join(["long"] * 200), cancelled=stop.is_set)
-        next(stream)
-        stop.set()
+    def test_hanging_up_on_her_stops_the_generation(self):
+        # Barge-in, as the app does it: the listener closes the request.
+        import http.client
+        import json
+        import server
+        handler = type("Bound", (server.Handler,), {"engine": self.engine, "token": ""})
+        web = server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=web.serve_forever, daemon=True).start()
         try:
-            for _ in stream:
-                pass
-        except Exception:
-            pass
+            call = http.client.HTTPConnection("127.0.0.1", web.server_address[1], timeout=10)
+            call.request("POST", "/v1/audio/speech", json.dumps({"text": " ".join(["a"] * 200), "stream": True, "response_format": "pcm"}), {"Content-Type": "application/json"})
+            reply = call.getresponse()
+            self.assertEqual(reply.status, 200)
+            self.assertTrue(reply.read(4000))
+            reply.close()
+            call.close()
+            self._stopped_early()
+        finally:
+            web.shutdown()
+            web.server_close()
+
+    def _stopped_early(self):
         end = time.time() + 10
         cut = []
         while time.time() < end and not cut:
