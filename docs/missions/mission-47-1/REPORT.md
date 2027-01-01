@@ -899,3 +899,170 @@ d3c3d233c914d5dc8f2a73c303a1a5eb3a514024 Rebuild Graffiti as a canyon of painted
 dbe8a1d20d4b7ae755008bcf0394a2b92fc5b8cf Show the full-spectrum Peacock and the Graffiti canyon on phone and desktop on one clean d3c3d23 build, and record their Cycle and Random run with all thirteen worlds
 f1bf25b273a12bd4f7069c001245ac700b322d87 Add the round 6 journal entry and the lift step in the add-a-cosmos-world playbook for colour and hero placement
 ```
+
+---
+
+## L. Round 7 — five depth layers in every world, and Boondocks redrawn from the photos
+
+Heru's order: redraw Boondocks like the show (Huey, Riley and Granddad, a house-lined suburb, a hot dusty dusk sky and
+a crisp title card, working from his reference photos), and give all thirteen worlds maximum depth, contrast and
+detail. Every world keeps its look, fonts, forms and controls; no world was swapped; all earlier fixes stay. Still
+Three.js / React Three Fiber with procedural shader, canvas and geometry code only: no loaded pictures for the 3D,
+no new paid API. Commits: round-7 code and guard `94eba747` (pushed), pictures and Cycle/Random log `dc3a69df`,
+journal and playbook `93df3df3`, report commit listed in the table below.
+
+### 1. Depth, contrast and detail in all thirteen worlds (`94eba747`)
+
+New `src/app/scene/worlds/DepthLayers.tsx` and a shared helper `depthLayers(style, colours, mode)` in `worlds.ts`.
+Every world lists five new layers: `parallax-far` (a hazy shader silhouette at z −95 under the fog), `parallax-mid`
+(instanced procedural props), `parallax-fg` (five near-lens pieces at z 11–13.5, one drifting past slowly),
+`haze-bands` (six drifting quads) and `light-shafts` (additive beams from the top, diagonally, from the side, upward
+or from the horizon). Each style draws its own shapes and colours. `WorldSchema.ts` lists the five new kinds.
+`World3D.tsx` renders them, and its sky shader now has a deeper zenith, a horizon glow band, slow painted clouds
+(with a `clouds` param) and dithering. `world.css` adds a per-world contrast/saturate/brightness grade on
+`.ws-canvas` and a vignette on `.ws::after` above the canvas but below the workspace UI. Earlier layer renderers
+(Kelp, Branches, Flora, CrystalCluster, CircuitNet, SketchForms, Petals, Basalt, CodeColumns/Lines, GraffitiWall,
+PeacockFan, LiquidChrome, MirrorCorridor, SuburbanStreet and the rest) stay in place and sit inside the deeper stack.
+
+| World | Far silhouette · mid props · foreground pieces · shafts | Grade and notes |
+|---|---|---|
+| Ocean | Kelp and jellyfish ridge · kelp fronds · five kelp blades · top shafts | contrast 1.16, saturate 1.24; deeper teal sky |
+| Forest | Branch-canopy ridge · trunks and ferns · tall reeds and branches · diagonal shafts | 1.15 / 1.20; deeper green sky |
+| Flower | Petal hills · stems and daisies · giant petals (smaller, soft pink, rose veins) · diagonal shafts | 1.14 / 1.24; rose sky `#a83e72 → #ffe3bd` |
+| Crystal | Crystal spires · clusters · shards · diagonal shafts | 1.15 / 1.22; violet sky |
+| Circuit | Chip skyline · traces and chips · cables and pads · diagonal shafts | 1.20 / 1.22; deep green sky |
+| Doodle | Scribble hills · planets and stars · yellow pencils with ink lead (were blue bars) · diagonal shafts | 1.14 / 1.28; warm paper sky |
+| Volcano | Basalt ridge · basalt spires with glowing cracks · basalt columns (dimmer seams) · upward shafts | 1.15 / 1.24; darker ash sky |
+| Matrix | Glyph-city ridge · 8 glyph columns · quieter glyph panes · 3 shafts at 0.34, haze 0.38 | 1.32 / 1.14 / brightness 0.95; clouds 0.08, code-lines 0.42, columns 150: real blacks again |
+| Graffiti | Rooftop ridge · paint props · slimmer paint strokes and drips · diagonal shafts | 1.13 / 1.18; violet haze |
+| Peacock | Eye-spot ridge · fans · slimmer feather blades · horizon sun shafts | 1.15 / 1.22; deep indigo sky |
+| Chromium | Polished skyline · generic props filtered · 3 shafts at 0.55, haze 0.55 | 1.22 / 1.12; keeps its dark metal room |
+| Boondocks | Hill-street skyline · generic props filtered · 3 sun shafts, warm haze | 1.13 / 1.22; original form, fonts and chrome |
+| Mirror | Mirror-pane skyline · generic props filtered · 3 shafts at 0.50, haze 0.55 | 1.20 / 1.16; deep navy corridor |
+
+### 2. Boondocks redrawn (`94eba747`)
+
+`BoondocksLayers.tsx` rebuilt; the world stays `geometry.form: "inked"`, `windows.composition: "block"`,
+`browser.form: "street"`, fonts Lilita One / Outfit / Space Mono and its title-card chrome.
+
+| Part | What changed |
+|---|---|
+| Street | A hill street rises to a crest at z −10 and falls to the horizon (`hill(z)`), with road, dashed centre line, sidewalk, curb, mown lawns, flower beds, hedges, picket and chain fences, mailboxes, a fire hydrant, parked cars, four street lamps with warm cones, power lines on poles, a distant skyline and drifting dust. |
+| Houses | Canvas-painted 2.5D houses (four variants) on both sides at x ±9.0–9.2 (ry ±0.95, sizes 9.2/8.9/8.5), with clapboard siding, porches with posts and steps, lit and unlit windows, doors, roof lines, chimneys, shutters and warm window glow; extra houses further out at x ±15.2–16. |
+| Trees | Lumpy cel-shaded garden trees along the street x ±6.9 and big framing trees pushed out to x ±16.4/16.8 (scale 1.2/1.18) so the houses stay visible; ground shadows updated. |
+| Sky and clouds | Deep violet-to-coral-to-amber dusk sky (`#241a4a → #b8503e → #ffb055`) with a warm `#ffe29a` glow, a 13-sprite painted cloud atlas drifting slowly, and the hill-street horizon. |
+| Title card | New 1536 x 640 canvas: a dark brown-black card, tall condensed white serif "THE BOONDOCKS" with a small "THE", a white Huey silhouette (afro, jacket and trousers) on a grass line, and a small LÉLU plaque. Plane 29 x 12.08 at y 24.6, z −47 with a soft aura behind it. |
+| Huey | Big afro silhouette, wide brow, hooded eyes with brown irises, straight mouth, darker skin `#b57d57`, green collared shirt with darker shading, raised fist, trousers and shoes. Back, body, head, hair and front planes painted on 768 x 1344 canvases. |
+| Riley | Flat-top twists with fade at the sides and jagged hairline, cocky brow and smirk, orange-red track jacket with cream panels and charcoal stripes, open hand reaching out, red/cream shoes. |
+| Granddad | Grey receding hair and white tufts, rectangular glasses with calm lens sheen, grey moustache, cardigan, shirt, belt, khaki trousers and brown shoes, warm rim light and cool shadow. |
+
+**Phone clearance.** Camera at height 6, distance 30, fov 55, pitch 0.13 rad; horizon near y 528 and one world unit at
+depth d is 422 / (0.5206 d) phone pixels. The title card at z −47 is 77 units away: its centre lands near y 304 and
+its 12.08-unit height covers about y 213–295, below the notice panel (~150–190) and above the characters' heads
+(~300–490). The three figures stand across the clear band between the notice panel and the "Your workspace" button
+(~560–605) and chat bar (~660–720), with the street and houses filling the view behind them with no empty band.
+
+### 3. Frame times — phone 390 x 844, 6 s, software graphics (not an iPhone)
+
+| World | Middle | p95 | Worst | Frames | Tier |
+|---|---|---|---|---|---|
+| Ocean | 17 ms | 17 ms | 33 ms | 347 | medium |
+| Forest | 17 ms | 33 ms | 100 ms | 331 | medium |
+| Flower | 17 ms | 17 ms | 50 ms | 349 | medium |
+| Crystal | 17 ms | 17 ms | 50 ms | 341 | medium |
+| Circuit | 17 ms | 17 ms | 33 ms | 360 | medium |
+| Doodle | 17 ms | 17 ms | 50 ms | 352 | medium |
+| Volcano | 17 ms | 33 ms | 83 ms | 318 | medium |
+| Matrix | 17 ms | 33 ms | 50 ms | 331 | medium |
+| Graffiti | 17 ms | 50 ms | 117 ms | 302 | medium (one frame over 100 ms) |
+| Peacock | 17 ms | 17 ms | 100 ms | 340 | medium |
+| Chromium | 17 ms | 17 ms | 67 ms | 351 | medium |
+| Boondocks | 17 ms | 17 ms | 67 ms | 340 | medium |
+| Mirror | 17 ms | 17 ms | 50 ms | 349 | medium |
+
+Every world sits at a 17 ms middle frame on the settled world at tier medium. The tier is the app's measured choice,
+not a viewport rule. Ocean first timed out on the cold export while Vite optimised its dependencies and reloaded;
+the warm rerun passed every check.
+
+### 4. Pictures — one clean build (`94eba74`, no "+dirty")
+
+Twenty-nine files in `docs/missions/mission-47-1/pictures/` (scripts/environment/round7.mjs, phone 390 x 844 and
+desktop 1280 x 800):
+
+- Ocean: `r7-ocean-phone.png`, `r7-ocean-desktop.png`
+- Forest: `r7-forest-phone.png`, `r7-forest-desktop.png`
+- Flower: `r7-flower-phone.png`, `r7-flower-desktop.png`
+- Crystal: `r7-crystal-phone.png`, `r7-crystal-desktop.png`
+- Circuit: `r7-circuit-phone.png`, `r7-circuit-desktop.png`
+- Doodle: `r7-doodle-phone.png`, `r7-doodle-desktop.png`
+- Volcano: `r7-volcano-phone.png`, `r7-volcano-desktop.png`
+- Matrix: `r7-matrix-phone.png`, `r7-matrix-desktop.png`
+- Graffiti: `r7-graffiti-phone.png`, `r7-graffiti-name-phone.png`, `r7-graffiti-desktop.png`
+- Peacock: `r7-peacock-phone.png`, `r7-peacock-name-phone.png`, `r7-peacock-desktop.png`
+- Chromium: `r7-chromium-phone.png`, `r7-chromium-desktop.png`
+- Boondocks: `r7-boondocks-phone.png`, `r7-boondocks-name-phone.png`, `r7-boondocks-desktop.png`
+- Mirror: `r7-mirror-phone.png`, `r7-mirror-desktop.png`
+
+Each was checked by eye: the status line reads `LÉLU 94eba74 · mission/47.1-generative-environment · development ·
+built 2027-01-01 02:42Z` (clean). On every phone picture the world's main art fills the view with no empty band and
+clears the notice panel, the "Your workspace" button and the chat bar. Boondocks' title card is clear of the notice
+panel, with Huey, Granddad and Riley standing across the street above the workspace button. The three name pictures
+show the controls sheet listing all thirteen worlds with that world's button chosen. Desktop pictures are 1280 x 800;
+the app's own desktop overlays (chat bar, palette card, companion portrait) sit over the art as in earlier rounds.
+
+### 5. Cycle, Random and all thirteen worlds — [evidence/round7-cycle.txt](evidence/round7-cycle.txt)
+
+`scripts/environment/cycle7.mjs` on the same clean `94eba74` build, phone profile, real taps, all checks pass, no
+page errors:
+
+- **Cycle** (every 10 s, Quick 1.2 s): starts on Ocean by a tap; the sheet lists all thirteen worlds; Cycle visits
+  all thirteen in order — forest → flower → crystal → circuit → doodle → volcano → matrix → graffiti → peacock →
+  chromium → boondocks → mirror → ocean — returns to Ocean after one full loop, and each change ran at the chosen
+  Quick 1.2 s (wall-clock runs over when the software renderer stalls, as in earlier rounds).
+- **Random** (every 5 min, Natural 2.4 s, sheet open): the sheet lists all thirteen worlds; 14 jumps with Next theme
+  now all settled, never repeated a world twice in a row, drew from six different worlds (crystal, graffiti, doodle,
+  peacock, circuit, flower), every change ran at the chosen Natural 2.4 s, the settings were kept, and no page error
+  was seen.
+
+### 6. Checks
+
+- Baseline before round 7: the twelve test files gave **83 tests, 82 pass, 0 fail, 1 skipped**.
+- `npx tsc --noEmit -p .` exit 0.
+- New `tests/cosmos-round7.test.ts` (3 tests): all thirteen worlds carry the depth layers with their own style and
+  colours and ten take all five while Boondocks, Chromium and Mirror filter the generic props; every world keeps at
+  least three 3D layers and its form, and the five new kinds are in the schema; Boondocks has its street, clouds,
+  title card, characters, inked form and dusk sky, with the title card low enough for the phone. No existing test was
+  edited. Full run of the same twelve files plus the new one: **86 tests, 85 pass, 0 fail, 1 skipped** across 13
+  files. `tests/theme-show.test.ts` roster guard passes; self-awareness and self-change-awareness pass after the new
+  journal and playbook step.
+- `scripts/environment/round7.mjs` for all thirteen worlds on phone and desktop and `scripts/environment/cycle7.mjs`
+  for Cycle and Random on the clean `94eba74` export: all checks pass, no page errors.
+
+### 7. Limits
+
+- No real iPhone: pictures and frame times are from a cloud browser at 390 x 844 with software graphics. Smoothness
+  on glass, touch response and the real frame rate of the deeper, fuller worlds need Heru's own iPhone. Graffiti showed
+  one frame of 117 ms on this shared software renderer (middle 17 ms, p95 50 ms); Forest, Peacock and Volcanic each
+  touched 100 ms once. Flower's pastel palette stays soft by design; check it on a real screen.
+- The Boondocks figures, houses, clouds and title card are canvas paintings and shaders drawn in code from the
+  reference photos; no image is loaded, and it remains a non-commercial fan tribute.
+- Old `r5-*` and `r6-*` pictures stay in the folder as history.
+
+### 8. Git delivery of round 7
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 6's tip `4fa3cd0a`; `main` untouched |
+| Round 7 code and guard commit | `94eba747a8b407d30c4c3b8d96f2d6c4b250fb37` |
+| Clean build stamp of pictures and Cycle/Random log | `94eba74` (no "+dirty") |
+| Pictures and evidence commit | `dc3a69df008b736c4559dfad7d0b61b7f8ecd079` |
+| Journal and playbook commit | `93df3df3e87ff1a0064b16336858b5bcd8091d78` |
+| Report commit | this commit (its SHA is recorded by the next commit) |
+| Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+```
+94eba747a8b407d30c4c3b8d96f2d6c4b250fb37 Round 7: depth, contrast and detail in all thirteen worlds, and Boondocks redrawn like the show
+dc3a69df008b736c4559dfad7d0b61b7f8ecd079 Show all thirteen round-7 worlds on phone and desktop on one clean 94eba74 build, and record Cycle and Random with all thirteen worlds
+93df3df3e87ff1a0064b16336858b5bcd8091d78 Add the round 7 journal entry and the depth step in the add-a-cosmos-world playbook
+```
