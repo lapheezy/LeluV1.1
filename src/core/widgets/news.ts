@@ -258,7 +258,7 @@ export async function loadNews(options: LoadNewsOptions = {}): Promise<WidgetSna
     const response = await fetchImpl("/api/rss/search?query=top%20stories", { signal: timeoutSignal(options.timeoutMs ?? 12000) });
     const payload = (await response.json().catch(() => ({}))) as {
       ok?: boolean;
-      data?: Array<{ id?: string; title?: string; content?: string; url?: string; source?: string; timestamp?: string }>;
+      data?: Array<{ id?: string; title?: string; content?: string; url?: string; source?: string; publisher?: string; timestamp?: string }>;
       error?: string;
     };
     if (response.ok && payload.ok && Array.isArray(payload.data)) {
@@ -267,8 +267,9 @@ export async function loadNews(options: LoadNewsOptions = {}): Promise<WidgetSna
         .slice(0, limit)
         .map((item, index) => ({
           id: item.id || item.url || `rss-${index}`,
-          title: decodeEntities(item.title ?? ""),
-          source: item.source || hostOf(item.url) || "RSS",
+          // Google News repeats the outlet after the title; it has its own line here.
+          title: decodeEntities(item.title ?? "").replace(item.publisher ? ` - ${item.publisher}` : /$^/, ""),
+          source: item.publisher || item.source || hostOf(item.url) || "RSS",
           url: item.url,
           publishedAt: item.timestamp,
           timeLabel: formatNewsTime(item.timestamp, now),

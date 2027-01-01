@@ -26,6 +26,7 @@ interface FeedRecord {
   content: string;
   url?: string;
   source: string;
+  publisher?: string;
   timestamp: string;
 }
 
@@ -70,6 +71,7 @@ function parseFeed(feedUrl: string, xml: string, env: EnvReader): FeedRecord[] {
     ...xml.matchAll(/<entry[\s\S]*?<\/entry>/gi),
   ];
   const source = feedName(feedUrl, env);
+  const aggregated = feedUrl.includes("news.google.com");
   return blocks.flatMap((match, index) => {
     const item = match[0];
     const title = tag(item, "title");
@@ -83,6 +85,8 @@ function parseFeed(feedUrl: string, xml: string, env: EnvReader): FeedRecord[] {
       content,
       url: link || undefined,
       source,
+      // Google News lists other outlets' stories and names the outlet of each one.
+      publisher: (aggregated && tag(item, "source")) || undefined,
       timestamp,
     }];
   });
@@ -99,7 +103,10 @@ function configuredFeeds(env: EnvReader, query: string): string[] {
     env("VITE_GOOGLE_NEWS_RSS_URL_2")?.trim() || env("GOOGLE_NEWS_RSS_URL_2")?.trim() || "",
   ];
   const googleTemplate = env("VITE_GOOGLE_NEWS_TEMPLATE")?.trim() || env("GOOGLE_NEWS_TEMPLATE")?.trim() || "https://news.google.com/rss/search?q={query}&hl=en-US&gl=US&ceid=US:en";
-  if (googleTemplate.includes("{query}")) {
+  if (/^(?:top stories|top news|latest news|news|headlines)$/i.test(query)) {
+    // Searching for the words "top stories" returns articles that contain them. The front page has its own feed.
+    configured.push(googleTemplate.includes("news.google.com/rss/search?") ? `https://news.google.com/rss?${googleTemplate.split("?")[1].split("&").filter((part) => !part.startsWith("q=")).join("&")}` : googleTemplate.replace("{query}", encodeURIComponent(query)));
+  } else if (googleTemplate.includes("{query}")) {
     configured.push(googleTemplate.replace("{query}", encodeURIComponent(query.replace(/\brss\b/gi, "").trim())));
   }
   return configured.filter(Boolean).filter((feed, index, all) => all.indexOf(feed) === index);

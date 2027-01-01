@@ -3,13 +3,25 @@ import WidgetStore from "../../../../core/widgets/WidgetStore";
 import WidgetCard from "./WidgetCard";
 import "./widgets.css";
 
+/** Top of the chat box on screen, with her last reply and attachments when they sit above it. */
+function chatTop(): number | null {
+  let top: number | null = null;
+  for (const element of document.querySelectorAll<HTMLElement>("[data-lelu-composer]")) {
+    const box = (element.closest<HTMLElement>(".ccx") ?? element).getBoundingClientRect();
+    const style = getComputedStyle(element);
+    if (box.width < 40 || box.height < 10 || style.visibility === "hidden" || box.top > window.innerHeight) continue;
+    top = top === null ? box.top : Math.min(top, box.top);
+  }
+  return top;
+}
+
 /**
  * THE WIDGET BOARD — live cards for every non-UI subsystem, beside the shell.
  *
  * Mounted once by GenesisInterface. Heru drives it with touch/mouse controls
  * on every card; LÉLU drives the same store through her widgets.* tools. The
  * scheduler updates the cards on their own timer and on real data changes,
- * with no page reload.
+ * with no page reload. Cards live in an area that ends above the chat box.
  */
 export default function WidgetBoard() {
   const store = WidgetStore.getInstance();
@@ -20,99 +32,93 @@ export default function WidgetBoard() {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    store.startScheduler(1000);
-    return () => store.stopScheduler();
-  }, [store]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
     if (!state.open) {
       setPaletteOpen(false);
       return;
     }
-    store.reflow();
-    void store.refreshMany(undefined, {});
-    // Refresh once on open; the scheduler keeps them live after this.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.open]);
-
-  useEffect(() => {
-    const onResize = () => {
-      if (store.getState().open) store.reflow();
+    document.body.dataset.leluWidgetBoard = "open";
+    const measure = () => store.setClearFrom(chatTop());
+    const resized = () => {
+      measure();
+      store.reflow();
     };
-    window.addEventListener("resize", onResize);
-    window.visualViewport?.addEventListener("resize", onResize);
+    resized();
+    store.startScheduler(1000);
+    void store.tick();
+    const clock = window.setInterval(() => {
+      setNow(Date.now());
+      measure();
+    }, 1000);
+    // The chat box slides to its docked place; measure where it lands.
+    const settled = window.setTimeout(measure, 300);
+    window.addEventListener("resize", resized);
+    window.visualViewport?.addEventListener("resize", resized);
     return () => {
-      window.removeEventListener("resize", onResize);
-      window.visualViewport?.removeEventListener("resize", onResize);
+      delete document.body.dataset.leluWidgetBoard;
+      store.stopScheduler();
+      window.clearInterval(clock);
+      window.clearTimeout(settled);
+      window.removeEventListener("resize", resized);
+      window.visualViewport?.removeEventListener("resize", resized);
     };
-  }, [store]);
+  }, [state.open, store]);
+
+  if (!state.open) {
+    return (
+      <button type="button" className="wg-toggle" data-lelu-widgets-toggle data-open="false" aria-label="Open widget board" aria-expanded={false} onClick={() => store.openBoard()}>
+        ▦ Widgets · {state.widgets.length}
+      </button>
+    );
+  }
 
   const ordered = [...state.widgets].sort((a, b) => a.order - b.order || a.z - b.z);
+  const focused = ordered.find((widget) => widget.id === state.focusedId) ?? null;
   const liveCount = state.widgets.filter((widget) => widget.snapshot?.status === "live").length;
+  const insets = store.boardArea();
+  const canvasHeight = focused ? 0 : ordered.reduce((bottom, widget) => Math.max(bottom, widget.y + widget.height - insets.top), 0);
 
   function addWidget(kind: string) {
-    const widget = store.add(kind as never);
-    void store.refresh(widget.id, { force: true });
+    const widget = store.add(kind);
+    void store.refresh(widget.id, { force: true, front: true });
     setPaletteOpen(false);
+    requestAnimationFrame(() => document.querySelector(`[data-widget-id="${widget.id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }
 
   return (
-    <>
-      <button
-        type="button"
-        className="wg-toggle"
-        data-lelu-widgets-toggle
-        data-open={state.open ? "true" : "false"}
-        aria-label={state.open ? "Close widget board" : "Open widget board"}
-        aria-expanded={state.open}
-        onClick={() => store.toggleBoard()}
-      >
-        ▦ Widgets · {state.widgets.length}
-      </button>
+    <section
+      className="wg-board"
+      data-lelu-widget-board="open"
+      data-widget-count={state.widgets.length}
+      data-widgets-live={liveCount}
+      aria-label="LÉLU widget board"
+    >
+      <div className="wg-board-bar" data-widget-board-bar>
+        <strong>Widgets</strong>
+        <span className="wg-bar-count">{state.widgets.length} on the board, {liveCount} live</span>
+        <button type="button" className="wg-btn" data-widget-action="add" aria-expanded={paletteOpen} onClick={() => setPaletteOpen((value) => !value)}>+ Add</button>
+        <button type="button" className="wg-btn" data-widget-action="tidy" title="Put every widget back in the grid" onClick={() => store.arrange("heru")}>Tidy</button>
+        <button type="button" className="wg-btn" data-widget-action="refresh-all" onClick={() => void store.refreshMany(undefined, { force: true, reload: true })}>Refresh</button>
+        <button type="button" className="wg-btn" data-lelu-widgets-toggle data-widget-board-close aria-label="Close widget board" onClick={() => store.closeBoard()}>Close</button>
+      </div>
 
-      <section
-        className="wg-board"
-        data-lelu-widget-board={state.open ? "open" : "closed"}
-        data-widget-count={state.widgets.length}
-        data-widgets-live={liveCount}
-        aria-label="LÉLU widget board"
-      >
-        <div className="wg-board-bar" data-widget-board-bar>
-          <strong>LÉLU Widgets</strong>
-          <span className="wg-bar-count">{state.widgets.length} widgets · {liveCount} live · self-updating</span>
-          <button type="button" className="wg-btn" data-widget-action="add" onClick={() => setPaletteOpen((value) => !value)}>
-            ＋ Add widget
-          </button>
-          <button type="button" className="wg-btn" data-widget-action="refresh-all" onClick={() => void store.refreshMany(undefined, { force: true })}>
-            ⟳ Refresh
-          </button>
-          <button type="button" className="wg-btn" data-widget-board-close onClick={() => store.closeBoard()}>
-            Close
-          </button>
+      {paletteOpen ? (
+        <div className="wg-palette" data-widget-palette style={{ maxHeight: `calc(100% - ${insets.top + insets.bottom}px)` }}>
+          {WidgetStore.definitionsList().map((definition) => (
+            <button key={definition.kind} type="button" data-widget-add={definition.kind} onClick={() => addWidget(definition.kind)}>
+              <b><span aria-hidden>{definition.glyph}</span> {definition.title}</b>
+              <small>{definition.body}</small>
+            </button>
+          ))}
         </div>
+      ) : null}
 
-        {paletteOpen ? (
-          <div className="wg-palette" data-widget-palette>
-            {WidgetStore.definitionsList().map((definition) => (
-              <button key={definition.kind} type="button" data-widget-add={definition.kind} onClick={() => addWidget(definition.kind)}>
-                <b>{definition.glyph} {definition.title}</b>
-                <small>{definition.body}</small>
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        {state.open
-          ? ordered.map((widget, index) => (
-              <WidgetCard key={widget.id} widget={widget} index={index} total={ordered.length} now={now} />
-            ))
-          : null}
-      </section>
-    </>
+      <div className="wg-area" data-widget-area data-focused={focused ? "true" : "false"} style={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}>
+        <div style={{ height: canvasHeight }} aria-hidden />
+        {ordered.length === 0 ? <p className="wg-none">No widgets here. Tap Add, or ask LÉLU to show you some.</p> : null}
+        {(focused ? [focused] : ordered).map((widget) => (
+          <WidgetCard key={widget.id} widget={widget} index={ordered.indexOf(widget)} total={ordered.length} now={now} insets={insets} focused={widget.id === focused?.id} />
+        ))}
+      </div>
+    </section>
   );
 }

@@ -37,9 +37,9 @@ export function useNekoAvailability(): NekoAvailability {
   return state;
 }
 
-export default function NekoLive({ url, height = 360, surface, fixedSize = false }: { url: string; height?: number | string; surface: string; fixedSize?: boolean }) {
+export default function NekoLive({ url, height = 360, surface, fixedSize = false, navigate = true }: { url: string; height?: number | string; surface: string; fixedSize?: boolean; /** False when the caller already opened the page in Neko. */ navigate?: boolean }) {
   const [client, setClient] = useState<string | null>(null);
-  const [nav, setNav] = useState<{ ok: boolean; url: string } | null>(null);
+  const [nav, setNav] = useState<{ ok: boolean; url: string } | null>(navigate ? null : { ok: true, url });
 
   useEffect(() => {
     let live = true;
@@ -53,7 +53,7 @@ export default function NekoLive({ url, height = 360, surface, fixedSize = false
   }, []);
 
   useEffect(() => {
-    if (!/^https?:/i.test(url)) return;
+    if (!navigate || !/^https?:/i.test(url)) return;
     let live = true;
     void fetch("/api/neko/navigate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) })
       .then(async (r) => ({ ok: r.ok, body: (await r.json().catch(() => ({}))) as { url?: string } }))
@@ -62,7 +62,7 @@ export default function NekoLive({ url, height = 360, surface, fixedSize = false
     return () => {
       live = false;
     };
-  }, [url]);
+  }, [url, navigate]);
 
   // Room: a live page squeezed into a small object (a raindrop, a workspace card) is unreadable, so in
   // anything narrower than 560 px, or in an object shorter than 460 px, it opens LARGE beside the chat; "Into the object" puts it back.
@@ -74,7 +74,7 @@ export default function NekoLive({ url, height = 360, surface, fixedSize = false
     const box = anchor.current.getBoundingClientRect();
     const holder = anchor.current.closest<HTMLElement>("[data-thread-object], .rd-drop");
     setLarge(box.width < 560 || (holder ? holder.getBoundingClientRect().height < 460 : false));
-  }, [large]);
+  }, [large, fixedSize]);
 
   const fallback = getEnvironment().nekoUrl.trim();
   const frame = (

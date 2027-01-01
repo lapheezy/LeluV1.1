@@ -91,9 +91,9 @@ export function widgetPlan(prompt: string): DirectPlan | null {
       const engine = /\breader\b/.test(words) ? "reader" : /\bframe\b/.test(words) ? "frame" : "neko";
       return plan("widgets.browse", { id: target, action: "engine", engine }, `Show ${name} with the ${engine} browser`);
     }
-    if (page && /\b(?:open|load|go to|visit|show|switch|add|browse|put)\b/.test(words)) return plan("widgets.browse", { id: target, action: "open", url: page }, `Open ${page} in ${name}`);
     const tab = /\b(?:switch|change|flip)\b.*?\bwidgets?\b.*?\bto\s+(?:the\s+)?(.+?)(?:\s+(?:tab|window|view))?$/.exec(words)?.[1];
     if (tab && !skin && /\b(?:tab|window|view)\b/.test(words)) return plan("widgets.browse", { id: target, action: "switch", label: tab }, `Switch ${name} to "${tab}"`);
+    if (page && /\b(?:open|load|go to|visit|show|switch|add|browse|put)\b/.test(words)) return plan("widgets.browse", { id: target, action: "open", url: page }, `Open ${page} in ${name}`);
     if (skin && /\b(?:make|turn|transform|change|switch|give)\b/.test(words)) return plan("widgets.browse", { id: target, action: "transform", skin: skin.id }, `Give ${name} the ${skin.name} look`);
     if (/\b(?:remove|delete|take away|get rid of|close|hide)\b/.test(words)) return plan("widgets.remove", { id: target }, `Remove ${name}`);
     if (/\b(?:focus|full ?screen|maximi[sz]e|as big as)\b|\blarge\b/.test(words)) return plan("widgets.arrange", { action: "focus", id: target }, `Show ${name} large`);

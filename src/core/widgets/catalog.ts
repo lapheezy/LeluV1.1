@@ -182,7 +182,7 @@ export const BUILTIN_WIDGETS: WidgetDefinition[] = [
     height: 250,
     refreshMs: 20000,
     views: [
-      view("Neko live", "browser", { url: NEWS_HOME_URL, source: "neko", skin: "browser" }),
+      view("Neko live", "browser", { url: "https://www.npr.org/sections/news/", source: "neko", skin: "browser" }),
       view("Wikipedia", "browser", { url: "https://en.wikipedia.org/wiki/Bioluminescence", source: "neko", skin: "browser" }),
       view("BBC News", "browser", { url: BBC_NEWS_URL, source: "neko", skin: "browser" }),
     ],
@@ -239,7 +239,7 @@ export function sourcesIn(source: string): string[] {
 export const QUICK_PAGES: Array<{ label: string; url: string }> = [
   { label: "Google News", url: NEWS_HOME_URL },
   { label: "BBC News", url: BBC_NEWS_URL },
-  { label: "AP News", url: "https://apnews.com/" },
+  { label: "NPR", url: "https://www.npr.org/sections/news/" },
   { label: "Al Jazeera", url: "https://www.aljazeera.com/news/" },
   { label: "Wikipedia", url: "https://en.wikipedia.org/wiki/Main_Page" },
   { label: "YouTube", url: "https://www.youtube.com/" },

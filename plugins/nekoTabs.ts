@@ -81,7 +81,20 @@ export function createNekoTabs(options: Options = {}) {
     if (tab && picture) tab.picture = { jpeg: picture.jpeg, at: now() };
   };
   const targets = async (cdp: string): Promise<NekoTarget[]> =>
-    (await (await request(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) })).json()) as NekoTarget[];
+    ((await (await request(`${cdp}/json/list`, { signal: AbortSignal.timeout(4000) })).json()) as NekoTarget[])
+      // Chromium writes titles into this list as HTML.
+      .map((target) => ({ ...target, title: target.title?.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&") }));
+  /** Give the page time to paint: until Neko's picture stops changing, within limits. */
+  const settle = async (file: string): Promise<void> => {
+    const changedAt = () => { try { return statSync(file).mtimeMs; } catch { return 0; } };
+    await wait(settleMs);
+    for (let rounds = 0, last = changedAt(); rounds < 8; rounds += 1) {
+      await wait(450);
+      const at = changedAt();
+      if (at === last) return;
+      last = at;
+    }
+  };
   const activate = (cdp: string, id: string) =>
     request(`${cdp}/json/activate/${id}`, { signal: AbortSignal.timeout(4000) }).then((r) => r.ok).catch(() => false);
   const closeTarget = (cdp: string, id: string) =>
@@ -141,7 +154,7 @@ export function createNekoTabs(options: Options = {}) {
     }
     tab.url = page.url || url;
     tab.title = page.title || url;
-    await wait(settleMs);
+    await settle(frameFile);
     keepPicture(frameFile);
     for (const old of [...tabs.values()].sort((a, b) => a.usedAt - b.usedAt).slice(0, Math.max(0, tabs.size - maxTabs))) {
       if (old.key === key) continue;

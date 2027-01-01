@@ -632,13 +632,15 @@ export function layoutWidgets(
   }
   const weight = (tall: boolean) => (tall ? 1.5 : 1);
   const smallest = (tall: boolean) => (compact ? (tall ? 168 : 112) : 220);
+  // Once the board scrolls anyway, cards take the height that reads well.
+  const scrolling = (tall: boolean) => (compact ? (tall ? 250 : 138) : 300);
   const unit = (availableH - gap * Math.max(0, rows.length - 1)) / Math.max(1, rows.reduce((sum, row) => sum + weight(row.tall), 0));
   const fits = rows.every((row) => unit * weight(row.tall) >= smallest(row.tall));
   const cellW = (availableW - gap * (columns - 1)) / columns;
   const placed = new Map<string, { x: number; y: number; width: number; height: number }>();
   let y = insets.top;
   for (const row of rows) {
-    const height = fits ? Math.min(compact ? 240 : 380, Math.floor(unit * weight(row.tall))) : smallest(row.tall);
+    const height = fits ? Math.min(compact ? 240 : 380, Math.floor(unit * weight(row.tall))) : scrolling(row.tall);
     for (const cell of row.cells) {
       placed.set(cell.id, {
         x: Math.round(insets.left + cell.col * (cellW + gap)),
