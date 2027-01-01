@@ -785,3 +785,117 @@ a43b78bd63b665fddedb41622b960ae372e22019 Fill Boondocks with a cel-drawn suburba
 0f7b62e9c99d2510370d54d013faaf84a5437dda Mirror Cosmos: a corridor of parallel facing mirrors with glowing world bays, glass shards, motes and its own form, corner, layout, fonts and notice
 80adfd75891b66aa7d22beb65ea1ef0b8cd04174 Show Graffiti, Peacock, Chromium, Boondocks and Mirror cosmos on phone and desktop on one clean 0f7b62e build, record their Cycle and Random run, and make the Cycle/Random script hold with thirteen worlds
 ```
+
+---
+
+## K. Round 6 — Peacock's full spectrum and Graffiti's canyon of walls
+
+Heru's order: the Peacock feathers need more colours and vibrancy, and Graffiti must look like a wall or a cosmos made of
+graffiti, not one theme with a wall in it. He asked to move or scale the main piece so it does not sit behind the chat
+bar or the "Your workspace" button on the phone (390 x 844), and keep it readable there. These two pieces only; all
+thirteen worlds, every earlier fix and the same world engine (Three.js and React Three Fiber, shader and geometry code,
+no loaded pictures for the 3D, no paid API) stay. Commits: Peacock `b8c980a9`, Graffiti and the round-6 guard
+`d3c3d233` (pushed one by one), pictures and Cycle/Random log `dbe8a1d2`.
+
+### 1. Peacock — the full peacock spectrum (`b8c980a9`)
+
+`src/app/scene/worlds/PeacockLayers.tsx` rewritten and the Peacock world definition in `moreWorlds.ts` retuned. The
+three depths of fans stay (main fans, hazy far fans, two foreground fronds), the form `plumed`, the fonts
+Playfair/Manrope/Space Mono, the window composition `fan`, browser form `feathers` and tabs `eyes` are unchanged.
+
+| Part | What changed |
+|---|---|
+| Spectrum | The old four-stop teal/blue/gold ramp is replaced by a seven-stop peacock spectrum taken from the layer colours: emerald green `#12f2a0` → turquoise `#00e8ff` → deep blue `#1f4dff` → violet `#8a2cff` → magenta `#ff2fc0` → bronze-gold `#ff9a2e` → amber `#ffd23c` → back to green. Each feather sweeps through it along its length, across its width and with the view angle; each fan and feather carries its own offset so neighbouring fronds show different colours. |
+| Barbs and sheen | Two-frequency barbs now carry hue shifts of their own; saturation is lifted (x1.26); a view-angle sheen and a moving shimmer pulse brighten the vane; a glowing rim traces the fringed edge. |
+| Eyes | A larger eye ringed in seven colours (bronze-gold, amber, magenta, violet, deep blue, turquoise, emerald) around a dark pupil, with two glints and a pulsing halo that bleeds colour into the barbs. |
+| Loose eyes and drifting feathers | `PlumeEyes` and `PlumeDrift` use the same seven-stop spectrum; loose feathers are brighter, more saturated, shimmer as they turn, with a multicolour eye. Drift count 14 → 16. |
+| Light | Sky deepened to indigo/violet/teal `#070b2e → #1b1f63 → #0d6d79` with a warm `#ffc65a` glow; blue fog `#0a2f52` (density 0.006); the form-galaxy is emerald and magenta; a second glint layer in magenta (`#ff5fd0`, 160) joins the gold one (240). |
+
+### 2. Graffiti — a canyon of painted walls (`d3c3d233`)
+
+`src/app/scene/worlds/GraffitiLayers.tsx` rebuilt as a corridor of graffiti, not one wall in a street. The street props
+(tenements, lamps, wires, cars, signs) are gone; every surface is painted brick now. Form `sprayed`, fonts
+Sedgwick/Rubik/Space Mono, the window composition `mural`, browser form `wall`, tabs `stickers` and the palette are
+unchanged.
+
+| Part | What changed |
+|---|---|
+| The canyon | Two rows of six towering painted brick walls (x ±8.15–8.6, tops y 30–33, from z +30 to z −36) recede on both sides to a tall end wall (16.8 wide, from ground −5.2 to y 29.5 at z −36). Each wall segment maps a different tall painted skin from a 2048 x 1024 atlas of four skins (LÉLU, NOVA, ORBIT, STAR and COSMOS pieces, tags, splashes, drips, posters and stickers). |
+| The main piece | The end wall carries its own 1024 x 2048 canvas: a dark sprayed panel with the bright LÉLU COSMOS piece (gold-pink LÉLU, pale-cyan COSMOS, tags, drips) at rows 24–770, which on a 390 x 844 phone sits at about y 245–410 — between the notice panel (~150) and the "Your workspace" button (~560), clear of the chat bar (660–720). On desktop 1280 x 800 it sits at about y 230–395, above the chat bar (460–515). Below it: NOVA and ORBIT throw-ups, four torn paste-up posters (crown, eye, star, wave), tags, a sticker row and drips. |
+| Layers at depth | Beside the walls: six paste-up boards standing 0.3–0.4 rad out from the walls at z −4 to −27, eighteen chips of painted brick and torn poster at near, middle and far depths (they sway; the walls stand still), 46 running drips on walls and boards, twenty aerosol clouds in the corridor plus flecks, and denser violet fog (0.009). |
+| Light and floor | Wall shader: neon wash (pink/violet left, cyan/lime right, gold heart on the end wall), a train light sweeping along the canyon, a contrast curve, brick grit and a dark edge. The wet asphalt strip now reflects the wall colours (pink/cyan streaks, violet/lime, a gold pool at the end wall) over a darker base. |
+| The crown | The sprayed form-galaxy crown is smaller and higher (radius 2.4, y 29.4, z −25) so it sits in the sky strip above the end wall on the phone instead of over the main piece. Bottom vibrancy: traffic 60 points along the floor, stars 420. |
+
+### 3. Frame times — phone 390 x 844, 6 s, tier medium (cloud browser, software graphics; not an iPhone)
+
+| World | Device | Middle | p95 | Worst | Frames | Tier |
+|---|---|---|---|---|---|---|
+| Peacock | phone | 17 ms | 33 ms | 67 ms | 339 | medium |
+| Peacock | desktop | 17 ms | 17 ms | 33 ms | 351 | medium |
+| Graffiti | phone | 17 ms | 33 ms | 100 ms | 331 | medium |
+| Graffiti | desktop | 17 ms | 33 ms | 100 ms | 332 | medium |
+
+### 4. Pictures — one clean build (`d3c3d23`, no "+dirty")
+
+Eight files in `docs/missions/mission-47-1/pictures/`:
+
+- Peacock: `r6-peacock-phone.png`, `r6-peacock-name-phone.png`, `r6-peacock-desktop.png`, `r6-peacock-name-desktop.png`
+- Graffiti: `r6-graffiti-phone.png`, `r6-graffiti-name-phone.png`, `r6-graffiti-desktop.png`, `r6-graffiti-name-desktop.png`
+
+Phone 390 x 844, desktop 1280 x 800. Checked by eye: the sheet lists all thirteen worlds with the world's button chosen;
+the build stamp in the status line reads `LÉLU d3c3d23 · mission/47.1-generative-environment · development · built
+2027-01-01 00:52Z` (clean); in the phone pictures the Peacock fans fill the clear band and the Graffiti LÉLU COSMOS
+piece is fully readable above the "Your workspace" button and the chat bar.
+
+### 5. Cycle, Random and all thirteen worlds — [evidence/round6-cycle.txt](evidence/round6-cycle.txt)
+
+`scripts/environment/cycle4.mjs phone cycle` and `… phone random` on the clean build:
+
+- **Cycle**, every 10 s, **Quick 1.2 s**, from Graffiti: **Peacock → Chromium → Boondocks → Mirror**, wall-clock 1611,
+  1279, 1617 and 2000 ms; every change ran at the chosen 1200 ms.
+- **Random**, **Natural 2.4 s**, ten jumps with **Next theme now**: chromium → matrix → crystal → mirror → volcano →
+  circuit → flower → boondocks → circuit → boondocks. No repeat in a row; new worlds appeared with the others
+  (chromium, mirror, boondocks); every change ran at the chosen 2400 ms; settings kept; no page errors. Wall-clock
+  2.6–27.1 s on this software renderer (the usual stall overrun).
+
+### 6. Checks
+
+- Before the round-6 work (tip `28dbd0df`): `npx tsc --noEmit -p .` exit 0; the eleven environment/interface/awareness
+  test files (`theme-show`, `browser-arrangement`, `font-import`, `environment-engine`, `environment-integration`,
+  `environment-image`, `environment-orchestration-engine`, `cosmos-atmosphere`, `references`, `self-awareness`,
+  `self-change-awareness`) gave **81 tests, 80 pass, 0 fail, 1 skipped**.
+- After the round-6 work (code tip `d3c3d233`): `npx tsc --noEmit -p .` exit 0; the same eleven files plus the new
+  `tests/cosmos-round6.test.ts` gave **83 tests, 82 pass, 0 fail, 1 skipped** — two new guards, one for the seven-stop
+  Peacock spectrum and one for the Graffiti canyon and crown height. `tests/theme-show.test.ts` alone: 11 tests,
+  11 pass; the roster guard still checks all thirteen worlds, and no existing test was edited.
+- `scripts/environment/round4.mjs` for Peacock and Graffiti on phone and desktop: all checks pass, no page errors.
+- The full suite was not repeated; the round-2 full run (5117 tests, 5080 pass, 4 inherited failures, 33 skipped) stands.
+
+### 7. Limits
+
+- No real iPhone: pictures and frame times are from a cloud browser at 390 x 844 with software graphics. The feel on
+  glass, touch and the real frame rate of the more colourful Peacock and the denser Graffiti canyon need Heru's own
+  iPhone. Graffiti showed one 100 ms worst frame on this shared software renderer (middle 17 ms, p95 33 ms).
+- The painted walls, paste-ups and stickers are canvas drawings and shaders in code; the lettering is stylised stroke
+  art, not any existing artist's piece, and no picture is loaded.
+
+### 8. Git delivery of round 6
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 5's tip `28dbd0df`; `main` untouched |
+| Peacock commit | `b8c980a9a10b9da35ff2a345781dfa90f49ebf36` |
+| Graffiti and round-6 guard commit | `d3c3d233c914d5dc8f2a73c303a1a5eb3a514024` |
+| Clean build stamp of pictures and Cycle/Random log | `d3c3d23` (no "+dirty") |
+| Pictures and evidence commit | `dbe8a1d20d4b7ae755008bcf0394a2b92fc5b8cf` |
+| Journal and playbook commit | `f1bf25b273a12bd4f7069c001245ac700b322d87` |
+| Report commit | this section's commit (the commit that adds it) |
+| Final commit | the commit that updates this table with the report commit's SHA; its SHA is the branch tip on origin |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+```
+b8c980a9a10b9da35ff2a345781dfa90f49ebf36 Give Peacock the full peacock spectrum: emerald, turquoise, deep blue, violet, magenta, bronze-gold and amber feathers with stronger sheen, glow and multicolour eyes
+d3c3d233c914d5dc8f2a73c303a1a5eb3a514024 Rebuild Graffiti as a canyon of painted walls: layered pieces, throw-ups, tags, posters, stickers, boards and drips receding into aerosol haze, with the main LÉLU COSMOS piece lifted clear of the phone chat bar
+dbe8a1d20d4b7ae755008bcf0394a2b92fc5b8cf Show the full-spectrum Peacock and the Graffiti canyon on phone and desktop on one clean d3c3d23 build, and record their Cycle and Random run with all thirteen worlds
+f1bf25b273a12bd4f7069c001245ac700b322d87 Add the round 6 journal entry and the lift step in the add-a-cosmos-world playbook for colour and hero placement
+```
