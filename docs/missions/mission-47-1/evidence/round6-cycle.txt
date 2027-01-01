@@ -1,0 +1,26 @@
+# Round 6: Peacock and Graffiti in Cycle and Random with all thirteen worlds on the 390 x 844 phone profile
+# cloud browser, software graphics; not an iPhone. App code: clean build d3c3d233 (pictures + this log), script scripts/environment/cycle4.mjs phone cycle | phone random
+# --- phone cycle ---
+PASS starts on Graffiti by a tap graffiti@1
+PASS Cycle, every 10 s, Quick 1.2 s by taps {"cosmos":"graffiti","browsers":null,"mode":"cycle/fixed","every":10,"time":1.2}
+PASS Cycle visits the new worlds in turn peacock → chromium → boondocks → mirror
+PASS each cycle change ran at the chosen Quick 1.2 s peacock 1611 ms of 1200, chromium 1279 ms of 1200, boondocks 1617 ms of 1200, mirror 2000 ms of 1200
+# --- phone random ---
+PASS starts on Graffiti by a tap graffiti@1
+PASS Random, Natural 2.4 s by taps {"cosmos":"graffiti","browsers":null,"mode":"random/fixed","every":300,"time":2.4}
+jump 1: graffiti → chromium took 2608 ms
+jump 2: chromium → matrix took 13064 ms
+jump 3: matrix → crystal took 19992 ms
+jump 4: crystal → mirror took 5845 ms
+jump 5: mirror → volcano took 9362 ms
+jump 6: volcano → circuit took 10155 ms
+jump 7: circuit → flower took 5256 ms
+jump 8: flower → boondocks took 7478 ms
+jump 9: boondocks → circuit took 27141 ms
+jump 10: circuit → boondocks took 5821 ms
+PASS Random made 10 changes and each settled chromium → matrix → crystal → mirror → volcano → circuit → flower → boondocks → circuit → boondocks
+PASS Random never repeated the same world twice in a row chromium → matrix → crystal → mirror → volcano → circuit → flower → boondocks → circuit → boondocks
+PASS Random brought in the new worlds with the others new: chromium,mirror,boondocks
+PASS each random change ran at the chosen Natural 2.4 s chromium 2608 ms of 2400, matrix 13064 ms of 2400, crystal 19992 ms of 2400, mirror 5845 ms of 2400, volcano 9362 ms of 2400, circuit 10155 ms of 2400, flower 5256 ms of 2400, boondocks 7478 ms of 2400, circuit 27141 ms of 2400, boondocks 5821 ms of 2400
+PASS the chosen settings are kept {"cosmos":"boondocks","mode":"random/fixed","time":2.4}
+PASS no page errors 
