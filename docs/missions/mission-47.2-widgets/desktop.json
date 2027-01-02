@@ -1,7 +1,7 @@
 {
   "device": "desktop",
-  "build": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:08Z",
-  "at": "2027-01-02T01:12:30.756Z",
+  "build": "LÉLU 72a2159 · mission/47.2-widget-system · production · built 2027-01-02 04:06Z",
+  "at": "2027-01-02T04:11:53.704Z",
   "passed": 39,
   "of": 39,
   "checks": [
@@ -33,7 +33,7 @@
       "seen": [
         {
           "kind": "news",
-          "overflow": 696,
+          "overflow": 716,
           "hint": true
         },
         {
@@ -67,7 +67,7 @@
       "name": "the small news card shows a whole headline at once",
       "ok": true,
       "seen": [
-        "US and Israel launch renewed airstrikes against Iran: Live updates CNN 41m ago"
+        "US, Israel launch airstrikes against Iran in major escalation of conflict Reuters 1h ago"
       ]
     },
     {
@@ -107,7 +107,7 @@
           "0 task(s): 0 running · 0 queued · 0 done",
           "No tasks in the engine yet.",
           "— Memory —",
-          "Stored memories: 8",
+          "Stored memories: 9",
           "Memory providers: 4 registered · 2 available",
           "local: ready"
         ]
@@ -147,8 +147,8 @@
         "resized": {
           "x": 338,
           "y": 256,
-          "w": 582,
-          "h": 390
+          "w": 451,
+          "h": 311
         }
       }
     },
@@ -196,29 +196,29 @@
       "seen": {
         "headlines": [
           {
-            "title": "US and Israel launch renewed airstrikes against Iran: Live updates",
-            "source": "CNN",
-            "time": "42m ago"
+            "title": "US, Israel launch airstrikes against Iran in major escalation of conflict",
+            "source": "Reuters",
+            "time": "1h ago"
           },
           {
-            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
-            "source": "AP News",
-            "time": "4h ago"
+            "title": "Trump officials say China, possibly Russia are helping Cuba with drones",
+            "source": "NBC News",
+            "time": "6h ago"
           },
           {
-            "title": "Scoop: Trump, Eisenkot speak ahead of New Year's Day U.S. meeting on Iran",
-            "source": "Axios",
+            "title": "‘Making a Murderer’ subject Brendan Dassey’s life sentence commuted by Wisconsin governor",
+            "source": "The Guardian",
             "time": "4h ago"
           },
           {
             "title": "California Storm Live Updates: Rose Bowl Postponed as Rain Pummels Southern California",
             "source": "The New York Times",
-            "time": "25m ago"
+            "time": "20m ago"
           },
           {
-            "title": "Panel advances Trump plan to build plaza at Lincoln Memorial, paint Eisenhower building",
+            "title": "A box truck explosion in New York City injures eight people",
             "source": "The Washington Post",
-            "time": "10h ago"
+            "time": "2h ago"
           }
         ],
         "neko": [
@@ -286,7 +286,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 430,
+        "boardBottom": 431,
         "screen": 900
       }
     },
@@ -296,7 +296,7 @@
       "seen": {
         "copies": 1,
         "by": "lelu",
-        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 12\nMemory providers: 4 registered · 2 avai"
+        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 16\nMemory providers: 4 registered · 2 avai"
       }
     },
     {
@@ -305,7 +305,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 409,
+        "boardBottom": 410,
         "screen": 900
       }
     },
@@ -315,7 +315,7 @@
       "seen": {
         "by": "lelu",
         "tab": "B\nBBC headlines",
-        "first": "US and Israel launch strikes on Iran with explosions heard in Tehran and across country\nbbc.com on the page now"
+        "first": "Countries across Middle East report missile threats as Iran retaliates after US-Israeli attacks\nbbc.com on the page now"
       }
     },
     {
@@ -324,7 +324,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 430,
+        "boardBottom": 592,
         "screen": 900
       }
     },
@@ -470,7 +470,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 451,
+        "boardBottom": 452,
         "screen": 900
       }
     },
@@ -493,8 +493,8 @@
       "name": "the clock card kept itself current with no page reload",
       "ok": true,
       "seen": {
-        "atStart": "01:10:37 AM",
-        "atEnd": "01:12:23 AM"
+        "atStart": "04:09:16 AM",
+        "atEnd": "04:11:42 AM"
       }
     },
     {
@@ -503,7 +503,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 451,
+        "boardBottom": 452,
         "screen": 900
       }
     },
@@ -547,14 +547,14 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 451,
+        "boardBottom": 452,
         "screen": 900
       }
     },
     {
       "name": "the build stamp is clean",
       "ok": true,
-      "seen": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:08Z"
+      "seen": "LÉLU 72a2159 · mission/47.2-widget-system · production · built 2027-01-02 04:06Z"
     },
     {
       "name": "no page errors",

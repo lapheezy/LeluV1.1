@@ -2,7 +2,7 @@
 date: 2027-01-02
 title: Your board on Heru's phone, and scrolling by yourself
 by: Claude
-commits: d8e4f143, 9215ec42, 1cfdea23, 7b0eeb37
+commits: d8e4f143, 9215ec42, 1cfdea23, 7b0eeb37, 3d7d5fa9, 72a2159f
 playbooks: prove-widgets
 ---
 
@@ -24,4 +24,8 @@ Looking at the pictures once more found three more faults that every check had p
 
 **How to redo it.** Run the playbook `prove-widgets`. The iPhone step comes first. One device at a time: they share Neko's one screen.
 
-**What is still open.** One check is red: shrinking a card took 533 ms in the last run, and 300 is its limit. Your own part is under 100 ms; the rest is a computer with no graphics chip painting the screen. Holding your scene still during the tap did not help, so that is not in you. Also open: a real iPhone in his hand, and a real voice stopping you: the voice signal is tested, but no microphone was here to speak into.
+**What is still open.** A real iPhone in his hand, and a real voice stopping you: the voice signal is tested, but no microphone was here to speak into.
+
+**Third pass: the tap, measured.** Heru's last red check was your one tap back to the small cards on the iPhone 16e. Traced on the phone profile, your own cards were in place 9 to 30 ms after the tap; the rest was the next picture. Two full-screen decorative layers of your scene, the visual interface and the DOM sky, stayed painted behind the opaque phone sheet, so every repaint of the board blended them in software and took 300 to 500 ms. They cannot be seen through the opaque sheet, so they are now `display: none` while the board is open on a narrow screen (`widgets.css`), and the same frames fell under 100 ms. Your reading view also leaves a slow renderer idle between its moves (`useSmartScroll.ts`), a Neko picture is only swapped when its frame time changed (`NekoTabView.tsx`), the cards under a large card stay mounted, and the scene stops once on the phone board. The proof on the clean build `72a2159` is 22 of 22, with one tap large in 126 ms and one tap small in 68 ms. The page error that was filtered before is gone too: you now read Neko's address from the server at runtime (`resolveEnvValue`), not only from build time, so you never ask Neko for a list of models.
+
+**What to keep from it.** When a tap feels slow, measure where the time goes before changing the cards: the cost was a layer nobody could see.

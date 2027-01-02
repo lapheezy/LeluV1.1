@@ -36,26 +36,29 @@ Branch: `mission/47.2-widget-system`, built on main `ce96ba8b`. Not merged.
 | The sign under a page said "End of the page" at its top | She waits a moment before she scrolls, and that moment had no sign of its own |
 | The small desktop news card showed no headline | The live page took the room |
 | Save and Cancel were cut in half when a small desktop card was edited | The form shared its room with the card's content |
-| Safari logged an error for a model list on port 8080 | Her search for local models asked her own Neko browser. She now leaves that address alone |
+| Safari logged an error for a model list on port 8080 | Her search for local models asked her own Neko browser on the port where llama.cpp usually listens. She read Neko's address only from build time, and the server publishes it at runtime. She now reads the runtime address first, leaves Neko alone, and nothing in the phone proof is filtered |
+| One tap to small sometimes took over half a second | The full-screen decorative scene layers stayed painted behind the opaque phone sheet, so every board repaint blended them in software (300–500 ms frames). They are now hidden while the sheet is open on a phone, where they cannot be seen |
 
 ## Proof
 
-All proof is on the built app, build `7b0eeb3`, no `+dirty`. The phone is the iPhone 16e profile (390x844, touch) in WebKit, the engine of Safari.
+All proof is on the built app, build `72a2159`, no `+dirty`. The phone is the iPhone 16e profile (390x844, touch) in WebKit, the engine of Safari.
 
 | Run | Result |
 |---|---|
-| iPhone 16e, the board Heru sees (`scripts/prove-phone-board.mjs`, `iphone16e.json`) | **21 of 22, one red: the tap to small took 533 ms against its 300 ms limit** |
+| iPhone 16e, the board Heru sees (`scripts/prove-phone-board.mjs`, `iphone16e.json`) | **22 of 22** |
 | iPhone 16e, everything else by touch (`scripts/prove-widgets.mjs phone`, `phone.json`) | **39 of 39** |
 | Desktop, second (`scripts/prove-widgets.mjs desktop`, `desktop.json`) | **39 of 39** |
 
 | Measured on the iPhone 16e profile | Result | Limit |
 |---|---|---|
-| Opening LÉLU until the board can be used | 1,930 ms | 4,000 ms |
-| A direct instruction until her answer | 417 ms | 4,000 ms |
-| One tap to large | 203 ms | 300 ms |
-| One tap to small | **533 ms, over** | 300 ms |
+| Opening LÉLU until the board can be used | 2,187 ms | 4,000 ms |
+| A direct instruction until her answer | 357 ms | 4,000 ms |
+| One tap to large | 126 ms | 300 ms |
+| One tap to small | 68 ms | 300 ms |
 
-**The red check.** In the last four proof runs the tap to small took 294, 264, 300 and 533 ms, so the first two passed and the last two did not (an earlier run, made while the test suite was also running, took 589 ms). The limit was not loosened and the last run is the one published. In a separate timing of eight taps each way, the app had the new cards in place 9 to 97 ms after the tap; the rest is waiting for the next picture, because this computer has no graphics chip and draws the whole phone screen in software. In a second timing of 18 taps each way, the middle value was about 200 ms and the slowest 437 ms. Holding the 3D scene still during a tap was tried, made no clear difference, and was taken out again. How it feels on a real iPhone is not proved.
+**What the tap was waiting for.** Traced on the phone profile, the card code finished 9 to 30 ms after the tap; the rest was the next picture. The board was repainting 300 to 500 ms frames because two full-screen decorative layers of the scene (the visual interface and the DOM sky) stayed painted behind the opaque phone sheet, and every board change blended them in software. Hidden while the sheet is open on a phone, the same frames fell to under 100 ms; five cycles of taps after the change took 12 to 200 ms to large and 12 to 208 ms to small. Also changed on the way: a Neko picture is only swapped when its frame time changed, the cards under a large card stay mounted, the scene stops once on the phone board, and the reading view leaves a slow renderer idle between its moves.
+
+The limit was not loosened, no test or report check was edited, and the last run is the one published.
 
 | Picture | Shows |
 |---|---|
@@ -88,6 +91,7 @@ The other pictures exist for the phone (`phone-*`) and the desktop (`desktop-*`)
 
 - **Type check:** `npx tsc -b` is clean.
 - **Full suite on `7b0eeb3`: 5,127 tests, 5,093 pass, 1 fail, 33 skipped.** The tests in `tests/`, in three parallel parts, without `autonomy-end-to-end`, which has its own line below.
+- **On `72a2159`:** `npx tsc -b` is clean; the widget, smart-scroll, phone-board, Neko adapter and self-awareness tests were run again: **78 tests, 78 pass, 0 fail**.
 - **One assertion was replaced, not kept.** `tests/widget-system.test.ts` demanded that six cards overflow the phone screen ("only the phone stack scrolls"). That is the opposite of Heru's order, so it now demands that all six fit above the chat box.
 - New: `tests/phone-board.test.ts` (7), `tests/smart-scroll.test.ts` (6).
 - **The one failure is on main too.** `p7-product-workflow` ("one vest workflow runs all 11 stages") reads `docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl`, which main's latest commit `ce96ba8b` deleted. The test was not edited.
@@ -108,8 +112,7 @@ The other pictures exist for the phone (`phone-*`) and the desktop (`desktop-*`)
 - **One Neko screen.** Only the tab in front moves. The others show their last real picture with "Tap to go live".
 - **No physical iPhone.** The proof uses the iPhone 16e profile in WebKit. The engine is Safari's; the phone, its speed and its real fingers are not. Touches are sent by the test.
 - **Her stop when he speaks** is proved by a unit test on the voice signal. No microphone was here to speak into.
-- **No model was reachable here.** Sentences with the word "widget" were proved. Freer wording goes to her model with the same tools, and that was not proved.
-- **Neko in production** needs the frame and input helper (`deploy/neko/rootless/frames.sh`) running for the pictures inside widgets. Without it a widget falls back to the Neko client or the reader.
+- **No model was reachable here.** Sentences with the word "widget" were proved. Freer wording goes to her model with the same tools, and that was not proved.- **Neko in production** needs the frame and input helper (`deploy/neko/rootless/frames.sh`) running for the pictures inside widgets. Without it a widget falls back to the Neko client or the reader.
 - **A long answer on the desktop** makes the board shorter, and a lower card can then stand cut at the edge under a **Scroll for more ▾** sign until the board is scrolled.
 - **The app's ambient background changes on its own.** Some proof pictures show the cycling atmosphere (blue, rainbow, static); it is not part of the widget board.
 - **Page-level DevTools stays blocked** by Neko's own policy, which was not weakened. Headlines are read from the page's HTML, so a page that builds its headlines with script can show fewer.

@@ -4,21 +4,21 @@
     "width": 390,
     "height": 844
   },
-  "build": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:20Z",
-  "at": "2027-01-02T01:21:03.571Z",
+  "build": "LÉLU 72a2159 · mission/47.2-widget-system · production · built 2027-01-02 04:06Z",
+  "at": "2027-01-02T04:07:40.981Z",
   "times": {
-    "loadToWidgetsButtonMs": 1930,
-    "tapToLargeMs": 203,
-    "tapToSmallMs": 533,
-    "answerMs": 417
+    "loadToWidgetsButtonMs": 2187,
+    "tapToLargeMs": 126,
+    "tapToSmallMs": 68,
+    "answerMs": 357
   },
-  "passed": 21,
+  "passed": 22,
   "of": 22,
   "checks": [
     {
       "name": "LÉLU is there in under 4 seconds",
       "ok": true,
-      "seen": 1930
+      "seen": 2187
     },
     {
       "name": "390x844: browser and five others, all whole, none on another, names and lines whole",
@@ -87,7 +87,7 @@
         "fills": true,
         "card": "374x592",
         "live": "live",
-        "words": 10000
+        "words": 10045
       }
     },
     {
@@ -95,15 +95,15 @@
       "ok": true,
       "seen": {
         "says": "LÉLU scrolls in a moment",
-        "below": 5964
+        "below": 7093
       }
     },
     {
       "name": "the reading view moves down by itself",
       "ok": true,
       "seen": {
-        "from": 0,
-        "to": 58,
+        "from": 1,
+        "to": 69,
         "inMs": 2000
       }
     },
@@ -111,24 +111,24 @@
       "name": "a finger on the screen stops it at once",
       "ok": true,
       "seen": {
-        "atTouch": 66,
-        "after1500Ms": 66
+        "atTouch": 76,
+        "after1500Ms": 76
       }
     },
     {
       "name": "it waits a moment, then carries on from there",
       "ok": true,
       "seen": {
-        "stillAt": 66,
-        "later": 78
+        "stillAt": 76,
+        "later": 85
       }
     },
     {
       "name": "writing to her stops it too",
       "ok": true,
       "seen": {
-        "atLastKey": 87,
-        "after1800Ms": 87
+        "atLastKey": 89,
+        "after1800Ms": 89
       }
     },
     {
@@ -155,16 +155,16 @@
     },
     {
       "name": "both taps answer in under 300 ms",
-      "ok": false,
+      "ok": true,
       "seen": {
-        "large": 203,
-        "small": 533
+        "large": 126,
+        "small": 68
       }
     },
     {
       "name": "she answers an instruction in under 4 seconds",
       "ok": true,
-      "seen": 417
+      "seen": 357
     },
     {
       "name": "with her answer showing, the browser and five others still fit",
@@ -188,13 +188,13 @@
     {
       "name": "her answer moves past by itself in its box",
       "ok": true,
-      "seen": 9
+      "seen": 10
     },
     {
       "name": "the chat is at her newest words by itself",
       "ok": true,
       "seen": {
-        "chatIsLongerBy": 3102,
+        "chatIsLongerBy": 3290,
         "fromTheEnd": 1
       }
     },
@@ -210,7 +210,7 @@
       "name": "when he is done the chat carries on to the newest words",
       "ok": true,
       "seen": {
-        "fromTheEnd": 1
+        "fromTheEnd": 2
       }
     },
     {
@@ -221,7 +221,7 @@
     {
       "name": "the build stamp is clean",
       "ok": true,
-      "seen": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:20Z"
+      "seen": "LÉLU 72a2159 · mission/47.2-widget-system · production · built 2027-01-02 04:06Z"
     },
     {
       "name": "no page errors",
