@@ -1,8 +1,11 @@
 /**
  * Round 14: phone frame time for every world, measured the way round 13 was (fresh context, the real "+" control, tier
  * steady for three reads, six seconds of frames), plus what round 13 left out: the true average beside the middle
- * frame, and how the page behaved while the world was arriving (longest single stall from the tap to the timing).
- * 390 x 844 in a cloud browser with software graphics, never an iPhone. Run it alone: anything beside it is measured too.
+ * frame, how long the world took to arrive and finish building its shaders (the software driver has no parallel shader
+ * compile, so each program waits while it links), and how the page behaved while the world was arriving.
+ * The six seconds are timed once the world is built (dataset.built) and the tier is steady: that is the world running.
+ * A row is measured again when the host stole more than 10 % of the processor (stealPct); such a row says nothing about
+ * the app. 390 x 844 in a cloud browser with software graphics, never an iPhone. Run it alone.
  *   node scripts/environment/frame14.mjs [world …]
  */
 import { launch, open, choose, settled, state } from "./lib.mjs";
@@ -15,8 +18,7 @@ const record = (page, ms) => page.evaluate((ms) => new Promise((ok) => {
   const f = (t) => { a.push(t - l); l = t; if (t - t0 < ms) return requestAnimationFrame(f); a.shift(); const sum = a.reduce((x, y) => x + y, 0), over = a.filter((x) => x > 100).length; a.sort((x, y) => x - y); ok({ frames: a.length, averageMs: +(sum / a.length).toFixed(1), middleMs: Math.round(a[a.length >> 1]), p95Ms: Math.round(a[Math.floor(a.length * 0.95)]), worstMs: Math.round(a.at(-1)), over100ms: over }); };
   requestAnimationFrame(f);
 }), ms);
-let failed = 0;
-for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
+async function measure(id) {
   const b = await launch();
   try {
     const { page, errors } = await open(b, { desktop: false });
@@ -27,13 +29,31 @@ for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
     let s = await settled(page, id, 80000);
     for (let i = 0; i < 80 && !s.galaxy; i++) { await page.waitForTimeout(400); s = await state(page); }
     const arriveMs = Date.now() - t0;
-    await page.waitForTimeout(1500);
+    const built = await page.waitForFunction((w) => document.querySelector(".cosmos-theme canvas")?.dataset.built === "env-" + w, id, { timeout: 120000, polling: 300 }).then(() => true).catch(() => false);
+    const builtMs = Date.now() - t0;
+    const stallMs = Math.round(await page.evaluate(() => window.__stall ?? 0));
+    await page.waitForTimeout(1200);
     let last = (await state(page)).tier, steady = 0;
     for (let i = 0; i < 24 && steady < 3; i++) { await page.waitForTimeout(1000); const t = (await state(page)).tier; steady = t === last ? steady + 1 : 0; last = t; }
-    const stallMs = Math.round(await page.evaluate(() => window.__stall)), c0 = cpu(), f = await record(page, 6000), c1 = cpu(), stealPct = +((100 * (c1.steal - c0.steal)) / (c1.all - c0.all)).toFixed(1), ok = f.averageMs < 50 && f.p95Ms < 150 && f.frames >= 100;
-    if (!ok || errors.length) failed++;
-    console.log(JSON.stringify({ world: id, ok, ...f, stealPct, tier: (await state(page)).tier, arriveMs, stallMs, errors: errors.join(" | ").slice(0, 200) || undefined }));
-  } catch (e) { failed++; console.log("FAIL", id, String(e).slice(0, 300)); }
-  await b.close();
+    const c0 = cpu(), f = await record(page, 6000), c1 = cpu(), stealPct = +((100 * (c1.steal - c0.steal)) / Math.max(1, c1.all - c0.all)).toFixed(1);
+    return { world: id, ...f, stealPct, tier: (await state(page)).tier, arriveMs, builtMs, built, stallMs, errors: errors.join(" | ").slice(0, 200) || undefined };
+  } finally { await b.close(); }
+}
+let failed = 0;
+for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
+  const tries = [];
+  let best = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let r;
+    try { r = await measure(id); } catch (e) { r = { world: id, fail: String(e).slice(0, 300) }; }
+    tries.push(r.stealPct !== undefined ? { stealPct: r.stealPct, averageMs: r.averageMs, p95Ms: r.p95Ms, frames: r.frames } : { fail: r.fail });
+    if (r.stealPct !== undefined && (best === null || best.stealPct === undefined || r.stealPct < best.stealPct)) best = r;
+    const okRow = r.stealPct !== undefined && r.stealPct <= 10 && r.averageMs < 50 && r.p95Ms < 150 && r.frames >= 100 && r.built && !r.errors;
+    if (okRow) { best = r; break; }
+    if (r.stealPct !== undefined && r.stealPct <= 10) break; // a clean-host row that failed: the app, not the host, needs work
+  }
+  const ok = !!best && best.stealPct !== undefined && best.averageMs < 50 && best.p95Ms < 150 && best.frames >= 100 && best.built && !best.errors;
+  if (!ok) failed++;
+  console.log(JSON.stringify({ ok, ...best, tries }));
 }
 process.exit(failed ? 1 : 0);

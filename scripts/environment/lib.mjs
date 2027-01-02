@@ -26,7 +26,8 @@ export async function open(browser, { desktop = false, path = "", reducedMotion 
   const context = await browser.newContext(
     desktop
       ? { viewport: { width: 1280, height: 800 }, reducedMotion, storageState }
-      : { ...devices["iPhone 13"], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion, storageState },
+      // iPhone 16e profile at the full 390 x 844 viewport (the stock descriptor subtracts browser chrome; a proof picture wants the whole screen). 2x pixels keep the software-rendering cloud browser comparable with round 13. Never a real iPhone.
+      : { ...devices["iPhone 16e"], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion, storageState },
   );
   const page = await context.newPage();
   const errors = [];

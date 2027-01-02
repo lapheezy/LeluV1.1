@@ -49,7 +49,7 @@ const choose = async (page, world) => {
   await tapControl(page, `[data-core-controls] [data-theme-where="cosmos"]`).catch(() => {});
   for (let a = 0; a < 3; a++) { try { await tapControl(page, `[data-core-controls] [data-environment="${world}"]`); break; } catch { await ensureSheet(page); } }
   await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }).catch(() => {});
-  let s = await settled(page, world, 80000);
+  let s = await settled(page, world, 120000);
   for (let i = 0; i < 80 && !s.galaxy; i++) { await page.waitForTimeout(400); s = await state(page); }
   check("chosen by hand", s.shown?.split("@")[0] === world && s.form === FORMS[world], JSON.stringify({ shown: s.shown, form: s.form }));
   await page.waitForSelector('[data-interface-bar="applied"]', { state: "detached", timeout: 15000 }).catch(() => {});
@@ -69,7 +69,7 @@ const snap = async (page, name) => {
   check(`picture ${name}`, d.black < 0.25 && d.thirds.every((v) => v < 0.5), JSON.stringify({ ...d, stamp }));
   check(`clean stamp ${name}`, !!stamp && !stamp.includes("dirty"), stamp ?? "");
 };
-const built = (page, id) => page.waitForFunction((w) => document.querySelector(".cosmos-theme canvas")?.dataset.built === w, `env-${id}`, { timeout: 60000, polling: 250 });
+const built = (page, id) => page.waitForFunction((w) => document.querySelector(".cosmos-theme canvas")?.dataset.built === w, `env-${id}`, { timeout: 150000, polling: 250 });
 const ensureSheet = async (page) => {
   for (let attempt = 0; attempt < 5; attempt++) {
     if (!(await page.$(SHEET))) { await page.evaluate(() => document.querySelector(".ccx-plus")?.click()); await page.waitForTimeout(400); }
