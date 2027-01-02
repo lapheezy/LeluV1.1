@@ -89,6 +89,8 @@ export default function SceneFrameGovernor() {
 interface ThreeProgram {
   getUniforms(): unknown;
   getAttributes(): unknown;
+  /** False while the driver is still linking (KHR_parallel_shader_compile); asking never waits. */
+  isReady?(): boolean;
 }
 interface Prepared {
   textures: WeakSet<Texture>;
@@ -163,9 +165,16 @@ function useCoveredPreparation(covered: boolean): void {
     const report = () => {
       gl.domElement.dataset.leluPrepared = JSON.stringify({ programs: gl.info.programs?.length ?? 0, resolved: st.resolved, objects: st.objects, uploads: st.uploads, pending: queue.length });
     };
+    // Round 14: behind a THEME WORLD the person watches another moving picture drawn by the same driver. A driver that
+    // cannot say "linked" without waiting (no KHR_parallel_shader_compile) would stop that picture for seconds per
+    // program (57 s in all behind Forest, profiled), so there the preparation rests until the theme lifts. Under the
+    // chat, which stands still, it goes on as before.
+    const canAsk = gl.extensions.has("KHR_parallel_shader_compile");
+    const mustRest = () => !canAsk && getSceneRenderBudget().occludedBy("cosmos-theme");
     const pass = () => {
       if (!timer) return;
-      let busy = false;
+      if (mustRest()) { later(pass, 1000); return; }
+      let busy = false, linking = false;
       try {
         if (!queue.length) queue = submitPrograms(gl, scene, camera, st);
         /*
@@ -176,7 +185,14 @@ function useCoveredPreparation(covered: boolean): void {
          * one bounded wait while covered instead of all of them at once on
          * the first frame.
          */
-        const next = ((gl.info.programs ?? []) as unknown as ThreeProgram[]).find((pr) => !st.programs.has(pr));
+        /*
+         * Round 14: only a program the driver has FINISHED linking is asked. While a theme world covers this scene the
+         * person is looking at that world, and each early question held its picture still for 1 to 7 s (57 s in all
+         * behind Forest, profiled). An unfinished one is looked at again a little later; asking "ready?" does not wait.
+         */
+        const open = ((gl.info.programs ?? []) as unknown as ThreeProgram[]).filter((pr) => !st.programs.has(pr));
+        const next = open.find((pr) => pr.isReady?.() ?? true);
+        linking = open.length > 0 && !next;
         if (next) {
           next.getUniforms();
           next.getAttributes();
@@ -199,7 +215,7 @@ function useCoveredPreparation(covered: boolean): void {
       }
       report();
       // Keep going while there is work; then look for late content once a second.
-      later(pass, busy || queue.length ? 16 : 1000);
+      later(pass, busy || queue.length ? 16 : linking ? 200 : 1000);
     };
     later(pass, 50);
     return () => {

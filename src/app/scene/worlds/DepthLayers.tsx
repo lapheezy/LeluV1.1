@@ -193,10 +193,14 @@ const MID: Record<string, string> = {
     float lf = smoothstep(0.42, 0.3, length(vec2((abs(x) - 0.22) / 0.22, (p.y + 0.45) * 2.2))) * step(-0.75, p.y);
     vec2 c0 = vec2(sin(0.6 + s * 6.0) * 0.09, 0.46);
     vec2 q = p - c0; float r = length(q), a0 = atan(q.y, q.x);
-    float petal = smoothstep(0.66, 0.52, r * (0.86 + 0.34 * cos(a0 * 7.0)));
+    // round 14: seven round petals in one colour that deepens to the heart; the striped star clashed with the meadow
+    float lobe = pow(abs(cos(a0 * 3.5 + s * 3.0)), 0.55), reach = 0.24 + 0.26 * lobe;
+    float petal = smoothstep(reach + 0.02, reach - 0.02, r);
     float center = smoothstep(0.2, 0.14, r);
-    c = mix(uColor, uColor2, clamp(0.5 + 0.5 * cos(a0 * 7.0), 0.0, 1.0));
-    c = mix(c, uGlow, center);
+    vec3 leafy = mix(vec3(0.20, 0.38, 0.20), vec3(0.42, 0.60, 0.32), clamp(p.y + 0.9, 0.0, 1.0));
+    vec3 bloom = mix(uColor, uColor2, 0.35 + 0.65 * smoothstep(0.10, 0.46, r)) * (0.80 + 0.28 * lobe);
+    c = mix(leafy, bloom, petal);
+    c = mix(c, uGlow, center * petal);
     c *= 0.85 + 0.25 * fbm21(q * 6.0 + s);
     c += uGlow * petal * smoothstep(0.6, 0.5, r) * 0.15;
     a = max(max(stem, lf * 0.9), petal);`,
@@ -212,23 +216,29 @@ const MID: Record<string, string> = {
   circuit: `
     float q = max(abs(p.x), abs(p.y) * 0.78);
     float body = smoothstep(0.9, 0.85, q);
-    float border = body * (1.0 - smoothstep(0.78, 0.82, q));
+    float border = body * smoothstep(0.78, 0.82, q); // round 14: it was turned inside out and filled the whole board with light
     vec2 g = floor((p + 1.0) * 4.0);
     float trace = step(0.8, h21(g + s * 7.0)) * step(abs(fract(p.x * 3.0 + s * 2.0) - 0.5), 0.12) * body;
     float pins = step(0.9, fract((p.x + 1.0) * 6.0)) * step(0.86, abs(p.y)) * body;
-    c = mix(uColor, uColor2, 0.3 + 0.25 * fbm21(p * 5.0 + s));
-    c = mix(c, uGlow, border * 0.6 + trace * 0.8 + pins * 0.7);
-    c += uGlow * 0.12 * body;
+    c = mix(uColor, uColor2, 0.12 + 0.25 * fbm21(p * 5.0 + s));
+    float chip = smoothstep(0.34, 0.30, max(abs(p.x - 0.1), abs(p.y + 0.15)));
+    c = mix(c, uColor * 0.55, chip); c = mix(c, uGlow, border * 0.6 + trace * 0.45 * (1.0 - chip) + pins * 0.7 + 0.5 * (chip - smoothstep(0.30, 0.26, max(abs(p.x - 0.1), abs(p.y + 0.15)))));
+    c += uGlow * 0.05 * body;
     a = body * 0.94;`,
   doodle: `
     float circ = length(p) - 0.62;
     float ring = smoothstep(0.11, 0.04, abs(circ));
     float body = step(circ, 0.0);
     float hatch = step(0.5, fract((p.x + p.y) * 9.0 + s * 4.0)) * body;
-    c = mix(uColor2, uColor, hatch * 0.55);
+    // round 14: a ringed planet, each in its own crayon; the bar across a red oval read as a stop sign. The ring
+    // passes behind the upper half.
+    vec3 wax = 0.62 + 0.34 * cos(6.28318 * (floor(s * 6.0) / 6.0 + vec3(0.02, 0.36, 0.68)));
+    c = mix(wax, wax * 0.80, hatch) * (1.0 - 0.14 * smoothstep(-0.1, 0.5, p.x - p.y));
     c = mix(c, uColor, ring);
-    c = mix(c, uColor, step(abs(p.y), 0.045) * step(abs(p.x), 0.72));
-    a = max(body * 0.92, ring);`,
+    vec2 o = vec2(0.94 * p.x + 0.34 * p.y, 0.94 * p.y - 0.34 * p.x);
+    float orbit = smoothstep(0.10, 0.045, abs(length(o * vec2(1.0, 3.4)) - 0.93)) * (1.0 - body * step(0.0, o.y));
+    c = mix(c, uColor * 0.8, orbit);
+    a = max(max(body * 0.92, ring), orbit);`,
   volcano: `
     float w = 0.34 + 0.07 * sin(p.y * 3.0 + s * 6.0);
     float cx = p.x + p.y * 0.06;
@@ -258,19 +268,15 @@ const MID: Record<string, string> = {
     c += uGlow * smoothstep(0.18, 0.0, abs(abs(p.x) - w + 0.1)) * 0.22;
     a = body;`,
   peacock: `
-    float bend = sin(p.y * 2.2 + s * 4.0 + t * 0.2) * 0.17;
-    float x = p.x - bend;
-    float w = 0.07 + 0.36 * sin(3.14159 * clamp((p.y + 0.98) * 0.51, 0.0, 1.0)) * smoothstep(1.0, 0.86, p.y);
-    float body = smoothstep(w, w * 0.84, abs(x)) * step(-0.97, p.y) * step(p.y, 0.97);
-    float t0 = fract(s * 0.7 + p.y * 0.9 + x * 0.7 + t * 0.04);
-    vec3 spec = mix(uColor, uColor2, smoothstep(0.0, 0.55, t0));
-    spec = mix(spec, uGlow, smoothstep(0.55, 1.0, t0) * 0.65);
-    vec2 q = vec2(x / 0.2, (p.y - 0.6) / 0.11); float rr = length(q);
-    vec3 ec = mix(uGlow, uColor2, smoothstep(0.5, 0.85, rr));
-    ec = mix(ec, vec3(0.02, 0.02, 0.08), smoothstep(0.32, 0.14, rr));
-    c = mix(spec, ec, step(rr, 0.95)) * (0.85 + 0.25 * sin(x * 70.0 - p.y * 24.0 + s * 9.0));
-    c += uGlow * smoothstep(0.035, 0.0, abs(x)) * 0.5;
-    a = body;`,
+    // round 14: a slim loose feather with open barbs and one eye, not a striped blade
+    float x = p.x - sin(p.y * 1.7 + s * 6.0) * 0.10, along = (p.y + 1.0) * 0.5, ax = abs(x);
+    float w = (0.04 + 0.26 * pow(sin(3.14159 * clamp(along * 0.96, 0.0, 1.0)), 0.7)) * smoothstep(1.0, 0.93, along);
+    float hair = fract(p.y * 15.0 - ax * 13.0 + s * 5.0), open = smoothstep(0.0, 0.15, hair) * smoothstep(0.72, 0.5, hair);
+    vec2 e = vec2(x / 0.17, (p.y - 0.58) / 0.20); float d = length(e);
+    c = mix(uColor * 1.6, vec3(0.05, 0.46, 0.38), 0.55 + 0.35 * sin(along * 5.0 + s * 9.0)) * (0.7 + 0.4 * hair + 0.14 * sign(x));
+    c = mix(c, vec3(0.42, 0.24, 0.08), smoothstep(1.0, 0.94, d)); c = mix(c, vec3(0.02, 0.56, 0.62), smoothstep(0.74, 0.66, d)); c = mix(c, vec3(0.03, 0.05, 0.30), smoothstep(0.46, 0.36, d));
+    c = mix(c, vec3(0.80, 0.72, 0.48), smoothstep(0.035, 0.015, ax) * step(p.y, 0.36));
+    a = max(smoothstep(w, w * 0.86, ax) * max(open, step(d, 1.0)), smoothstep(0.035, 0.015, ax) * step(p.y, 0.5) * step(-0.98, p.y));`,
   chromium: `
     float cx = p.x - sin(p.y * 2.0 + s * 5.0) * 0.06;
     float body = smoothstep(0.42, 0.38, abs(cx)) * step(-0.92, p.y) * step(p.y, 0.92) * smoothstep(0.98, 0.9, length(vec2(cx, max(0.0, abs(p.y) - 0.62))));
@@ -302,18 +308,24 @@ export function ParallaxMid({ layer, scale, time }: Props) {
   const mesh = useMemo(() => {
     const n = Math.max(6, Math.round(N(layer, "count", 12) * Math.max(0.5, scale)));
     const r = rng(style.length * 13 + 7), geo = new THREE.PlaneGeometry(1, 1), seed = new Float32Array(n);
+    // Round 14: pillars, crystals, ferns, flowers and coral stand on the ground. They used to hang in the sky.
+    const rooted = style === "crystal" || style === "volcano" || style === "flower" || style === "forest" || style === "ocean";
+    const stone = style === "crystal" || style === "volcano";
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { uTime: time, uColor: { value: C(layer, "color", "#0d3b4a") }, uColor2: { value: C(layer, "color2", "#4fd8d0") }, uGlow: { value: C(layer, "glow", "#d8fff6") }, uOpacity: { value: typeof layer.opacity === "number" ? layer.opacity : 1 } },
-      vertexShader: `attribute float aSeed; uniform float uTime; varying vec2 vUv; varying float vSeed;
+      uniforms: { uTime: time, uRooted: { value: rooted ? 1 : 0 }, uSway: { value: stone ? 0 : 1.5 }, uColor: { value: C(layer, "color", "#0d3b4a") }, uColor2: { value: C(layer, "color2", "#4fd8d0") }, uGlow: { value: C(layer, "glow", "#d8fff6") }, uOpacity: { value: typeof layer.opacity === "number" ? layer.opacity : 1 } },
+      vertexShader: `attribute float aSeed; uniform float uTime, uRooted, uSway; varying vec2 vUv; varying float vSeed;
         void main(){ vUv = uv; vSeed = aSeed; vec4 wp = instanceMatrix * vec4(position, 1.0);
-          wp.x += sin(uTime * 0.45 + aSeed * 27.0) * 0.22; wp.y += sin(uTime * 0.6 + aSeed * 19.0) * 0.12;
+          // What grows from the ground keeps its foot still and only its top sways; what floats drifts whole.
+          float free = uRooted > 0.5 ? uSway * uv.y * uv.y : 1.0;
+          wp.x += sin(uTime * 0.45 + aSeed * 27.0) * 0.22 * free; wp.y += sin(uTime * 0.6 + aSeed * 19.0) * 0.12 * (1.0 - uRooted);
           gl_Position = projectionMatrix * modelViewMatrix * wp; }`,
-      fragmentShader: `uniform float uTime, uOpacity; uniform vec3 uColor, uColor2, uGlow; varying vec2 vUv; varying float vSeed;
+      fragmentShader: `uniform float uTime, uOpacity, uRooted; uniform vec3 uColor, uColor2, uGlow; varying vec2 vUv; varying float vSeed;
         ${NOISE}
         void main(){ vec2 p = vUv * 2.0 - 1.0; float s = vSeed; float t = uTime; vec3 c = uColor; float a = 0.0;
           ${MID[style] ?? MID.ocean}
           if (a < 0.005) discard;
+          c *= mix(1.0, 0.45 + 0.55 * smoothstep(-0.95, -0.35, p.y), uRooted); // darker where it meets the ground
           gl_FragColor = vec4(c, clamp(a, 0.0, 1.0) * uOpacity);${OUT} }`,
     });
     const m = new THREE.InstancedMesh(geo, mat, n);
@@ -325,9 +337,10 @@ export function ParallaxMid({ layer, scale, time }: Props) {
       const z = -9 - r() * 24;
       const x = side * (3.0 + r() * (tall ? 6.2 : 8.4));
       const w = (tall ? 2.8 : 2.3) + r() * 2.5, h = tall ? w * (1.75 + r() * 0.3) : w * (1.15 + r() * 0.35);
-      const yb = (tall ? 6.0 : low ? 0.6 : 2.5) + r() * (tall ? 11.0 : 10.0);
-      e.set(0, 0, (r() - 0.5) * (tall ? 0.22 : 0.5));
-      M.compose(new THREE.Vector3(x, yb + h * 0.5, z), q.setFromEuler(e), new THREE.Vector3(w, h, 1));
+      const size = rooted ? (stone ? 0.8 : 0.72) : style === "doodle" ? 0.66 : 1, high = style === "doodle" ? w : h; // a planet is round
+      const yb = rooted ? -1.7 : (tall ? 6.0 : low ? 0.6 : 2.5) + r() * (tall ? 11.0 : 10.0);
+      e.set(0, 0, (r() - 0.5) * (rooted ? 0.16 : tall ? 0.22 : 0.5));
+      M.compose(new THREE.Vector3(x, yb + high * size * 0.5, z), q.setFromEuler(e), new THREE.Vector3(w * size, high * size, 1));
       m.setMatrixAt(i, M); seed[i] = r();
     }
     geo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seed, 1));
@@ -521,11 +534,10 @@ export function ParallaxFg({ layer, time }: Props) {
     // Round 9: a world can switch its foreground strokes off (Graffiti sets count 0: its walls carry the paint only).
     if (count <= 0) return null;
     const quadDefs = [
-      { x: -3.1, y: 0.9, z: 13.5, w: 6.6, h: 13.0, rz: 0.3, kind: 0 },
-      { x: 3.1, y: 0.9, z: 13.5, w: 6.6, h: 13.0, rz: -0.3, kind: 1 },
-      { x: -3.7, y: 13.2, z: 12.5, w: 6.4, h: 9.0, rz: -0.32, kind: 2 },
-      { x: 3.7, y: 13.2, z: 12.5, w: 6.4, h: 9.0, rz: 0.32, kind: 3 },
-      { x: 0.8, y: 7.2, z: 11.2, w: 4.6, h: 8.6, rz: 0.1, kind: 4 },
+      { x: -3.1, y: 0.9, z: 13.5, w: 6.6, h: 13.0, rz: 0.1, kind: 0 },
+      { x: 3.1, y: 0.9, z: 13.5, w: 6.6, h: 13.0, rz: 0.1, kind: 1 },
+      { x: -3.7, y: 13.2, z: 12.5, w: 6.4, h: 9.0, rz: -0.12, kind: 2 },
+      { x: 3.7, y: 13.2, z: 12.5, w: 6.4, h: 9.0, rz: -0.12, kind: 3 },
     ];
     const n = quadDefs.length, geo = new THREE.PlaneGeometry(1, 1), seed = new Float32Array(n), kinds = new Float32Array(n);
     const mat = new THREE.ShaderMaterial({
@@ -533,7 +545,13 @@ export function ParallaxFg({ layer, time }: Props) {
       uniforms: { uTime: time, uColor: { value: C(layer, "color", "#041c24") }, uColor2: { value: C(layer, "color2", "#127f6e") }, uGlow: { value: C(layer, "glow", "#9ffbe8") }, uOpacity: { value: typeof layer.opacity === "number" ? layer.opacity : 1 } },
       vertexShader: `attribute float aSeed, aKind; uniform float uTime; varying vec2 vUv; varying float vSeed, vKind;
         void main(){ vUv = uv; vSeed = aSeed; vKind = aKind; vec4 wp = instanceMatrix * vec4(position, 1.0);
-          wp.x += sin(uTime * 0.42 + aKind * 2.1 + aSeed * 5.0) * 0.28 + (aKind > 3.5 ? sin(uTime * 0.13 + 1.2) * 2.0 : 0.0);
+          wp.x += sin(uTime * 0.42 + aKind * 2.1 + aSeed * 5.0) * 0.28;
+          // Round 14: they FRAME the view on every screen. Each stands at the edge of what this window shows at its
+          // distance, and is never wider than a third of it: on a phone they crossed the middle like bars.
+          vec4 mid = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          float side = sign(mid.x), edge = -(modelViewMatrix * mid).z / projectionMatrix[0][0];
+          float slim = min(1.0, edge * 0.62 / 6.6);
+          wp.x = side * (edge + 0.55 * slim) + (wp.x - mid.x) * slim;
           wp.z += sin(uTime * 0.3 + aSeed * 9.0) * 0.75;
           wp.y += sin(uTime * 0.36 + aSeed * 7.0) * 0.22;
           gl_Position = projectionMatrix * modelViewMatrix * wp; }`,

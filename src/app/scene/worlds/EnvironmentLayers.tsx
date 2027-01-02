@@ -638,7 +638,7 @@ export function SketchForms({ layer, scale, time }: Props) {
     const take = Math.floor(time.value * 4) % 3;
     ref.current?.children.forEach((c, i) => {
       const m = (c as THREE.Mesh).material as THREE.MeshBasicMaterial;
-      if (m.map !== items[i].tex[(take + i) % 3]) { m.map = items[i].tex[(take + i) % 3]; m.needsUpdate = true; }
+      if (m.map !== items[i].tex[(take + i) % 3]) { m.map = items[i].tex[(take + i) % 3]; } // one picture for another: the shader stays the same
       c.rotation.z = items[i].tilt + Math.sin(Math.floor(time.value * 4) * 0.9 + i) * 0.03;
       c.position.y = items[i].pos[1] + Math.sin(time.value * 0.4 + i) * 0.35;
     });

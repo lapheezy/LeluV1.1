@@ -73,6 +73,11 @@ export class SceneRenderBudget {
     this.recompute();
   }
 
+  /** Whether one named surface covers the scene right now. */
+  occludedBy(id: string): boolean {
+    return this.occluders.has(id);
+  }
+
   /** A canvas measured sustained slow frames: from now on, typing yields
    *  the frame budget on this device too (e.g. a laptop on integrated GPU). */
   markSlowRendering(): void {

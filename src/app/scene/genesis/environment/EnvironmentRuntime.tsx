@@ -66,7 +66,10 @@ export default function EnvironmentRuntime() {
     const alive = AliveEngine.getInstance(), root = document.documentElement;
     alive.still = reducedMotion();
     let raf = 0, lastPaint = 0, lastPalette = 0, lastFilter = 0, lastPresence = 0, paletteKey = "", filterKey = "";
-    const keep = (key: string, value: string, prop: string) => { if (root.style.getPropertyValue(prop) !== value) root.style.setProperty(prop, value); return key; };
+    const keep = (on: HTMLElement | null, value: string, prop: string) => { if (on && on.style.getPropertyValue(prop) !== value) on.style.setProperty(prop, value); };
+    // Round 14: the breath and the warp belong to the stage and are written on IT. On the document they restyled the
+    // whole interface eleven times a second in every world.
+    let stage: HTMLElement | null = null, turning = -1;
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       if (!document.hidden) alive.advance(t);
@@ -75,32 +78,37 @@ export default function EnvironmentRuntime() {
       if (t - lastPaint < 90) return;
       lastPaint = t;
       const eng = EnvironmentEngine.getInstance(), shownNow = eng.getView().shown;
-      if (!shownNow) { root.style.setProperty("--alive-cosmos-filter", "none"); root.removeAttribute("data-alive-cosmos"); root.removeAttribute("data-alive-browsers"); return; }
+      if (!shownNow) { if (root.hasAttribute("data-alive-cosmos") || root.hasAttribute("data-alive-browsers")) { root.removeAttribute("data-alive-cosmos"); root.removeAttribute("data-alive-browsers"); } return; }
       const form = shownNow.geometry.form, life = alive.life("cosmos", form), a = alive.alter.cosmos, tr = ALTER[form];
       const warp = a.warp, bShown = BrowserThemeEngine.getInstance().getView().shown, bSlot = bShown ? "browsers" : "cosmos", bForm = (bShown ?? shownNow).geometry.form, ba = alive.alter[bSlot], bt = ALTER[bForm], bw = ba.warp;
       const fk = [shownNow.id, bShown?.id ?? "", warp[0].toFixed(4), warp[1].toFixed(4), warp[2].toFixed(4), warp[3].toFixed(4), (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4), a.invert.toFixed(3), bw[0].toFixed(4), ba.invert.toFixed(3)].join("|");
       if (fk !== filterKey && t - lastFilter >= 90) {
         filterKey = fk; lastFilter = t;
-        keep("", warp[0].toFixed(4), "--alive-ripple"); keep("", warp[1].toFixed(4), "--alive-bend"); keep("", warp[2].toFixed(4), "--alive-stretch"); keep("", warp[3].toFixed(4), "--alive-shear");
-        keep("", (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4), "--alive-breath"); keep("", a.invert.toFixed(3), "--alive-invert");
+        if (!stage?.isConnected) stage = document.querySelector<HTMLElement>(".cosmos-theme");
+        keep(stage, warp[0].toFixed(4), "--alive-ripple"); keep(stage, warp[1].toFixed(4), "--alive-bend"); keep(stage, warp[2].toFixed(4), "--alive-stretch"); keep(stage, warp[3].toFixed(4), "--alive-shear");
+        keep(stage, (alive.still ? 0 : life.breath * life.traits.breath[1] * 0.3).toFixed(4), "--alive-breath"); keep(stage, a.invert.toFixed(3), "--alive-invert");
         const filters: string[] = [];
         if (warp[0] > 0.004) filters.push("url(#alive-warp)");
         if (a.invert > 0.001) filters.push(`invert(${a.invert.toFixed(3)}) hue-rotate(${(a.invert * tr.hue).toFixed(1)}deg) saturate(${(1 + a.invert * (tr.chroma - 1)).toFixed(2)})`);
-        root.style.setProperty("--alive-cosmos-filter", filters.length ? filters.join(" ") : "none");
-        if (filters.length) root.setAttribute("data-alive-cosmos", "on"); else root.setAttribute("data-alive-cosmos", "off");
+        keep(stage, filters.length ? filters.join(" ") : "none", "--alive-cosmos-filter");
+        const on = filters.length ? "on" : "off";
+        if (root.getAttribute("data-alive-cosmos") !== on) root.setAttribute("data-alive-cosmos", on);
         // The browsers: their own theme when they have one, else the cosmos they follow.
         const bf: string[] = [];
         if (bw[0] > 0.004) bf.push("url(#alive-warp-b)");
         if (ba.invert > 0.001) bf.push(`invert(${ba.invert.toFixed(3)}) hue-rotate(${(ba.invert * bt.hue).toFixed(1)}deg) saturate(${(1 + ba.invert * (bt.chroma - 1)).toFixed(2)})`);
-        root.style.setProperty("--alive-br-filter", bf.length ? bf.join(" ") : "none");
-        if (bf.length) root.setAttribute("data-alive-browsers", "on"); else root.removeAttribute("data-alive-browsers");
+        keep(root, bf.length ? bf.join(" ") : "none", "--alive-br-filter");
+        if (bf.length) { if (!root.hasAttribute("data-alive-browsers")) root.setAttribute("data-alive-browsers", "on"); } else if (root.hasAttribute("data-alive-browsers")) root.removeAttribute("data-alive-browsers");
         if (warp[0] > 0.004 || bw[0] > 0.004) updateFilters(warp[0], bw[0], a.time, bForm, bt.pace);
       }
       // The sky's colours live: season and inversion, repaired for contrast, only while no transition is running.
-      if (!eng.getView().running && t - lastPalette >= 180) {
-        lastPalette = t;
+      // Every new colour restyles everything that is written on the screen, so a season (it takes minutes) moves in small
+      // steps every two and a half seconds; while Invert is turning the colours follow closely.
+      const moving = Math.abs(a.invert - turning) > 0.002;
+      if (!eng.getView().running && t - lastPalette >= (moving ? 180 : 2500)) {
+        lastPalette = t; turning = a.invert;
         const p = alive.palette("cosmos", eng.palette() ?? shownNow.palette), vars = paletteVariables(p), pk = Object.values(vars).join("");
-        if (pk !== paletteKey) { paletteKey = pk; for (const [k, v] of Object.entries(vars)) keep("", v, k); }
+        if (pk !== paletteKey) { paletteKey = pk; for (const [k, v] of Object.entries(vars)) keep(root, v, k); }
       }
     };
     raf = requestAnimationFrame(tick);
@@ -219,7 +227,7 @@ function CodeAcross({ rain }: { rain: boolean }) {
   return (
     <>
       <div className="env-code" data-place="behind" aria-hidden>
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <b key={i} style={{ top: `${23 + i * 8.5}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}
+        {(isPhone() ? [0, 2, 4, 6, 8] : [0, 1, 2, 3, 4, 5, 6, 7, 8]).map((i) => <b key={i} style={{ top: `${23 + i * 8.5}%`, fontSize: 11 + (i % 3) * 2, "--d": `${26 + (i * 7) % 19}s`, "--o": `${-i * 8.3}s` } as React.CSSProperties}>{line(i)}</b>)}
         {rain ? [4, 5, 6, 7, 8].map((i) => column(i, { left: `${(i - 4) * 18 + 13}%`, fontSize: 12 + (i % 2) * 3 })) : null}
       </div>
       <div className="env-code" data-place="edge" aria-hidden>{[0, 1, 2, 3].map((i) => column(i, { [i % 2 ? "right" : "left"]: 3 + (i > 1 ? 13 : 0) }))}</div>

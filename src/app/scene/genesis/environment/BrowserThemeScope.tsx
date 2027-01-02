@@ -75,15 +75,17 @@ export function useBrowserThemeStyle(mobile: boolean): void {
   // Round 13: the browser theme is alive too. Season and Invert move its colours; Distort and Invert warp its light.
   useEffect(() => {
     const alive = AliveEngine.getInstance(), engine = BrowserThemeEngine.getInstance();
-    let raf = 0, last = 0;
+    let raf = 0, last = 0, turning = -1;
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      if (t - last < 120 || !rule.current || engine.coordinator.state.running) return;
-      last = t;
+      if (!rule.current || engine.coordinator.state.running) return;
+      const turn = alive.alter.browsers.invert;
+      if (t - last < (Math.abs(turn - turning) > 0.002 ? 180 : 2500)) return; // round 14: the season in small steps, a turn closely
+      last = t; turning = turn;
       const d = engine.getView().shown;
       if (!d) return;
       const p = alive.palette("browsers", engine.palette() ?? d.palette);
-      for (const [k, v] of Object.entries(paletteVariables(p))) rule.current.style.setProperty(k, v);
+      for (const [k, v] of Object.entries(paletteVariables(p))) if (rule.current.style.getPropertyValue(k) !== v) rule.current.style.setProperty(k, v);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

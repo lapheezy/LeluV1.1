@@ -28,6 +28,7 @@ import { num, OUT, type Props } from "./ElementalLayers";
 import hueyUrl from "./assets/boondocks/huey.png";
 import rileyUrl from "./assets/boondocks/riley.png";
 import granddadUrl from "./assets/boondocks/granddad.png";
+import { painted } from "./paintedTexture";
 import titleArtUrl from "./assets/boondocks/title-art.png";
 
 const INK = "#150d0b";
@@ -54,11 +55,8 @@ const rr = (g: G, x: number, y: number, w: number, h: number, r: number) => {
 const line = (g: G, x1: number, y1: number, x2: number, y2: number, colour = INK, lw = 5) => {
   g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = colour; g.lineWidth = lw; g.lineCap = "round"; g.stroke();
 };
-const tex = (w: number, h: number, draw: (g: G) => void, aniso = 8): THREE.CanvasTexture => {
-  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-  const g = cv.getContext("2d")!; g.lineJoin = "round"; g.lineCap = "round"; draw(g);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.needsUpdate = true; return t;
-};
+/** One painting: made when its piece is about to be shown, kept afterwards, half width on a phone (paintedTexture.ts). */
+const tex = (key: string, w: number, h: number, draw: (g: G) => void, aniso = 8): THREE.CanvasTexture => painted(`boondocks-${key}`, w, h, draw, { aniso });
 
 /* ------------------------------------------------------------------ *
  * Geometry helpers for the cel street
@@ -122,7 +120,7 @@ const HOUSE_PAL = [
 
 function houseTexture(variant: number): THREE.CanvasTexture {
   const pal = HOUSE_PAL[variant % 4], two = variant % 2 === 0, r = rng(300 + variant * 17);
-  return tex(640, 640, (g) => {
+  return tex(`house${variant}`, 640, 640, (g) => {
     const base = 606, bodyTop = two ? 250 : 330, peak = two ? 86 : 148, trim = "#fff3dd";
     // ---- chimney behind the roof
     p(g, pal.brick, INK, 7, () => g.rect(428, peak + 30, 46, 96));
@@ -248,7 +246,7 @@ function darken(hex: string): string { const n = parseInt(hex.slice(1), 16); con
 /** Far skyline: layered plum rooftops, trees, a church spire and a water tower, hazy and low in contrast. */
 function skylineTexture(): THREE.CanvasTexture {
   const r = rng(91);
-  return tex(2048, 384, (g) => {
+  return tex(`skyline`, 2048, 384, (g) => {
     // far ridge
     p(g, "#b06468", null, 0, () => { g.moveTo(0, 384); g.lineTo(0, 300); for (let x = 0; x <= 2048; x += 32) g.lineTo(x, 292 + Math.sin(x * 0.006) * 18 + Math.sin(x * 0.021 + 1.3) * 7); g.lineTo(2048, 384); g.closePath(); });
     // second layer rooftops
@@ -291,7 +289,7 @@ function skylineTexture(): THREE.CanvasTexture {
  * ------------------------------------------------------------------ */
 function cloudAtlas(): THREE.CanvasTexture {
   const r = rng(53);
-  return tex(2048, 1024, (g) => {
+  return tex(`cloudAtlas`, 2048, 1024, (g) => {
     const paint = (cx: number, cy: number, w: number, h: number, top: string, mid: string, under: string, rim: string) => {
       const puffs: Array<[number, number, number]> = [];
       for (let i = 0; i < 8; i++) {
@@ -325,7 +323,7 @@ function cloudAtlas(): THREE.CanvasTexture {
 }
 
 /** Painted layered dusk clouds, low sun with layered bloom, horizon dust glow and a drifting flock of birds. */
-export function DuskClouds({ layer, scale, time }: Props) {
+export function DuskClouds({ layer, time }: Props) {
   const built = useMemo(() => {
     const atlas = cloudAtlas(), group = new THREE.Group();
     const n = Math.max(8, Math.round(num(layer, "count", 13))), r = rng(29);
@@ -339,7 +337,7 @@ export function DuskClouds({ layer, scale, time }: Props) {
           wp.x += sin(uTime * 0.03 + aSeed * 6.283) * 3.4 + sin(uTime * 0.08 + aSeed * 11.0) * 0.8;
           gl_Position = projectionMatrix * modelViewMatrix * wp; }`,
       fragmentShader: `uniform sampler2D uMap; varying vec2 vUv, vTint; varying float vCell;
-        void main(){ float c = mod(vCell, 4.0), col = mod(c, 2.0), row = floor(c / 2.0);
+        void main(){ float c = mod(floor(vCell + 0.5), 4.0), col /* rounded: on some lines 2 arrived as 1.9999 and another cloud showed through in stripes */ = mod(c, 2.0), row = floor(c / 2.0);
           vec4 t = texture2D(uMap, vec2((vUv.x + col) * 0.5, (vUv.y + row) * 0.5));
           vec3 colr = t.rgb * vTint.x; colr = mix(colr, colr * vec3(1.04, 0.82, 0.9), vTint.y);
           if (t.a < 0.004) discard;
@@ -399,9 +397,8 @@ export function DuskClouds({ layer, scale, time }: Props) {
     }));
     birds.frustumCulled = false; birdParts.forEach((g) => g.dispose());
     group.add(glow, halos[1], halos[0], sun, clouds, birds);
-    void scale;
     return group;
-  }, [layer, scale, time]);
+  }, [layer, time]);
   useEffect(() => () => disposeGroup(built), [built]);
   return <primitive object={built} />;
 }
@@ -411,7 +408,7 @@ export function DuskClouds({ layer, scale, time }: Props) {
  * ------------------------------------------------------------------ */
 function titleTexture(): THREE.CanvasTexture {
   const W = 1536, H = 640, r = rng(7);
-  return tex(W, H, (g) => {
+  return tex(`title`, W, H, (g) => {
     // deep warm ink card, as in the u07 title reference
     const grad = g.createLinearGradient(0, 0, W * 0.35, H);
     grad.addColorStop(0, "#2b1713"); grad.addColorStop(0.55, "#1d100e"); grad.addColorStop(1, "#140b0a");
@@ -468,7 +465,7 @@ export function BoondocksTitle({ layer, time }: Props) {
 /** Round 8: the road surface: aggregate grain, cracks, patched seams, worn markings, gutter, drains and a wet sunset reflection. */
 function roadTexture(): THREE.CanvasTexture {
   const W = 1024, H = 2048, r = rng(404);
-  return tex(W, H, (g) => {
+  return tex(`road`, W, H, (g) => {
     // asphalt base: warm value shift toward the crest (top of the canvas is the far end of the road)
     const base = g.createLinearGradient(0, 0, 0, H);
     base.addColorStop(0, "#4a4356"); base.addColorStop(0.45, "#3d3a4b"); base.addColorStop(1, "#33303f");
@@ -572,7 +569,7 @@ function roadTexture(): THREE.CanvasTexture {
     g.save(); g.beginPath(); g.moveTo(W * 0.42, 0); g.lineTo(W * 0.58, 0); g.lineTo(W * 0.7, H); g.lineTo(W * 0.32, H); g.closePath(); g.fillStyle = wet; g.fill();
     for (let i = 0; i < 90; i++) {
       const y = r() * H, t = y / H, cx = W * (0.5 + (t - 0.5) * 0.16 + (r() - 0.5) * (0.12 + t * 0.2)), ww = 20 + r() * 110 * (0.4 + t);
-      g.globalAlpha = 0.12 + r() * 0.22; g.fillStyle = r() > 0.35 ? "#ffe0ae" : "#ffb478"; g.fillRect(cx - ww / 2, y, ww, 2 + r() * 5);
+      g.globalAlpha = 0.12 + r() * 0.22; g.fillStyle = r() > 0.35 ? "#ffe0ae" : "#ffb478"; g.beginPath(); g.ellipse(cx, y, ww / 2, 1.5 + r() * 2.5, 0, 0, 7); g.fill();
     }
     g.restore(); g.globalAlpha = 1;
     // gutters: dark grime strips and a few fallen leaves
@@ -604,7 +601,7 @@ function roadTexture(): THREE.CanvasTexture {
  *  nothing clips the slope). The warm sunlight itself is laid on top from the sun side by sunWashTexture. */
 function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasTexture {
   const W = 2048, H = 2048, r = rng(909);
-  return tex(W, H, (g) => {
+  return tex(`lawn`, W, H, (g) => {
     // Round 11: graded dusk lawn: contour-following mowing bands, grass tufts, clover and dry patches, kerb dirt,
     // blade grain, dark ground at every tree base and kerb shade.
     // sunset olive base across the lawn: deep olive shade at the kerb (x=0), warm olive-ochre mid tones toward the gardens, shaded again far out
@@ -707,7 +704,7 @@ function lawnTexture(shadows: Array<[number, number, number]>): THREE.CanvasText
  *  Additive light so the olive shade stays olive and only the lit grass warms to ochre. */
 function sunWashTexture(side: number): THREE.CanvasTexture {
   const W = 256, H = 256;
-  return tex(W, H, (g) => {
+  return tex(`sunWash${side}`, W, H, (g) => {
     const sunX = side > 0 ? W : 0;
     const gr = g.createRadialGradient(sunX, 0, 10, sunX, 0, W * 1.55);
     gr.addColorStop(0, "rgba(255,196,110,0.16)");
@@ -729,51 +726,39 @@ function sunWashTexture(side: number): THREE.CanvasTexture {
 function leafClumpTexture(variant: number): THREE.CanvasTexture {
   const S = 512, r = rng(700 + variant * 37);
   const pal = [
-    { ink: "#122218", dark: "#1c4227", mid: "#2b6334", light: "#4b8d42", hi: "#79b955" },
-    { ink: "#14201a", dark: "#1f4629", mid: "#2f6a37", light: "#58974a", hi: "#8fc25e" },
-    { ink: "#101f1c", dark: "#183f2c", mid: "#255f3c", light: "#3f8a52", hi: "#7dc066" },
-    { ink: "#1c2216", dark: "#2c4a24", mid: "#3f6a2e", light: "#63923d", hi: "#a6c15c" },
+    { ink: "#122218", deep: "#16331f", dark: "#1f4a2a", mid: "#306b36", light: "#559345", hi: "#9cc75a" },
+    { ink: "#14201a", deep: "#18371f", dark: "#234e2c", mid: "#36733a", light: "#639f4c", hi: "#abcf62" },
+    { ink: "#101f1c", deep: "#123024", dark: "#1b4630", mid: "#296842", light: "#479757", hi: "#8ecb70" },
+    { ink: "#1c2216", deep: "#26391e", dark: "#335528", mid: "#487432", light: "#719f43", hi: "#bdd06a" },
   ][variant % 4];
-  const body = S * 0.74;
-  return tex(S, S, (g) => {
-    const lobes: Array<[number, number, number, number, number]> = [];
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2 + 0.22;
-      lobes.push([S / 2 + Math.cos(a) * body * 0.34 + (r() - 0.5) * 26, S / 2 + Math.sin(a) * body * 0.3 + (r() - 0.5) * 24 + S * 0.02, 70 + r() * 46, 62 + r() * 40, r() * 3]);
+  // Round 14: a clump is made of LEAVES, not of round dabs: pointed blades in overlapping sprays, each spray dark below
+  // and lit on the sun side (upper right), with a ragged leafy outline instead of a smooth ball.
+  return tex(`leafClump${variant}`, S, S, (g) => {
+    const leaf = (x: number, y: number, len: number, a: number, fill: string, ink = 0) => {
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.34, -len * 0.42, 0, -len); g.quadraticCurveTo(-len * 0.34, -len * 0.42, 0, 0);
+      if (ink) { g.strokeStyle = pal.ink; g.lineWidth = ink; g.stroke(); }
+      g.fillStyle = fill; g.fill(); g.restore();
+    };
+    const cx = S / 2, cy = S / 2 + 14;
+    // sprays: one in the middle, a ring round it, back to front (top first, so lower ones overlap like shingles)
+    const sprays: Array<[number, number, number]> = [[cx, cy, 108]];
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + variant * 0.4; sprays.push([cx + Math.cos(a) * 118 + (r() - 0.5) * 20, cy + Math.sin(a) * 96 + (r() - 0.5) * 20, 64 + r() * 24]); }
+    sprays.sort((p1, p2) => p1[1] - p2[1]);
+    // the ink silhouette: outward leaves with a thick line, then a closed dark body
+    for (const [x, y, rad] of sprays) for (let i = 0; i < 15; i++) { const a = (i / 15) * 6.283 + r() * 0.3; leaf(x + Math.cos(a) * rad * 0.62, y + Math.sin(a) * rad * 0.62, 44 + r() * 20, a + Math.PI / 2, pal.deep, 9); }
+    g.fillStyle = pal.deep; for (const [x, y, rad] of sprays) { g.beginPath(); g.arc(x, y, rad * 0.9, 0, 7); g.fill(); }
+    for (const [x, y, rad] of sprays) {
+      const shade = Math.max(0, Math.min(1, 0.5 + (x - cx) / 460 - (y - cy) / 330)); // how much sun this spray gets
+      for (const [tone, count, k] of [[pal.dark, 20, 0.95], [pal.mid, 17, 0.72], [pal.light, 6 + Math.round(shade * 11), 0.55], [pal.hi, Math.round(shade * 10), 0.42]] as const) for (let i = 0; i < count; i++) {
+        const a = (i / count) * 6.283 + r() * 0.8, q = rad * k * (0.35 + 0.65 * r()), lift = (1 - k) * rad * 0.55;
+        leaf(x + Math.cos(a) * q * 0.8 + lift * 0.45, y + Math.sin(a) * q * 0.72 - lift, 30 + r() * 18, a + Math.PI / 2 + (r() - 0.5) * 0.9, tone, tone === pal.dark ? 2.5 : 0);
+      }
     }
-    lobes.push([S / 2, S / 2, S * 0.27, S * 0.24, 0], [S / 2, S / 2 - S * 0.1, S * 0.24, S * 0.22, 0]);
-    // ink silhouette: lobes grown by a dark rim
-    g.fillStyle = pal.ink;
-    for (const [x, y, rx, ry, rot] of lobes) { g.beginPath(); g.ellipse(x, y, rx + 14, ry + 14, rot, 0, 7); g.fill(); }
-    g.fillStyle = pal.dark;
-    for (const [x, y, rx, ry, rot] of lobes) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fill(); }
-    g.save(); g.beginPath();
-    for (const [x, y, rx, ry, rot] of lobes) { g.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot)); g.ellipse(x, y, rx, ry, rot, 0, 7); }
-    g.clip();
-    g.fillStyle = pal.mid; g.globalAlpha = 0.9;
-    for (const [x, y, rx, ry, rot] of lobes) { g.beginPath(); g.ellipse(x - 10, y - 12, rx * 0.86, ry * 0.82, rot, 0, 7); g.fill(); }
-    g.globalAlpha = 1;
-    // leafy dabs: clusters of small ellipses in the greens, heavier on the sunlit top-right
-    for (let i = 0; i < 300; i++) {
-      const sunK = r();
-      const x = S * (0.5 + (r() - 0.5) * 0.94) + (sunK > 0.5 ? 40 : -20), y = S * (0.5 + (r() - 0.5) * 0.86) - (sunK > 0.5 ? 44 : -10);
-      const col = sunK > 0.74 ? pal.hi : sunK > 0.52 ? pal.light : sunK > 0.3 ? pal.mid : pal.dark;
-      const rad = 9 + r() * 15;
-      g.save(); g.translate(x, y); g.rotate(r() * 6.283); g.globalAlpha = 0.72 + r() * 0.28;
-      g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, rad, rad * (0.42 + r() * 0.24), 0, 0, 7); g.fill();
-      g.globalAlpha = 0.5; g.strokeStyle = pal.ink; g.lineWidth = 2.5; g.beginPath(); g.ellipse(0, 0, rad, rad * 0.45, 0, 0, 7); g.stroke();
-      g.restore();
-    }
-    // shadow pocket low-left and warm sunset tips on the sun side
-    g.globalAlpha = 0.5; g.fillStyle = "#10261b"; g.beginPath(); g.ellipse(S * 0.28, S * 0.66, S * 0.2, S * 0.16, -0.4, 0, 7); g.fill();
-    g.globalAlpha = 0.6; g.fillStyle = "#ffb45e";
-    for (let i = 0; i < 12; i++) { const a = -1.35 + r() * 0.9, rr = S * (0.25 + r() * 0.14); g.beginPath(); g.ellipse(S * 0.62 + Math.cos(a) * rr, S * 0.34 + Math.sin(a) * rr, 9 + r() * 8, 4 + r() * 4, a + 0.8, 0, 7); g.fill(); }
-    g.globalAlpha = 1;
-    g.restore();
-    // curls of ink inside the clump
-    g.strokeStyle = pal.ink; g.globalAlpha = 0.42; g.lineWidth = 5; g.lineCap = "round";
-    for (let i = 0; i < 9; i++) { const x = S * (0.25 + r() * 0.5), y = S * (0.25 + r() * 0.5), rr = 16 + r() * 22; g.beginPath(); g.arc(x, y, rr, r() * 3, r() * 3 + 2.2); g.stroke(); }
-    g.globalAlpha = 1;
+    // the whole clump sinks into shade to the lower left and takes the low sun along its upper right edge
+    g.globalCompositeOperation = "source-atop";
+    const shade = g.createLinearGradient(S * 0.22, S * 0.86, S * 0.7, S * 0.2); shade.addColorStop(0, "rgba(10,20,30,0.62)"); shade.addColorStop(0.5, "rgba(10,20,26,0.12)"); shade.addColorStop(0.78, "rgba(255,190,90,0)"); shade.addColorStop(1, "rgba(255,186,86,0.34)");
+    g.fillStyle = shade; g.fillRect(0, 0, S, S); g.globalCompositeOperation = "source-over";
   }, 8);
 }
 
@@ -781,10 +766,10 @@ function leafClumpTexture(variant: number): THREE.CanvasTexture {
  * The street: a hill suburb in several depths
  * ------------------------------------------------------------------ */
 export function SuburbanStreet({ layer, scale, time }: Props) {
+  const rich = scale > 0.45; // the only thing quality changes here: another tier does not build the whole street again
   const built = useMemo(() => {
     const group = new THREE.Group(), parts: Part[] = [], r = rng(41);
     const add = (geo: THREE.BufferGeometry, colour: string, ink = 0) => parts.push({ geo, colour, ink });
-    const rich = scale > 0.45;
 
     /* ---- hill ground: kerbs, jointed pavements, mown lawns (the asphalt itself is a textured mesh below) ---- */
     for (const s of [-1, 1]) {
@@ -811,13 +796,13 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     // round 11: foreground flagstone walkways from the kerb into each lawn (jointed slabs, sunlit and shaded edges)
     // round 12: a quiet garden path of fewer, muted stepping stones set in earth with staggered rows, not a white ladder
     for (const [s, wz] of [[-1, 5.4], [1, 1.4]] as const) {
-      add(stripGeo(s * 6.36, s * 14.1, wz + 0.88, wz - 0.88, 0.045, 3), "#6f6652");
+      add(stripGeo(s * 6.36, s * 14.1, wz + 0.88, wz - 0.88, 0.045, 3), "#4a4a2c");
       for (let j = 0; j < 6; j++) {
         const xa = s * (6.5 + j * 1.26), xb = s * (6.5 + j * 1.26 + 1.06), x0 = Math.min(xa, xb), x1 = Math.max(xa, xb);
         const zc = wz + (j % 2 ? 0.11 : -0.1) + (j % 3 === 0 ? 0.04 : -0.03), hw = 0.7 + (j % 3) * 0.05;
-        add(stripGeo(x0, x1, zc + hw, zc - hw, 0.055, 3), j % 3 === 0 ? "#9e9480" : j % 3 === 1 ? "#928876" : "#a69b86");
-        add(stripGeo(x0, x1, zc + hw, zc + hw - 0.09, 0.062, 3), "#b3a892");
-        add(stripGeo(x0, x1, zc - hw + 0.09, zc - hw, 0.062, 3), "#7c7362");
+        add(stripGeo(x0, x1, zc + hw, zc - hw, 0.055, 3), j % 3 === 0 ? "#6f6a50" : j % 3 === 1 ? "#67624a" : "#777156");
+        add(stripGeo(x0, x1, zc + hw, zc + hw - 0.09, 0.062, 3), "#8b8463");
+        add(stripGeo(x0, x1, zc - hw + 0.09, zc - hw, 0.062, 3), "#4c4835");
       }
     }
 
@@ -836,9 +821,9 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     );
 
     /* ---- trees: layered leaf clumps (textured planes at several depths), darker below, warm rim on the sun side ---- */
-    const clumpQuads: Array<{ x: number; y: number; z: number; w: number; h: number; rot: number; v: number }> = [];
+    const clumpQuads: Array<{ x: number; y: number; z: number; w: number; h: number; rot: number; v: number; lit: number }> = [];
     const treeShadows: Array<[number, number, number]> = [];
-    const addClump = (x: number, y: number, z: number, w: number, h: number, rot: number, v: number) => clumpQuads.push({ x, y, z, w, h, rot, v });
+    const addClump = (x: number, y: number, z: number, w: number, h: number, rot: number, v: number, lit = 0.86) => clumpQuads.push({ x, y, z, w, h, rot, v, lit });
     const addTree = (x: number, z: number, s: number, warm = 0) => {
       const base = hill(z), trunk = warm ? "#4a2f20" : "#573824";
       treeShadows.push([Math.abs(x), z, 2.5 * s]);
@@ -850,7 +835,7 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
         [-0.85, 4.65, 0.15, 2.4, 2.0, -0.18, 1], [0.62, 4.75, 0.2, 2.4, 1.9, 0.1, 2], [0.0, 5.55, 0.35, 2.1, 1.7, 0.05, 3],
         [-1.85, 4.1, -0.2, 1.7, 1.4, 0.3, 2], [1.85, 4.15, -0.15, 1.6, 1.35, -0.25, 1], [-0.6, 5.45, 0.4, 1.8, 1.45, 0.2, 3], [0.75, 5.5, 0.38, 1.65, 1.35, -0.1, 2],
       ];
-      for (const [dx, dy, dz, w, h, rot, v] of clumps) addClump(x + dx * s, base + dy * s, z + dz * s, w * s, h * s, rot + Math.sin(x * 1.7 + z) * 0.12, (v + (warm ? 1 : 0)) % 4);
+      for (const [dx, dy, dz, w, h, rot, v] of clumps) addClump(x + dx * s, base + dy * s, z + dz * s, w * s, h * s, rot + Math.sin(x * 1.7 + z) * 0.12, (v + (warm ? 1 : 0)) % 4, 0.5 + 0.5 * smooth(3.2, 5.5, dy) * (0.84 + 0.16 * smooth(-1.6, 1.6, dx))); // low and back clumps stand in the crown's own shade
     };
     for (const [x, z, s, w] of [
       [-6.9, -14.2, 0.8, 0], [6.9, -6.6, 0.8, 0], [-6.9, -24.7, 0.78, 0], [6.9, -17.0, 0.8, 0],
@@ -902,7 +887,7 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     /* ---- street lamps with real light cones and pools ---- */
     const lampLights: Array<[number, number, number]> = [];
     for (const side of [-1, 1]) for (const z of [2, -6, -18, -30, -42]) {
-      const by = hill(z), lx = z === 2 ? 6.4 : 5.1; // the nearest lamps sit at the frame edges, never across the figures
+      const by = hill(z), lx = z === 2 ? 6.4 : z === -6 ? 8.2 : 5.1; // the nearest lamps sit at the frame edges, never across the figures (round 14: the second pair hung its globes before two faces)
       add(place(CY(0.11, 0.17, 6.2, 9), side * lx, by + 3.1, z), "#2a2530", 0.075);
       add(place(B(0.62, 0.22, 0.62), side * lx, by + 0.11, z), "#23202a", 0.05);
       add(place(B(1.0, 0.13, 0.13), side * (lx - 0.5), by + 6.14, z), "#2a2530", 0.055);
@@ -1008,11 +993,12 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     for (const q of clumpQuads) {
       const pg = new THREE.PlaneGeometry(q.w, q.h);
       place(pg, q.x, q.y, q.z, 0, 0, q.rot);
+      pg.setAttribute("color", new THREE.BufferAttribute(new Float32Array(pg.attributes.position.count * 3).map((_, i) => q.lit * (i % 3 === 2 ? 0.94 + 0.12 * (1 - q.lit) : 1)), 3));
       const a = byClump.get(q.v) ?? []; a.push(pg); byClump.set(q.v, a);
     }
     byClump.forEach((gs, v) => {
       const geo = mergeGeometries(gs)!; gs.forEach((g) => g.dispose());
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: leafClumpTexture(v), transparent: true, depthWrite: false, alphaTest: 0.04, toneMapped: false }));
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: leafClumpTexture(v), vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.04, toneMapped: false }));
       m.renderOrder = -1; m.frustumCulled = false; group.add(m);
     });
 
@@ -1087,7 +1073,7 @@ export function SuburbanStreet({ layer, scale, time }: Props) {
     shGeos.forEach((g) => g.dispose()); sh.renderOrder = 0; group.add(sh);
     void layer;
     return group;
-  }, [layer, scale, time]);
+  }, [layer, rich, time]);
   useEffect(() => () => disposeGroup(built), [built]);
   return <primitive object={built} />;
 }
@@ -1111,48 +1097,79 @@ const CAST: Record<CastKey, { url: string; aspect: number; height: number; x: nu
 const CAST_ORDER: CastKey[] = ["granddad", "riley", "huey"];
 const CUT_PAD = 1.09;
 
-function cutoutMaterial(url: string, sun: number): THREE.ShaderMaterial {
-  const map = new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; });
+/**
+ * Round 14: the figures have a body. From the cut-out itself a relief is measured: the further a point lies from the
+ * outline, the further it comes forward, so a head is a round head, an arm a thin arm. It bends the plane toward the
+ * viewer (they turn and it shows), gives every point a direction the evening light can fall on, and is kept in one small
+ * picture together with the ink outline: two reads a pixel where the flat cut-out needed fourteen.
+ * rg = surface direction, b = how far forward, a = ink outline and body.
+ */
+const RELIEF_W = 192, RELIEF_H = 304;
+function measureRelief(img: CanvasImageSource, out: THREE.DataTexture): void {
+  const W = RELIEF_W, H = RELIEF_H, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d", { willReadFrequently: true })!, iw = W / CUT_PAD, ih = H / CUT_PAD;
+  g.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+  const px = g.getImageData(0, 0, W, H).data, n = W * H, inside = new Float32Array(n), near = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const on = px[i * 4 + 3] > 96; inside[i] = on ? 1e3 : 0; near[i] = on ? 0 : 1e3; }
+  // distance to the outline from within, and to the body from outside (two sweeps each)
+  const sweep = (f: Float32Array) => {
+    for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; f[i] = Math.min(f[i], f[i - 1] + 1, f[i - W] + 1, f[i - W - 1] + 1.414, f[i - W + 1] + 1.414); }
+    for (let y = H - 2; y >= 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; f[i] = Math.min(f[i], f[i + 1] + 1, f[i + W] + 1, f[i + W + 1] + 1.414, f[i + W - 1] + 1.414); }
+  };
+  sweep(inside); sweep(near);
+  let high = inside.map((d) => Math.sqrt(Math.min(d, 46) / 46)), spare = new Float32Array(n);
+  for (let k = 0; k < 4; k++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; spare[i] = (high[i] * 2 + high[i - 1] + high[i + 1] + high[i - W] + high[i + W]) / 6; } [high, spare] = [spare, high]; }
+  const d = out.image.data as Uint8Array;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, o = ((H - 1 - y) * W + x) * 4, hx = (high[Math.min(n - 1, i + 1)] - high[Math.max(0, i - 1)]) * 11, hy = (high[Math.max(0, i - W)] - high[Math.min(n - 1, i + W)]) * 11, l = Math.hypot(hx, hy, 1);
+    d[o] = 127.5 - (hx / l) * 127; d[o + 1] = 127.5 - (hy / l) * 127; d[o + 2] = high[i] * 255;
+    d[o + 3] = Math.max(0, Math.min(1, 3.4 - near[i])) * 255; // the ink: three texels round the body
+  }
+  out.needsUpdate = true;
+}
+function cutoutMaterial(url: string, sun: number): { body: THREE.ShaderMaterial; shadow: THREE.ShaderMaterial } {
+  const relief = new THREE.DataTexture(new Uint8Array(RELIEF_W * RELIEF_H * 4), RELIEF_W, RELIEF_H);
+  relief.minFilter = relief.magFilter = THREE.LinearFilter; relief.needsUpdate = true;
+  const map = new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; measureRelief(t.image as HTMLImageElement, relief); });
   map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
-  return new THREE.ShaderMaterial({
+  const body = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
-    uniforms: { uMap: { value: map }, uInk: { value: new THREE.Color(INK) }, uRim: { value: new THREE.Color("#ff9a45") }, uRim2: { value: new THREE.Color("#ffe3a8") }, uSun: { value: sun } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = (uv - 0.5) * ${CUT_PAD.toFixed(2)} + 0.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uMap; uniform vec3 uInk, uRim, uRim2; uniform float uSun; varying vec2 vUv;
-      // Round 10: every figure texture has transparent padding on all four sides, so the alpha is zero outside
-      // the art; aAt never clamps or repeats an edge pixel, and no ink ring can ever draw a box around the quad.
+    uniforms: { uMap: { value: map }, uRelief: { value: relief }, uInk: { value: new THREE.Color(INK) }, uRim: { value: new THREE.Color("#ff9a45") }, uSun: { value: sun }, uTurn: { value: 0 }, uBreath: { value: 0 } },
+    vertexShader: `uniform sampler2D uRelief; uniform float uBreath; varying vec2 vUv, vPad;
+      void main(){ vPad = uv; vUv = (uv - 0.5) * ${CUT_PAD.toFixed(2)} + 0.5;
+        float f = texture2D(uRelief, uv).b; vec3 p = position;
+        p.z += f * 0.85 + f * uBreath * 0.10 * smoothstep(0.62, 0.42, uv.y) * smoothstep(0.2, 0.34, uv.y); // the chest fills
+        p.y += uBreath * 0.035 * smoothstep(0.3, 0.55, uv.y);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: `uniform sampler2D uMap, uRelief; uniform vec3 uInk, uRim; uniform float uSun, uTurn; varying vec2 vUv, vPad;
+      // Round 10: nothing counts outside the art, so no edge pixel repeats and no box is drawn round a figure.
       float aAt(vec2 uv){ if (uv.x < 0.006 || uv.x > 0.994 || uv.y < 0.006 || uv.y > 0.994) return 0.0; return texture2D(uMap, uv).a; }
       void main(){
-        float own = aAt(vUv);
-        // cel outline: a ring of ink sampled around the art, drawn into the transparent margin of the quad
-        float o = 0.0;
-        for (int i = 0; i < 2; i++) {
-          float k = i == 0 ? 0.009 : 0.020;
-          o = max(o, max(aAt(vUv + vec2(k, 0.0)), aAt(vUv - vec2(k, 0.0))));
-          o = max(o, max(aAt(vUv + vec2(0.0, k * 1.12)), aAt(vUv - vec2(0.0, k * 1.12))));
-        }
-        if (own < 0.26) {
-          if (o > 0.5) { gl_FragColor = vec4(uInk, 1.0); return; }
-          discard;
-        }
-        vec4 art = texture2D(uMap, clamp(vUv, 0.006, 0.994));
-        vec3 c = art.rgb;
-        // sunset rim light from the right and top, cool shade on the left and bottom
-        float edgeR = 1.0 - aAt(vUv + vec2(0.026, 0.005));
-        float edgeU = 1.0 - aAt(vUv + vec2(0.005, 0.03));
-        float edgeL = 1.0 - aAt(vUv - vec2(0.026, 0.0));
-        float edgeD = 1.0 - aAt(vUv - vec2(0.0, 0.03));
-        float rim = clamp(edgeR * 0.72 + edgeU * 0.5, 0.0, 1.0) * uSun;
-        float shade = clamp(edgeL * 0.85 + edgeD * 0.4 + (0.5 - vUv.x) * 0.55 + (0.45 - vUv.y) * 0.3, 0.0, 1.0);
-        float lum = dot(c, vec3(0.299, 0.587, 0.114));
-        c = mix(c, c * vec3(0.70, 0.74, 0.92), shade * 0.20 * (1.0 - lum * 0.35));
-        c = mix(c, c * vec3(1.08, 1.0, 0.86), (1.0 - shade) * 0.26 * uSun);
-        c += uRim * rim * (0.42 + 0.3 * lum) + uRim2 * pow(rim, 3.0) * 0.32;
-        // inner cel ink along the shaded contour
-        c = mix(c, uInk * 1.5, smoothstep(0.55, 0.98, shade) * 0.16);
-        gl_FragColor = vec4(c, art.a);${OUT}
+        vec4 rel = texture2D(uRelief, vPad);
+        if (rel.a < 0.30) discard;
+        vec4 art = vec4(texture2D(uMap, clamp(vUv, 0.006, 0.994)).rgb, aAt(vUv));
+        vec3 N = vec3(rel.rg * 2.0 - 1.0, 0.0); N.z = sqrt(max(0.05, 1.0 - dot(N.xy, N.xy)));
+        N = normalize(vec3(N.x + uTurn * N.z, N.y, N.z));
+        // The low sun stands behind them to the right: warm along that side, the sky's violet fills the left.
+        float key = clamp(dot(N, normalize(vec3(0.62, 0.42, 0.66))) * 0.5 + 0.5, 0.0, 1.0), cool = clamp(-N.x * 0.7 - N.y * 0.25, 0.0, 1.0), edge = 1.0 - N.z;
+        vec3 c = art.rgb * mix(vec3(0.50, 0.46, 0.64), vec3(1.16, 1.06, 0.92), key * key * (0.72 + 0.28 * uSun));
+        c *= 0.74 + 0.26 * smoothstep(0.0, 0.5, rel.b);                       // folds and the sides turn into shade
+        c *= mix(0.72, 1.0, smoothstep(0.02, 0.34, vPad.y));                  // legs stand in the shade of the body
+        c = mix(c, c * vec3(0.62, 0.64, 0.98), cool * 0.55);
+        c += uRim * smoothstep(0.25, 0.8, edge) * smoothstep(0.1, 0.7, N.x + N.y * 0.5) * (0.34 + 0.5 * dot(art.rgb, vec3(0.33))) * uSun;
+        c = mix(uInk, c, smoothstep(0.35, 0.7, art.a));
+        gl_FragColor = vec4(c, smoothstep(0.30, 0.55, rel.a));${OUT}
       }`,
   });
+  // Their own shape on the road: the sun is behind them, so it falls toward the viewer and to the left, soft and short.
+  const shadow = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, uniforms: { uRelief: { value: relief } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uRelief; varying vec2 vUv; void main(){ float k = 0.004 + 0.03 * vUv.y;
+      float a = 0.25 * (texture2D(uRelief, vUv + vec2(k, 0.0)).a + texture2D(uRelief, vUv - vec2(k, 0.0)).a + texture2D(uRelief, vUv + vec2(0.0, k)).a + texture2D(uRelief, vUv - vec2(0.0, k)).a);
+      gl_FragColor = vec4(0.055, 0.035, 0.11, a * mix(0.66, 0.16, smoothstep(0.2, 1.0, vUv.y)));${OUT} }`,
+  });
+  return { body, shadow };
 }
 
 /* Round 11: no star-sign chip may cover a Boondocks figure. The zodiac and core labels are drei <Html> nodes in the
@@ -1193,15 +1210,15 @@ export function BoondocksCharacters({ layer, time }: Props) {
   const camera = useThree((s) => s.camera);
   const built = useMemo(() => {
     const all = new THREE.Group();
-    type Person = { root: THREE.Group; baseY: number; phase: number };
+    type Person = { root: THREE.Group; baseY: number; phase: number; lean: number; body: THREE.ShaderMaterial };
     const people: Person[] = [];
     for (const key of CAST_ORDER) {
       const c = CAST[key];
       // Round 10: height is the visible figure height. Scale the whole quad so the art (frac of the texture) is
       // that tall, then drop the quad so the shoe soles (foot fraction above the texture bottom) land on root.y.
       const visH = c.height / c.frac, h = visH * CUT_PAD, w = visH * (1024 / 1624) * CUT_PAD;
-      const mat = cutoutMaterial(c.url, c.sun);
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      const { body, shadow } = cutoutMaterial(c.url, c.sun);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 40, 64), body);
       const padSide = h * ((CUT_PAD - 1) / (2 * CUT_PAD));
       const footOff = padSide + h * (c.foot / CUT_PAD);
       mesh.position.y = h * 0.5 - footOff;
@@ -1210,7 +1227,11 @@ export function BoondocksCharacters({ layer, time }: Props) {
       root.position.set(c.x, hill(c.z) + 0.012, c.z);
       root.rotation.y = c.x < 0 ? 0.05 : c.x > 0 ? -0.05 : 0;
       root.add(mesh); all.add(root);
-      people.push({ root, baseY: root.position.y, phase: c.phase });
+      people.push({ root, baseY: root.position.y, phase: c.phase, lean: root.rotation.y, body });
+      // the cast shadow lies on the falling street in front of the feet
+      const cast = new THREE.PlaneGeometry(1, 1, 1, 24), at = cast.attributes.position as THREE.BufferAttribute, long = 11.5; // a low sun: the first third lies behind the crest from where we look
+      for (let i = 0; i < at.count; i++) { const v = at.getY(i) + 0.5, z = c.z + 0.1 + v * long; at.setXYZ(i, c.x + at.getX(i) * w * (1 + 0.22 * v) - v * 2.4, hill(z) + 0.14, z); }
+      const thrown = new THREE.Mesh(cast, shadow); thrown.renderOrder = 5; all.add(thrown);
     }
     // Round 10: three soft layered contact shadows on the ground directly under each pair of feet
     const shadowGeos: THREE.BufferGeometry[][] = [[], [], []];
@@ -1238,8 +1259,11 @@ export function BoondocksCharacters({ layer, time }: Props) {
   useFrame(() => {
     const t = time.value;
     for (const p of built.people) {
-      p.root.position.y = p.baseY + Math.sin(t * 1.05 + p.phase * 2.0) * 0.03;
-      p.root.rotation.z = Math.sin(t * 0.6 + p.phase * 1.3) * 0.006;
+      // They stand, they do not float: the feet stay down, the weight goes from leg to leg, the chest fills, and now and
+      // then each looks round to somewhere else and stays with it for a while.
+      const look = Math.sin(t * 0.23 + p.phase * 3.1) + 0.6 * Math.sin(t * 0.37 + p.phase * 5.3), turn = p.lean + 0.34 * Math.tanh(look * 1.6);
+      p.root.rotation.y = turn; p.root.rotation.z = Math.sin(t * 0.42 + p.phase * 1.3) * 0.010;
+      p.body.uniforms.uTurn.value = turn * 0.7; p.body.uniforms.uBreath.value = Math.sin(t * 1.25 + p.phase * 2.0);
     }
   });
   return <primitive object={built.all} />;

@@ -6,6 +6,7 @@
  * asphalt that catches the colours of the walls. No picture is loaded; the letters are strokes drawn here, the way a
  * throw-up is built (halo, outline, block shadow, fill, shine). Same contract as ElementalLayers.
  */
+import { painted } from "./paintedTexture";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -120,9 +121,8 @@ void BLUE;
 
 /** The end wall: a tall sheet (1024 x 2048) with the big LÉLU COSMOS piece high in the readable band, then more pieces, posters, tags, stickers and paint below. */
 function mainSheet(a: string, b: string, c: string): THREE.CanvasTexture {
-  const W = 1024, H = 2048, cv = document.createElement("canvas"), r = rng(47);
-  cv.width = W; cv.height = H;
-  const g = cv.getContext("2d")!;
+  const W = 1024, H = 2048, r = rng(47);
+  return painted(`graffiti-main-${a}${b}${c}`, W, H, (g) => {
   bricks(g, 0, 0, W, H, r);
   const clipped = (x: number, y: number, w: number, h: number, f: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); f(); g.restore(); };
   clipped(0, 0, W, 1060, () => {
@@ -155,15 +155,13 @@ function mainSheet(a: string, b: string, c: string): THREE.CanvasTexture {
     sticker(g, 775, 2002, 58, b, "#06121e", "T", true, r); sticker(g, 885, 2004, 62, a, "#fff6ea", "U", false, r);
     runs(g, 100, 1920, 800, b, 8, r);
   });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
+  }, { aniso: 4, shrink: false }); // the letters must stay sharp
 }
 
 /** The side walls: one 2048 x 1024 atlas of four tall skins (512 x 1024 each), each a different stack of pieces, posters, tags and stickers. */
 function wallAtlas(a: string, b: string, c: string): THREE.CanvasTexture {
-  const W = 2048, H = 1024, cv = document.createElement("canvas"), r = rng(59);
-  cv.width = W; cv.height = H;
-  const g = cv.getContext("2d")!;
+  const W = 2048, H = 1024, r = rng(59);
+  return painted(`graffiti-walls-${a}${b}${c}`, W, H, (g) => {
   g.fillStyle = "#231a2e"; g.fillRect(0, 0, W, H);
   const CW = 512;
   const cell = (i: number, f: (ox: number) => void) => { g.save(); g.beginPath(); g.rect(i * CW, 0, CW, H); g.clip(); bricks(g, i * CW, 0, CW, H, r); f(i * CW); g.restore(); };
@@ -212,8 +210,7 @@ function wallAtlas(a: string, b: string, c: string): THREE.CanvasTexture {
     piece(g, "ORBIT", ox + 30, 872, 450, 126, ["#8ff6ff", VIOLET], "#2a1270", r);
     sticker(g, ox + 100, 1000, 40, a, "#fff6ea", "L", true, r); sticker(g, ox + 210, 1000, 40, c, "#1b1020", "T", false, r); sticker(g, ox + 320, 1000, 40, b, "#06121e", "R", true, r);
   });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
+  }, { aniso: 4, shrink: false }); // the letters must stay sharp
 }
 
 /** A slab with a broken outline. `rect` is its part of the sheet: left, foot, width, height, 0 to 1. */

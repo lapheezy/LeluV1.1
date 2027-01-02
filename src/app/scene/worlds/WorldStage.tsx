@@ -16,7 +16,7 @@
 
 import { Component, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree, type RootState } from "@react-three/fiber";
-import type { Group, Light, WebGLRenderer } from "three";
+import type { Camera, Group, Light, Mesh, Object3D, Scene, WebGLRenderer } from "three";
 import { OrbitControls } from "@react-three/drei";
 import { layersOf, type Quality, type WorldConfig } from "../../../core/worlds/WorldSchema";
 import Pace, { type Tier } from "../../../core/environment/pace";
@@ -24,6 +24,7 @@ import { WorldScene } from "./World3D";
 import { World2D } from "./World2D";
 import FlatForm from "./FlatForm";
 import { addPresence, frontIndex, makePresence, MorphContext, type SceneMorph } from "./EnvironmentLayers";
+import { paintNow, texturesOf } from "./paintedTexture";
 import "./world.css";
 
 const TIER_SCALE: Record<Exclude<Quality, "auto">, number> = { low: 0.35, medium: 0.65, high: 1 };
@@ -49,6 +50,39 @@ function onlyRealSizes(get: () => RootState, set: (s: Partial<RootState>) => voi
   set({ setSize: (width, height, top, left) => { const now = get().size; if (width !== now.width || height !== now.height) setSize(width, height, top, left); } });
 }
 
+/** What is used of three.js's WebGLProgram. */
+interface Program { getUniforms(): unknown; getAttributes(): unknown; isReady?(): boolean }
+/**
+ * Round 14: a world's shaders are made one at a time, with the page free between them. They used to be handed over all
+ * together and the first picture waited for the lot: the page stood still for 12 s on Boondocks (software renderer,
+ * measured). Where the driver can say "ready" only ready ones are asked; elsewhere each slice waits for one program.
+ */
+async function prepareInSlices(gl: WebGLRenderer, root: Object3D, camera: Camera, scene: Scene, live: () => boolean, shown: () => void): Promise<void> {
+  const rest = (ms = 0) => new Promise<void>((ok) => window.setTimeout(ok, ms)), met = new WeakSet<object>();
+  // A piece that has no shader yet is out of the picture (its layer mask, so its own `visible` stays its own) and comes in
+  // the moment it has one: the sky first, then the world builds itself in front of it.
+  const drawn: Array<[Object3D, number]> = [];
+  root.traverse((o) => { if ((o as Mesh).material) { drawn.push([o, o.layers.mask]); o.layers.disableAll(); } });
+  drawn.sort((a, b) => a[0].renderOrder - b[0].renderOrder);
+  try {
+    for (const [o, mask] of drawn) {
+      if (!live()) return;
+      const before = gl.info.programs?.length ?? 0;
+      gl.compile(o, camera, scene);
+      if ((gl.info.programs?.length ?? 0) !== before) for (const p of (gl.info.programs ?? []) as unknown as Program[]) {
+        if (met.has(p)) continue;
+        met.add(p);
+        for (let i = 0; i < 60 && live() && !(p.isReady?.() ?? true); i++) await rest(50);
+        if (!live()) return;
+        p.getUniforms(); p.getAttributes();
+        await rest();
+      }
+      for (const m of [(o as Mesh).material].flat()) for (const t of texturesOf(m)) if (paintNow(t)) { gl.initTexture(t); gl.getContext().flush(); await rest(); if (!live()) return; }
+      o.layers.mask = mask; shown();
+    }
+  } finally { for (const [o, mask] of drawn) o.layers.mask = mask; }
+}
+
 /** One world turning into another inside this stage (see EnvironmentEngine). A null end is the primary Cosmos behind it. */
 export interface StageMorph { from: WorldConfig | null; to: WorldConfig | null; progress: { current: number } }
 
@@ -58,18 +92,17 @@ function SceneSlot({ world, budget, morph }: { world: WorldConfig; budget: { sca
   const presence = useMemo(makePresence, []);
   const three = useThree();
   useLayoutEffect(() => { if (group.current) addPresence(group.current, presence); });
-  // A world that is arriving has its shaders prepared beside the picture, not in it: until they are ready (or it is nearly
-  // over) it is left out of the frame, while the old world is still what there is to see.
-  const waiting = useRef(false);
+  // A world that arrives, or is simply there after a reload, has its shaders prepared beside the picture, not in it: the
+  // page answers all the time and the world builds itself piece by piece.
   useLayoutEffect(() => {
     const g = group.current;
-    if (!g || morph?.role !== "in") return;
+    if (!g || morph?.role === "out") return;
     let live = true;
-    waiting.current = true; g.visible = false;
-    void three.gl.compileAsync(g, three.camera, three.scene).catch(() => undefined).then(() => { if (live) { waiting.current = false; g.visible = true; } });
-    return () => { live = false; waiting.current = false; g.visible = true; };
+    void prepareInSlices(three.gl, g, three.camera, three.scene, () => live, () => three.invalidate()).catch(() => undefined).then(() => { if (live) three.gl.domElement.dataset.built = world.id; });
+    return () => { live = false; };
+    // Once per world: a journey that ends does not start it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [morph]);
+  }, []);
   // A held stage (light mode) draws only when asked. When a journey ends, ask: otherwise the last frame of the
   // crossing stays on screen, with the old world's galaxy in the new one. Again a little later, for late layers.
   const { invalidate } = three;
@@ -83,7 +116,6 @@ function SceneSlot({ world, budget, morph }: { world: WorldConfig; budget: { sca
     const g = group.current;
     if (!g) return;
     if (n.current++ % 20 === 0) { addPresence(g, presence); keepPrograms(three.gl); } // again for layers that load late (an image's ground)
-    if (waiting.current && morph && morph.progress.current > 0.8) { waiting.current = false; g.visible = true; }
     presence.uRes.value.set(three.size.width, three.size.height).multiplyScalar(three.gl.getPixelRatio());
     const p = morph ? Math.max(0, Math.min(1, (morph.progress.current - 0.14) / 0.8)) : 1;
     presence.uPresence.value = morph ? -0.02 + p * 1.04 : 1;
