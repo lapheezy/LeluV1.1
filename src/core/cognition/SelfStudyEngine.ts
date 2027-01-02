@@ -50,6 +50,7 @@
  */
 
 import AIService from "../AIService";
+import { untilPersonTalks } from "../voice/personFloor";
 import AgentEventBus from "../agent/AgentEvents";
 import KvStore from "../storage/KvStore";
 import ProjectStore from "../projects/ProjectStore";
@@ -286,6 +287,7 @@ const TRACE_KEY = "lelu.selfstudy.trace.v1";
 const DEFAULT_INTERVAL_MS = 45_000;
 /** Cheap cycles (no provider, no network) may follow much sooner. */
 const FAST_INTERVAL_MS = 8_000;
+const OPENING_MS = 20_000;
 /**
  * Pace while the page is HIDDEN. Cognition keeps its mission and its
  * queue; it just stops spending a billed provider call every 45 s on a tab
@@ -504,7 +506,8 @@ export default class SelfStudyEngine {
     void locks
       .request(LEADER_LOCK, () => {
         this.leader = true;
-        if (this.continuous) this.schedule(1_500, this.intervalMs);
+        // A page that just opened belongs to the person who opened it.
+        if (this.continuous) this.schedule(OPENING_MS, this.intervalMs);
         return held;
       })
       .catch(() => {
@@ -1559,6 +1562,8 @@ export default class SelfStudyEngine {
       });
     }
     this.synthesisTimes.push(Date.now());
+    // A conclusion can wait; the person's next words cannot (one local model, one set of cores).
+    const quiet = untilPersonTalks();
     try {
       const response = await AIService.getInstance().reason(
         synthesisPrompt(objective.question, purpose, subject, investigation, memory.map((item) => item.response)),
@@ -1568,8 +1573,9 @@ export default class SelfStudyEngine {
           temperature: 0.2,
           maxTokens: 600,
           operation: "self-study",
+          signal: quiet.signal,
         },
-      );
+      ).finally(quiet.done);
       const succeeded =
         response.metadata?.success !== false && response.provider !== "offline" && response.text.trim().length > 0;
       if (!succeeded) {

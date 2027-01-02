@@ -77,6 +77,7 @@ import ConversationRegistry from "./observability/ConversationRegistry";
 import ResourcePolicy from "./observability/ResourcePolicy";
 import SupabasePersistence from "./persistence/SupabasePersistence";
 import { markPerf } from "./perf/StartupTelemetry";
+import { personIsHere } from "./voice/personFloor";
 import { mark as latencyMark, annotate as latencyAnnotate, traceError as latencyTraceError } from "./perf/LatencyProbe";
 
 export interface AIActionEvent {
@@ -1678,7 +1679,7 @@ export default class AIService {
    * autonomous update while the user is reading and replying.
    */
   public isUserTurnActive(graceMs = 8_000): boolean {
-    if (this.activeUserTurns > 0) return true;
+    if (this.activeUserTurns > 0 || personIsHere()) return true;
     return this.lastUserTurnAt > 0 && Date.now() - this.lastUserTurnAt < graceMs;
   }
 

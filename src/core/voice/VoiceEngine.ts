@@ -37,7 +37,7 @@ import {
   unlockOutputAudio,
 } from "./elevenLabsTts";
 import { toSpokenText } from "./spokenText";
-import { notePersonTalking } from "./personFloor";
+import { noteListening, notePersonTalking } from "./personFloor";
 import { THINKING_AFTER_MS, thinkingLineFor } from "./thinkingLine";
 import { joinSegments, SEGMENT_END_SILENCE_MS, turnGraceMs, turnShape } from "./turnTaking";
 import { resolveSpeechDelivery } from "./speechDelivery";
@@ -3089,10 +3089,12 @@ class VoiceEngine {
       let streamStarted = false;
       // The answer can be half a minute away on a slow voice: say at once that
       // she heard. Queued before the answer, so neither cuts the other.
-      const sayThinking = () => {
+      const sayThinking = (answer?: string) => {
         if (!thinking) return;
         clearTimeout(thinking);
         thinking = null;
+        // "I hear you." as the answer itself: not twice.
+        if (answer?.startsWith(thinkingLineFor(text))) return;
         if (this._turn?.id !== turnId || !this.elevenLabs || this._diagnostics.userSpeaking || this.isSpeaking()) return;
         this.beginStreamingSpeech(streamOwner);
         const line = thinkingLineFor(text);
@@ -3102,7 +3104,7 @@ class VoiceEngine {
         onlyThinking = true;
       };
       let onlyThinking = false;
-      let thinking: ReturnType<typeof setTimeout> | null = setTimeout(sayThinking, THINKING_AFTER_MS);
+      let thinking: ReturnType<typeof setTimeout> | null = setTimeout(() => sayThinking(), THINKING_AFTER_MS);
       const unsubscribeStream = ai.subscribeStream((event) => {
         if (this._turn?.id !== turnId) return;
         if (event.conversationId && conversationId && event.conversationId !== conversationId) return;
@@ -3113,7 +3115,7 @@ class VoiceEngine {
           this.patchDiagnostics({ firstTextLatencyMs: latency.firstTextAt - latency.transcriptAt });
         }
         // Words are here, but this voice still needs many seconds for them.
-        if ((speechWorkerRtf() ?? 0) > 1) sayThinking();
+        if ((speechWorkerRtf() ?? 0) > 1) sayThinking(event.text);
         else if (thinking) { clearTimeout(thinking); thinking = null; }
         if (onlyThinking) {
           onlyThinking = false;
@@ -3147,7 +3149,7 @@ class VoiceEngine {
         // surfaces instead of restarting it when continued in chat.
         surface: "voice" as const,
       };
-      let response: Awaited<ReturnType<typeof ai.chat>>;
+      let response: Awaited<ReturnType<typeof ai.chat>> | undefined;
       try {
         response = await ai.chat(
           text,
@@ -3158,7 +3160,7 @@ class VoiceEngine {
       } finally {
         // The stream is this turn's; it ends when the turn does.
         unsubscribeStream();
-        if ((speechWorkerRtf() ?? 0) > 1) sayThinking();
+        if ((speechWorkerRtf() ?? 0) > 1) sayThinking(response?.text);
         if (thinking) { clearTimeout(thinking); thinking = null; }
       }
 
@@ -4035,6 +4037,7 @@ class VoiceEngine {
       partial.active && partial.captureSuspended && partial.phase === "listening"
         ? { ...partial, phase: "idle" }
         : partial;
+    noteListening(this._state.active);
     for (const listener of this.stateListeners) {
       try {
         listener(this._state);

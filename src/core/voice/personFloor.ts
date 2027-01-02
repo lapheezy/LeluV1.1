@@ -24,8 +24,33 @@ function change(next: boolean): void {
 /** VoiceEngine only: speech confirmed (true), or that stretch of speech ended (false). */
 export function notePersonTalking(talking: boolean): void {
   if (release) { clearTimeout(release); release = null; }
-  if (talking) change(true);
+  if (talking) { lastCompanyAt = Date.now(); change(true); }
   else if (held) release = setTimeout(() => { release = null; change(false); }, FLOOR_RELEASE_MS);
+}
+
+/** Her own thinking (self-study, curiosity) waits this long after the last words of an open conversation. */
+export const COMPANY_MS = 45_000;
+let listening = false;
+let lastCompanyAt = 0;
+
+/** VoiceEngine only: the microphone conversation opened or closed. */
+export function noteListening(active: boolean): void {
+  if (active && !listening) lastCompanyAt = Date.now();
+  listening = active;
+}
+
+/** In a spoken conversation now: one machine cannot study and listen well at the same time. */
+export function personIsHere(): boolean {
+  return held || (listening && Date.now() - lastCompanyAt < COMPANY_MS);
+}
+
+/** Aborts the moment the person starts to talk: for work that can be done later. */
+export function untilPersonTalks(): { signal: AbortSignal; done: () => void } {
+  const controller = new AbortController();
+  const stop = () => controller.abort(new DOMException("The person is talking.", "AbortError"));
+  if (held) stop();
+  const off = onPersonFloor((now) => { if (now) stop(); });
+  return { signal: controller.signal, done: off };
 }
 
 export function personHasFloor(): boolean {

@@ -139,13 +139,31 @@ class GgufEngine(server.Engine):
             threading.Thread(target=self._prepare_phrases, daemon=True).start()
             return self._model
 
+    @staticmethod
+    def _step_back(pid: int) -> None:
+        """Making a long sentence is the one job here that can wait. Linux shares
+        the cores between sessions and ignores `nice` across them, so the value
+        goes on the session: ears, page and ready phrases are served first."""
+        value = os.environ.get("VOXCPM_ENGINE_NICE", "12")
+        for _ in range(5):  # the kernel takes one change per moment and says "try again"
+            try:
+                Path(f"/proc/{pid}/autogroup").write_text(value)
+                return
+            except BlockingIOError:
+                time.sleep(0.15)
+            except OSError:
+                return  # no such groups on this system: nothing to step back in
+
     def _start_child(self) -> None:
         started = time.time()
         self._child = subprocess.Popen(
             [self.binary, "-m", str(self.weights), "-mm", str(self.projector), "-t", str(self.llama_threads), "-np", "1", "-c", "4096", "--host", "127.0.0.1", "--port", str(self.llama_port)],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            # A session of its own is a priority group of its own (see _step_back).
+            start_new_session=True,
         )
+        self._step_back(self._child.pid)
         while True:
             if self._child.poll() is not None or time.time() - started > 180:
                 self.load_error = f"llama-server did not start (exit {self._child.poll()})"
