@@ -28,6 +28,7 @@ import { transformConversation } from "./chat/stage/transformActions";
 import { isCompact, TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { scheduleIdle } from "../../../core/runtime/idleWork";
+import { onProviderReady } from "../../../core/runtime/providerReady";
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
 import { browserInstanceIdOf, browserWindowLabel } from "../../../core/workspace/BrowserInstances";
@@ -350,9 +351,7 @@ function useDockStage(total = 9, timeoutMs = 400): number {
   const [stage, setStage] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    let started = false;
     let count = 0;
-    let timer = 0;
     const scheduleNext = () => {
       if (cancelled || count >= total) return;
       scheduleIdle(() => {
@@ -362,19 +361,10 @@ function useDockStage(total = 9, timeoutMs = 400): number {
         scheduleNext();
       }, 250);
     };
-    const begin = () => {
-      if (started || cancelled) return;
-      started = true;
-      window.clearTimeout(timer);
-      window.removeEventListener("lelu:provider-ready", begin);
-      scheduleNext();
-    };
-    window.addEventListener("lelu:provider-ready", begin, { once: true });
-    timer = window.setTimeout(begin, timeoutMs + 6000);
+    const cancelWait = onProviderReady(scheduleNext, timeoutMs + 6000);
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
-      window.removeEventListener("lelu:provider-ready", begin);
+      cancelWait();
     };
   }, [total, timeoutMs]);
   return stage;

@@ -19,7 +19,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas, useThree, useFrame, type RootState } from "@react-three/fiber";
 import { REDUCED_FRAME_MS, useSceneRenderMode } from "../SceneRenderBudget";
 import { paintsContinuousFrames, useRenderProfile } from "../SceneRenderManager";
 import RenderContextGuard from "../render/RenderContextGuard";
@@ -133,6 +133,75 @@ function RestFrame({ paused, look }: { paused: boolean; look: string }) {
   return null;
 }
 
+/** One piece of GPU work, then the main thread gets a turn. */
+const slice = () => new Promise<void>((resolve) => setTimeout(resolve, 16));
+
+/**
+ * Her first frame used to link every shader program, upload every texture and
+ * draw in one task: 1.4 s without a graphics card, in which no tap was
+ * answered (measured 2027-01-02, SwiftShader). She stays invisible while each
+ * program and each texture is prepared in its own slice, then she is drawn.
+ */
+function Arrive({ ready, onPrepared }: { ready: boolean; onPrepared: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        gl.compile(scene, camera);
+        gl.getContext().flush();
+        for (const program of [...(gl.info.programs ?? [])] as unknown as { getUniforms(): unknown; getAttributes(): unknown }[]) {
+          await slice();
+          if (cancelled) return;
+          // First use is where the driver finishes linking and the page waits for it.
+          program.getUniforms();
+          program.getAttributes();
+        }
+        const textures = new Set<THREE.Texture>();
+        scene.traverse((object) => {
+          const material = (object as THREE.Mesh).material;
+          for (const m of Array.isArray(material) ? material : material ? [material] : [])
+            for (const value of Object.values(m)) if (value instanceof THREE.Texture && value.image) textures.add(value);
+        });
+        for (const texture of textures) {
+          await slice();
+          if (cancelled) return;
+          gl.initTexture(texture);
+          gl.getContext().flush();
+        }
+      } catch {
+        /* what could not be prepared is prepared by her first frame, as before */
+      }
+      if (!cancelled) onPrepared();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, gl, scene, camera, onPrepared]);
+  return null;
+}
+
+/**
+ * <Canvas> re-renders with every React context above it (each app state tick),
+ * and each time compares the measured rect (8 fields) with its stored size (4),
+ * never finds them equal, and calls setSize, which paints. That drew her in
+ * full 2-3 times a second past FrameCap, on the software renderers FrameCap
+ * protects: 400 ms a frame, the whole page at 5 fps (measured 2027-01-02,
+ * SwiftShader, 1440x900). A size that did not change is not a resize.
+ */
+function ignoreUnchangedSize(get: RootState["get"], set: RootState["set"], setSize: RootState["setSize"]): void {
+  set({
+    setSize: (width, height, top = 0, left = 0) => {
+      const now = get().size;
+      if (now.width === width && now.height === height && now.top === top && now.left === left) return;
+      setSize(width, height, top, left);
+    },
+  });
+}
+
 export default function LeluCharacter3D({
   model,
   framing,
@@ -157,6 +226,8 @@ export default function LeluCharacter3D({
   testId: string;
 }) {
   const [info, setInfo] = useState<LeluBodyInfo | null>(null);
+  const [prepared, setPrepared] = useState(false);
+  const onPrepared = useCallback(() => setPrepared(true), []);
   const holder = useRef<HTMLDivElement | null>(null);
   const frames = useRef(0);
   const lastReport = useRef(0);
@@ -196,9 +267,10 @@ export default function LeluCharacter3D({
         dpr={[1, 1.4]}
         camera={{ fov: FOV, position: [0, 1, 6] }}
         style={{ width: "100%", height: "100%", pointerEvents: "none", background: "transparent" }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, get, set, setSize }) => {
           gl.setClearColor(0x000000, 0);
           registerWebglContext(gl.getContext(), gl.domElement);
+          ignoreUnchangedSize(get, set, setSize);
         }}
       >
         <hemisphereLight args={["#fff1f8", "#2a1840", 0.9]} />
@@ -208,7 +280,10 @@ export default function LeluCharacter3D({
         <FrameCap fps={fps} paused={paused} />
         <RestFrame paused={paused} look={`${framing}:${form}`} />
         <Framer framing={framing} info={info} />
-        <LeluBody glb={model.glb} clips={model.clips} activity={activity} height={HEIGHT} onReady={setInfo} onFrame={onFrame} life={framing === "full"} faceOnly={framing === "face"} holo={form === "hologram" ? 1 : 0} listening={!paused} holoInstant={paused} />
+        <Arrive ready={info !== null} onPrepared={onPrepared} />
+        <group visible={prepared}>
+          <LeluBody glb={model.glb} clips={model.clips} activity={activity} height={HEIGHT} onReady={setInfo} onFrame={onFrame} life={framing === "full"} faceOnly={framing === "face"} holo={form === "hologram" ? 1 : 0} listening={!paused} holoInstant={paused} />
+        </group>
       </Canvas>
     </div>
   );

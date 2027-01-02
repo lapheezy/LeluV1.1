@@ -2152,6 +2152,9 @@ export default class AIService {
     }
 
     try {
+      // A turn answers before its memory is written. Asked right after it, this
+      // must include what was just taught; a write that hangs must not hold it.
+      await Promise.race([this.waitForPendingConsolidations(), new Promise((resolve) => setTimeout(resolve, 2000))]);
       const patterns = await this.runtime.brain.recallAll();
       return patterns
         .slice()

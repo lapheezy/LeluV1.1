@@ -13,6 +13,7 @@
  */
 
 import { whenIdle } from "../../../../core/runtime/idleWork";
+import { onProviderReady } from "../../../../core/runtime/providerReady";
 
 export type Brain = {
   AIService: typeof import("../../../../core/AIService").default;
@@ -124,16 +125,7 @@ async function warmBrainInSlices(isCancelled: () => boolean): Promise<void> {
  */
 export function warmBrainWhenIdle(timeoutMs = BRAIN_IDLE_TIMEOUT_MS): () => void {
   if (typeof window === "undefined") return () => {};
-  let started = false;
   let cancelled = false;
-  let timer = 0;
-  const start = () => {
-    if (started) return;
-    started = true;
-    window.clearTimeout(timer);
-    window.removeEventListener("lelu:provider-ready", start);
-    void warmBrainInSlices(() => cancelled);
-  };
   /*
    * Wait for PROVIDER_READY before warming the extra brain modules
    * (Orchestrator/ProactiveCore and their tool/studio graph). Warming them on
@@ -141,12 +133,9 @@ export function warmBrainWhenIdle(timeoutMs = BRAIN_IDLE_TIMEOUT_MS): () => void
    * A send before that still calls loadBrain() directly and awaits the same
    * promises; the fallback timer covers a boot that never reports readiness.
    */
-  window.addEventListener("lelu:provider-ready", start, { once: true });
-  timer = window.setTimeout(start, timeoutMs + 6000);
+  const cancelWait = onProviderReady(() => void warmBrainInSlices(() => cancelled), timeoutMs + 6000);
   return () => {
     cancelled = true;
-    started = true;
-    window.clearTimeout(timer);
-    window.removeEventListener("lelu:provider-ready", start);
+    cancelWait();
   };
 }

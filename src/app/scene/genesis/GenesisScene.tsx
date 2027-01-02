@@ -123,6 +123,7 @@ import { useCompositionCoversWorld, useCompositionOpen }
   from "./interfaces/useInterfaceCompositions";
 import { warmBrainWhenIdle } from "./chat/brainLoader";
 import { scheduleIdle } from "../../../core/runtime/idleWork";
+import { onProviderReady } from "../../../core/runtime/providerReady";
 
 /**
  * True once the browser has had an idle slice after first paint.
@@ -139,9 +140,7 @@ function useBridgeStage(total = 8, timeoutMs = 800): number {
   const [stage, setStage] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    let started = false;
     let count = 0;
-    let timer = 0;
 
     const scheduleNext = () => {
       if (cancelled || count >= total) return;
@@ -153,15 +152,6 @@ function useBridgeStage(total = 8, timeoutMs = 800): number {
       }, 250);
     };
 
-    const begin = () => {
-      if (started || cancelled) return;
-      started = true;
-      window.clearTimeout(timer);
-      window.removeEventListener("lelu:provider-ready", begin);
-      // One bridge per idle callback: no burst after readiness.
-      scheduleNext();
-    };
-
     /*
      * Bridges statically import AIService and their event wiring is not needed
      * for the first paint or provider init. Mount them one per idle slice when
@@ -169,12 +159,11 @@ function useBridgeStage(total = 8, timeoutMs = 800): number {
      * pull brain code into the boot-critical CPU window. A send before that
      * still loads the brain through brainLoader and works.
      */
-    window.addEventListener("lelu:provider-ready", begin, { once: true });
-    timer = window.setTimeout(begin, timeoutMs + 6000);
+    // One bridge per idle callback: no burst after readiness.
+    const cancelWait = onProviderReady(scheduleNext, timeoutMs + 6000);
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
-      window.removeEventListener("lelu:provider-ready", begin);
+      cancelWait();
     };
   }, [total, timeoutMs]);
   return stage;
