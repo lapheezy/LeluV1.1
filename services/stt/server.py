@@ -155,8 +155,15 @@ class Engine:
                 best_of=1,
                 vad_filter=True,
                 condition_on_previous_text=False,
+                # One try. Whisper's own retries decode an unsure clip up to six
+                # times: 10 s for a 2 s sentence, and the words were no better.
+                temperature=0.0,
+                # Her name, so it is not heard as "well" or "Willu". Only the
+                # name: a longer list was repeated back instead of the sentence.
+                hotwords="LÉLU",
             )
-            text = " ".join(s.text.strip() for s in segs).strip()
+            # A phrase going round in circles is the model, not the person.
+            text = " ".join(s.text.strip() for s in segs if s.compression_ratio <= 2.4).strip()
             ms = int((time.perf_counter() - t0) * 1000)
             self.count += 1
             out = {

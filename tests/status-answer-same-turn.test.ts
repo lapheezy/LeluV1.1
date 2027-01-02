@@ -58,3 +58,14 @@ test("a genuinely new question after earlier work still reports that earlier wor
     runtime.stop();
   }
 });
+
+test("asked whether she hears, she says so first", () => {
+  const runtime = ExecutiveRuntime.getInstance();
+  runtime.start();
+  try {
+    assert.match(runtime.composeStatusAnswer("Hi, LÉLU. Can you hear me?"), /^I hear you\. /);
+    assert.doesNotMatch(runtime.composeStatusAnswer("what are you doing?"), /I hear you/);
+  } finally {
+    runtime.stop();
+  }
+});

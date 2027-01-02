@@ -814,6 +814,9 @@ class ExecutiveRuntimeImpl {
   public composeStatusAnswer(prompt = ""): string {
     const s = this.state;
     const parts: string[] = [];
+    // A sign of life first: the words are here. Aloud it plays at once
+    // (services/voxcpm/phrases.txt), where the report takes time to voice.
+    if (/\bcan you hear me\b/i.test(prompt)) parts.push("I hear you.");
     // The turn asking "what are you working on?" is itself registered as the
     // current task; answering with it quoted the user's own question back.
     const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
