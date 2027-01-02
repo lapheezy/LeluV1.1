@@ -60,6 +60,12 @@ body[data-lelu-widget-board] .cw { display: none; }
 .wg-area { position: absolute; overflow: hidden auto; overscroll-behavior: contain; pointer-events: none; border-radius: 14px; scrollbar-width: thin; scrollbar-color: rgba(196, 181, 253, .5) transparent; }
 .wg-area[data-focused="true"] { overflow: hidden; }
 .wg-none { margin: 60px auto; width: fit-content; padding: 12px 18px; border-radius: 12px; background: rgba(9, 12, 32, .9); font-size: 14px; }
+/* The board itself scrolls when stacked phone cards go on below the edge; it says so too. */
+.wg-board-more {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 5; pointer-events: none;
+  padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(196, 181, 253, .4);
+  background: rgba(9, 12, 32, .92); color: #f5f3ff; font-size: 12px; font-weight: 650; white-space: nowrap;
+}
 
 /* ------------------------------- the card -------------------------------- */
 
@@ -221,8 +227,11 @@ body[data-lelu-widget-board] .cw { display: none; }
   .wg-toggle { top: calc(110px + env(safe-area-inset-top)); left: auto; right: 12px; }
   .wg-board-bar { left: 8px; right: 8px; gap: 6px; padding: 0 6px 0 12px; }
   .wg-bar-count { visibility: hidden; }
-  /* A folded bar is the full width of the phone, so its title is never cut with dots. */
+  /* A phone card is full width but has big touch buttons: the title gets the whole header line,
+     so no title is cut with dots. The subtitle stays when the card is shown large on desktop. */
+  .wg-card .wg-titles small { display: none; }
   .wg-card[data-widget-minimized="true"] .wg-titles strong { font-size: 14px; }
+  .wg-card .wg-lelu-badge { padding: 2px 5px; }
   /* Two home controls float where the cards are on a phone; they come back when the board closes. */
   body[data-lelu-widget-board] [data-workspace-pill], body[data-lelu-widget-board] [data-spatial-nav-tab] { display: none !important; }
   .wg-palette { left: 8px; right: 8px; grid-template-columns: 1fr 1fr; }

@@ -70,6 +70,8 @@ const cutCards = await page.evaluate(() => [...document.querySelectorAll('[data-
   return { kind: card.dataset.widgetKind, overflow: body ? body.scrollHeight - body.clientHeight : 0, hint: Boolean(card.querySelector("[data-widget-more]")) };
 }));
 check("a card whose text is cut off shows a scroll hint", cutCards.length >= 6 && cutCards.every((item) => item.overflow <= 4 || item.hint), cutCards);
+const boardCut = await page.evaluate(() => { const area = document.querySelector("[data-widget-area]"); return { scrolls: area ? area.scrollHeight - area.clientHeight : 0, hint: Boolean(document.querySelector("[data-widget-board-more]")) }; });
+check("a board that goes on below the edge shows a scroll hint", boardCut.scrolls <= 8 || boardCut.hint, boardCut);
 
 // 2. Edited, moved and resized by hand.
 const system = card("system");
@@ -97,7 +99,8 @@ await drag({ x: handle.x + handle.w - 10, y: handle.y + handle.h - 10 }, phone ?
 const resized = await boxOf(mine);
 await shot("03-moved-and-resized");
 check("dragging a card does not open the workspace over the board", (await page.locator("[data-cosmos-workspace]").count()) === 0, null);
-check("it moved and grew under the hand", (moved.x !== before.x || moved.y !== before.y) && resized.w > moved.w && resized.h > moved.h, { before, moved, resized });
+// A phone card already fills the screen width, so its width stays and its height grows.
+check("it moved and grew under the hand", (moved.x !== before.x || moved.y !== before.y) && resized.h > moved.h && resized.w >= moved.w, { before, moved, resized });
 
 // 3. Removed, then added back.
 await press(mine.locator('[data-widget-action="focus"]'));

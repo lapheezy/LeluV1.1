@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import WidgetStore from "../../../../core/widgets/WidgetStore";
 import { WORKSPACE_OPEN_EVENT } from "../home/CosmosWorkspace";
 import WidgetCard from "./WidgetCard";
@@ -31,6 +31,26 @@ export default function WidgetBoard() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const areaRef = useRef<HTMLDivElement | null>(null);
+  const [boardScrolls, setBoardScrolls] = useState(false);
+  const checkArea = useCallback(() => {
+    const node = areaRef.current;
+    if (!node) return;
+    setBoardScrolls(!store.getState().focusedId && node.scrollHeight - node.scrollTop - node.clientHeight > 8);
+  }, [store]);
+  useEffect(() => {
+    if (!state.open) {
+      setBoardScrolls(false);
+      return;
+    }
+    checkArea();
+    const node = areaRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(checkArea);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [state.open, checkArea]);
+  useEffect(() => { checkArea(); });
 
   useEffect(() => {
     if (!state.open) {
@@ -117,13 +137,14 @@ export default function WidgetBoard() {
         </div>
       ) : null}
 
-      <div className="wg-area" data-widget-area data-focused={focused ? "true" : "false"} style={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}>
+      <div className="wg-area" data-widget-area ref={areaRef} onScroll={checkArea} data-focused={focused ? "true" : "false"} style={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}>
         <div style={{ height: canvasHeight }} aria-hidden />
         {ordered.length === 0 ? <p className="wg-none">No widgets here. Tap Add, or ask LÉLU to show you some.</p> : null}
         {(focused ? [focused] : ordered).map((widget) => (
           <WidgetCard key={widget.id} widget={widget} index={ordered.indexOf(widget)} total={ordered.length} now={now} insets={insets} focused={widget.id === focused?.id} />
         ))}
       </div>
+      {boardScrolls && !focused ? <span className="wg-board-more" data-widget-board-more style={{ bottom: insets.bottom + 8 }}>Scroll for more ▾</span> : null}
     </section>
   );
 }
