@@ -117,6 +117,8 @@ interface FloatingWindowProps {
   overviewZ?: number;
   /** The infinite strip: this window fills its page (the strip's one bar is its header). */
   pager?: boolean;
+  /** A stacked phone chat behind the front one: shown, but takes no input. */
+  inactive?: boolean;
 }
 
 /**
@@ -128,7 +130,7 @@ interface FloatingWindowProps {
  */
 const EARTH_MODULE_ID = "earth";
 
-function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ, pager = false }: FloatingWindowProps) {
+function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, placement, folded = false, zBase, sheetBar, overviewCard, overviewZ, pager = false, inactive = false }: FloatingWindowProps) {
   const { moveModule, resizeModule, raiseModule, minimizeModule, expandModule, setModulePresentation, closeModule, openPanel } = useGenesisActions();
   /* The active layout's design language: every window speaks it (WP03). */
   const cosmos = useCosmosLanguage();
@@ -902,6 +904,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       data-lelu-steward={placement ? (stewardSheet ? "sheet" : "placed") : undefined}
       data-lelu-steward-rect={placement ? `${placement.rect.x},${placement.rect.y},${placement.rect.width},${placement.rect.height}` : undefined}
       data-lelu-folded={folded ? "" : undefined}
+      data-lelu-inactive={inactive ? "" : undefined}
       data-lelu-interacting={interacting ? "" : undefined}
       style={{
         position: "fixed",
@@ -955,7 +958,7 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
             }
           : {}),
         zIndex,
-        pointerEvents: "auto",
+        pointerEvents: inactive ? "none" : "auto",
         display: folded ? "none" : "flex",
         flexDirection: "column",
         background: `var(--lelu-surface-bg, ${genesisTheme.glass.panel})`,
@@ -1181,6 +1184,11 @@ export default function GenesisModuleHost({
   const cardOf = (id: string) => cards.find((c) => c.id === id);
   const tabbed = new Set(plan.tabs);
   const shownIds = Object.keys(plan.placements);
+  // On a phone stack only the front chat takes input; the one behind stays visible.
+  const stacked = plan.compact && (plan.layout === "split" || plan.layout === "tile") && shownIds.length > 1;
+  const frontId = stacked
+    ? Object.values(plan.placements).sort((a, b) => b.rank - a.rank)[0]?.id ?? null
+    : null;
   const barView = workspaceBarVisibility({
     compact: plan.compact,
     layout: plan.layout,
@@ -1269,6 +1277,7 @@ export default function GenesisModuleHost({
             cascadeIndex={index}
             placement={plan.placements[id]}
             folded={tabbed.has(id) || !plan.placements[id]}
+            inactive={stacked && id !== frontId}
             zBase={zBase}
             sheetBar={barView.sheetCarried ? bar : undefined}
             overviewCard={cardOf(id)}

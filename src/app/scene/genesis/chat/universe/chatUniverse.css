@@ -248,7 +248,7 @@ html[data-lelu-universe="open"] .lsn { visibility: hidden !important; pointer-ev
 .lcu-attached-file { display: inline-flex; align-items: center; gap: 5px; max-width: 170px; padding: 4px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(8,16,38,0.6); color: rgba(226,238,252,0.9); font-size: 10.5px; }
 .lcu-attached-file > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lcu-attached-file .lcu-icon.sm { width: 18px; height: 18px; flex: 0 0 auto; }
-.lcu-activity { padding: 4px 0 8px; flex: 0 0 auto; max-height: 40%; overflow-y: auto; }
+.lcu-activity { padding: 4px 0 8px; flex: 0 1 auto; min-height: 0; max-height: 40%; overflow-y: auto; }
 .lcu-activity .lelu-cc-activity-card { margin: 0; }
 .lcu-live { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.35); white-space: nowrap; }
 .lcu-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px 10px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
@@ -417,6 +417,14 @@ html[data-lelu-universe="open"] [data-lelu-notifications] { display: none !impor
 .lcu-win-composer:has(.lelu-voice-status) { flex-wrap: wrap; }
 .lcu-composer { align-items: flex-end; }
 .lcu-composer .lelu-voice-status, .lcu-win-composer .lelu-voice-status { padding: 4px 10px; font-size: 12px; gap: 4px 8px; }
+
+/* A phone stacks two chats. Only the front one takes input; the chat behind
+   keeps its words and work on screen but its composer and controls cannot be
+   tapped through, nor counted as reachable controls under the front chat. */
+[data-lelu-module-window][data-lelu-inactive] { pointer-events: none !important; }
+[data-lelu-module-window][data-lelu-inactive] * { pointer-events: none !important; }
+[data-lelu-module-window][data-lelu-inactive] .lcu-win-composer,
+[data-lelu-module-window][data-lelu-inactive] .lpv-slot[data-place="chat"] { display: none !important; }
 
 /* A tool window left open (Settings, API Status, …) kept painting its title bar over the Universe, so a
    second bar sat on top of the chat and scrolling went "under" it. Only conversation windows belong over

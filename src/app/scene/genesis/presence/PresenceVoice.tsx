@@ -88,7 +88,7 @@ export default function PresenceVoice({ place, windowId }: { place: Place; windo
       <AnimatePresence mode="wait" initial>
         {shown ? (
           <motion.section key={shown.id} className="lpv" data-lelu-voice={place} data-tier={shown.tier} role="status" aria-live={shown.tier === "important" ? "assertive" : "polite"} {...motionProps}>
-            <p className="lpv-text">{shown.text}</p>
+            <p className="lpv-text" title={shown.text}>{place === "chat" ? shown.text.replace(/^My reply in (.+) is there when you want it\.$/, "Reply in $1 is ready.") : shown.text}</p>
             <div className="lpv-actions">
               {shown.decide ? (
                 <>

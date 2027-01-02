@@ -71,6 +71,8 @@ test("window words act on the order they name, and ask when they name none", () 
   assert.deepEqual(ids("Hide everything except the solar panels."), ["minimize", "bikes", "keys"]);
   assert.deepEqual(ids("Put away the others.", "keys"), ["minimize", "bikes", "solar"]);
   assert.deepEqual(ids("Bring back the first one."), ["show", "bikes"]);
+  // A recogniser near-miss for "bring" still reopens the folded chat it names.
+  assert.deepEqual(ids("Ring back the keyboards."), ["show", "keys"]);
   assert.deepEqual(ids("What did you find about the electric bikes?"), ["report", "bikes"]);
   assert.deepEqual(ids("Stop the keyboard research."), ["stop", "keys"]);
   assert.deepEqual(ids("Don't stop the solar one"), ["talk"]);
@@ -262,6 +264,22 @@ test("the newest two are side by side; the named one folds and keeps running", a
   assert.equal(solar.folded, false);
   const said = await t.desk.consider("What did you find about the electric bikes?", t.main);
   assert.match(said!.reply, /2 results[\s\S]*says:/);
+  t.unregister();
+});
+
+test("a near-miss word reopens the folded chat it names, with a short spoken confirmation", async () => {
+  const t = setup();
+  await t.desk.consider("For my home office project, find quiet mechanical keyboards.", t.main);
+  const keys = t.desk.orders()[0];
+  await t.desk.consider("Put away the keyboards.", t.main);
+  assert.equal(keys.folded, true);
+  const answer = await t.desk.consider("Ring back the keyboards.", t.main);
+  assert.equal(keys.folded, false, "the folded chat came back");
+  assert.equal(answer!.reply, "Here it is.");
+  assert.deepEqual(answer!.intents, [{ kind: "show", orderIds: [keys.id] }]);
+  const arranged = [...t.actions].reverse().find((action) => action.type === "arrange_workspace")!;
+  assert.ok(arranged.modules?.includes(`chat:${keys.id}`));
+  await t.live.finish();
   t.unregister();
 });
 

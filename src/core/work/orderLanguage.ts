@@ -187,7 +187,8 @@ function readOne(raw: string, orders: OrderRef[], focusedId: string | null, sepa
       if (report && ordersNamed(text, orders).length) return report;
       if (/\b(?:so far|you found?|you find|you got|results|findings)\b/i.test(text)) return { kind: "status" };
     }
-    if (/\b(?:show(?: me)?|bring (?:up|back)|open|pull up|maximi[sz]e|go back to|switch (?:back )?to|put up|enlarge|expand|restore|see)\b/i.test(text) && !new RegExp(`^${LEAD_IN}${WORK_VERB}\\s`, "i").test(text)) {
+    // "bring back" and recogniser near-misses such as "ring back" both reopen a folded chat.
+    if (/\b(?:show(?: me)?|(?:bring|ring|put|fetch)\s+(?:up|back)|open|pull up|maximi[sz]e|go back to|switch (?:back )?to|put up|enlarge|expand|restore|see)\b/i.test(text) && !new RegExp(`^${LEAD_IN}${WORK_VERB}\\s`, "i").test(text)) {
       const show = windowsIntent(text, "show", orders, focusedId);
       if (show && (ordersNamed(text, orders).length || ALL.test(text))) return show;
     }

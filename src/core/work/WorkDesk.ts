@@ -255,6 +255,7 @@ export default class WorkDesk {
       case "show":
         this.focused = ids[0];
         this.present(ids);
+        // "Here it is." is one of her prepared lines, so a reopened chat answers at once.
         return { reply: ids.length > 1 ? `Here's ${names}.` : "Here it is.", ids };
       case "stop":
         for (const job of targets) this.stop(job.order.id);
