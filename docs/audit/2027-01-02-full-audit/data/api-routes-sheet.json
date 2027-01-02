@@ -1,0 +1,1299 @@
+{
+ "base": "http://127.0.0.1:3000",
+ "total": 161,
+ "byClass": {
+  "4xx": 95,
+  "5xx": 26,
+  "2xx": 40
+ },
+ "rows": [
+  {
+   "route": "/api/acquisition",
+   "method": "GET",
+   "status": 404,
+   "ms": 509,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/acquisition.\"}"
+  },
+  {
+   "route": "/api/ai",
+   "method": "GET",
+   "status": 503,
+   "ms": 101,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/ai/providers",
+   "method": "GET",
+   "status": 503,
+   "ms": 92,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/ai/relay-raw",
+   "method": "GET",
+   "status": 503,
+   "ms": 15,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/ais/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 34,
+   "error": "",
+   "body": "{\"configured\":false,\"status\":\"not_configured\",\"connected\":false,\"vesselCount\":0,\"lastMessageAt\":null,\"error\":null,\"subscription\":null}"
+  },
+  {
+   "route": "/api/ais/vessels",
+   "method": "GET",
+   "status": 200,
+   "ms": 27,
+   "error": "",
+   "body": "{\"status\":\"not_configured\",\"message\":\"AISSTREAM_API_KEY is not configured on the server\",\"vessels\":[]}"
+  },
+  {
+   "route": "/api/area/csv/",
+   "method": "GET",
+   "status": 404,
+   "ms": 9,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/area/csv/.\"}"
+  },
+  {
+   "route": "/api/asre",
+   "method": "GET",
+   "status": 404,
+   "ms": 13,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/asre.\"}"
+  },
+  {
+   "route": "/api/asre/characters/",
+   "method": "GET",
+   "status": 200,
+   "ms": 18,
+   "error": "",
+   "body": "{\"ok\":true,\"characters\":[]}"
+  },
+  {
+   "route": "/api/asre/jobs/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 21,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"no job $\"}"
+  },
+  {
+   "route": "/api/browse",
+   "method": "GET",
+   "status": 503,
+   "ms": 32,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/browser/capture",
+   "method": "GET",
+   "status": 503,
+   "ms": 48,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/engineer",
+   "method": "GET",
+   "status": 404,
+   "ms": 29,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer.\"}"
+  },
+  {
+   "route": "/api/engineer/autonomy",
+   "method": "GET",
+   "status": 404,
+   "ms": 20,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/autonomy.\"}"
+  },
+  {
+   "route": "/api/engineer/command",
+   "method": "GET",
+   "status": 404,
+   "ms": 37,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/command.\"}"
+  },
+  {
+   "route": "/api/engineer/delete",
+   "method": "GET",
+   "status": 404,
+   "ms": 23,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/delete.\"}"
+  },
+  {
+   "route": "/api/engineer/execute",
+   "method": "GET",
+   "status": 404,
+   "ms": 37,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/execute.\"}"
+  },
+  {
+   "route": "/api/engineer/git",
+   "method": "GET",
+   "status": 404,
+   "ms": 39,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/git.\"}"
+  },
+  {
+   "route": "/api/engineer/list",
+   "method": "GET",
+   "status": 404,
+   "ms": 47,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/list.\"}"
+  },
+  {
+   "route": "/api/engineer/preview",
+   "method": "GET",
+   "status": 404,
+   "ms": 35,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/preview.\"}"
+  },
+  {
+   "route": "/api/engineer/read",
+   "method": "GET",
+   "status": 404,
+   "ms": 33,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/read.\"}"
+  },
+  {
+   "route": "/api/engineer/search",
+   "method": "GET",
+   "status": 404,
+   "ms": 54,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/search.\"}"
+  },
+  {
+   "route": "/api/engineer/status",
+   "method": "GET",
+   "status": 503,
+   "ms": 77,
+   "error": "",
+   "body": "{\"ok\":false,\"disabled\":true,\"tokenRequired\":false,\"error\":\"The engineering runtime is disabled on this deployment: neither LELU_ENGINEER_TOKEN nor any identity authority (LÉLU session or Supabase) is configured, so there is no way to tell w"
+  },
+  {
+   "route": "/api/engineer/workspace",
+   "method": "GET",
+   "status": 404,
+   "ms": 25,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/workspace.\"}"
+  },
+  {
+   "route": "/api/engineer/write",
+   "method": "GET",
+   "status": 404,
+   "ms": 32,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/engineer/write.\"}"
+  },
+  {
+   "route": "/api/env-check",
+   "method": "GET",
+   "status": 200,
+   "ms": 62,
+   "error": "",
+   "body": "{\"runtime\":\"node-server\",\"bridgedFromUnprefixedNames\":[],\"endpoints\":[],\"providers\":{\"groq\":{\"provider\":\"groq\",\"state\":\"missing\",\"invalid\":[],\"ignored\":[],\"canonical\":\"GROQ_API_KEY\",\"acceptedNames\":[\"VITE_GROQ_API_KEY\",\"GROQ_API_KEY\",\"GROQ_"
+  },
+  {
+   "route": "/api/execution",
+   "method": "GET",
+   "status": 404,
+   "ms": 35,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/execution.\"}"
+  },
+  {
+   "route": "/api/execution/events",
+   "method": "GET",
+   "status": 405,
+   "ms": 10,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"POST only.\"}"
+  },
+  {
+   "route": "/api/forge",
+   "method": "GET",
+   "status": 404,
+   "ms": 60,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/forge.\"}"
+  },
+  {
+   "route": "/api/forge/assets/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 131,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No such asset.\"}"
+  },
+  {
+   "route": "/api/forge/jobs/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 48,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No job $.\",\"details\":[]}"
+  },
+  {
+   "route": "/api/forge/placements",
+   "method": "GET",
+   "status": 200,
+   "ms": 43,
+   "error": "",
+   "body": "{\"ok\":true,\"placements\":[{\"id\":\"pl_mydv1mk6_865d\",\"jobId\":\"\",\"character\":\"world\",\"label\":\"object\",\"file\":\"\",\"position\":[2.0185968423872516,-2.05,3.9703448939812604],\"rotationY\":0,\"height\":1,\"environmentId\":\"home\",\"primitive\":{\"shape\":\"box\","
+  },
+  {
+   "route": "/api/forge/world",
+   "method": "GET",
+   "status": 200,
+   "ms": 37,
+   "error": "",
+   "body": "{\"ok\":true,\"current\":\"new-environment-113\",\"environment\":{\"id\":\"new-environment-113\",\"name\":\"New environment\",\"kind\":\"room\",\"description\":\"\",\"settings\":{\"radius\":6.5,\"floorColor\":\"#1c1526\",\"wallColor\":\"#2a1f38\",\"accent\":\"#f0abfc\",\"wallHeigh"
+  },
+  {
+   "route": "/api/foundry",
+   "method": "GET",
+   "status": 404,
+   "ms": 25,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"/api/foundry/ is not a Foundry route\"}"
+  },
+  {
+   "route": "/api/foundry/assets/renders/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 67,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"no such asset\"}"
+  },
+  {
+   "route": "/api/foundry/chat",
+   "method": "GET",
+   "status": 404,
+   "ms": 33,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"/api/foundry/chat is not a Foundry route\"}"
+  },
+  {
+   "route": "/api/foundry/compare",
+   "method": "GET",
+   "status": 404,
+   "ms": 21,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"/api/foundry/compare is not a Foundry route\"}"
+  },
+  {
+   "route": "/api/foundry/projects",
+   "method": "GET",
+   "status": 200,
+   "ms": 30,
+   "error": "",
+   "body": "{\"ok\":true,\"projects\":[{\"id\":\"lelu\",\"name\":\"LÉLU\",\"subject\":\"lelu-canonical\",\"createdAt\":\"2026-11-19T10:44:34.865Z\",\"head\":\"v0005\",\"versions\":[\"v0001\",\"v0002\",\"v0003\",\"v0004\",\"v0005\"],\"redo\":[],\"settings\":{}}],\"root\":\"/workspace/chats/cd0bc"
+  },
+  {
+   "route": "/api/foundry/projects/$",
+   "method": "GET",
+   "status": 400,
+   "ms": 47,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"no Foundry project \\\"$\\\" under /workspace/chats/cd0bc9fea44cb9728ca8872a/artifacts/foundry/store/projects\"}"
+  },
+  {
+   "route": "/api/foundry/render",
+   "method": "GET",
+   "status": 404,
+   "ms": 26,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"/api/foundry/render is not a Foundry route\"}"
+  },
+  {
+   "route": "/api/foundry/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 65,
+   "error": "",
+   "body": "{\"ok\":true,\"hardware\":{\"platform\":\"linux\",\"arch\":\"x64\",\"cpuCount\":4,\"cpuModel\":\"Intel(R) Xeon(R) E-2386G CPU @ 3.50GHz\",\"totalRamGb\":16.8,\"freeDiskGb\":13,\"gpu\":null,\"cuda\":null,\"rocm\":false,\"blender\":null,\"python\":\"Python 3.12.3\",\"node\":\"v2"
+  },
+  {
+   "route": "/api/github/proxy",
+   "method": "GET",
+   "status": 404,
+   "ms": 62,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/github/proxy.\"}"
+  },
+  {
+   "route": "/api/github/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 16,
+   "error": "",
+   "body": "{\"configured\":false,\"error\":\"No GitHub token configured.\"}"
+  },
+  {
+   "route": "/api/health",
+   "method": "GET",
+   "status": 200,
+   "ms": 10,
+   "error": "",
+   "body": "{\"ok\":true,\"version\":\"02e4c5a1\",\"uptimeSeconds\":119,\"rssMb\":121,\"heapMb\":18,\"dist\":true,\"accessGate\":false,\"crashSense\":{\"level\":\"calm\",\"signs\":[],\"faultsLastMinute\":0,\"faultsTotal\":0,\"lastFault\":null,\"heapShare\":0.017,\"loopLagMs\":112,\"reli"
+  },
+  {
+   "route": "/api/instagram/media",
+   "method": "GET",
+   "status": 503,
+   "ms": 28,
+   "error": "",
+   "body": "{\"ok\":false,\"configured\":false,\"error\":\"Instagram Graph API token is not configured on the server.\"}"
+  },
+  {
+   "route": "/api/integration",
+   "method": "GET",
+   "status": 404,
+   "ms": 35,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/integration.\"}"
+  },
+  {
+   "route": "/api/integration$",
+   "method": "GET",
+   "status": 404,
+   "ms": 13,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/integration$.\"}"
+  },
+  {
+   "route": "/api/integration/",
+   "method": "GET",
+   "status": 503,
+   "ms": 18,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/engineering",
+   "method": "GET",
+   "status": 503,
+   "ms": 23,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/intelligence",
+   "method": "GET",
+   "status": 503,
+   "ms": 24,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/intelligence/explain",
+   "method": "GET",
+   "status": 503,
+   "ms": 21,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/intelligence/plan",
+   "method": "GET",
+   "status": 503,
+   "ms": 11,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/opencode/health",
+   "method": "GET",
+   "status": 503,
+   "ms": 21,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/opencode/run",
+   "method": "GET",
+   "status": 503,
+   "ms": 13,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/policy",
+   "method": "GET",
+   "status": 503,
+   "ms": 16,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/repositories",
+   "method": "GET",
+   "status": 503,
+   "ms": 26,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/scan",
+   "method": "GET",
+   "status": 503,
+   "ms": 23,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/security",
+   "method": "GET",
+   "status": 503,
+   "ms": 11,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/status",
+   "method": "GET",
+   "status": 503,
+   "ms": 4,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/traces",
+   "method": "GET",
+   "status": 503,
+   "ms": 5,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/integration/voice",
+   "method": "GET",
+   "status": 503,
+   "ms": 4,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/knowledge/providers",
+   "method": "GET",
+   "status": 200,
+   "ms": 21,
+   "error": "",
+   "body": "{\"ok\":true,\"knowledge\":{\"news\":{\"configured\":false},\"youtube\":{\"configured\":false},\"meshy\":{\"configured\":false},\"guardian\":{\"configured\":false},\"gnews\":{\"configured\":false},\"newsdata\":{\"configured\":false},\"geoapify\":{\"configured\":false},\"na"
+  },
+  {
+   "route": "/api/knowledge/relay",
+   "method": "GET",
+   "status": 503,
+   "ms": 7,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"This runtime cannot verify who is asking: neither a LÉLU owner session (LELU_ACCESS_PASSWORD / LELU_ACCESS_EMAILS with LELU_SESSION_SECRET) nor a Supabase project (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY) is configure"
+  },
+  {
+   "route": "/api/lab/commits",
+   "method": "GET",
+   "status": 404,
+   "ms": 21,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/commits.\"}"
+  },
+  {
+   "route": "/api/lab/discoveries",
+   "method": "GET",
+   "status": 200,
+   "ms": 44,
+   "error": "",
+   "body": "{\"ok\":true,\"discoveries\":[]}"
+  },
+  {
+   "route": "/api/lab/evidence",
+   "method": "GET",
+   "status": 200,
+   "ms": 13,
+   "error": "",
+   "body": "{\"ok\":true,\"files\":[{\"path\":\"docs/missions/evidence/mission-43/00-app-current.png\",\"name\":\"00-app-current.png\",\"bytes\":2799167},{\"path\":\"docs/missions/evidence/mission-43/01-selfdev-panel.png\",\"name\":\"01-selfdev-panel.png\",\"bytes\":2895127},"
+  },
+  {
+   "route": "/api/lab/experiment",
+   "method": "GET",
+   "status": 404,
+   "ms": 34,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/experiment.\"}"
+  },
+  {
+   "route": "/api/lab/file",
+   "method": "GET",
+   "status": 404,
+   "ms": 53,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/file.\"}"
+  },
+  {
+   "route": "/api/lab/genealogy",
+   "method": "GET",
+   "status": 404,
+   "ms": 37,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/genealogy.\"}"
+  },
+  {
+   "route": "/api/lab/inspect",
+   "method": "GET",
+   "status": 404,
+   "ms": 34,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/inspect.\"}"
+  },
+  {
+   "route": "/api/lab/journal",
+   "method": "GET",
+   "status": 200,
+   "ms": 22,
+   "error": "",
+   "body": "{\"ok\":true,\"entries\":[]}"
+  },
+  {
+   "route": "/api/lab/scheduler",
+   "method": "GET",
+   "status": 200,
+   "ms": 29,
+   "error": "",
+   "body": "{\"ok\":true,\"scheduler\":{\"running\":false,\"pid\":null,\"startedAt\":null,\"intervalMs\":86400000,\"nextAt\":null,\"cycles\":0,\"ok\":null,\"lastCycleAt\":null,\"lastDiscoveryId\":null,\"lastFindings\":null,\"lastError\":null,\"logFile\":\".lelu-lab/state/scheduler"
+  },
+  {
+   "route": "/api/lab/search",
+   "method": "GET",
+   "status": 404,
+   "ms": 10,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/search.\"}"
+  },
+  {
+   "route": "/api/lab/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 1114,
+   "error": "",
+   "body": "{\"ok\":true,\"token\":\"17b435fe6982517827a96185a07774a9ab9c\",\"startedAt\":1798864015934,\"root\":\"cd0bc9fea44cb9728ca8872a\",\"scheduler\":{\"running\":false,\"pid\":null,\"startedAt\":null,\"intervalMs\":86400000,\"nextAt\":null,\"cycles\":0,\"ok\":null,\"lastCyc"
+  },
+  {
+   "route": "/api/lab/sync",
+   "method": "GET",
+   "status": 404,
+   "ms": 26,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/sync.\"}"
+  },
+  {
+   "route": "/api/lab/tree",
+   "method": "GET",
+   "status": 404,
+   "ms": 42,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/lab/tree.\"}"
+  },
+  {
+   "route": "/api/livekit/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 23,
+   "error": "",
+   "body": "{\"configured\":false}"
+  },
+  {
+   "route": "/api/livekit/token",
+   "method": "GET",
+   "status": 404,
+   "ms": 38,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/livekit/token.\"}"
+  },
+  {
+   "route": "/api/model",
+   "method": "GET",
+   "status": 404,
+   "ms": 53,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/model.\"}"
+  },
+  {
+   "route": "/api/model/",
+   "method": "GET",
+   "status": 404,
+   "ms": 20,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/model/.\"}"
+  },
+  {
+   "route": "/api/model/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 3,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/model/$.\"}"
+  },
+  {
+   "route": "/api/model/groq/audio/transcriptions",
+   "method": "GET",
+   "status": 503,
+   "ms": 9,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No credential configured for \\\"groq\\\" on the server.\",\"expected\":[\"VITE_GROQ_API_KEY\",\"GROQ_API_KEY\",\"GROQ_API_KEY_1\",\"GROQ_API_KEY_2\",\"GROQ_API_KEY_3\",\"GROQ_API_KEY_4\",\"GROQ_API_KEYS\",\"GROQ_KEYS\"],\"state\":\"missing\",\"un"
+  },
+  {
+   "route": "/api/model/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 32,
+   "error": "",
+   "body": "{\"ok\":true,\"providers\":{\"anthropic\":false,\"groq\":false,\"openrouter\":false,\"cerebras\":false,\"mistral\":false,\"fireworks\":false,\"gemini\":false,\"githubModels\":false},\"states\":{\"anthropic\":{\"state\":\"UNCONFIGURED\"},\"groq\":{\"state\":\"UNCONFIGURED\"}"
+  },
+  {
+   "route": "/api/neko/client",
+   "method": "GET",
+   "status": 404,
+   "ms": 18,
+   "error": "",
+   "body": "{\"configured\":false}"
+  },
+  {
+   "route": "/api/neko/input",
+   "method": "GET",
+   "status": 404,
+   "ms": 14,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/neko/input.\"}"
+  },
+  {
+   "route": "/api/neko/inspect",
+   "method": "GET",
+   "status": 502,
+   "ms": 54,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"Neko DevTools is not reachable: Unable to connect. Is the computer able to access the url?\"}"
+  },
+  {
+   "route": "/api/neko/navigate",
+   "method": "GET",
+   "status": 404,
+   "ms": 65,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/neko/navigate.\"}"
+  },
+  {
+   "route": "/api/neko/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 10,
+   "error": "",
+   "body": "{\"configured\":false,\"reachable\":false,\"service\":\"m1k1o/neko\",\"httpPort\":8080,\"webrtcUdpRange\":\"52000-52100\",\"message\":\"Neko is not configured. Set VITE_NEKO_URL to the reachable Neko web client.\"}"
+  },
+  {
+   "route": "/api/network/quad9",
+   "method": "GET",
+   "status": 200,
+   "ms": 100,
+   "error": "",
+   "body": "{\"ok\":true,\"measuredAt\":\"2027-01-02T04:28:57.165Z\",\"dohEndpoint\":\"https://dns.quad9.net/dns-query\",\"system\":{\"resolvers\":[\"1.1.1.1\",\"8.8.8.8\"],\"quad9Active\":false,\"dnssecValidating\":false,\"dnssecTest\":\"error ESERVFAIL\"},\"doh\":{\"reachable\":f"
+  },
+  {
+   "route": "/api/product-variants/files",
+   "method": "GET",
+   "status": 404,
+   "ms": 30,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/product-variants/files.\"}"
+  },
+  {
+   "route": "/api/product-workflow/run",
+   "method": "GET",
+   "status": 404,
+   "ms": 10,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/product-workflow/run.\"}"
+  },
+  {
+   "route": "/api/products",
+   "method": "GET",
+   "status": 404,
+   "ms": 41,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/products.\"}"
+  },
+  {
+   "route": "/api/products/backends",
+   "method": "GET",
+   "status": 200,
+   "ms": 39,
+   "error": "",
+   "body": "{\"ok\":true,\"capabilities\":[{\"id\":\"three.ws\",\"available\":false,\"detail\":\"THREE_API_KEY is not set. The three.ws Forge lane cannot run; nothing is sent, and no local model is called in its place.\"},{\"id\":\"procedural\",\"available\":true,\"detail\""
+  },
+  {
+   "route": "/api/products/file",
+   "method": "GET",
+   "status": 404,
+   "ms": 12,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No such file.\"}"
+  },
+  {
+   "route": "/api/products/jobs",
+   "method": "GET",
+   "status": 500,
+   "ms": 23,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"A product needs a name of letters, digits, _ or -.\"}"
+  },
+  {
+   "route": "/api/products/jobs/",
+   "method": "GET",
+   "status": 404,
+   "ms": 17,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/products/jobs/.\"}"
+  },
+  {
+   "route": "/api/provider-health",
+   "method": "GET",
+   "status": 200,
+   "ms": 13,
+   "error": "",
+   "body": "{\"groq\":{\"status\":\"missing-key\",\"ok\":false},\"openrouter\":{\"status\":\"missing-key\",\"ok\":false},\"anthropic\":{\"status\":\"disabled-by-policy\",\"ok\":false,\"credential\":\"missing\"},\"cerebras\":{\"status\":\"missing-key\",\"ok\":false,\"diagnosis\":\"cerebras: "
+  },
+  {
+   "route": "/api/public-link",
+   "method": "GET",
+   "status": 200,
+   "ms": 7,
+   "error": "",
+   "body": "{\"link\":null,\"ok\":false}"
+  },
+  {
+   "route": "/api/query",
+   "method": "GET",
+   "status": 404,
+   "ms": 17,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/query.\"}"
+  },
+  {
+   "route": "/api/resources",
+   "method": "GET",
+   "status": 200,
+   "ms": 38,
+   "error": "",
+   "body": "{\"ok\":true,\"sources\":{\"npm\":\"public, no key\",\"github\":\"public, no key — free-limited (unauthenticated search: 10/min)\",\"gitlab\":\"public, no key\",\"pypi\":\"public, no key (evaluate by name)\",\"osv\":\"public vulnerability database, no key\"},\"isol"
+  },
+  {
+   "route": "/api/resources/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 14,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/resources/$.\"}"
+  },
+  {
+   "route": "/api/resources/capabilities",
+   "method": "GET",
+   "status": 200,
+   "ms": 30,
+   "error": "",
+   "body": "{\"ok\":true,\"capabilities\":[]}"
+  },
+  {
+   "route": "/api/resources/capabilities/decision",
+   "method": "GET",
+   "status": 404,
+   "ms": 12,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/resources/capabilities/decision.\"}"
+  },
+  {
+   "route": "/api/resources/capabilities/register",
+   "method": "GET",
+   "status": 404,
+   "ms": 9,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/resources/capabilities/register.\"}"
+  },
+  {
+   "route": "/api/resources/capabilities/runtime-verified",
+   "method": "GET",
+   "status": 404,
+   "ms": 9,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/resources/capabilities/runtime-verified.\"}"
+  },
+  {
+   "route": "/api/rss/search",
+   "method": "GET",
+   "status": 200,
+   "ms": 20,
+   "error": "",
+   "body": "{\"ok\":true,\"data\":[]}"
+  },
+  {
+   "route": "/api/self",
+   "method": "GET",
+   "status": 404,
+   "ms": 77,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/self.\"}"
+  },
+  {
+   "route": "/api/self$",
+   "method": "GET",
+   "status": 404,
+   "ms": 58,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"unknown /api/self route\"}"
+  },
+  {
+   "route": "/api/self/",
+   "method": "GET",
+   "status": 404,
+   "ms": 38,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"unknown /api/self route\"}"
+  },
+  {
+   "route": "/api/self/changes",
+   "method": "GET",
+   "status": 200,
+   "ms": 2159,
+   "error": "",
+   "body": "{\"ok\":true,\"changes\":[{\"hash\":\"02e4c5a10b54\",\"author\":\"Freebuff\",\"date\":\"2027-01-02T04:17:02+00:00\",\"subject\":\"Record the freed disk, the pruned branches and the new default branch\",\"body\":\"All 157 branches removed (4 refs left: main + 3 li"
+  },
+  {
+   "route": "/api/self/engineering/",
+   "method": "GET",
+   "status": 404,
+   "ms": 53,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"unknown /api/self route\"}"
+  },
+  {
+   "route": "/api/self/engineering/approve",
+   "method": "GET",
+   "status": 404,
+   "ms": 8,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"unknown /api/self route\"}"
+  },
+  {
+   "route": "/api/self/engineering/run",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"unknown /api/self route\"}"
+  },
+  {
+   "route": "/api/self/engineering/status",
+   "method": "GET",
+   "status": 503,
+   "ms": 2,
+   "error": "",
+   "body": "{\"ok\":false,\"disabled\":true,\"tokenRequired\":false,\"error\":\"The internal engineering workflow is disabled: no engineering token and no identity authority is configured.\"}"
+  },
+  {
+   "route": "/api/self/journal",
+   "method": "GET",
+   "status": 200,
+   "ms": 198,
+   "error": "",
+   "body": "{\"ok\":true,\"journal\":[{\"file\":\"journal/2027-01-02-full-audit.md\",\"date\":\"2027-01-02\",\"title\":\"The whole audit, and the graphics sign that never woke\",\"commits\":[\"the commit that adds this file\"],\"playbooks\":[\"full-proof\"],\"text\":\"LÉLU, Heru"
+  },
+  {
+   "route": "/api/self/playbooks",
+   "method": "GET",
+   "status": 200,
+   "ms": 7,
+   "error": "",
+   "body": "{\"ok\":true,\"playbooks\":[{\"id\":\"agent-society-continuity\",\"title\":\"Prove the agent society lives through a crash\",\"why\":\"Your agents run in the server, not in a tab. This starts the real server on a spare port with its own temporary storage,"
+  },
+  {
+   "route": "/api/self/playbooks/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 5,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"no playbook $\"}"
+  },
+  {
+   "route": "/api/self/runs/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 2,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"no run $\"}"
+  },
+  {
+   "route": "/api/society",
+   "method": "GET",
+   "status": 404,
+   "ms": 3,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"There is nothing by that name.\"}"
+  },
+  {
+   "route": "/api/society/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 4,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"There is nothing by that name.\"}"
+  },
+  {
+   "route": "/api/society/agents",
+   "method": "GET",
+   "status": 404,
+   "ms": 13,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"There is nothing by that name.\"}"
+  },
+  {
+   "route": "/api/society/control",
+   "method": "GET",
+   "status": 404,
+   "ms": 2,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"There is nothing by that name.\"}"
+  },
+  {
+   "route": "/api/society/events",
+   "method": "GET",
+   "status": 200,
+   "ms": 5,
+   "error": "",
+   "body": "{\"events\":[{\"seq\":12,\"at\":1798864015984,\"type\":\"challenge.recalled\",\"actor\":\"supervisor\",\"subject\":\"l3-spin\",\"text\":\"Recalled l3-spin from the repository: accepted, 2 attempts so far\",\"workId\":null,\"prev\":\"f3c45914532e83ae8e3bb039968933ad6e"
+  },
+  {
+   "route": "/api/society/state",
+   "method": "GET",
+   "status": 200,
+   "ms": 30,
+   "error": "",
+   "body": "{\"available\":true,\"mode\":\"leader\",\"instance\":\"n0s0u1hf5g-21120-406700\",\"leader\":\"n0s0u1hf5g-21120-406700\",\"degraded\":null,\"now\":1798864140151,\"startedAt\":1798864015975,\"createdAt\":1798864015975,\"boots\":1,\"seq\":131,\"pace\":1,\"simEveryMs\":1000"
+  },
+  {
+   "route": "/api/sources",
+   "method": "GET",
+   "status": 404,
+   "ms": 5,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/sources.\"}"
+  },
+  {
+   "route": "/api/spend",
+   "method": "GET",
+   "status": 200,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":true,\"default\":\"no paid use without your explicit authorization\",\"grants\":[],\"audit\":[]}"
+  },
+  {
+   "route": "/api/spend/consent",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/spend/consent.\"}"
+  },
+  {
+   "route": "/api/studio/approvals/decide",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/approvals/decide.\"}"
+  },
+  {
+   "route": "/api/studio/approvals/list",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/approvals/list.\"}"
+  },
+  {
+   "route": "/api/studio/approvals/request",
+   "method": "GET",
+   "status": 404,
+   "ms": 6,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/approvals/request.\"}"
+  },
+  {
+   "route": "/api/studio/assets",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/assets.\"}"
+  },
+  {
+   "route": "/api/studio/backends/stop",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/backends/stop.\"}"
+  },
+  {
+   "route": "/api/studio/build",
+   "method": "GET",
+   "status": 404,
+   "ms": 0,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/build.\"}"
+  },
+  {
+   "route": "/api/studio/demo",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/demo.\"}"
+  },
+  {
+   "route": "/api/studio/deploy",
+   "method": "GET",
+   "status": 404,
+   "ms": 0,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/deploy.\"}"
+  },
+  {
+   "route": "/api/studio/health",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/health.\"}"
+  },
+  {
+   "route": "/api/studio/projects",
+   "method": "GET",
+   "status": 404,
+   "ms": 0,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/projects.\"}"
+  },
+  {
+   "route": "/api/studio/read",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/read.\"}"
+  },
+  {
+   "route": "/api/studio/scaffold",
+   "method": "GET",
+   "status": 404,
+   "ms": 0,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/scaffold.\"}"
+  },
+  {
+   "route": "/api/studio/serve",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"\\\"api\\\" has no build output. Run its build before previewing it.\"}"
+  },
+  {
+   "route": "/api/studio/serve/$",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"\\\"api\\\" has no build output. Run its build before previewing it.\"}"
+  },
+  {
+   "route": "/api/studio/test",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/test.\"}"
+  },
+  {
+   "route": "/api/studio/tree",
+   "method": "GET",
+   "status": 404,
+   "ms": 0,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/tree.\"}"
+  },
+  {
+   "route": "/api/studio/write",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/studio/write.\"}"
+  },
+  {
+   "route": "/api/ui-log",
+   "method": "GET",
+   "status": 200,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":true,\"entries\":[{\"at\":1798864128673,\"event\":\"unknown\"},{\"at\":1798864128857,\"event\":\"unknown\"},{\"at\":1798864129401,\"event\":\"unknown\"},{\"at\":1798864129598,\"event\":\"unknown\"},{\"at\":1798864129733,\"event\":\"unknown\"}]}"
+  },
+  {
+   "route": "/api/v1",
+   "method": "GET",
+   "status": 404,
+   "ms": 0,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/v1.\"}"
+  },
+  {
+   "route": "/api/v4/",
+   "method": "GET",
+   "status": 404,
+   "ms": 2,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/v4/.\"}"
+  },
+  {
+   "route": "/api/voice/diagnostic",
+   "method": "GET",
+   "status": 200,
+   "ms": 3,
+   "error": "",
+   "body": "{\"ok\":true,\"at\":1798864140204,\"server\":\"ok\",\"asr\":{\"provider\":\"none\",\"model\":null,\"configured\":false},\"ai\":{\"provider\":\"client-reported\",\"note\":\"see VoiceEngine diagnostics (responseReceived, turnFailure)\"},\"tts\":{\"provider\":\"none\",\"configu"
+  },
+  {
+   "route": "/api/voice/resources",
+   "method": "GET",
+   "status": 200,
+   "ms": 4,
+   "error": "",
+   "body": "{\"ok\":true,\"provider\":\"elevenlabs\",\"identity\":{\"name\":\"Lélu\",\"voiceId\":\"cgSgspJ2msm6clMCkdW9\",\"modelId\":\"eleven_v3\",\"speakingStyle\":{\"stability\":0.4,\"similarityBoost\":0.8,\"style\":0.2,\"speakerBoost\":true}},\"at\":1798864140206,\"availability\":{"
+  },
+  {
+   "route": "/api/voice/resources/$",
+   "method": "GET",
+   "status": 200,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":true,\"provider\":\"elevenlabs\",\"identity\":{\"name\":\"Lélu\",\"voiceId\":\"cgSgspJ2msm6clMCkdW9\",\"modelId\":\"eleven_v3\",\"speakingStyle\":{\"stability\":0.4,\"similarityBoost\":0.8,\"style\":0.2,\"speakerBoost\":true}},\"at\":1798864140209,\"availability\":{"
+  },
+  {
+   "route": "/api/voice/resources/reconcile",
+   "method": "GET",
+   "status": 200,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":true,\"provider\":\"elevenlabs\",\"identity\":{\"name\":\"Lélu\",\"voiceId\":\"cgSgspJ2msm6clMCkdW9\",\"modelId\":\"eleven_v3\",\"speakingStyle\":{\"stability\":0.4,\"similarityBoost\":0.8,\"style\":0.2,\"speakerBoost\":true}},\"at\":1798864140210,\"availability\":{"
+  },
+  {
+   "route": "/api/voice/resources/replenish",
+   "method": "GET",
+   "status": 200,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":true,\"provider\":\"elevenlabs\",\"identity\":{\"name\":\"Lélu\",\"voiceId\":\"cgSgspJ2msm6clMCkdW9\",\"modelId\":\"eleven_v3\",\"speakingStyle\":{\"stability\":0.4,\"similarityBoost\":0.8,\"style\":0.2,\"speakerBoost\":true}},\"at\":1798864140211,\"availability\":{"
+  },
+  {
+   "route": "/api/voice/status",
+   "method": "GET",
+   "status": 200,
+   "ms": 1,
+   "error": "",
+   "body": "{\"configured\":false,\"stt\":false,\"voiceId\":\"cgSgspJ2msm6clMCkdW9\",\"modelId\":\"eleven_v3\",\"sttModelId\":\"scribe_v1\"}"
+  },
+  {
+   "route": "/api/voice/stt",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/voice/stt.\"}"
+  },
+  {
+   "route": "/api/voice/stt$",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/voice/stt$.\"}"
+  },
+  {
+   "route": "/api/voice/tts",
+   "method": "GET",
+   "status": 404,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/voice/tts.\"}"
+  },
+  {
+   "route": "/api/voice/vox/health",
+   "method": "GET",
+   "status": 200,
+   "ms": 3,
+   "error": "",
+   "body": "{\"configured\":true,\"available\":false,\"chosen\":null,\"snapshot\":{\"workers\":[{\"id\":\"local\",\"kind\":\"local\",\"host\":\"127.0.0.1:8788\",\"cooldownUntil\":1798864155216,\"last\":{\"available\":false,\"reason\":\"unreachable\",\"detail\":\"cannot reach worker: Una"
+  },
+  {
+   "route": "/api/voice/vox/speech",
+   "method": "GET",
+   "status": 404,
+   "ms": 3,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"No API route answers GET /api/voice/vox/speech.\"}"
+  },
+  {
+   "route": "/api/youtube",
+   "method": "GET",
+   "status": 404,
+   "ms": 3,
+   "error": "",
+   "body": "{\"ok\":false,\"error\":\"Unknown YouTube endpoint. Use /api/youtube/status, /channel or /video.\"}"
+  },
+  {
+   "route": "/api/youtube/channel",
+   "method": "GET",
+   "status": 400,
+   "ms": 1,
+   "error": "",
+   "body": "{\"ok\":false,\"code\":\"invalid_channel\",\"error\":\"Supply a YouTube @handle, username, channel id or youtube.com channel URL.\"}"
+  },
+  {
+   "route": "/api/youtube/video",
+   "method": "GET",
+   "status": 400,
+   "ms": 4,
+   "error": "",
+   "body": "{\"ok\":false,\"code\":\"invalid_video\",\"error\":\"Supply an 11-character YouTube video id or watch URL.\"}"
+  }
+ ]
+}

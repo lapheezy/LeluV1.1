@@ -18,6 +18,9 @@ Every removed branch, its tip SHA, ahead/behind, date and reason: **`REMOVED_BRA
 
 All 157 REMOVE rows were deleted on GitHub with `GITHUB_DELETE_A_REFERENCE` (each returned success). After deletion the GitHub API listed **exactly 4 branches**: `main` (d9b95ff2dd8dc34d63c13992f8a6c532244893b0), `mission/47.1-generative-environment` (ab7c96af), `mission/47.2-widget-system` (3e0fb9e3), `mission/live-voice-while-working` (0366d69e). The 3 mission branches were not touched.
 
+## Backup refs added for the 16 unmerged tips (second pass)
+Every one of the 16 unmerged branch tips removed above is now protected by a new branch ref `refs/heads/backup/<name>` on GitHub (16 created, all returned success, all 16 verified present with the exact tip SHA). No commit object was gone. Repository branch refs now: **20** = main + 3 live missions + 16 backup refs. Full table with what each holds: **`20-backup-refs.md`** and `data/backup-refs.tsv`.
+
 ## Notes on the 16 unmerged branches removed
 - `claude/awesome-archimedes-pajwz8`: changes already on this branch (`fc23d69b`, `793d4d88`).
 - `integration/lelu-four-workforce-consolidation`: superseded by main's newer contabo workflow; its 5 commits are also on local branch `audit-prev-d94` (never pushed).

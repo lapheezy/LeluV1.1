@@ -1,0 +1,192 @@
+{
+ "base": "http://127.0.0.1:4173",
+ "at": "2027-01-02T05:24:23.147Z",
+ "boot": [
+  {
+   "kind": "cold",
+   "fcpMs": 220,
+   "firstButtonMs": 1233,
+   "usableMs": 5141,
+   "blockedMs": 166,
+   "longestMs": 125,
+   "blockedAfterUsableMs": 57,
+   "requests": 250,
+   "kb": 1955,
+   "fps": null,
+   "requestsBeforeUsable": 250,
+   "errors": []
+  },
+  {
+   "kind": "warm",
+   "fcpMs": 84,
+   "firstButtonMs": 318,
+   "usableMs": 1136,
+   "blockedMs": 168,
+   "longestMs": 135,
+   "blockedAfterUsableMs": 18,
+   "requests": 250,
+   "kb": 2101,
+   "fps": null,
+   "requestsBeforeUsable": 250,
+   "errors": []
+  },
+  {
+   "kind": "cold",
+   "fcpMs": 216,
+   "firstButtonMs": 1210,
+   "usableMs": 5314,
+   "blockedMs": 259,
+   "longestMs": 128,
+   "blockedAfterUsableMs": 55,
+   "requests": 250,
+   "kb": 1955,
+   "fps": null,
+   "requestsBeforeUsable": 250,
+   "errors": []
+  },
+  {
+   "kind": "warm",
+   "fcpMs": 100,
+   "firstButtonMs": 314,
+   "usableMs": 1104,
+   "blockedMs": 164,
+   "longestMs": 129,
+   "blockedAfterUsableMs": 55,
+   "requests": 250,
+   "kb": 2011,
+   "fps": null,
+   "requestsBeforeUsable": 250,
+   "errors": []
+  },
+  {
+   "kind": "cold",
+   "fcpMs": 220,
+   "firstButtonMs": 1206,
+   "usableMs": 5170,
+   "blockedMs": 178,
+   "longestMs": 126,
+   "blockedAfterUsableMs": 66,
+   "requests": 250,
+   "kb": 1957,
+   "fps": null,
+   "requestsBeforeUsable": 250,
+   "errors": []
+  },
+  {
+   "kind": "warm",
+   "fcpMs": 112,
+   "firstButtonMs": 344,
+   "usableMs": 1135,
+   "blockedMs": 183,
+   "longestMs": 138,
+   "blockedAfterUsableMs": 67,
+   "requests": 250,
+   "kb": 2006,
+   "fps": null,
+   "requestsBeforeUsable": 250,
+   "errors": []
+  }
+ ],
+ "crash": [
+  {
+   "name": "failing-server",
+   "pass": true,
+   "calmBefore": "calm",
+   "event": {
+    "at": 1798867554777,
+    "kind": "warned",
+    "level": "strained",
+    "findings": [
+     {
+      "sign": "calls",
+      "level": "strained",
+      "detail": "48 of the last 70 server calls failed"
+     }
+    ],
+    "actions": []
+   },
+   "stillRunning": true
+  },
+  {
+   "name": "burst-of-errors",
+   "pass": true,
+   "calmBefore": "calm",
+   "event": {
+    "at": 1798867554779,
+    "kind": "warned",
+    "level": "strained",
+    "findings": [
+     {
+      "sign": "errors",
+      "level": "strained",
+      "detail": "6 errors in 30 s"
+     }
+    ],
+    "actions": []
+   },
+   "stillRunning": true
+  },
+  {
+   "name": "frozen-screen",
+   "pass": true,
+   "calmBefore": "calm",
+   "event": {
+    "at": 1798867557876,
+    "kind": "relieved",
+    "level": "strained",
+    "findings": [
+     {
+      "sign": "freeze",
+      "level": "strained",
+      "detail": "the screen did not answer for 3.1 s"
+     }
+    ],
+    "actions": [
+     "switched to the lightweight renderer"
+    ]
+   },
+   "stillRunning": true
+  },
+  {
+   "name": "memory-leak",
+   "pass": true,
+   "calmBefore": "calm",
+   "event": {
+    "at": 1798867597218,
+    "kind": "relieved",
+    "level": "strained",
+    "findings": [
+     {
+      "sign": "memory",
+      "level": "strained",
+      "detail": "778 MB of 4192 MB memory in use, climbing: full in about 59 s"
+     }
+    ],
+    "actions": [
+     "switched to the lightweight renderer"
+    ]
+   },
+   "stillRunning": true
+  },
+  {
+   "name": "killed-session",
+   "pass": true,
+   "marker": "{\"startedAt\":1798867598658,\"lastBeat\":1798867602658,\"clean\":false,\"level\":\"calm\"}",
+   "event": {
+    "at": 1798867603821,
+    "kind": "safe-start",
+    "level": "calm",
+    "findings": [],
+    "actions": [
+     "switched to the lightweight renderer"
+    ]
+   }
+  }
+ ],
+ "median": {
+  "coldUsableMs": 5170,
+  "warmUsableMs": 1135,
+  "coldBlockedMs": 178,
+  "coldRequestsBeforeUsable": 250
+ }
+}

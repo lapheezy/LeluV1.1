@@ -16,6 +16,7 @@
 
 ## Live check
 - Public default project `nrehsldbfxthspikaxvr.supabase.co` with the public publishable key was tried from the sandbox: `curl: (6) Could not resolve host` — the sandbox has no DNS/route to Supabase. No Supabase integration account is connected.
+- **Second pass, same result:** the sandbox still cannot resolve the Supabase host (`curl` exits with code 000 / "Could not resolve host"). **The live tables were NOT tested; no live claim is made.**
 - **Live table state, row counts and RLS policies in the dashboard are unverified.** No sign-in session is needed to check them in the Supabase dashboard (SQL: `select count(*) from public.memory_items; select count(*) from public.memory_tombstones;`).
 
 ## Verdict

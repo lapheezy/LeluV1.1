@@ -67,7 +67,9 @@ console.log("MEDIAN", JSON.stringify(result.median));
 let ok = true;
 if (!args.includes("--boot-only")) {
   const check = async (name, strain, sign, { kind = null, wait = 30_000 } = {}) => {
-    const context = await browser.newContext(phone);
+    // No service worker in the strain contexts: a worker can answer /api/** itself,
+    // which would bypass page.route and the forced server failure would never happen.
+    const context = await browser.newContext({ ...phone, serviceWorkers: "block" });
     const page = await context.newPage();
     await page.goto(BASE, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__leluCrashSense, null, { timeout: 30_000 });
@@ -86,7 +88,7 @@ if (!args.includes("--boot-only")) {
   };
   await Promise.all([
     check("frozen-screen", (p) => p.evaluate(() => { const end = Date.now() + 5000; while (Date.now() < end); }), "freeze"),
-    check("failing-server", async (p) => { await p.route("**/api/**", (r) => r.fulfill({ status: 502, body: "bad gateway" })); await p.evaluate(async () => { for (let i = 0; i < 12; i += 1) await fetch("/api/health").catch(() => {}); }); }, "calls"),
+    check("failing-server", async (p) => { await p.route("**/api/**", (r) => r.fulfill({ status: 502, body: "bad gateway" })); await p.evaluate(async () => { for (let i = 0; i < 45; i += 1) await fetch("/api/health").catch(() => {}); }); }, "calls"),
     check("burst-of-errors", (p) => p.evaluate(() => { for (let i = 0; i < 6; i += 1) setTimeout(() => { throw new Error("made on purpose"); }, i * 50); }), "errors"),
   ]);
   await check("memory-leak", (p) => p.evaluate(() => { window.__leak = []; window.__leakTimer = setInterval(() => window.__leak.push(Array.from({ length: 6_000_000 }, (_, i) => i + 0.5)), 1000); setTimeout(() => { clearInterval(window.__leakTimer); window.__leak = []; }, 45_000); }), "memory", { wait: 50_000 });

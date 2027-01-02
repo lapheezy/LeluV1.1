@@ -56,7 +56,10 @@ const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
 import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
-const GenesisCommandPalette = lazy(() => import("./GenesisCommandPalette"));
+// The palette is small (about 9 KB raw) and its top-bar pill is the first thing
+// a person reaches for; a lazy chunk made the pill wait for a second fetch
+// wave on a slow phone. Import it with the interface so it paints at once.
+import GenesisCommandPalette from "./GenesisCommandPalette";
 const GenesisChat = lazy(() => import("./GenesisChat"));
 const ThemeVars = lazy(() => import("../worlds/ThemeVars"));
 const CosmosTheme = lazy(() => import("../worlds/CosmosTheme"));
@@ -1160,7 +1163,10 @@ export default function GenesisInterface() {
               the phone the top chrome (and its palette) is not rendered, so the
               dock's Search and the chat menu's "Command palette" — both of
               which send ⌘K — reached no listener and did nothing (Mission 3.7). */}
-          {surface.chatOwnsScreen || showHome ? (dockStage >= 2 ? <Suspense fallback={null}><GenesisCommandPalette trigger={false} /></Suspense> : null) : null}
+          {/* The palette and its ⌘K listener mount with the interface, not at idle
+              dock stage 2: idle callbacks starve while the first frames are busy,
+              which left the palette pill off screen until 11.9 s on a cold load. */}
+          {surface.chatOwnsScreen || showHome ? (<Suspense fallback={null}><GenesisCommandPalette trigger={false} /></Suspense>) : null}
           {surface.chatOwnsScreen || showHome ? null : (
           <div
             style={{
@@ -1223,7 +1229,9 @@ export default function GenesisInterface() {
               // the desktop dock rail.
               <div style={{ pointerEvents: "auto", display: "flex", gap: 8, alignItems: "center", marginLeft: "auto" }}>
                 {state.minimized ? null : <GenesisMinimizeButton />}
-                {dockStage >= 2 ? <Suspense fallback={null}><GenesisCommandPalette /></Suspense> : null}
+                {/* Not gated on dockStage: the top-bar palette pill must be there at
+                    first usable paint, even when early frames keep the main thread busy. */}
+                <Suspense fallback={null}><GenesisCommandPalette /></Suspense>
                 <GenesisFullscreenButton />
               </div>
             )}

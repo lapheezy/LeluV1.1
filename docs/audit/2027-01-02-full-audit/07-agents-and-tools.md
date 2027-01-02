@@ -25,4 +25,9 @@ Re-run (4 shards, server on :4173, each shard exit 0, ~5 s, no exit 124):
 - Raw rows: `data/tools-sweep-fixed.json` (254 rows).
 - Unit suites for tools passed in this pass (tool availability, calling, discovery, schema scoping inside the 96 passing tests).
 
-**Verdict: app tools are reachable; the 116/228 result was a harness timing/wait bug. Fixed and re-run.**
+## Re-run on the fixed harness (second pass, 4 shards, server on :3000)
+- Same result, exit 0 on all 4 shards, 287 tools registered, 254 with an executor, 30/30 registrars loaded after 613 ms (loaded directly): **93 worked, 161 refused with a reason, 0 NOT REACHABLE, 0 HUNG, 0 THREW, 0 EMPTY, 0 LOOSE**.
+- Raw rows: `data/tools-sweep-rerun.json` (254 rows).
+- One row differs from the first pass: `world.export` was `worked` before ("Exported 2 objects as STL … 5,673 bytes") and is `refused with a reason` now ("Nothing to export: this environment has no objects.", 1,895 ms). The new browser page had no world objects yet; the refusal is a clear answer, not silence, and the tool is reachable. All other 253 verdicts match the first pass.
+
+**Verdict: app tools are reachable; the 116/228 result was a harness timing/wait bug. Fixed and re-run: 254 reachable/answering, 0 NOT REACHABLE, 0 HUNG.**

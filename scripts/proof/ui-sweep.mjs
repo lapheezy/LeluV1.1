@@ -24,6 +24,7 @@ const ENGINE = opt("engine", "webkit");
 const [SHARD, SHARDS] = opt("shard", "1/1").split("/").map(Number);
 const DESKTOP = args.includes("--desktop");
 const PER_SCREEN = Number(opt("limit", 70));
+const ONLY = opt("only", "");
 const SCREEN_MS = Number(opt("screen-ms", 150_000));
 mkdirSync(OUT, { recursive: true });
 
@@ -79,10 +80,18 @@ async function fresh(errors) {
   return { context, page };
 }
 const palette = 'input[placeholder^="Type a command"]';
+// The palette shows its input first and fills the command list a moment later; wait for the list itself.
+const paletteReady = (page, sel) => page.waitForFunction((s) => {
+  const input = document.querySelector(s);
+  if (!input) return false;
+  let root = input;
+  for (let i = 0; i < 6 && root && root.querySelectorAll("button,[role=option]").length < 10; i += 1) root = root.parentElement;
+  return Boolean(root && root.querySelectorAll("button,[role=option]").length >= 10);
+}, sel, { timeout: 15_000 }).then(() => true).catch(() => false);
 async function openPalette(page) {
   for (let i = 0; i < 8; i += 1) {
     await page.keyboard.press("Control+k");
-    if (await page.waitForSelector(palette, { state: "visible", timeout: 1500 }).catch(() => null)) return true;
+    if (await page.waitForSelector(palette, { state: "visible", timeout: 1500 }).catch(() => null) && await paletteReady(page, palette)) return true;
     await page.waitForTimeout(700);
   }
   return false;
@@ -111,9 +120,14 @@ let list;
   }, palette);
   await context.close();
 }
-const all = ["", ...new Set(list)];
-const mine = all.filter((_, i) => i % SHARDS === SHARD - 1);
-console.log(`${all.length} screens in the app, ${mine.length} in this shard (${ENGINE}${DESKTOP ? " desktop" : " iPhone 16e"})`);
+// Destructive entries are never opened without the owner: clearing the
+// conversation history stays out of the sweep and is reported by name.
+const DESTRUCTIVE = /^clear conversation history$/i;
+const skippedEntries = [...new Set(list.filter((l) => DESTRUCTIVE.test(l)))];
+const safeList = list.filter((l) => !DESTRUCTIVE.test(l));
+const all = ["", ...new Set(safeList)];
+const mine = ONLY ? all.filter((label) => label === ONLY) : all.filter((_, i) => i % SHARDS === SHARD - 1);
+console.log(`${all.length} screens in the app, ${mine.length} in this shard (${ENGINE}${DESKTOP ? " desktop" : " iPhone 16e"})${skippedEntries.length ? `; skipped: ${skippedEntries.join(", ")}` : ""}`);
 
 const report = [];
 for (const label of mine) {

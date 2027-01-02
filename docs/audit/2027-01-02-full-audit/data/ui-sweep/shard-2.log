@@ -1,0 +1,17 @@
+70 screens in the app, 14 in this shard (chromium iPhone 16e)
+PASS Open chat — 1 pressed, 1 changed something, 0 quiet, 33 covered, 0 failed 60s
+PASS Open Projects — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Open Software Studio — builds and approvals — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 57s
+PASS Open Genesis Studios — 4 pressed, 4 changed something, 0 quiet, 31 covered, 0 failed 59s
+PASS Open knowledge & agents — 17 pressed, 15 changed something, 2 quiet, 28 covered, 0 failed 70s
+FAIL Open execution logs — 0 pressed, 0 changed something, 0 quiet, 0 covered, 1 failed 30s
+   ✗ (screen): page.waitForFunction: Timeout 30000ms exceeded.
+FAIL Open Video workspace — 10 pressed, 10 changed something, 0 quiet, 29 covered, 0 failed 82s
+PASS Layout: Bento Universe — 6 pressed, 6 changed something, 0 quiet, 30 covered, 0 failed 58s
+PASS Layout: Creative Gallery — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 58s
+PASS Layout: Living Home Ecosystem — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Layout: Art Deco Salon — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Layout: Japanese Ma — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Layout: Industrial Control — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Clear conversation history — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+EXIT=1
