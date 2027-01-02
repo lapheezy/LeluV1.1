@@ -27,7 +27,7 @@ import HomeStore from "./home/homeStore";
 import { TEMPLATES } from "./home/homeComposition";
 import { NeuralView } from "./neural/neuralView";
 import { languageFor, languageOfLayout } from "../../../core/interface/CosmosLanguages";
-import { useGenesisState } from "./GenesisCore";
+import { chatWindowId, useGenesisState } from "./GenesisCore";
 import { genesisTheme } from "./GenesisTheme";
 import { openStudioMode } from "./visualStudioMode";
 
@@ -52,7 +52,7 @@ export default function GenesisCommandPalette({
       v2 workspace back to v1. */
   onNavigate?: (commandId: string) => void;
 }) {
-  const { state, openPanel, focusWorkspace, selectDestination, clearConversation } = useGenesisState();
+  const { state, openPanel, focusWorkspace, selectDestination, clearConversation, switchConversation, openModule, raiseModule } = useGenesisState();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -174,8 +174,25 @@ export default function GenesisCommandPalette({
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (!normalized) return orderedCommands;
-    return orderedCommands.filter((command) => command.label.toLowerCase().includes(normalized));
-  }, [orderedCommands, query]);
+    const matching = orderedCommands.filter((command) => command.label.toLowerCase().includes(normalized));
+    if (onNavigate) return matching;
+    // Any conversation is a few letters away, whatever is on screen.
+    const chats = state.conversations
+      .filter((chat) => !chat.archived && chat.title.toLowerCase().includes(normalized))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, 6)
+      .map((chat): Command => ({
+        id: chatWindowId(chat.id),
+        label: chat.title,
+        hint: chat.unread > 0 ? `Conversation · ${chat.unread} unread` : "Conversation",
+        run: () => {
+          switchConversation(chat.id);
+          openModule(chatWindowId(chat.id));
+          raiseModule(chatWindowId(chat.id));
+        },
+      }));
+    return [...matching, ...chats];
+  }, [orderedCommands, query, onNavigate, state.conversations, switchConversation, openModule, raiseModule]);
 
   useEffect(() => {
     setActiveIndex(0);

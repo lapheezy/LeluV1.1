@@ -8,33 +8,85 @@
  * Motion animates the active tab and the layout switch.
  */
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { ChevronDown, ChevronLeft, Columns2, Focus, Fullscreen, Info, Layers, LayoutGrid, Minus, Sparkles, SquareStack, X } from "lucide-react";
 import { useGenesisActions, useGenesisState } from "../GenesisCore";
 import WorkspaceStewardStore from "../../../../core/interface/WorkspaceStewardStore";
 import type { StewardLayout, StewardMode } from "../../../../core/interface/WorkspaceSteward";
-import { arrangeWorkspace, type StewardHost } from "./stewardActions";
+import { arrangeWorkspace } from "./stewardActions";
+import ModuleLayoutStore from "./ModuleLayoutStore";
+import { SignalMark, WindowIcon, useWorkspaceControl, type WindowSignal } from "./windowKit";
+import { WindowMenus } from "./windowMenuStore";
 import { setPhoneRatio } from "../../../../core/interface/WorkspaceSteward";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
 import "./workspaceBar.css";
 import RadialMenu, { type RadialItem } from "../../../ui/radial/RadialMenu";
 import { OVERVIEW_LABEL, WindowOverview, useWindowOverviewOpen, type OverviewCard } from "./windowOverview";
 
-const MODES: Array<{ id: StewardMode; label: string; glyph: string }> = [
-  { id: "auto", label: "Auto", glyph: "✦" },
-  { id: "tile", label: "Tile", glyph: "▦" },
-  { id: "split", label: "Split", glyph: "◫" },
-  { id: "focus", label: "Focus", glyph: "◧" },
-  { id: "stack", label: "Stack", glyph: "❐" },
-  { id: "fullscreen", label: "Full", glyph: "⛶" },
+const MODES: Array<{ id: StewardMode; label: string; icon: ReactNode }> = [
+  { id: "auto", label: "Auto", icon: <Sparkles size={15} aria-hidden /> },
+  { id: "tile", label: "Tile", icon: <LayoutGrid size={15} aria-hidden /> },
+  { id: "split", label: "Split", icon: <Columns2 size={15} aria-hidden /> },
+  { id: "focus", label: "Focus", icon: <Focus size={15} aria-hidden /> },
+  { id: "stack", label: "Stack", icon: <SquareStack size={15} aria-hidden /> },
+  { id: "fullscreen", label: "Full", icon: <Fullscreen size={15} aria-hidden /> },
 ];
+
+/** Drag one of a row of windows over another to put it there; the order is the layout store's. */
+function useReorder(selector: string, idOf: (el: HTMLElement) => string | undefined, enabled: boolean) {
+  const held = useRef<{ id: string; x: number; y: number; moving: boolean } | null>(null);
+  const blockClick = useRef(false);
+  const [moving, setMoving] = useState<string | null>(null);
+  const at = (x: number, y: number) => {
+    const el = document.elementsFromPoint(x, y).map((e) => e.closest<HTMLElement>(selector)).find(Boolean);
+    return el ? idOf(el) : undefined;
+  };
+  const end = () => {
+    if (held.current?.moving) {
+      blockClick.current = true;
+      window.setTimeout(() => (blockClick.current = false), 250);
+    }
+    held.current = null;
+    setMoving(null);
+  };
+  return {
+    moving,
+    handlers: !enabled ? {} : {
+      onPointerDown: (e: ReactPointerEvent) => {
+        const id = at(e.clientX, e.clientY);
+        held.current = id ? { id, x: e.clientX, y: e.clientY, moving: false } : null;
+      },
+      onPointerMove: (e: ReactPointerEvent) => {
+        const h = held.current;
+        if (!h) return;
+        if (!h.moving) {
+          if (Math.hypot(e.clientX - h.x, e.clientY - h.y) < 8) return;
+          h.moving = true;
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          setMoving(h.id);
+        }
+        const over = at(e.clientX, e.clientY);
+        if (over && over !== h.id) ModuleLayoutStore.getInstance().move(h.id, over);
+      },
+      onPointerUp: end,
+      onPointerCancel: end,
+      onClickCapture: (e: ReactMouseEvent) => {
+        if (!blockClick.current) return;
+        blockClick.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+    },
+  };
+}
 
 export default function WorkspaceBar({
   compact,
   ids,
   shown,
   labelOf,
-  glyphOf,
+  signalOf,
   mode,
   layout,
   reasons,
@@ -46,7 +98,7 @@ export default function WorkspaceBar({
   ids: string[];
   shown: string[];
   labelOf: (id: string) => string;
-  glyphOf: (id: string) => string;
+  signalOf: (id: string) => WindowSignal;
   mode: StewardMode;
   layout: StewardLayout;
   reasons: string[];
@@ -62,19 +114,16 @@ export default function WorkspaceBar({
     ? activeId
     : shown[0] ? [...shown].sort((a, b) => (state.modules[b]?.zIndex ?? 0) - (state.modules[a]?.zIndex ?? 0))[0] : null;
 
-  const host: StewardHost = {
-    modules: () => state.modules,
-    openModule: actions.openModule,
-    setModulePresentation: actions.setModulePresentation,
-    raiseModule: actions.raiseModule,
-    activeConversationId: () => state.activeConversationId ?? null,
-  };
+  const { host } = useWorkspaceControl(labelOf);
   const go = (id: string) => {
     const m = state.modules[id];
     if (!m || m.presentation === "minimized" || m.presentation === "closed") actions.setModulePresentation(id, "inline");
     actions.raiseModule(id);
-    WorkspaceStewardStore.setFocus(id);
+    // The window a layout is built around. On a desktop a tab only brings its
+    // window forward: re-centring the layout on it moved everything else.
+    if (compact || !shown.includes(id)) WorkspaceStewardStore.setFocus(id);
   };
+  const order = useReorder(".lws-tab", (el) => el.dataset.tabId, !compact);
   const pick = (next: StewardMode) => {
     arrangeWorkspace(host, next, [], "user");
   };
@@ -92,7 +141,7 @@ export default function WorkspaceBar({
 
   const tabs = (
     <LayoutGroup id={compact ? "ws-tabs-compact" : "ws-tabs"}>
-      <div className="lws-tabs" role="tablist" aria-label="Open windows" ref={stripRef} data-count={all.length}>
+      <div className="lws-tabs" role="tablist" aria-label="Open windows" ref={stripRef} data-count={all.length} {...order.handlers}>
         {all.map((id) => {
           const on = id === active || (!compact && shown.includes(id));
           return (
@@ -106,12 +155,16 @@ export default function WorkspaceBar({
               className="lws-tab"
               aria-label={labelOf(id)}
               data-tab-id={id}
-              onClick={() => go(id)}
-              title={shown.includes(id) ? labelOf(id) : `${labelOf(id)} — still running; tap to bring it in`}
+              data-moving={order.moving === id ? "" : undefined}
+              // The window on screen: its tab is its title, and opens its menu.
+              onClick={(e) => (compact && id === active ? WindowMenus.toggle(id, e.currentTarget) : go(id))}
+              title={compact && id === active ? `${labelOf(id)} — window menu` : shown.includes(id) ? labelOf(id) : `${labelOf(id)} — still running; brings it in`}
             >
               {id === active ? <motion.span layoutId="lws-active" className="lws-tab-glow" transition={{ type: "spring", stiffness: 420, damping: 34 }} /> : null}
-              <span className="lws-tab-glyph" aria-hidden>{glyphOf(id)}</span>
+              <span className="lws-tab-glyph" aria-hidden><WindowIcon id={id} size={15} /></span>
               <span className="lws-tab-label">{labelOf(id)}</span>
+              <SignalMark signal={signalOf(id)} />
+              {compact && id === active ? <ChevronDown className="lws-tab-more" size={14} aria-hidden /> : null}
             </button>
           );
         })}
@@ -122,10 +175,9 @@ export default function WorkspaceBar({
   const modes = (
     <div className="lws-modes" role="group" aria-label="Layout">
       {MODES.map((m) => (
-        <button key={m.id} type="button" data-on={mode === m.id} aria-pressed={mode === m.id} onClick={() => pick(m.id)} title={`${m.label} layout`} data-lelu-layout={m.id}>
+        <button key={m.id} type="button" data-on={mode === m.id} aria-pressed={mode === m.id} aria-label={`${m.label} layout`} onClick={() => pick(m.id)} title={`${m.label} layout`} data-lelu-layout={m.id}>
           {mode === m.id ? <motion.span layoutId={compact ? "lws-mode-c" : "lws-mode"} className="lws-mode-glow" transition={{ type: "spring", stiffness: 500, damping: 36 }} /> : null}
-          <span aria-hidden>{m.glyph}</span>
-          <span className="lws-mode-label">{m.label}</span>
+          {m.icon}
         </button>
       ))}
     </div>
@@ -162,8 +214,8 @@ export default function WorkspaceBar({
     return (
       <div className="lws lws-compact" data-lelu-workspace-bar="compact">
         {/* The preview's scaled cards are not stacked windows: nothing to resize there. */}
-        {previewing ? null : <PhoneDivider onRatio={() => arrangeWorkspace(host, mode === "tile" ? "tile" : "split", [], "user")} />}
-        <button type="button" className="lws-icon" aria-label="Back to the Universe — windows keep running" onClick={() => { hideAll(); setUniverseOpen(true); }}>‹</button>
+        {previewing || !["split", "tile", "stack"].includes(layout) ? null : <PhoneDivider onRatio={() => arrangeWorkspace(host, mode === "tile" ? "tile" : "split", [], "user")} />}
+        <button type="button" className="lws-icon" aria-label="Back to the Universe — windows keep running" onClick={() => { hideAll(); setUniverseOpen(true); }}><ChevronLeft size={20} aria-hidden /></button>
         {tabs}
         <button
           type="button"
@@ -173,15 +225,15 @@ export default function WorkspaceBar({
           data-lelu-window-overview-open
           onClick={() => WindowOverview.set(true)}
         >
-          <span aria-hidden>⧉</span>
+          <Layers size={16} aria-hidden />
           <b>{all.length}</b>
         </button>
         {active ? (
           <button type="button" className="lws-icon" aria-label={`Minimize ${labelOf(active)}`} title="Minimise — keeps running" data-lelu-sheet-minimize onClick={() => actions.minimizeModule(active)}>
-            —
+            <Minus size={18} aria-hidden />
           </button>
         ) : null}
-        {active ? <button type="button" className="lws-icon" aria-label={`Close ${labelOf(active)}`} onClick={() => actions.closeModule(active)}>✕</button> : null}
+        {active ? <button type="button" className="lws-icon" aria-label={`Close ${labelOf(active)}`} onClick={() => actions.closeModule(active)}><X size={18} aria-hidden /></button> : null}
       </div>
     );
   }
@@ -190,8 +242,9 @@ export default function WorkspaceBar({
     <motion.div layout className="lws lws-desktop" data-lelu-workspace-bar="desktop" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
       {tabs}
       <span className="lws-sep" />
+      <button type="button" className="lws-icon" aria-label={`All open windows (${all.length})`} title="All windows" data-lelu-window-overview-open onClick={() => WindowOverview.toggle()}><Layers size={16} aria-hidden /></button>
       {modes}
-      <button type="button" className="lws-icon" aria-label="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}>ⓘ</button>
+      <button type="button" className="lws-icon" aria-label="Why this layout" title="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}><Info size={16} aria-hidden /></button>
       {explain}
     </motion.div>
   );
@@ -205,6 +258,8 @@ function PhoneDivider({ onRatio }: { onRatio: () => void }) {
   const [y, setY] = useState<number | null>(null);
   useEffect(() => {
     const find = () => {
+      // The workspace drew its own line here (a docked half): one is enough.
+      if (document.querySelector("[data-lelu-divider]")) return setY(null);
       const wins = [...document.querySelectorAll<HTMLElement>("[data-lelu-module-window]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
       const tops = wins.map((r) => r.top), bottoms = wins.map((r) => r.bottom);
       const edge = bottoms.filter((b) => tops.some((t) => Math.abs(t - b) < 24 && t > 40)).sort((a, b) => a - b)[0];
@@ -243,20 +298,22 @@ function PhoneDivider({ onRatio }: { onRatio: () => void }) {
  * Tapping a card brings that window up and leaves the preview.
  */
 export function WindowOverviewLayer({
+  compact,
   cards,
   minimized,
   labelOf,
-  glyphOf,
+  signalOf,
   statusOf,
   mode,
   layout,
   reasons,
   zIndex,
 }: {
+  compact: boolean;
   cards: OverviewCard[];
   minimized: string[];
   labelOf: (id: string) => string;
-  glyphOf: (id: string) => string;
+  signalOf: (id: string) => WindowSignal;
   statusOf: (id: string) => string;
   mode: StewardMode;
   layout: StewardLayout;
@@ -267,14 +324,17 @@ export function WindowOverviewLayer({
   const actions = useGenesisActions();
   const { state } = useGenesisState();
   const [why, setWhy] = useState(false);
+  const { host } = useWorkspaceControl(labelOf);
+  const order = useReorder(".lwo-card", (el) => el.dataset.overviewCard, true);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") WindowOverview.set(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   if (!open) return null;
-  const host: StewardHost = {
-    modules: () => state.modules,
-    openModule: actions.openModule,
-    setModulePresentation: actions.setModulePresentation,
-    raiseModule: actions.raiseModule,
-    activeConversationId: () => state.activeConversationId ?? null,
-  };
   const bring = (id: string) => {
     const m = state.modules[id];
     if (!m || m.presentation === "minimized" || m.presentation === "closed") actions.setModulePresentation(id, "inline");
@@ -285,7 +345,7 @@ export function WindowOverviewLayer({
   const items: RadialItem[] = MODES.map((m) => ({
     id: m.id,
     label: `${m.label} layout`,
-    icon: <span aria-hidden style={{ fontSize: 18 }}>{m.glyph}</span>,
+    icon: m.icon,
     onSelect: () => arrangeWorkspace(host, m.id, [], "user"),
     active: mode === m.id,
   }));
@@ -294,18 +354,18 @@ export function WindowOverviewLayer({
     <>
       {/* Behind the live cards: the preview's ground. */}
       <div className="lwo-ground" style={{ zIndex: zIndex - 1 }} aria-hidden onClick={() => WindowOverview.set(false)} />
-      <div className="lwo" data-lelu-window-overview style={{ zIndex: zIndex + 1 }} role="dialog" aria-label="Open windows">
+      <div className="lwo" data-lelu-window-overview data-desk={compact ? undefined : ""} style={{ zIndex: zIndex + 1 }} role="dialog" aria-label="Open windows" {...order.handlers}>
         <header className="lwo-head">
           <div>
             <strong>Open windows</strong>
-            <small>{total} running · {layout}</small>
+            <small>{total} {total === 1 ? "window" : "windows"} running{cards.length > 1 ? " · drag to reorder" : ""}</small>
           </div>
           <RadialMenu id="workspace-layout" label="Window layout" items={items}>
             {(trigger) => (
-              <button type="button" {...trigger} className="lws-icon" aria-label="Layout" title="Layout — hold to choose">▦</button>
+              <button type="button" {...trigger} className="lws-icon" aria-label="Layout" title="Layout — hold to choose"><LayoutGrid size={17} aria-hidden /></button>
             )}
           </RadialMenu>
-          <button type="button" className="lws-icon" aria-label="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}>ⓘ</button>
+          <button type="button" className="lws-icon" aria-label="Why this layout" aria-expanded={why} onClick={() => setWhy((v) => !v)}><Info size={17} aria-hidden /></button>
           <button type="button" className="lwo-done" onClick={() => WindowOverview.set(false)}>Done</button>
         </header>
         {why ? (
@@ -316,13 +376,14 @@ export function WindowOverviewLayer({
           </div>
         ) : null}
         {cards.map((c) => (
-          <div key={c.id} className="lwo-card" data-overview-card={c.id} data-narrow={c.w < 124 ? "" : undefined} style={{ left: c.x, top: c.y, width: c.w, height: c.h + OVERVIEW_LABEL }}>
+          <div key={c.id} className="lwo-card" data-overview-card={c.id} data-narrow={c.w < 124 ? "" : undefined} data-moving={order.moving === c.id ? "" : undefined} style={{ left: c.x, top: c.y, width: c.w, height: c.h + OVERVIEW_LABEL }}>
             <button type="button" className="lwo-open" data-overview-open aria-label={`Open ${labelOf(c.id)}`} style={{ height: c.h }} onClick={() => bring(c.id)} />
-            <button type="button" className="lwo-x" aria-label={`Close ${labelOf(c.id)}`} onClick={() => actions.closeModule(c.id)}>✕</button>
+            <button type="button" className="lwo-x" aria-label={`Close ${labelOf(c.id)}`} onClick={() => actions.closeModule(c.id)}><X size={16} aria-hidden /></button>
             <div className="lwo-label" onClick={() => bring(c.id)}>
-              <i className="lwo-dot" data-status={statusOf(c.id)} title={statusOf(c.id)} />
-              <span aria-hidden className="lwo-glyph">{glyphOf(c.id)}</span>
+              {statusOf(c.id) === "idle" ? null : <i className="lwo-dot" data-status={statusOf(c.id)} title={statusOf(c.id)} />}
+              <span aria-hidden className="lwo-glyph"><WindowIcon id={c.id} size={15} /></span>
               <span className="lwo-name">{labelOf(c.id)}</span>
+              <SignalMark signal={signalOf(c.id)} />
             </div>
           </div>
         ))}
@@ -332,8 +393,9 @@ export function WindowOverviewLayer({
             <div>
               {minimized.map((id) => (
                 <button type="button" key={id} className="lws-tab" data-overview-card={id} data-state="minimized" onClick={() => bring(id)}>
-                  <span className="lws-tab-glyph" aria-hidden>{glyphOf(id)}</span>
+                  <span className="lws-tab-glyph" aria-hidden><WindowIcon id={id} size={15} /></span>
                   <span className="lws-tab-label">{labelOf(id)}</span>
+                  <SignalMark signal={signalOf(id)} />
                 </button>
               ))}
             </div>

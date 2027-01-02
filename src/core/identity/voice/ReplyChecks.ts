@@ -300,19 +300,32 @@ export function markdownProblem(answer: string): string | null {
   return null;
 }
 
-/** Strip markdown so a reply saved or shown is plain text. */
+/** A fenced block standing on its own lines; the last one may still be arriving. */
+const FENCED_BLOCK = /^([ \t]*```[^\n`]*\n[\s\S]*?(?:^[ \t]*```[ \t]*$|(?![\s\S])))/gm;
+
+/**
+ * Strip markdown so a reply saved or shown is plain text. Code is not prose:
+ * a fenced block passes through untouched, because taking its `#` and `*` away
+ * changes what the code says (`#include`, `a * b`).
+ */
 export function stripReplyMarkdown(text: string): string {
   if (!text) return text;
+  const lines = text.replace(/\r\n/g, "\n");
+  if (!lines.includes("```")) return stripProse(lines);
+  return lines.split(FENCED_BLOCK).map((part, i) => (i % 2 ? part : stripProse(part))).join("");
+}
+
+function stripProse(text: string): string {
   return text
-    .replace(/\r\n/g, "\n")
-    .replace(/```[a-z0-9_-]*\n?/gi, "")
+    .replace(/```(?:[a-z0-9_-]*\n)?/gi, "")
     .replace(/`([^`\n]+)`/g, "$1")
     .replace(/`/g, "")
     .replace(/\*\*([^*\n]+)\*\*/g, "$1")
     .replace(/__([^_\n]+)__/g, "$1")
     .replace(/\*([^*\n]+)\*/g, "$1")
-    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
-    .replace(/^\s*[-–—]\s+/gm, "")
+    // Only the mark goes: a blank line before it still separates two paragraphs.
+    .replace(/^[ \t]{0,3}#{1,6}\s+/gm, "")
+    .replace(/^[ \t]*[-–—]\s+/gm, "")
     .replace(/\*\*?/g, "")
     .replace(/`/g, "")
     .replace(/#/g, "")

@@ -41,6 +41,10 @@ export function workspacePlan(prompt: string): DirectPlan | null {
   if (command.mode || command.open?.length) {
     steps.push({ tool: "workspace.arrange", args: { layout: command.mode ?? "auto", modules: command.open ?? [] }, label: command.summary });
   }
+  if (command.window) {
+    const { id, ...change } = command.window;
+    steps.push({ tool: "workspace.window", args: { window: id, ...change }, label: command.summary });
+  }
   if (command.transform) steps.push({ tool: "workspace.transform", args: { to: command.transform }, label: command.summary });
   if (command.stage) steps.push({ tool: "workspace.stage", args: { stage: command.stage }, label: command.transform ? `Showed it in the ${command.stage} workspace` : command.summary });
   return steps.length ? { steps, summary: command.summary, explicit: true } : null;

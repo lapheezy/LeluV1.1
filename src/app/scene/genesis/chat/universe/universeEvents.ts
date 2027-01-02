@@ -11,6 +11,13 @@
 export const OPEN_UNIVERSE_EVENT = "lelu-open-universe";
 export const UNIVERSE_SEND_EVENT = "lelu-universe-send";
 
+/** Stop the turn answering in one conversation (GenesisChat, the one engine, listens). */
+export const UNIVERSE_STOP_EVENT = "lelu-universe-stop";
+
+export function stopUniverseTurn(conversationId: string): void {
+  window.dispatchEvent(new CustomEvent(UNIVERSE_STOP_EVENT, { detail: { conversationId } }));
+}
+
 export interface PendingUniverseSend {
   text?: string;
   conversationId?: string;

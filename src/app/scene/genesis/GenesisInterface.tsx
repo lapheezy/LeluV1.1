@@ -22,9 +22,10 @@
  * ==========================================================
  */
 
-import { arrangeWorkspace, setStage, type StewardHost } from "./layout/stewardActions";
+import { WindowOpening } from "./layout/windowKit";
+import { arrangeWorkspace, setStage, transformWindow, type StewardHost } from "./layout/stewardActions";
 import { transformConversation } from "./chat/stage/transformActions";
-import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
+import { isCompact, TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { scheduleIdle } from "../../../core/runtime/idleWork";
 import { useWorkspaceRoot } from "./useWorkspace";
@@ -209,7 +210,8 @@ import { useUniverseOpen, setUniverseOpen } from "./chat/universe/universeOpen";
 import { useChatWindowMemory } from "./chat/universe/useChatWindowMemory";
 import { OPEN_UNIVERSE_EVENT, stashUniverseDraft } from "./chat/universe/universeEvents";
 import SpatialRevealBridge from "./spatial/SpatialRevealBridge";
-const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow"));
+const loadChatWindow = () => import("./chat/universe/UniverseChatWindow");
+const UniverseChatWindow = lazy(loadChatWindow);
 import { useHomeStore } from "./home/useHomeStore";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import { useVoice } from "../../../core/voice/useVoice";
@@ -569,6 +571,7 @@ export default function GenesisInterface() {
       openModule: (id) => openModule(id),
       setModulePresentation: (id, p) => setModulePresentation(id, p),
       raiseModule: (id) => raiseModule(id),
+      closeModule: (id) => closeModule(id),
       activeConversationId: () => stewardStateRef.current.activeConversationId ?? null,
     });
     const unregister = UIActionBus.getInstance().registerHandlers({
@@ -580,11 +583,14 @@ export default function GenesisInterface() {
       getActivePanel: () => activePanelRef.current,
       // Workspace Steward: LÉLU's layout and staging requests run here, locally.
       arrangeWorkspace: (mode, modules, by) => arrangeWorkspace(stewardHost(), mode, modules, by),
+      setWindow: (id, change, by) => transformWindow(stewardHost(), id, change, by),
       captureWorkspace: () => {
         const before = stewardStateRef.current.modules;
         const { mode, focusId, focusIds } = WorkspaceStewardStore.get();
         const activeConversation = stewardStateRef.current.activeConversationId;
+        const arrangement = ModuleLayoutStore.getInstance().getState().entries;
         return () => {
+          ModuleLayoutStore.getInstance().replace(arrangement);
           // Folded, not closed: what she opened may still be working.
           const layout: Record<string, ModuleLayoutTarget> = {};
           for (const [id, m] of Object.entries(stewardStateRef.current.modules)) {
@@ -971,18 +977,21 @@ export default function GenesisInterface() {
   // they are open the dial lives in their header slot there too (measured: on a 1440 px desktop the dial
   // could not be reached inside a conversation, so there was no way back to the primary Cosmos).
   /*
-   * THE DIAL'S SLOT IS FOR ONE SURFACE, NOT FOR A CROWDED SCREEN.
+   * THE DIAL HAS A SEAT, OR THE CORNER.
    *
-   * On a phone a conversation (or a window that owns the screen) keeps 44 px in its title bar for the one
-   * dial, so navigation is never painted over the composer. With SEVERAL windows open the slots belong to
-   * different windows stacked or tiled next to each other: the dial was portalled into the top window's
-   * header, where it covered that window's own status and controls (measured on a 390×844 emulated phone:
-   * split, tile and stack all had the dial inside the uppermost window's chrome). Multi-window arrangements
-   * therefore keep the dial in its collapsed corner, below the windows the steward leaves for it.
+   * On a phone every conversation keeps 44 px free in its own bar, and the dial sits in the one belonging to
+   * the window in front (SpatialNav picks it, and goes to the corner when that window is swiped away). An
+   * application window keeps no such seat, so a dial put into its header would cover its controls: with
+   * several of those and no conversation, the dial stays in its corner. A conversation is never counted as
+   * crowding: sending the dial to the corner then put it on top of Send (measured on a 390×844 phone with
+   * two conversations open, one of them swiped out of sight).
    */
-  const openModuleWindows = Object.values(state.modules).filter((m) => m.presentation === "inline" || m.presentation === "expanded").length;
-  const phoneMultiWindow = typeof window !== "undefined" && window.innerWidth < 720 && openModuleWindows > 1;
-  const navSlotMode = universeOpen || (typeof window !== "undefined" && window.innerWidth < 720 && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
+  const shownWindows = Object.entries(state.modules).filter(([, m]) => m.presentation === "inline" || m.presentation === "expanded");
+  const openModuleWindows = shownWindows.some(([id]) => id.startsWith("chat:")) ? 0 : shownWindows.length;
+  // A phone lying on its side is a phone (the same rule the windows are laid out by).
+  const phoneScreen = typeof window !== "undefined" && isCompact({ width: window.innerWidth, height: window.innerHeight });
+  const phoneMultiWindow = phoneScreen && openModuleWindows > 1;
+  const navSlotMode = universeOpen || (phoneScreen && (surface.chatOwnsScreen || surface.workspaceOwnsScreen) && !phoneMultiWindow);
   // In the Cosmos the dial stays at the bottom centre, under the core chat box (owner: "the dial menu at
   // the bottom"); the old utility row is gone, so the bar is the dial alone.
   const dialOnly =
@@ -1032,7 +1041,7 @@ export default function GenesisInterface() {
       const browserInstanceId = browserInstanceIdOf(id);
       if (browserInstanceId) {
         return ({ onClose }: { onClose: () => void }) => (
-          <Suspense fallback={null}>
+          <Suspense fallback={<WindowOpening />}>
             <GenesisBrowserPanel instanceId={browserInstanceId} onClose={onClose} />
           </Suspense>
         );
@@ -1040,13 +1049,18 @@ export default function GenesisInterface() {
       const conversationId = conversationIdOf(id);
       if (!conversationId) return undefined;
       return ({ onClose }: { onClose: () => void }) => (
-        <Suspense fallback={null}>
+        <Suspense fallback={<WindowOpening />}>
           <UniverseChatWindow conversationId={conversationId} onClose={onClose} />
         </Suspense>
       );
     },
     [],
   );
+  // A conversation is what gets opened most: fetched once everything on screen has settled (about 20 kB).
+  useEffect(() => {
+    const timer = window.setTimeout(() => void loadChatWindow().catch(() => {}), 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
   const labelForModule = useCallback(
     (id: string) => {
       const artifactId = artifactIdOf(id);
@@ -1119,7 +1133,7 @@ export default function GenesisInterface() {
                   screen counts, however it was opened: the box floats above
                   windows and covered a chat's own composer and the yes/no
                   she asks for inside it. */}
-              <CoreChat hidden={state.activePanel !== "none" || openModuleWindows > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
+              <CoreChat hidden={state.activePanel !== "none" || shownWindows.length > 0 || universeOpen || surface.chatOwnsScreen || surface.workspaceOwnsScreen} />
               {state.activePanel === "none" && !universeOpen && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosWorkspace /> : null}
             </>
           ) : null}

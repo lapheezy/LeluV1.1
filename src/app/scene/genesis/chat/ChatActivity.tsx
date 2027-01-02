@@ -2,7 +2,7 @@
  * ==========================================================
  * LÉLU — ACTIVITY CARD (in the conversation)
  *
- * "🔎 Web research · 3 searches · 12 sources found · 2 of 3
+ * "Web research · 3 searches · 12 sources found · 2 of 3
  * pages read" with the step running right now, and — expanded
  * — every step, the page she is reading in a small browser
  * view, and the sources. Everything comes from the turn's
@@ -12,21 +12,30 @@
  */
 
 import { memo, useState } from "react";
-import { AlertTriangle, Check, ChevronDown, ExternalLink, Globe, Loader2, Lock, PanelRight } from "lucide-react";
+import { AlertTriangle, BookOpen, Brain, Check, ChevronDown, CornerDownRight, ExternalLink, Globe, Link2, Loader2, Lock, MessageSquare, PanelRight, RefreshCw, Search, Users, Wrench, type LucideIcon } from "lucide-react";
 import { dispatchBrowserGoto } from "../GenesisChatSurface";
 import { summarizeActivity, type ActivityPage, type ActivityStep, type ChatActivity } from "../../../../core/multichat/TurnActivity";
 
-const STEP_ICON: Record<ActivityStep["kind"], string> = {
-  search: "🔎",
-  browse: "🌐",
-  memory: "🧠",
-  tool: "⚙️",
-  agent: "🤝",
-  narration: "💬",
-  steer: "↪️",
-  provider: "🔁",
-  reference: "🔗",
+const STEP_ICON: Record<ActivityStep["kind"], LucideIcon> = {
+  search: Search,
+  browse: Globe,
+  memory: Brain,
+  tool: Wrench,
+  agent: Users,
+  narration: MessageSquare,
+  steer: CornerDownRight,
+  provider: RefreshCw,
+  reference: Link2,
 };
+
+/** The turn's own mark: what it mostly did. */
+function turnIcon(activity: ChatActivity): LucideIcon {
+  const did = (kind: ActivityStep["kind"]) => activity.steps.some((step) => step.kind === kind);
+  if (did("search")) return Search;
+  if (activity.pages.length) return BookOpen;
+  if (did("tool") || did("agent")) return Wrench;
+  return did("reference") ? Link2 : Brain;
+}
 
 function host(url: string): string {
   try {
@@ -121,6 +130,7 @@ function ChatActivityCardImpl({ activity }: { activity: ChatActivity }) {
   const [open, setOpen] = useState(false);
   const summary = summarizeActivity(activity);
   const running = activity.status === "running";
+  const TurnIcon = turnIcon(activity);
   // Pages are shown whether the turn is running or over: what she read stays
   // beside the reply that came from it (a failed read keeps its reason in the
   // expanded steps, and is never shown as if it had been read).
@@ -129,7 +139,7 @@ function ChatActivityCardImpl({ activity }: { activity: ChatActivity }) {
     <section className="lelu-cc-activity-card" data-lelu-activity={activity.status} aria-label={`${summary.title}: ${summary.facts.join(", ")}`}>
       <button type="button" className="lelu-cc-activity-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
         <span className="lelu-cc-activity-icon" aria-hidden>
-          {summary.icon}
+          <TurnIcon size={16} />
         </span>
         <span className="lelu-cc-activity-title">
           <strong>{summary.title}</strong>
@@ -152,10 +162,12 @@ function ChatActivityCardImpl({ activity }: { activity: ChatActivity }) {
       {open ? (
         <div className="lelu-cc-activity-body">
           <ol className="lelu-cc-activity-steps">
-            {activity.steps.map((step) => (
+            {activity.steps.map((step) => {
+              const StepIcon = STEP_ICON[step.kind];
+              return (
               <li key={step.id} className={`is-${step.status} kind-${step.kind}`}>
                 <span className="lelu-cc-activity-step-icon" aria-hidden>
-                  {STEP_ICON[step.kind]}
+                  <StepIcon size={14} />
                 </span>
                 <span className="lelu-cc-activity-step-text">
                   <span>{step.label}</span>
@@ -169,7 +181,8 @@ function ChatActivityCardImpl({ activity }: { activity: ChatActivity }) {
                 </span>
                 <StepStatus status={step.status} />
               </li>
-            ))}
+              );
+            })}
           </ol>
           <BrowserStack pages={activity.pages} />
           {activity.pages.length > 1 ? (
