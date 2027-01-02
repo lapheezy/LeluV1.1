@@ -282,7 +282,7 @@ const FAMILY_HINTS: Array<[RegExp, string[]]> = [
   [/\b(diagram|flowchart|flow chart|architecture|sequence diagram|mind ?map|mermaid|timeline|org chart|gantt|er diagram|class diagram)\b/i, ["creative_diagram", "creative_export"]],
   [/\b(visuali[sz]\w*|chart|graph|plot|dashboard|data viz|infographic)\b/i, ["creative_chart", "data_query", "creative_export"]],
   [/\b(earthquakes?|seismic|forecast|preprints?|papers?|citations?|wikidata|crossref|openalex|hacker news|releases?|geocode|coordinates|public data|dataset)\b/i, ["data_query", "data_sources", "creative_chart"]],
-  [/\b(3d|3-d|scene|environment|landscape|glb|gltf|model|terrain|runway|garment|collection)\b/i, ["creative_scene3d", "creative_export"]],
+  [/\b(3d|3-d|scene|environment|landscape|glb|gltf|model|terrain|runway|garment|collection)\b/i, ["world3d_create", "world3d_edit", "world3d_inspect", "creative_scene3d", "creative_export"]],
   [/\b(film|video|movie|clip|trailer|animation|animated|reel|montage|webm)\b/i, ["creative_film", "creative_export"]],
   [/\b(research|investigate|study|literature|sources?|cite|citations?)\b/i, ["research_board", "data_query"]],
   [/\b(export|download|save as|svg|png|glb|excalidraw|file)\b/i, ["creative_export"]],

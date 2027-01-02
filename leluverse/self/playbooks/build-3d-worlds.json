@@ -1,0 +1,49 @@
+{
+ "id": "build-3d-worlds",
+ "title": "Prove that the 3D Studio makes, changes, judges and keeps real 3D",
+ "for": "LÉLU",
+ "why": "A 3D tool that only looks as if it works is worse than none. These steps use the Studio the way a person does, on a phone first, and read every result from the world, from pixels or from a file that was opened again. Start the app first and set LELU_BASE to its address. Look at the pictures too. It spends nothing.",
+ "spendsCredits": 0,
+ "params": {},
+ "learnedFrom": "journal/2027-01-02-3d-world-expansion.md",
+ "steps": [
+  {
+   "id": "phone",
+   "title": "The acceptance tests on a phone",
+   "kind": "tsx",
+   "script": "scripts/world3d/acceptance.mjs",
+   "args": [
+    "phone"
+   ],
+   "why": "One finger, two fingers and taps, from a sentence to a saved world."
+  },
+  {
+   "id": "desktop",
+   "title": "The same on a desktop",
+   "kind": "tsx",
+   "script": "scripts/world3d/acceptance.mjs",
+   "args": [
+    "desktop"
+   ],
+   "why": "Mouse, wheel, keys, and dragging a thing out of the library."
+  },
+  {
+   "id": "without",
+   "title": "With nothing to help",
+   "kind": "tsx",
+   "script": "scripts/world3d/acceptance.mjs",
+   "args": [
+    "noweb"
+   ],
+   "why": "No WebGL and no backends: it must still work and say what is missing."
+  },
+  {
+   "id": "speed",
+   "title": "Its speed on a phone",
+   "kind": "tsx",
+   "script": "scripts/world3d/speed.mjs",
+   "args": [],
+   "why": "Turning and dancing stay under 50 ms a frame, and a resting Studio draws nothing."
+  }
+ ]
+}

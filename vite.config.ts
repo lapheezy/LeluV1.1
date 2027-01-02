@@ -26,6 +26,7 @@ import { createBrowseApi } from "./plugins/browseApi.ts";
 import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
+import { createWorld3dApi } from "./plugins/world3dApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
 import { startGroup } from "./plugins/startGroups.ts";
@@ -379,11 +380,13 @@ export default defineConfig(({ mode, command }) => {
           youtubeApi.attach(server.middlewares);
           createSpendApi().attach(server.middlewares);
           createResourceApi().attach(server.middlewares);
+          createWorld3dApi().attach(server.middlewares);
           sourceCatalogApi.attach(server.middlewares);
         },
         configurePreviewServer(server: any) {
           browseApi.attach(server.middlewares);
           youtubeApi.attach(server.middlewares);
+          createWorld3dApi().attach(server.middlewares);
           sourceCatalogApi.attach(server.middlewares);
         },
       },

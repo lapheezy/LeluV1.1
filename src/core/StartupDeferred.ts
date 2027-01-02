@@ -25,7 +25,7 @@ export const REGISTRAR_KEYS = [
   "earth", "forge", "reference", "diagnostics", "neural", "performance",
   "theme", "workspaceFormat", "self", "asre", "foundry", "world", "body",
   "agentic", "interface", "environment", "studio", "atelier", "workshop",
-  "flagship", "creativeKit", "cosmosObject", "cosmos", "interfaceComposition",
+  "flagship", "creativeKit", "world3d", "cosmosObject", "cosmos", "interfaceComposition",
   "neuralMap", "usage", "steward", "couture", "continuity", "connectMap",
 ] as const;
 
@@ -53,6 +53,7 @@ const REGISTRAR_LOADERS: Record<RegistrarKey, () => Promise<() => unknown>> = {
   workshop: () => import("./projects/workshop/WorkshopTools").then((m) => m.registerWorkshopTools),
   flagship: () => import("./projects/flagship/FlagshipTools").then((m) => m.registerFlagshipTools),
   creativeKit: () => import("./creative/kit/CreativeKitTools").then((m) => m.registerCreativeKitTools),
+  world3d: () => import("./world3d/World3DTools").then((m) => m.registerWorld3DTools),
   cosmosObject: () => import("./cosmos/objects/CosmosObjectTools").then((m) => m.registerCosmosObjectTools),
   cosmos: () => import("./cosmos/CosmosTools").then((m) => m.registerCosmosTools),
   interfaceComposition: () => import("./interface/InterfaceCompositionTools").then((m) => m.registerInterfaceCompositionTools),

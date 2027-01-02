@@ -29,6 +29,7 @@ import { registerAtelierTools } from "../src/core/atelier/AtelierTools";
 import { registerWorkshopTools } from "../src/core/projects/workshop/WorkshopTools";
 import { registerFlagshipTools } from "../src/core/projects/flagship/FlagshipTools";
 import { registerCreativeKitTools } from "../src/core/creative/kit/CreativeKitTools";
+import { registerWorld3DTools } from "../src/core/world3d/World3DTools";
 import { registerCosmosObjectTools } from "../src/core/cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "../src/core/cosmos/CosmosTools";
 import { registerInterfaceCompositionTools } from "../src/core/interface/InterfaceCompositionTools";
@@ -63,6 +64,7 @@ const REGISTRARS: Array<[string, () => void]> = [
   ["workshop", registerWorkshopTools],
   ["flagship", registerFlagshipTools],
   ["creativeKit", registerCreativeKitTools],
+  ["world3d", registerWorld3DTools],
   ["cosmosObjects", registerCosmosObjectTools],
   ["cosmos", registerCosmosTools],
   ["interfaceComposition", registerInterfaceCompositionTools],

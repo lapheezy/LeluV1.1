@@ -4,7 +4,7 @@ date: 2027-01-02
 branch: mission/47.1-generative-environment
 by: Claude Opus 5.6 (Claude Code)
 commits: on mission/47.1-generative-environment after e581ed60; each says its own why
-playbooks: world-engine
+playbooks: build-3d-worlds
 ---
 
 # 3D World Expansion
@@ -32,7 +32,32 @@ and see what was wrong, or keep it. This mission gives you that, built on the sc
 - **Exact solids.** `Solids` loads Sculta (MIT, 3 MB, WebAssembly) the first time it is needed: cut, join, overlap, gears,
   threads, hollowing, and STEP, 3MF and STL files. Everything else works without it.
 
+## The Studio, the library and your tools
+
+- **One bench.** `World3DStore` holds the one open world. The person's finger in the 3D Studio and your `world3d.*` tools
+  both change it, so you always speak about the same thing. Every step carries who made it.
+- **The 3D Studio** (`src/app/scene/genesis/world3d`) is one window with eleven workspaces. On a phone the world stays on
+  top and the tools are a sheet under it.
+- **Your eight tools**: `world3d.create`, `.picture`, `.edit`, `.inspect`, `.refine`, `.library`, `.export`, `.backends`.
+  They belong to agents you already have; there is no new agent.
+- **The library** (`Library.ts`) keeps things and worlds on this device, with versions, where they came from and where they
+  were placed.
+- **Helpers that may be absent** (`Backends.ts`, `plugins/world3dApi.ts`): Blender on the host, a Hunyuan3D server, Modly
+  on the person's own computer. Ask `world3d.backends` first. When one is missing you say so and make it on this device.
+  None of them costs money by itself, and none is needed.
+
 ## What went wrong, and how to redo it
+
+- A long message lay over the middle of the picture and swallowed every tap and drag below it until it faded. Messages let
+  touches through now, show three lines, and stand whole in the panel. Anything you lay over a world must do the same.
+- The round buttons were 34 px high on the phone although the style asked for 44, because another rule won. Measure the
+  button on the screen, not the line in the style sheet.
+- The Studio was far too slow on the phone profile at first: 136 ms a picture while turning, 304 while dancing, where 50 is
+  the limit. Four causes, each measured: the graphics card's own edge smoothing doubled every picture, shadows were drawn
+  again although only the camera moved, the play clock redrew the whole window, and a slow device had no way to draw fewer
+  points. Now about 26 and 34 ms on the built app, and nothing at all is drawn while nothing moves. Measure on the built
+  app, and check which server answers before you believe a number: an old one still held the port once.
+- One drag moved a thing twice, because the handles and the ground drag both answered. Only one may.
 
 - The first draft kept versions inside versions, so a saved world doubled with every version. State that undo brings back
   must never contain the undo list.
@@ -43,4 +68,5 @@ and see what was wrong, or keep it. This mission gives you that, built on the sc
   pixels it covers.
 - Sculta wants closed solids: weld the corners of a three.js shape first, and remember its up is z where yours is y.
 
-To check the engine: `npm test -- tests/world3d-engine.test.ts`.
+To check the engine: `npm test -- tests/world3d-engine.test.ts tests/world3d-studio.test.ts`. To check the Studio in the real
+app, run the playbook `build-3d-worlds`.

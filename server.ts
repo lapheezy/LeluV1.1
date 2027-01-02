@@ -69,6 +69,7 @@ import { createBrowseApi } from "./plugins/browseApi.ts";
 import { createYouTubeApi } from "./plugins/youtubeApi.ts";
 import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
+import { createWorld3dApi } from "./plugins/world3dApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createGuard, sendRefusal } from "./plugins/requestGuard.ts";
 import { createAiProxyApi } from "./plugins/aiProxyApi.ts";
@@ -576,6 +577,8 @@ createYouTubeApi().attach(middlewares);
 // Global spending policy: status + the user's own consent (plugins/spendPolicy.ts).
 createSpendApi().attach(middlewares);
 createResourceApi().attach(middlewares);
+// Optional 3D backends on this host: Blender and a Hunyuan3D server, both off unless set up (plugins/world3dApi.ts).
+createWorld3dApi().attach(middlewares);
 // Source catalog + gated discovery (fixed catalog URL only, via safeFetch).
 createSourceCatalogApi().attach(middlewares);
 // Her voice and ears (ElevenLabs TTS + STT). Was mounted only in Vite dev, so

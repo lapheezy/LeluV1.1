@@ -148,6 +148,7 @@ test("destination identity is stable", () => {
       "video",
       "voice-studio",
       "workspace",
+      "world-studio",
     ],
     "a destination id changed — rename is a navigation change, not a refactor",
   );

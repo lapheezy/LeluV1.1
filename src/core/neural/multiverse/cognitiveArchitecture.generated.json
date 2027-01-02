@@ -2,8 +2,8 @@
  "generatedBy": "scripts/neural/build-cognitive-architecture.ts",
  "history": {
   "from": "2026-08-19",
-  "to": "2026-12-31",
-  "days": 135,
+  "to": "2027-01-02",
+  "days": 137,
   "note": "commits touching each subsystem per day, from this clone's git history; change activity, not runtime processing"
  },
  "evidence": {
@@ -157,6 +157,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -257,6 +259,8 @@
     0,
     1,
     4,
+    0,
+    0,
     0,
     0,
     0,
@@ -449,6 +453,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -595,6 +601,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0
    ]
   },
@@ -741,6 +749,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -841,6 +851,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -1033,6 +1045,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -1041,9 +1055,9 @@
    "path": "src/core/astro",
    "function": "unclassified",
    "files": 15,
-   "lines": 2487,
-   "commits": 4,
-   "lastChanged": "2026-12-27",
+   "lines": 2473,
+   "commits": 5,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -1179,17 +1193,19 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    1
    ]
   },
   {
    "id": "atelier",
    "path": "src/core/atelier",
    "function": "embodiment",
-   "files": 7,
-   "lines": 1790,
-   "commits": 2,
-   "lastChanged": "2026-11-06",
+   "files": 8,
+   "lines": 1794,
+   "commits": 3,
+   "lastChanged": "2026-12-31",
    "daily": [
     0,
     0,
@@ -1324,6 +1340,8 @@
     0,
     0,
     0,
+    0,
+    1,
     0,
     0
    ]
@@ -1459,6 +1477,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -1617,6 +1637,8 @@
     0,
     1,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -1625,8 +1647,8 @@
    "path": "src/core/browser",
    "function": "perception",
    "files": 4,
-   "lines": 973,
-   "commits": 15,
+   "lines": 1057,
+   "commits": 20,
    "lastChanged": "2026-12-31",
    "daily": [
     1,
@@ -1763,7 +1785,9 @@
     0,
     0,
     0,
-    3
+    8,
+    0,
+    0
    ]
   },
   {
@@ -1846,6 +1870,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -2055,6 +2081,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -2201,6 +2229,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -2209,9 +2239,9 @@
    "path": "src/core/cognition",
    "function": "cognition",
    "files": 46,
-   "lines": 18199,
-   "commits": 94,
-   "lastChanged": "2026-12-30",
+   "lines": 18213,
+   "commits": 96,
+   "lastChanged": "2027-01-02",
    "daily": [
     1,
     0,
@@ -2346,8 +2376,10 @@
     1,
     0,
     1,
-    1,
-    0
+    2,
+    0,
+    0,
+    1
    ]
   },
   {
@@ -2457,6 +2489,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -2639,6 +2673,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -2785,6 +2821,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -2792,10 +2830,10 @@
    "id": "core-root",
    "path": "src/core/*.ts",
    "function": "provider-routing",
-   "files": 18,
-   "lines": 8735,
-   "commits": 169,
-   "lastChanged": "2026-12-31",
+   "files": 19,
+   "lines": 9019,
+   "commits": 179,
+   "lastChanged": "2027-01-02",
    "daily": [
     1,
     0,
@@ -2931,7 +2969,9 @@
     0,
     0,
     1,
-    3
+    12,
+    0,
+    1
    ]
   },
   {
@@ -3077,6 +3117,8 @@
     3,
     3,
     2,
+    0,
+    0,
     0
    ]
   },
@@ -3223,6 +3265,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -3230,10 +3274,10 @@
    "id": "creative",
    "path": "src/core/creative",
    "function": "embodiment",
-   "files": 32,
-   "lines": 11075,
-   "commits": 38,
-   "lastChanged": "2026-12-31",
+   "files": 33,
+   "lines": 11444,
+   "commits": 39,
+   "lastChanged": "2027-01-02",
    "daily": [
     1,
     0,
@@ -3369,7 +3413,9 @@
     0,
     0,
     1,
-    2
+    2,
+    0,
+    1
    ]
   },
   {
@@ -3515,6 +3561,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0
    ]
   },
@@ -3625,6 +3673,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -3807,6 +3857,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -3814,10 +3866,10 @@
    "id": "earth",
    "path": "src/core/earth",
    "function": "embodiment",
-   "files": 4,
-   "lines": 2276,
-   "commits": 4,
-   "lastChanged": "2026-11-05",
+   "files": 5,
+   "lines": 2666,
+   "commits": 6,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -3952,8 +4004,10 @@
     0,
     0,
     0,
+    1,
     0,
-    0
+    0,
+    1
    ]
   },
   {
@@ -4096,6 +4150,8 @@
     1,
     3,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -4245,6 +4301,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -4252,10 +4310,10 @@
    "id": "environment",
    "path": "src/core/environment",
    "function": "unclassified",
-   "files": 23,
-   "lines": 2551,
-   "commits": 9,
-   "lastChanged": "2026-12-31",
+   "files": 25,
+   "lines": 3149,
+   "commits": 28,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -4391,17 +4449,19 @@
     0,
     0,
     0,
-    9
+    19,
+    8,
+    1
    ]
   },
   {
    "id": "executive",
    "path": "src/core/executive",
    "function": "planning",
-   "files": 3,
-   "lines": 1397,
-   "commits": 9,
-   "lastChanged": "2026-12-27",
+   "files": 4,
+   "lines": 1408,
+   "commits": 10,
+   "lastChanged": "2026-12-31",
    "daily": [
     0,
     0,
@@ -4536,6 +4596,8 @@
     1,
     0,
     0,
+    0,
+    1,
     0,
     0
    ]
@@ -4653,6 +4715,8 @@
     1,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -4829,6 +4893,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -4933,6 +4999,8 @@
     0,
     0,
     2,
+    0,
+    0,
     0,
     0,
     0,
@@ -5121,6 +5189,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -5129,9 +5199,9 @@
    "path": "src/core/identity",
    "function": "cognition",
    "files": 35,
-   "lines": 14245,
-   "commits": 35,
-   "lastChanged": "2026-12-19",
+   "lines": 14258,
+   "commits": 36,
+   "lastChanged": "2026-12-30",
    "daily": [
     0,
     0,
@@ -5266,6 +5336,8 @@
     0,
     0,
     0,
+    1,
+    0,
     0,
     0
    ]
@@ -5359,6 +5431,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -5559,6 +5633,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -5566,9 +5642,9 @@
    "id": "interface",
    "path": "src/core/interface",
    "function": "embodiment",
-   "files": 18,
-   "lines": 6356,
-   "commits": 27,
+   "files": 19,
+   "lines": 6937,
+   "commits": 35,
    "lastChanged": "2026-12-31",
    "daily": [
     0,
@@ -5704,8 +5780,10 @@
     2,
     0,
     1,
+    3,
+    11,
     0,
-    6
+    0
    ]
   },
   {
@@ -5851,6 +5929,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -5864,6 +5944,8 @@
    "lastChanged": "2026-08-19",
    "daily": [
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -6143,6 +6225,8 @@
     0,
     1,
     1,
+    0,
+    0,
     0
    ]
   },
@@ -6289,6 +6373,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -6297,9 +6383,9 @@
    "path": "src/core/multichat",
    "function": "conversation",
    "files": 9,
-   "lines": 2930,
-   "commits": 27,
-   "lastChanged": "2026-12-18",
+   "lines": 2939,
+   "commits": 28,
+   "lastChanged": "2026-12-30",
    "daily": [
     0,
     0,
@@ -6434,6 +6520,8 @@
     0,
     0,
     0,
+    1,
+    0,
     0,
     0
    ]
@@ -6443,9 +6531,9 @@
    "path": "src/core/native",
    "function": "tools",
    "files": 24,
-   "lines": 1914,
-   "commits": 5,
-   "lastChanged": "2026-11-24",
+   "lines": 1919,
+   "commits": 6,
+   "lastChanged": "2027-01-02",
    "daily": [
     1,
     0,
@@ -6581,7 +6669,9 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    1
    ]
   },
   {
@@ -6590,7 +6680,7 @@
    "function": "memory",
    "files": 13,
    "lines": 2807,
-   "commits": 21,
+   "commits": 22,
    "lastChanged": "2026-12-31",
    "daily": [
     0,
@@ -6727,7 +6817,9 @@
     0,
     1,
     0,
-    1
+    2,
+    0,
+    0
    ]
   },
   {
@@ -6735,8 +6827,8 @@
    "path": "src/core/notifications",
    "function": "conversation",
    "files": 3,
-   "lines": 516,
-   "commits": 5,
+   "lines": 524,
+   "commits": 6,
    "lastChanged": "2026-12-31",
    "daily": [
     0,
@@ -6873,7 +6965,9 @@
     0,
     0,
     0,
-    1
+    2,
+    0,
+    0
    ]
   },
   {
@@ -7019,6 +7113,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -7120,6 +7216,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -7311,7 +7409,9 @@
     0,
     0,
     1,
-    1
+    1,
+    0,
+    0
    ]
   },
   {
@@ -7457,6 +7557,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -7465,9 +7567,9 @@
    "path": "src/core/perf",
    "function": "evaluation",
    "files": 2,
-   "lines": 236,
-   "commits": 3,
-   "lastChanged": "2026-10-23",
+   "lines": 245,
+   "commits": 4,
+   "lastChanged": "2026-12-31",
    "daily": [
     0,
     0,
@@ -7603,6 +7705,8 @@
     0,
     0,
     0,
+    1,
+    0,
     0
    ]
   },
@@ -7611,9 +7715,9 @@
    "path": "src/core/performance",
    "function": "unclassified",
    "files": 2,
-   "lines": 120,
-   "commits": 2,
-   "lastChanged": "2026-11-30",
+   "lines": 140,
+   "commits": 3,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -7749,7 +7853,9 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    1
    ]
   },
   {
@@ -7895,6 +8001,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -7908,6 +8016,8 @@
    "lastChanged": "2026-08-19",
    "daily": [
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -8187,6 +8297,8 @@
     0,
     3,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -8333,6 +8445,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -8341,7 +8455,7 @@
    "path": "src/core/projects",
    "function": "runtime",
    "files": 52,
-   "lines": 31142,
+   "lines": 31144,
    "commits": 56,
    "lastChanged": "2026-12-22",
    "daily": [
@@ -8479,6 +8593,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -8492,6 +8608,8 @@
    "lastChanged": "2026-08-19",
    "daily": [
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -8771,7 +8889,9 @@
     0,
     0,
     0,
-    1
+    1,
+    0,
+    0
    ]
   },
   {
@@ -8917,6 +9037,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -8925,8 +9047,8 @@
    "path": "src/core/router",
    "function": "provider-routing",
    "files": 37,
-   "lines": 11694,
-   "commits": 123,
+   "lines": 11700,
+   "commits": 125,
    "lastChanged": "2026-12-31",
    "daily": [
     1,
@@ -9062,18 +9184,20 @@
     2,
     0,
     0,
-    1,
-    1
+    2,
+    2,
+    0,
+    0
    ]
   },
   {
    "id": "runtime",
    "path": "src/core/runtime",
    "function": "runtime",
-   "files": 13,
-   "lines": 3231,
-   "commits": 15,
-   "lastChanged": "2026-12-22",
+   "files": 15,
+   "lines": 3463,
+   "commits": 24,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -9209,7 +9333,9 @@
     0,
     0,
     0,
-    0
+    8,
+    0,
+    1
    ]
   },
   {
@@ -9355,6 +9481,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -9363,8 +9491,8 @@
    "path": "src/core/selfdev",
    "function": "development",
    "files": 40,
-   "lines": 16060,
-   "commits": 47,
+   "lines": 16061,
+   "commits": 48,
    "lastChanged": "2026-12-31",
    "daily": [
     1,
@@ -9501,17 +9629,19 @@
     0,
     0,
     1,
-    1
+    2,
+    0,
+    0
    ]
   },
   {
    "id": "sentinel",
    "path": "src/core/sentinel",
    "function": "evaluation",
-   "files": 1,
-   "lines": 223,
-   "commits": 1,
-   "lastChanged": "2026-08-26",
+   "files": 4,
+   "lines": 717,
+   "commits": 3,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -9647,7 +9777,9 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    2
    ]
   },
   {
@@ -9748,6 +9880,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -9939,6 +10073,8 @@
     0,
     1,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -10032,6 +10168,8 @@
     0,
     6,
     2,
+    0,
+    0,
     0,
     0,
     0,
@@ -10231,6 +10369,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -10377,6 +10517,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -10384,10 +10526,10 @@
    "id": "studio",
    "path": "src/core/studio",
    "function": "embodiment",
-   "files": 30,
-   "lines": 6888,
-   "commits": 17,
-   "lastChanged": "2026-12-29",
+   "files": 31,
+   "lines": 6892,
+   "commits": 18,
+   "lastChanged": "2026-12-31",
    "daily": [
     0,
     0,
@@ -10520,6 +10662,8 @@
     0,
     0,
     0,
+    0,
+    1,
     0,
     1,
     0,
@@ -10669,6 +10813,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -10755,6 +10901,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -10961,6 +11109,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -10968,9 +11118,9 @@
    "id": "tools",
    "path": "src/core/tools",
    "function": "tools",
-   "files": 9,
-   "lines": 6469,
-   "commits": 97,
+   "files": 10,
+   "lines": 6515,
+   "commits": 99,
    "lastChanged": "2026-12-31",
    "daily": [
     0,
@@ -11106,8 +11256,10 @@
     0,
     0,
     0,
-    1,
-    2
+    2,
+    3,
+    0,
+    0
    ]
   },
   {
@@ -11253,6 +11405,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -11261,9 +11415,9 @@
    "path": "src/core/user",
    "function": "feedback",
    "files": 3,
-   "lines": 1458,
-   "commits": 3,
-   "lastChanged": "2026-11-16",
+   "lines": 1475,
+   "commits": 4,
+   "lastChanged": "2026-12-31",
    "daily": [
     1,
     0,
@@ -11398,6 +11552,8 @@
     0,
     0,
     0,
+    0,
+    1,
     0,
     0
    ]
@@ -11521,6 +11677,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -11691,6 +11849,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -11834,6 +11994,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -11983,6 +12145,8 @@
     0,
     0,
     0,
+    0,
+    0,
     0
    ]
   },
@@ -11991,9 +12155,9 @@
    "path": "src/core/workspace",
    "function": "runtime",
    "files": 13,
-   "lines": 3758,
-   "commits": 20,
-   "lastChanged": "2026-12-30",
+   "lines": 3782,
+   "commits": 21,
+   "lastChanged": "2027-01-02",
    "daily": [
     1,
     0,
@@ -12129,7 +12293,9 @@
     0,
     1,
     1,
-    0
+    0,
+    0,
+    1
    ]
   },
   {
@@ -12243,6 +12409,8 @@
     0,
     0,
     1,
+    0,
+    0,
     0,
     0,
     0,
@@ -12421,7 +12589,157 @@
     0,
     0,
     0,
+    0,
+    0,
     0
+   ]
+  },
+  {
+   "id": "world3d",
+   "path": "src/core/world3d",
+   "function": "unclassified",
+   "files": 12,
+   "lines": 2168,
+   "commits": 1,
+   "lastChanged": "2027-01-02",
+   "daily": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
    ]
   },
   {
@@ -12430,8 +12748,8 @@
    "function": "unclassified",
    "files": 7,
    "lines": 1171,
-   "commits": 9,
-   "lastChanged": "2026-12-31",
+   "commits": 16,
+   "lastChanged": "2027-01-02",
    "daily": [
     0,
     0,
@@ -12567,7 +12885,9 @@
     0,
     0,
     0,
-    3
+    8,
+    1,
+    1
    ]
   }
  ],
@@ -12969,6 +13289,11 @@
   },
   {
    "from": "cognition",
+   "to": "interface",
+   "imports": 1
+  },
+  {
+   "from": "cognition",
    "to": "memory",
    "imports": 8
   },
@@ -13200,7 +13525,7 @@
   {
    "from": "core-root",
    "to": "conversation",
-   "imports": 3
+   "imports": 4
   },
   {
    "from": "core-root",
@@ -13240,7 +13565,7 @@
   {
    "from": "core-root",
    "to": "executive",
-   "imports": 2
+   "imports": 4
   },
   {
    "from": "core-root",
@@ -13255,7 +13580,7 @@
   {
    "from": "core-root",
    "to": "identity",
-   "imports": 10
+   "imports": 11
   },
   {
    "from": "core-root",
@@ -13270,7 +13595,7 @@
   {
    "from": "core-root",
    "to": "memory",
-   "imports": 14
+   "imports": 16
   },
   {
    "from": "core-root",
@@ -13284,13 +13609,18 @@
   },
   {
    "from": "core-root",
+   "to": "native",
+   "imports": 2
+  },
+  {
+   "from": "core-root",
    "to": "neural",
    "imports": 4
   },
   {
    "from": "core-root",
    "to": "observability",
-   "imports": 5
+   "imports": 6
   },
   {
    "from": "core-root",
@@ -13345,12 +13675,12 @@
   {
    "from": "core-root",
    "to": "router",
-   "imports": 34
+   "imports": 35
   },
   {
    "from": "core-root",
    "to": "runtime",
-   "imports": 2
+   "imports": 6
   },
   {
    "from": "core-root",
@@ -13406,6 +13736,11 @@
    "from": "core-root",
    "to": "world",
    "imports": 2
+  },
+  {
+   "from": "core-root",
+   "to": "world3d",
+   "imports": 1
   },
   {
    "from": "core-root",
@@ -13740,7 +14075,7 @@
   {
    "from": "environment",
    "to": "interface",
-   "imports": 17
+   "imports": 18
   },
   {
    "from": "environment",
@@ -14229,6 +14564,11 @@
   },
   {
    "from": "performance",
+   "to": "sentinel",
+   "imports": 1
+  },
+  {
+   "from": "performance",
    "to": "tools",
    "imports": 2
   },
@@ -14599,6 +14939,11 @@
   },
   {
    "from": "projects",
+   "to": "world3d",
+   "imports": 1
+  },
+  {
+   "from": "projects",
    "to": "worlds",
    "imports": 1
   },
@@ -14795,7 +15140,7 @@
   {
    "from": "runtime",
    "to": "cognition",
-   "imports": 8
+   "imports": 10
   },
   {
    "from": "runtime",
@@ -14810,7 +15155,7 @@
   {
    "from": "runtime",
    "to": "orchestrator",
-   "imports": 1
+   "imports": 2
   },
   {
    "from": "runtime",
@@ -14830,17 +15175,17 @@
   {
    "from": "runtime",
    "to": "tasks",
-   "imports": 2
+   "imports": 3
   },
   {
    "from": "runtime",
    "to": "tools",
-   "imports": 1
+   "imports": 2
   },
   {
    "from": "runtime",
    "to": "ui",
-   "imports": 1
+   "imports": 2
   },
   {
    "from": "security",
@@ -14965,11 +15310,31 @@
   {
    "from": "selfdev",
    "to": "tools",
-   "imports": 4
+   "imports": 5
   },
   {
    "from": "sentinel",
    "to": "capabilities",
+   "imports": 1
+  },
+  {
+   "from": "sentinel",
+   "to": "env",
+   "imports": 1
+  },
+  {
+   "from": "sentinel",
+   "to": "notifications",
+   "imports": 1
+  },
+  {
+   "from": "sentinel",
+   "to": "performance",
+   "imports": 1
+  },
+  {
+   "from": "sentinel",
+   "to": "persistence",
    "imports": 1
   },
   {
@@ -15294,6 +15659,11 @@
   },
   {
    "from": "tools",
+   "to": "world3d",
+   "imports": 1
+  },
+  {
+   "from": "tools",
    "to": "worlds",
    "imports": 1
   },
@@ -15424,6 +15794,11 @@
   },
   {
    "from": "workspace",
+   "to": "runtime",
+   "imports": 1
+  },
+  {
+   "from": "workspace",
    "to": "selfdev",
    "imports": 1
   },
@@ -15456,6 +15831,36 @@
    "from": "world",
    "to": "tools",
    "imports": 4
+  },
+  {
+   "from": "world3d",
+   "to": "cognition",
+   "imports": 1
+  },
+  {
+   "from": "world3d",
+   "to": "creative",
+   "imports": 21
+  },
+  {
+   "from": "world3d",
+   "to": "environment",
+   "imports": 6
+  },
+  {
+   "from": "world3d",
+   "to": "router",
+   "imports": 1
+  },
+  {
+   "from": "world3d",
+   "to": "tools",
+   "imports": 2
+  },
+  {
+   "from": "world3d",
+   "to": "world",
+   "imports": 1
   },
   {
    "from": "worlds",

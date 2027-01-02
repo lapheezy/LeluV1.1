@@ -40,6 +40,7 @@ import { MODULE_CATALOG } from "./GenesisDock";
 import GenesisErrorBoundary from "./GenesisErrorBoundary";
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisCreationStudio = lazy(() => import("./studio/GenesisCreationStudio"));
+const World3DStudio = lazy(() => import("./world3d/World3DStudio"));
 /*
  * Boot-graph cuts.
  *
@@ -181,6 +182,7 @@ const MODULE_RENDERERS: ModuleRenderers = {
   earth: ({ onClose }) => <GenesisEarthCore onClose={onClose} />,
   identity: ({ onClose }) => <GenesisIdentityPanel onClose={onClose} />,
   creation: ({ onClose }) => <GenesisCreationStudio onClose={onClose} />,
+  "world-studio": ({ onClose }) => <World3DStudio onClose={onClose} />,
   // Operational studios — live server data, one capability gate.
   "eng-studio": ({ onClose }) => <EngineeringStudioPanel onClose={onClose} />,
   "voice-studio": ({ onClose }) => <VoiceStudioPanel onClose={onClose} />,

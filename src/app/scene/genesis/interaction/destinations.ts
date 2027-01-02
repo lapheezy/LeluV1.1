@@ -117,6 +117,7 @@ export const WORK: DestinationGroup = {
   items: [
     panel("workspace", "Workspace", "Projects, documents and their files", "Folder", "projects"),
     panel("creation", "Creation Studio", "Documents, decks, graphs and drawings", "PenLine", "creation"),
+    panel("world-studio", "3D Studio", "Build, edit and keep 3D worlds", "Box", "world-studio"),
     panel("ui", "UI Universe", "Sketches, renders and the visual studio", "Box", "visualstudio"),
     panel("voice-studio", "Voice Studio", "Her voice, and yours", "AudioLines", "voice-studio"),
     panel("eng-studio", "Engineering Studio", "The engineering runtime", "Code2", "eng-studio"),

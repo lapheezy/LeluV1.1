@@ -71,6 +71,7 @@ import { FLAGSHIP_EXECUTORS } from "../projects/flagship/FlagshipTools";
 import { isProductWorkflowTool, recordRefusedProductWorkflow } from "../projects/ProductWorkflow";
 // Job 2: the open-source creative kit and public data connectors — same table, same gate.
 import { CREATIVE_KIT_EXECUTORS } from "../creative/kit/CreativeKitTools";
+import { WORLD3D_EXECUTORS } from "../world3d/World3DTools";
 import { capabilityFamiliesFor, scopeAllowsFamilies, type CapabilityFamily } from "./CapabilityFamilies";
 import { COSMOS_OBJECT_EXECUTORS } from "../cosmos/objects/CosmosObjectTools";
 import EngineeringAuthorization from "../engineering/EngineeringAuthorization";
@@ -2693,7 +2694,7 @@ const EXECUTORS: ToolExecutor[] = [
 ];
 
 const BY_ID = executorTable();
-for (const executor of [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...BODY_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...WORKSHOP_EXECUTORS, ...FLAGSHIP_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...VISUAL_EXECUTORS, ...THEME_SHOW_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS]) {
+for (const executor of [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...BODY_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...WORKSHOP_EXECUTORS, ...FLAGSHIP_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...WORLD3D_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...VISUAL_EXECUTORS, ...THEME_SHOW_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS]) {
   seedExecutor(executor);
 }
 

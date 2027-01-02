@@ -97,6 +97,7 @@ export default function GenesisCommandPalette({
       { id: "open-genesis-v2", label: "Open Genesis v2 · Transformation Lab", hint: "Genesis Core", run: () => openPanel("genesisv2") },
       { id: "open-history", label: "Open conversation history", hint: "Genesis Core", run: () => openPanel("history") },
       { id: "open-projects", label: "Open Projects", hint: "Projects", run: () => openPanel("projects") },
+      { id: "open-world-studio", label: "Open 3D Studio — build, edit and keep 3D worlds", hint: "3D", run: () => openPanel("world-studio") },
       { id: "open-reasoning", label: "Open reasoning & planning", hint: "Genesis Core", run: () => openPanel("reasoning") },
       { id: "open-cognition", label: "Open Cognition — self, knowledge, queue", hint: "Cognition", run: () => openPanel("cognition") },
       { id: "open-engineering", label: "Open Engineering sandbox", hint: "Engineering", run: () => openPanel("engineering") },

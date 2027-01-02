@@ -321,6 +321,9 @@ export default class Bootstrap {
         // Creative kit + public data.
         const registerCreativeKitTools = await loadOne("creativeKit");
         await call(() => registerCreativeKitTools());
+        // The 3D Studio as tools (the heavy parts load when one first runs).
+        const registerWorld3DTools = await loadOne("world3d");
+        await call(() => registerWorld3DTools());
         // Cosmos objects.
         const registerCosmosObjectTools = await loadOne("cosmosObject");
         await call(() => registerCosmosObjectTools());

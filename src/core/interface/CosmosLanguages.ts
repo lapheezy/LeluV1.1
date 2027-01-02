@@ -714,6 +714,7 @@ export const WINDOW_MATRIX: Record<string, WindowParticipation> = {
   creation: { role: "document", implementation: "shared" },
   "artifact:*": { role: "document", implementation: "shared" },
   projects: { role: "files", implementation: "shared" },
+  "world-studio": { role: "studio", implementation: "shared", exception: "The 3D world is a live render of the person's own work; the controls around it follow the language." },
   visualstudio: { role: "studio", implementation: "shared", exception: "The WebGL/3D viewport inside the studio is a live render; its controls follow the language, its pixels do not." },
   "atelier:*": { role: "studio", implementation: "shared" },
   render: { role: "canvas", implementation: "shared", exception: "Rendered images and the 3D preview are the user's work, shown as made." },

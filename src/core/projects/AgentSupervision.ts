@@ -67,6 +67,7 @@ import { registerAtelierTools } from "../atelier/AtelierTools";
 import { registerWorkshopTools } from "./workshop/WorkshopTools";
 import { registerFlagshipTools } from "./flagship/FlagshipTools";
 import { registerCreativeKitTools } from "../creative/kit/CreativeKitTools";
+import { registerWorld3DTools } from "../world3d/World3DTools";
 import { registerCosmosObjectTools } from "../cosmos/objects/CosmosObjectTools";
 import { registerCosmosTools } from "../cosmos/CosmosTools";
 import { registerInterfaceCompositionTools } from "../interface/InterfaceCompositionTools";
@@ -131,6 +132,7 @@ function ensureSupervisionTools(): void {
     registerWorkshopTools,
     registerFlagshipTools,
     registerCreativeKitTools,
+    registerWorld3DTools,
     registerCosmosObjectTools,
     registerCosmosTools,
     registerInterfaceCompositionTools,

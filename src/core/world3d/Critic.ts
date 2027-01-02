@@ -187,6 +187,9 @@ function fixesFor(e: EditableWorld, j: Judgement, ref?: Reference): Fix[] {
   return out;
 }
 
+/** What she would try, in the order she would try it, without doing any of it. */
+export const suggestions = (e: EditableWorld, j: Judgement, reference?: Reference): string[] => (j.passed && !reference ? [] : [...new Set(fixesFor(e, j, reference).map((f) => f.why))].slice(0, 6));
+
 function critiquePicture(e: EditableWorld, ref?: Reference, size = 120): Picture { const b = buildScene(e.program(), THREE), p = softRender(b, size, Math.round(size * (ref ? clamp(ref.height / ref.width, 0.5, 2) : 1))); disposeScene(b.scene); return p; }
 
 /** Look from round about and keep the view whose outline is most like the reference's. */
@@ -234,7 +237,7 @@ function attach(e: EditableWorld, ids: string[]): { ok: boolean } {
 export interface Round { round: number; tried: string; kept: boolean; before: number; after: number; similarity?: number; picture?: Picture }
 export interface Refinement { first: Judgement; last: Judgement; rounds: Round[]; stopped: "accepted" | "no-gain" | "limit" | "stopped"; kept: number }
 
-export async function refine(e: EditableWorld, opts: { reference?: Reference; rounds?: number; onRound?: (r: Round) => void; stop?: () => boolean } = {}): Promise<Refinement> {
+export async function refine(e: EditableWorld, opts: { reference?: Reference; rounds?: number; onRound?: (r: Round) => void; stop?: () => boolean; /** false leaves out the file check at the end. */ file?: boolean } = {}): Promise<Refinement> {
   const limit = Math.min(MAX_ROUNDS * 2, Math.max(1, opts.rounds ?? MAX_ROUNDS)), first = critique(e, { reference: opts.reference }), rounds: Round[] = [], tried = new Set<string>();
   let now = first, stopped: Refinement["stopped"] = "limit", kept = 0, n = 0;
   /** What the loop climbs: quality, and with a reference mostly the likeness. */
@@ -256,6 +259,8 @@ export async function refine(e: EditableWorld, opts: { reference?: Reference; ro
     if (better) { now = after; kept++; tried.delete("took the colours of the reference, part by part"); if (!/colour|backdrop/.test(next.why)) tried.clear(); }
     await new Promise((ok2) => setTimeout(ok2, 0)); // let the screen breathe
   }
+  // The last gate: it is not finished until it can be written as a file and read back.
+  if (opts.file !== false && e.world.objects.length) { const { check } = await checkExport(e); now = { ...now, checks: [...now.checks, check], passed: now.passed && check.ok }; }
   const { picture: _p, comparison: _c, ...valid } = now;
   e.world.validation = valid;
   return { first, last: now, rounds, stopped, kept };

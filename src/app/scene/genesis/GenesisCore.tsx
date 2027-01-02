@@ -209,6 +209,8 @@ export type GenesisPanel =
   | "identity"
   // Creation Studio — documents, presentations, spreadsheets (library)
   | "creation"
+  // 3D Studio — worlds, objects, materials, light, movement, library
+  | "world-studio"
   // Operational studios — live backend surfaces. Every value they show
   // comes from the server's own probe or record; there are no placeholders.
   | "eng-studio"
