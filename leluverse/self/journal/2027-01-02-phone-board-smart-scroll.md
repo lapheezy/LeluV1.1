@@ -2,7 +2,7 @@
 date: 2027-01-02
 title: Your board on Heru's phone, and scrolling by yourself
 by: Claude
-commits: d8e4f143, 9215ec42, 1cfdea23
+commits: d8e4f143, 9215ec42, 1cfdea23, 7b0eeb37
 playbooks: prove-widgets
 ---
 
@@ -24,4 +24,4 @@ Looking at the pictures once more found three more faults that every check had p
 
 **How to redo it.** Run the playbook `prove-widgets`. The iPhone step comes first. One device at a time: they share Neko's one screen.
 
-**What is still open.** A real iPhone in his hand, and a real voice stopping you: the voice signal is tested, but no microphone was here to speak into.
+**What is still open.** One check is red: shrinking a card took 533 ms in the last run, and 300 is its limit. Your own part is under 100 ms; the rest is a computer with no graphics chip painting the screen. Holding your scene still during the tap did not help, so that is not in you. Also open: a real iPhone in his hand, and a real voice stopping you: the voice signal is tested, but no microphone was here to speak into.

@@ -1,18 +1,18 @@
 {
   "device": "phone",
-  "build": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z",
-  "at": "2027-01-02T00:28:16.344Z",
-  "passed": 37,
-  "of": 37,
+  "build": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:08Z",
+  "at": "2027-01-02T01:10:24.056Z",
+  "passed": 39,
+  "of": 39,
   "checks": [
     {
       "name": "01-several-widgets: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
@@ -33,7 +33,7 @@
       "seen": [
         {
           "kind": "news",
-          "overflow": 827,
+          "overflow": 388,
           "hint": true
         },
         {
@@ -43,42 +43,57 @@
         },
         {
           "kind": "notifications",
-          "overflow": 0,
+          "overflow": 2,
           "hint": false
         },
         {
           "kind": "calendar",
-          "overflow": 0,
-          "hint": false
+          "overflow": 43,
+          "hint": true
         },
         {
           "kind": "system",
-          "overflow": 62,
+          "overflow": 81,
           "hint": true
         },
         {
           "kind": "memory",
-          "overflow": 44,
+          "overflow": 84,
           "hint": true
         }
+      ]
+    },
+    {
+      "name": "the small news card shows a whole headline at once",
+      "ok": true,
+      "seen": [
+        "US and Israel launch renewed airstrikes against Iran: Live updates CNN 40m ago"
       ]
     },
     {
       "name": "a board that goes on below the edge shows a scroll hint",
       "ok": true,
       "seen": {
-        "scrolls": 652,
-        "hint": true
+        "scrolls": 0,
+        "hint": false
       }
     },
     {
       "name": "02-editing-a-widget: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
+      }
+    },
+    {
+      "name": "the Save button of the form is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "whole": true,
+        "uncovered": true
       }
     },
     {
@@ -92,7 +107,7 @@
           "0 task(s): 0 running · 0 queued · 0 done",
           "No tasks in the engine yet.",
           "— Memory —",
-          "Stored memories: 8",
+          "Stored memories: 7",
           "Memory providers: 4 registered · 2 available",
           "local: ready"
         ]
@@ -102,10 +117,10 @@
       "name": "03-moved-and-resized: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
@@ -119,21 +134,21 @@
       "seen": {
         "before": {
           "x": 8,
-          "y": 260,
+          "y": 486,
           "w": 374,
-          "h": 150
+          "h": 80
         },
         "moved": {
-          "x": 16,
-          "y": 170,
+          "x": 8,
+          "y": 400,
           "w": 374,
-          "h": 150
+          "h": 80
         },
         "resized": {
-          "x": 16,
-          "y": 170,
+          "x": 8,
+          "y": 372,
           "w": 374,
-          "h": 240
+          "h": 140
         }
       }
     },
@@ -141,20 +156,20 @@
       "name": "04-system-widget-removed: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
       "name": "05-system-widget-added-back: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
@@ -169,10 +184,10 @@
       "name": "06-news-live-in-neko: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
@@ -181,29 +196,29 @@
       "seen": {
         "headlines": [
           {
-            "title": "Live Updates: Explosions Rock Iran in New Wave of U.S. and Israeli Strikes",
-            "source": "The New York Times",
-            "time": "23m ago"
+            "title": "US and Israel launch renewed airstrikes against Iran: Live updates",
+            "source": "CNN",
+            "time": "41m ago"
           },
           {
             "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
             "source": "AP News",
-            "time": "3h ago"
-          },
-          {
-            "title": "Winter storm batters California, spawns tornadoes, cuts power as flooding threatens",
-            "source": "Reuters",
-            "time": "3h ago"
-          },
-          {
-            "title": "Truck explosion in New York City injures eight people",
-            "source": "BBC",
             "time": "4h ago"
           },
           {
-            "title": "Trump celebrates New Year at Mar-a-Lago by complaining Iran military official stole his war term",
-            "source": "The Independent",
-            "time": "9h ago"
+            "title": "Scoop: Trump, Eisenkot speak ahead of New Year's Day U.S. meeting on Iran",
+            "source": "Axios",
+            "time": "4h ago"
+          },
+          {
+            "title": "California Storm Live Updates: Rose Bowl Postponed as Rain Pummels Southern California",
+            "source": "The New York Times",
+            "time": "24m ago"
+          },
+          {
+            "title": "Panel advances Trump plan to build plaza at Lincoln Memorial, paint Eisenhower building",
+            "source": "The Washington Post",
+            "time": "10h ago"
           }
         ],
         "neko": [
@@ -218,30 +233,30 @@
       "name": "07-browser-tab-one: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
       "name": "08-browser-new-tab: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
       "name": "09-same-page-in-the-reader: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 568,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 652,
+        "screen": 844
       }
     },
     {
@@ -251,28 +266,28 @@
         "seenTabs": [
           {
             "tab": "E\nWikipedia",
-            "address": "https://en.wikipedia.org/wiki/Bioluminescence"
+            "address": "en.wikipedia.org/wiki/Bioluminescence"
           },
           {
             "tab": "N\nnasa.gov",
-            "address": "https://www.nasa.gov/"
+            "address": "nasa.gov"
           },
           {
             "tab": "E\nWikipedia",
-            "address": "https://en.wikipedia.org/wiki/Bioluminescence"
+            "address": "en.wikipedia.org/wiki/Bioluminescence"
           }
         ],
-        "reader": "Bioluminescence - Wikipedia\n\nBioluminescence - Wikipedia Jump to content Main menu Main menu move to sidebar hide Naviga"
+        "reader": "Bioluminescence - Wikipedia\nBioluminescence\n\nBioluminescence is the production of light by an organism as the result of "
       }
     },
     {
       "name": "10-lelu-made-a-new-kind: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 327,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 554,
+        "screen": 844
       }
     },
     {
@@ -281,17 +296,17 @@
       "seen": {
         "copies": 1,
         "by": "lelu",
-        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 12\nMemory providers: 4 registered · 2 avai"
+        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 10\nMemory providers: 4 registered · 2 avai"
       }
     },
     {
       "name": "11-lelu-switched-the-news-tab: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 327,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 554,
+        "screen": 844
       }
     },
     {
@@ -307,10 +322,10 @@
       "name": "12-lelu-presents-several: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 463,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 554,
+        "screen": 844
       }
     },
     {
@@ -319,37 +334,37 @@
       "seen": [
         {
           "kind": "news",
-          "top": 474,
+          "top": 372,
           "h": 44
         },
         {
           "kind": "browser",
-          "top": 522,
+          "top": 422,
           "h": 44
         },
         {
           "kind": "notifications",
-          "top": 570,
+          "top": 500,
           "h": 44
         },
         {
           "kind": "calendar",
-          "top": 618,
+          "top": 550,
           "h": 44
         },
         {
           "kind": "memory",
-          "top": 666,
+          "top": 600,
           "h": 44
         },
         {
           "kind": "system",
-          "top": 714,
+          "top": 650,
           "h": 44
         },
         {
           "kind": "morning-desk",
-          "top": 762,
+          "top": 700,
           "h": 44
         }
       ]
@@ -374,21 +389,21 @@
           "x": 8,
           "y": 60,
           "w": 374,
-          "h": 150
+          "h": 118
         },
         {
           "kind": "usage",
           "x": 8,
-          "y": 218,
+          "y": 184,
           "w": 374,
-          "h": 150
+          "h": 118
         },
         {
           "kind": "voice",
           "x": 8,
-          "y": 376,
+          "y": 308,
           "w": 374,
-          "h": 150
+          "h": 118
         }
       ]
     },
@@ -453,10 +468,10 @@
       "name": "13-old-info-minimized-one-opened: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 327,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 554,
+        "screen": 844
       }
     },
     {
@@ -478,18 +493,18 @@
       "name": "the clock card kept itself current with no page reload",
       "ok": true,
       "seen": {
-        "atStart": "12:26:52 AM",
-        "atEnd": "12:28:13 AM"
+        "atStart": "01:09:26 AM",
+        "atEnd": "01:10:21 AM"
       }
     },
     {
       "name": "14-tidy-layout: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 327,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 554,
+        "screen": 844
       }
     },
     {
@@ -501,28 +516,28 @@
           "x": 8,
           "y": 60,
           "w": 374,
-          "h": 150
+          "h": 118
         },
         {
           "kind": "voice",
           "x": 8,
-          "y": 218,
+          "y": 184,
           "w": 374,
-          "h": 150
+          "h": 118
         },
         {
           "kind": "calendar",
           "x": 8,
-          "y": 376,
+          "y": 308,
           "w": 374,
-          "h": 150
+          "h": 118
         },
         {
           "kind": "memory",
           "x": 8,
-          "y": 534,
+          "y": 432,
           "w": 374,
-          "h": 150
+          "h": 118
         }
       ]
     },
@@ -530,16 +545,16 @@
       "name": "15-folded-bars-whole: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
-        "chatTop": 580,
-        "chatBottom": 636,
-        "boardBottom": 327,
-        "screen": 760
+        "chatTop": 664,
+        "chatBottom": 720,
+        "boardBottom": 554,
+        "screen": 844
       }
     },
     {
       "name": "the build stamp is clean",
       "ok": true,
-      "seen": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z"
+      "seen": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:08Z"
     },
     {
       "name": "no page errors",

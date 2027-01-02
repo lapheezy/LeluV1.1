@@ -1,9 +1,9 @@
 {
   "device": "desktop",
-  "build": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z",
-  "at": "2027-01-02T00:29:47.030Z",
-  "passed": 37,
-  "of": 37,
+  "build": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:08Z",
+  "at": "2027-01-02T01:12:30.756Z",
+  "passed": 39,
+  "of": 39,
   "checks": [
     {
       "name": "01-several-widgets: the chat bar is whole and uncovered",
@@ -33,7 +33,7 @@
       "seen": [
         {
           "kind": "news",
-          "overflow": 894,
+          "overflow": 696,
           "hint": true
         },
         {
@@ -64,6 +64,13 @@
       ]
     },
     {
+      "name": "the small news card shows a whole headline at once",
+      "ok": true,
+      "seen": [
+        "US and Israel launch renewed airstrikes against Iran: Live updates CNN 41m ago"
+      ]
+    },
+    {
       "name": "a board that goes on below the edge shows a scroll hint",
       "ok": true,
       "seen": {
@@ -82,6 +89,14 @@
       }
     },
     {
+      "name": "the Save button of the form is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "whole": true,
+        "uncovered": true
+      }
+    },
+    {
       "name": "the edited card has its new title, look and sources",
       "ok": true,
       "seen": {
@@ -92,7 +107,7 @@
           "0 task(s): 0 running · 0 queued · 0 done",
           "No tasks in the engine yet.",
           "— Memory —",
-          "Stored memories: 7",
+          "Stored memories: 8",
           "Memory providers: 4 registered · 2 available",
           "local: ready"
         ]
@@ -181,9 +196,14 @@
       "seen": {
         "headlines": [
           {
-            "title": "Trump says the U.S. has launched airstrikes against Iran",
-            "source": "CNBC",
-            "time": "1h ago"
+            "title": "US and Israel launch renewed airstrikes against Iran: Live updates",
+            "source": "CNN",
+            "time": "42m ago"
+          },
+          {
+            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
+            "source": "AP News",
+            "time": "4h ago"
           },
           {
             "title": "Scoop: Trump, Eisenkot speak ahead of New Year's Day U.S. meeting on Iran",
@@ -191,19 +211,14 @@
             "time": "4h ago"
           },
           {
-            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
-            "source": "AP News",
-            "time": "3h ago"
+            "title": "California Storm Live Updates: Rose Bowl Postponed as Rain Pummels Southern California",
+            "source": "The New York Times",
+            "time": "25m ago"
           },
           {
-            "title": "In Havana's bombed shipyard, collapsed roofs and crushed appliances are scattered across the scene",
-            "source": "AP News",
-            "time": "4h ago"
-          },
-          {
-            "title": "Winter storm batters California, spawns tornadoes, cuts power as flooding threatens",
-            "source": "Reuters",
-            "time": "3h ago"
+            "title": "Panel advances Trump plan to build plaza at Lincoln Memorial, paint Eisenhower building",
+            "source": "The Washington Post",
+            "time": "10h ago"
           }
         ],
         "neko": [
@@ -262,7 +277,7 @@
             "address": "https://en.wikipedia.org/wiki/Bioluminescence"
           }
         ],
-        "reader": "Bioluminescence - Wikipedia\n\nBioluminescence - Wikipedia Jump to content Main menu Main menu move to sidebar hide Naviga"
+        "reader": "Bioluminescence - Wikipedia\nBioluminescence\n\nBioluminescence is the production of light by an organism as the result of "
       }
     },
     {
@@ -271,7 +286,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 431,
+        "boardBottom": 430,
         "screen": 900
       }
     },
@@ -281,7 +296,7 @@
       "seen": {
         "copies": 1,
         "by": "lelu",
-        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 10\nMemory providers: 4 registered · 2 avai"
+        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 12\nMemory providers: 4 registered · 2 avai"
       }
     },
     {
@@ -290,7 +305,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 410,
+        "boardBottom": 409,
         "screen": 900
       }
     },
@@ -309,7 +324,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 410,
+        "boardBottom": 430,
         "screen": 900
       }
     },
@@ -455,7 +470,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 452,
+        "boardBottom": 451,
         "screen": 900
       }
     },
@@ -478,8 +493,8 @@
       "name": "the clock card kept itself current with no page reload",
       "ok": true,
       "seen": {
-        "atStart": "12:28:33 AM",
-        "atEnd": "12:29:42 AM"
+        "atStart": "01:10:37 AM",
+        "atEnd": "01:12:23 AM"
       }
     },
     {
@@ -488,7 +503,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 452,
+        "boardBottom": 451,
         "screen": 900
       }
     },
@@ -532,14 +547,14 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 452,
+        "boardBottom": 451,
         "screen": 900
       }
     },
     {
       "name": "the build stamp is clean",
       "ok": true,
-      "seen": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z"
+      "seen": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:08Z"
     },
     {
       "name": "no page errors",

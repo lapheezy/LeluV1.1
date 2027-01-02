@@ -1,0 +1,232 @@
+{
+  "device": "iPhone 16e, WebKit, touch",
+  "screen": {
+    "width": 390,
+    "height": 844
+  },
+  "build": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:20Z",
+  "at": "2027-01-02T01:21:03.571Z",
+  "times": {
+    "loadToWidgetsButtonMs": 1930,
+    "tapToLargeMs": 203,
+    "tapToSmallMs": 533,
+    "answerMs": 417
+  },
+  "passed": 21,
+  "of": 22,
+  "checks": [
+    {
+      "name": "LÉLU is there in under 4 seconds",
+      "ok": true,
+      "seen": 1930
+    },
+    {
+      "name": "390x844: browser and five others, all whole, none on another, names and lines whole",
+      "ok": true,
+      "seen": {
+        "widgets": [
+          "news 374x96 at 60",
+          "browser 374x146 at 162",
+          "notifications 374x80 at 314",
+          "calendar 374x80 at 400",
+          "system 374x80 at 486",
+          "memory 374x80 at 572"
+        ],
+        "notWhole": [],
+        "overlaps": [],
+        "buttonsOffScreen": [],
+        "boardEnds": 652,
+        "chatBegins": 664
+      }
+    },
+    {
+      "name": "the page in the widget is the whole page, small",
+      "ok": true,
+      "seen": {
+        "page": "206x102",
+        "wholeWidth": true,
+        "wholeHeight": true
+      }
+    },
+    {
+      "name": "390x651: browser and three others, all whole",
+      "ok": true,
+      "seen": {
+        "widgets": [
+          "news 374x94 at 60",
+          "browser 374x143 at 160",
+          "notifications 374x71 at 309",
+          "calendar 374x71 at 386"
+        ],
+        "notWhole": [],
+        "overlaps": [],
+        "buttonsOffScreen": [],
+        "boardEnds": 459,
+        "chatBegins": 471
+      }
+    },
+    {
+      "name": "390x651: the next page shows the rest, all whole",
+      "ok": true,
+      "seen": {
+        "widgets": [
+          "system 374x118 at 60",
+          "memory 374x118 at 184"
+        ],
+        "notWhole": [],
+        "overlaps": [],
+        "buttonsOffScreen": [],
+        "boardEnds": 459,
+        "chatBegins": 471
+      }
+    },
+    {
+      "name": "one tap shows the page large, live, with its words",
+      "ok": true,
+      "seen": {
+        "fills": true,
+        "card": "374x592",
+        "live": "live",
+        "words": 10000
+      }
+    },
+    {
+      "name": "the sign under the page does not say it ended while there is more below",
+      "ok": true,
+      "seen": {
+        "says": "LÉLU scrolls in a moment",
+        "below": 5964
+      }
+    },
+    {
+      "name": "the reading view moves down by itself",
+      "ok": true,
+      "seen": {
+        "from": 0,
+        "to": 58,
+        "inMs": 2000
+      }
+    },
+    {
+      "name": "a finger on the screen stops it at once",
+      "ok": true,
+      "seen": {
+        "atTouch": 66,
+        "after1500Ms": 66
+      }
+    },
+    {
+      "name": "it waits a moment, then carries on from there",
+      "ok": true,
+      "seen": {
+        "stillAt": 66,
+        "later": 78
+      }
+    },
+    {
+      "name": "writing to her stops it too",
+      "ok": true,
+      "seen": {
+        "atLastKey": 87,
+        "after1800Ms": 87
+      }
+    },
+    {
+      "name": "one tap brings the board back as it was",
+      "ok": true,
+      "seen": {
+        "before": [
+          "news 374x96 at 60",
+          "browser 374x146 at 162",
+          "notifications 374x80 at 314",
+          "calendar 374x80 at 400",
+          "system 374x80 at 486",
+          "memory 374x80 at 572"
+        ],
+        "after": [
+          "news 374x96 at 60",
+          "browser 374x146 at 162",
+          "notifications 374x80 at 314",
+          "calendar 374x80 at 400",
+          "system 374x80 at 486",
+          "memory 374x80 at 572"
+        ]
+      }
+    },
+    {
+      "name": "both taps answer in under 300 ms",
+      "ok": false,
+      "seen": {
+        "large": 203,
+        "small": 533
+      }
+    },
+    {
+      "name": "she answers an instruction in under 4 seconds",
+      "ok": true,
+      "seen": 417
+    },
+    {
+      "name": "with her answer showing, the browser and five others still fit",
+      "ok": true,
+      "seen": {
+        "widgets": [
+          "news 374x92 at 60",
+          "browser 374x138 at 158",
+          "notifications 374x58 at 302",
+          "calendar 374x58 at 366",
+          "system 374x58 at 430",
+          "memory 374x58 at 494"
+        ],
+        "notWhole": [],
+        "overlaps": [],
+        "buttonsOffScreen": [],
+        "boardEnds": 554,
+        "chatBegins": 664
+      }
+    },
+    {
+      "name": "her answer moves past by itself in its box",
+      "ok": true,
+      "seen": 9
+    },
+    {
+      "name": "the chat is at her newest words by itself",
+      "ok": true,
+      "seen": {
+        "chatIsLongerBy": 3102,
+        "fromTheEnd": 1
+      }
+    },
+    {
+      "name": "new words do not pull the chat away from under his finger",
+      "ok": true,
+      "seen": {
+        "leftAt": 40,
+        "now": 40
+      }
+    },
+    {
+      "name": "when he is done the chat carries on to the newest words",
+      "ok": true,
+      "seen": {
+        "fromTheEnd": 1
+      }
+    },
+    {
+      "name": "\"stop scrolling\" turns it off",
+      "ok": true,
+      "seen": "Stop scrolling by myself — done on this device. 0 model calls, nothing sent anywhere.\n\n✓ Stop scrolling by myself (inter"
+    },
+    {
+      "name": "the build stamp is clean",
+      "ok": true,
+      "seen": "LÉLU 7b0eeb3 · mission/47.2-widget-system · production · built 2027-01-02 01:20Z"
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "seen": []
+    }
+  ]
+}

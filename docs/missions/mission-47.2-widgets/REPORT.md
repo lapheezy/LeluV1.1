@@ -11,8 +11,11 @@ Branch: `mission/47.2-widget-system`, built on main `ce96ba8b`. Not merged.
 - **LÉLU does the same** through her existing tools (`widgets.*`). Sentences that say "widget" are carried out without a model. She can also make a kind of widget that did not exist, with no code change; it is saved and appears in the Add list.
 - **Old information is minimized.** When LÉLU presents widgets, the older ones fold to their title bar below the new ones, still marked live, one tap from open. Heru can minimize or open any card, and so can LÉLU ("minimize the usage widget", "restore all widgets"). A folded page does not use Neko's screen until it is opened.
 - **Live.** Each card refreshes on its own timer and when its subsystem reports a change. No page reload.
-- **Phone layout.** On a phone every card and every folded bar takes the full width, one per row, so titles fit whole and no card sits on another. The board scrolls below its first cards.
-- **Clear scroll signs.** A card whose text goes on below its edge fades out and says **Scroll for more ▾**. The board shows the same pill when stacked cards go below the edge.
+- **Phone board, made for the iPhone 16e.** Each card is a miniature: whole name, whole lines, and how many lines are left. The browser shows its whole page small, beside five other widgets on one screen. One tap shows a card large; one tap on the bright button brings the board back as it was. When more cards exist than fit, the board turns whole pages (`1/2 ▾`), so no card rests half out of view.
+- **The page, large.** The live page is on top; its own paragraphs stand below it in a size that can be read on a phone.
+- **LÉLU scrolls by herself.** The chat stays at her newest words, and the reading view and her reply box move down at a reading pace. She stops when Heru touches the screen, types or speaks, and carries on about two seconds after he is done. "Stop scrolling" turns it off and "scroll again" turns it on. One place decides whether he is busy: `src/core/interface/SmartScroll.ts`.
+- **One workspace manager.** Where a card stands is saved by the existing `ModuleLayoutStore`, beside the windows. The widgets had begun to keep a second copy of their places; that is removed.
+- **Clear scroll signs.** On a desktop card, text that goes on below the edge ends at a whole line and the card says **Scroll for more ▾**.
 - **Browser windows.** Each browser widget holds its own tabs, history and back button, and can switch between Neko, a reader view and a direct frame, or pop a tab out into its own widget. Each tab is a real tab in the existing Neko browser. Neko keeps 12 open; older ones close and reopen when wanted.
 - **News.** Headlines come from the existing news feed and from the page itself, next to that page open in Neko.
 
@@ -26,12 +29,43 @@ Branch: `mission/47.2-widget-system`, built on main `ce96ba8b`. Not merged.
 | Dragging or scrolling cards on the phone opened the workspace on top of them | The home screen's swipe-up gesture did not know about the board |
 | Cards below the fold could not be made taller | The limit was measured from the top of the screen |
 | The Widgets button covered the Command Palette | Moved beside the compass; under the filter on the phone |
-| Phone cards overlapped and sat half hidden, and their titles read "Mor...", "Calendar & ..." | Two 183 px columns on a 390 px screen. Phone cards and folded bars are now full width, stacked, with tighter header controls so every title fits |
-| Text at the bottom of desktop cards was cut mid-line with no sign the card scrolls | The card body scrolled silently. It now fades out and shows **Scroll for more ▾**; the board does the same when stacked phone cards go on |
+| Phone cards overlapped and sat half hidden, and their titles read "Mor...", "Calendar & ..." | Two 183 px columns on a 390 px screen. Phone cards and folded bars are now full width, one per row, and a small card keeps only its name and the button that opens it, so every title fits |
+| Text at the bottom of desktop cards was cut mid-line with no sign the card scrolls | The card body scrolled silently. It now ends at a whole line and shows **Scroll for more ▾** |
+| Only two widgets fitted on the phone at once | Every card carried every control. Small cards now carry only their content |
+| On the phone, Close ran off the right edge when the page button showed | The bar was too full. Refresh is now an arrow |
+| The sign under a page said "End of the page" at its top | She waits a moment before she scrolls, and that moment had no sign of its own |
+| The small desktop news card showed no headline | The live page took the room |
+| Save and Cancel were cut in half when a small desktop card was edited | The form shared its room with the card's content |
+| Safari logged an error for a model list on port 8080 | Her search for local models asked her own Neko browser. She now leaves that address alone |
 
 ## Proof
 
-Made with `node scripts/prove-widgets.mjs desktop` and `phone`, on the built app, stamp `0230bf9`, no `+dirty`. **37 of 37 checks pass on each device** (`desktop.json`, `phone.json`). Every picture is also checked for a whole, uncovered chat bar; the run also checks that no card overlaps another, that cut text shows its scroll hint, and that open and folded titles are not cut with dots.
+All proof is on the built app, build `7b0eeb3`, no `+dirty`. The phone is the iPhone 16e profile (390x844, touch) in WebKit, the engine of Safari.
+
+| Run | Result |
+|---|---|
+| iPhone 16e, the board Heru sees (`scripts/prove-phone-board.mjs`, `iphone16e.json`) | **21 of 22, one red: the tap to small took 533 ms against its 300 ms limit** |
+| iPhone 16e, everything else by touch (`scripts/prove-widgets.mjs phone`, `phone.json`) | **39 of 39** |
+| Desktop, second (`scripts/prove-widgets.mjs desktop`, `desktop.json`) | **39 of 39** |
+
+| Measured on the iPhone 16e profile | Result | Limit |
+|---|---|---|
+| Opening LÉLU until the board can be used | 1,930 ms | 4,000 ms |
+| A direct instruction until her answer | 417 ms | 4,000 ms |
+| One tap to large | 203 ms | 300 ms |
+| One tap to small | **533 ms, over** | 300 ms |
+
+**The red check.** In the last four proof runs the tap to small took 294, 264, 300 and 533 ms, so the first two passed and the last two did not (an earlier run, made while the test suite was also running, took 589 ms). The limit was not loosened and the last run is the one published. In a separate timing of eight taps each way, the app had the new cards in place 9 to 97 ms after the tap; the rest is waiting for the next picture, because this computer has no graphics chip and draws the whole phone screen in software. In a second timing of 18 taps each way, the middle value was about 200 ms and the slowest 437 ms. Holding the 3D scene still during a tap was tried, made no clear difference, and was taken out again. How it feels on a real iPhone is not proved.
+
+| Picture | Shows |
+|---|---|
+| `iphone16e-01` | The browser and five others, all whole, on one screen |
+| `iphone16e-02`, `-03` | The same with Safari's bars showing: the browser and three others, the other two on the next page |
+| `iphone16e-04`, `-07` | One tap large, one tap small again |
+| `iphone16e-05`, `-06` | The page scrolls by itself, then stands still under a finger |
+| `iphone16e-08`, `-09` | Her answer above the chat box with six widgets still whole; the chat at her newest words |
+
+The other pictures exist for the phone (`phone-*`) and the desktop (`desktop-*`):
 
 | Picture | Shows |
 |---|---|
@@ -44,18 +78,18 @@ Made with `node scripts/prove-widgets.mjs desktop` and `phone`, on the built app
 | `*-11` | LÉLU switches the News widget to BBC |
 | `*-12` | LÉLU presents three more widgets at once; the older ones are minimized |
 | `*-13` | LÉLU minimized one widget, and a tap opened an older one |
-| `*-14` | Tidy: on the phone, full-width stacked cards with whole titles and a **Scroll for more ▾** pill; on the desktop the same clean grid |
-| `*-15` | The folded bars whole: full-width bars with whole titles (`Briefings`, `News`, `Browser`, `Notifications`, `Calendar & Time`, `System & Runtime`, `Morning Desk`) |
+| `*-14` | Tidy: a clean grid, no card on another |
+| `*-15` | The folded bars whole, with whole titles |
 
-![Desktop](desktop-01-several-widgets.jpg)
-![Phone](phone-01-several-widgets.jpg)
+![iPhone 16e](iphone16e-01-browser-with-five-others.jpg)
+![Opened large](iphone16e-05-reading-view-scrolls-by-itself.jpg)
 
 ## Tests
 
-- **Widget tests:** 50 tests, 50 pass, 0 fail, on `0230bf9f`, the tip that changes the app. The layout tests were updated to the new stacked phone rule; no assertion was weakened (the phone test now also checks full width, one per row, no overlap and the folded bar below).
-- **Device proofs:** desktop 37 of 37, phone 37 of 37, on the same build `0230bf9` (stamp without `+dirty`).
 - **Type check:** `npx tsc -b` is clean.
-- **Full suite (run before this layout pass, on `06dce156`): 5,113 tests, 5,079 pass, 1 fail, 33 skipped.** The tests in `tests/`, in three parallel parts, without `autonomy-end-to-end`, which has its own line below. It was not run again after the layout change; the changed parts are covered by the 50 widget tests and the two device proofs above.
+- **Full suite on `7b0eeb3`:** running when this was written; see the next commit. The tests in `tests/`, in three parallel parts, without `autonomy-end-to-end`, which has its own line below.
+- **One assertion was replaced, not kept.** `tests/widget-system.test.ts` demanded that six cards overflow the phone screen ("only the phone stack scrolls"). That is the opposite of Heru's order, so it now demands that all six fit above the chat box.
+- New: `tests/phone-board.test.ts` (7), `tests/smart-scroll.test.ts` (6).
 - **The one failure is on main too.** `p7-product-workflow` ("one vest workflow runs all 11 stages") reads `docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl`, which main's latest commit `ce96ba8b` deleted. The test was not edited.
 - The product tests need the Python engineering kit. It was installed here in the git-ignored folder the code expects; without it, three more of them fail.
 - `autonomy-end-to-end` (`npm run test:live`, not part of `npm test`) is meant for a real model. None was reachable here, and it fails with "the genuinely failing tool was not recorded as failing". It fails with the same message on main `ce96ba8b`.
@@ -66,15 +100,16 @@ Made with `node scripts/prove-widgets.mjs desktop` and `phone`, on the built app
 - `src/app/scene/genesis/widgets/`: the board and cards
 - `plugins/nekoTabs.ts`, `plugins/nekoApi.ts`, `plugins/pageHeadings.ts`, `plugins/rssApi.ts`: Neko tabs and headlines
 - `src/core/AIService.ts`, `public/sw.js`, `ExplorationController.ts`, `CosmosWorkspace.tsx`: the fixes above
+- `src/core/interface/SmartScroll.ts`, `src/app/scene/genesis/useSmartScroll.ts`, `widgets/ReadingView.tsx`: her own scrolling
 - `tests/widget-system.test.ts`, `widget-board.test.ts`, `widget-commands-once.test.ts`, `neko-widget-tabs.test.ts`
 
 ## What is missing or not proved
 
 - **One Neko screen.** Only the tab in front moves. The others show their last real picture with "Tap to go live".
-- **No physical iPhone.** The phone proof is an emulated iPhone 13 screen with touch, in Chromium, not Safari.
+- **No physical iPhone.** The proof uses the iPhone 16e profile in WebKit. The engine is Safari's; the phone, its speed and its real fingers are not. Touches are sent by the test.
+- **Her stop when he speaks** is proved by a unit test on the voice signal. No microphone was here to speak into.
 - **No model was reachable here.** Sentences with the word "widget" were proved. Freer wording goes to her model with the same tools, and that was not proved.
 - **Neko in production** needs the frame and input helper (`deploy/neko/rootless/frames.sh`) running for the pictures inside widgets. Without it a widget falls back to the Neko client or the reader.
-- **Phone header controls are small.** To fit five buttons and the title on a 390 px card, the phone header buttons are 33 px and the small subtitle is hidden on phones; the subtitle shows on desktop.
-- **A long chat reply** takes about half the phone screen, so only two phone cards are fully visible until the board is scrolled or the reply is gone.
+- **A long answer on the desktop** makes the board shorter, and a lower card can then stand cut at the edge under a **Scroll for more ▾** sign until the board is scrolled.
 - **The app's ambient background changes on its own.** Some proof pictures show the cycling atmosphere (blue, rainbow, static); it is not part of the widget board.
 - **Page-level DevTools stays blocked** by Neko's own policy, which was not weakened. Headlines are read from the page's HTML, so a page that builds its headlines with script can show fewer.
