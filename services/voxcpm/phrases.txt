@@ -32,3 +32,5 @@ Four are finished.
 It gets its own chat.
 Each gets its own chat.
 Here they are.
+It starts as soon as one finishes.
+There's nothing else open.

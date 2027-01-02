@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # LÉLU — on one machine, her ears come first.
 #
-# Speech-to-text, the page and the app stay at 0. What can wait a moment steps
-# back: the local language model, then the browser that reads pages for her.
+# Speech-to-text, the page and the app stay at 0. Then the local language model
+# (too far back it wrote half a word a second and was given up as unreachable),
+# and the browser that reads pages for her last.
 # (The voice engine does this itself: services/voxcpm/server_gguf.py.)
 #
 # Linux shares the cores between sessions and ignores `nice` across them; the
@@ -19,7 +20,7 @@ step_back() { # <pattern> <value 0-19>
     done
   done
 }
-step_back "${LLM_PATTERN:-llama-server.*(qwen|instruct)}" 8
+step_back "${LLM_PATTERN:-llama-server.*(qwen|instruct)}" 3
 step_back "${BROWSER_PATTERN:-^/usr/lib/chromium/}" 10
 for name in "stt/server.py" "VoxCPM2-Q8" "${LLM_PATTERN:-llama-server.*(qwen|instruct)}" "${BROWSER_PATTERN:-^/usr/lib/chromium/}"; do
   pid="$(pgrep -u "$(id -u)" -f "$name" | head -1)"

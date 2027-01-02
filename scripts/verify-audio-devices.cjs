@@ -97,8 +97,12 @@ const hear = async (wav, type = "audio/wav") => {
     });
     await page.goto(BASE, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => Boolean(window.__leluWork), null, { timeout: 40_000 });
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-open-universe")));
-    await page.waitForSelector(".lcu-composer", { timeout: 20_000 });
+    // Asked again until it is there: the event is lost when it comes before the page listens for it.
+    for (let tries = 0; tries < 15; tries += 1) {
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-open-universe")));
+      if (await page.waitForSelector(".lcu-composer", { timeout: 3000 }).catch(() => null)) break;
+    }
+    await page.waitForSelector(".lcu-composer", { timeout: 3000 });
     report.pageTouched = false;
 
     const heard = [];

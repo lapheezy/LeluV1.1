@@ -150,6 +150,20 @@ class GgufEngineTest(unittest.TestCase):
             self.assertTrue(list(self.engine.stream_for(self.phrases[0])))
             self.assertGreater(len(self.engine.wav_for(self.phrases[0])[0]), 1000)
             self.assertLess(time.time() - started, 1)
+            # …nor on the way the app asks for it (that way waited 28 s in a live run).
+            import http.client, json, server
+            handler = type("Bound", (server.Handler,), {"engine": self.engine, "token": ""})
+            web = server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+            threading.Thread(target=web.serve_forever, daemon=True).start()
+            try:
+                ask = http.client.HTTPConnection("127.0.0.1", web.server_address[1], timeout=5)
+                ask.request("POST", "/v1/audio/speech", json.dumps({"input": self.phrases[0], "response_format": "pcm", "stream": True}), {"Content-Type": "application/json"})
+                answer = ask.getresponse()
+                self.assertEqual((answer.status, answer.getheader("X-Lelu-Cached"), answer.getheader("X-Sample-Rate")), (200, "1", "48000"))
+                self.assertGreater(len(answer.read()), 1000)
+            finally:
+                web.shutdown()
+            self.assertLess(time.time() - started, 2)
         finally:
             self.engine._child_up.set()
 

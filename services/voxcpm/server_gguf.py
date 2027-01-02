@@ -70,7 +70,7 @@ class GgufEngine(server.Engine):
 
     @property
     def sample_rate(self) -> "int | None":
-        return SAMPLE_RATE if self._model is not None else None
+        return SAMPLE_RATE  # fixed for this model, so known while the engine is away
 
     def close(self) -> None:
         child, self._child = self._child, None

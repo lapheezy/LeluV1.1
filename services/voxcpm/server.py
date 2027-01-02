@@ -984,8 +984,13 @@ class Handler(BaseHTTPRequestHandler):
     def _speech_stream(self, text: str, cfg_value, timesteps) -> None:
         # The sample rate is a property of the loaded model, so it is known
         # before the first byte and can be sent as a header.
+        prepared = getattr(self.engine, "prepared", None)
+        ready_made = prepared is not None and prepared(text, cfg_value, timesteps)
         try:
-            self.engine.ensure_model()
+            # A phrase that is on disk waits for no engine: one that was starting
+            # again on a busy machine held "Let me think about that." for 28 s.
+            if not ready_made:
+                self.engine.ensure_model()
         except Exception as exc:
             self._json(503, {"ok": False, "error": f"model unavailable: {exc}"})
             return
@@ -997,9 +1002,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Audio-Format", "pcm_s16le")
         self.send_header("X-Sample-Rate", str(sample_rate))
         self.send_header("X-Lelu-Engine", "voxcpm2")
-        prepared = getattr(self.engine, "prepared", None)
         if prepared is not None:
-            self.send_header("X-Lelu-Cached", "1" if prepared(text, cfg_value, timesteps) else "0")
+            self.send_header("X-Lelu-Cached", "1" if ready_made else "0")
         self.end_headers()
         cancelled = False
         try:

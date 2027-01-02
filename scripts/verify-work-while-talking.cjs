@@ -162,8 +162,12 @@ function observe() {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(window.__leluWork), null, { timeout: 90_000 });
   const opened = { usableSeconds: +((Date.now() - opening) / 1000).toFixed(2), ...(await page.evaluate(() => ({ firstPaintSeconds: +((performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0) / 1000).toFixed(2) }))) };
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-open-universe")));
-  await page.waitForSelector(".lcu-composer", { timeout: 60_000 });
+  // Asked again until it is there: the event is lost when it comes before the page listens for it.
+  for (let tries = 0; tries < 15; tries += 1) {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-open-universe")));
+    if (await page.waitForSelector(".lcu-composer", { timeout: 3000 }).catch(() => null)) break;
+  }
+  await page.waitForSelector(".lcu-composer", { timeout: 3000 });
   await page.waitForTimeout(1500);
 
   const now = () => Date.now();
