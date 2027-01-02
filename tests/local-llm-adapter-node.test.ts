@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import LocalLLMAdapter from "../src/core/runtime/local/LocalLLMAdapter";
+import LocalLLMAdapter, { isNekoAddress } from "../src/core/runtime/local/LocalLLMAdapter";
 
 type FetchArgs = { url: string };
 
@@ -66,4 +66,13 @@ test("a reachable backend is still the only thing that counts as available", asy
   } finally {
     stub.restore();
   }
+});
+
+test("her Neko browser is never asked for models, and a real llama.cpp on that port still is", () => {
+  assert.equal(isNekoAddress("http://localhost:8080", "http://127.0.0.1:8080"), true, "the same port on this machine is Neko");
+  assert.equal(isNekoAddress("http://localhost:8080", "http://127.0.0.1:8080/"), true);
+  assert.equal(isNekoAddress("http://localhost:8080", undefined), false, "no Neko configured: port 8080 is llama.cpp's");
+  assert.equal(isNekoAddress("http://localhost:8080", "http://127.0.0.1:8090"), false, "Neko on another port leaves 8080 alone");
+  assert.equal(isNekoAddress("http://localhost:11434", "http://127.0.0.1:8080"), false);
+  assert.equal(isNekoAddress("http://localhost:8080", "https://neko.example.com"), false);
 });

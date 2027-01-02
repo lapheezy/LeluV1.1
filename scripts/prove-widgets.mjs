@@ -75,6 +75,13 @@ const cutCards = await page.evaluate(() => [...document.querySelectorAll('[data-
   return { kind: card.dataset.widgetKind, overflow: body ? body.scrollHeight - body.clientHeight : 0, hint: Boolean(card.querySelector("[data-widget-more]")) };
 }));
 check("a card whose text is cut off shows a scroll hint", cutCards.length >= 6 && cutCards.every((item) => item.overflow <= 4 || item.hint), cutCards);
+// A news card with no headline in it is an empty card, whatever its scroll hint says.
+const firstHeadlines = await page.evaluate(() => {
+  const view = document.querySelector('[data-widget-kind="news"] [data-widget-body]');
+  const end = view.getBoundingClientRect().bottom;
+  return [...view.querySelectorAll("[data-news-headline]")].filter((item) => item.getBoundingClientRect().bottom <= end).map((item) => item.innerText.replace(/\s+/g, " "));
+});
+check("the small news card shows a whole headline at once", firstHeadlines.length >= 1, firstHeadlines);
 const boardCut = await page.evaluate(() => { const area = document.querySelector("[data-widget-area]"); return { scrolls: area ? area.scrollHeight - area.clientHeight : 0, hint: Boolean(document.querySelector("[data-widget-board-more]")) }; });
 check("a board that goes on below the edge shows a scroll hint", boardCut.scrolls <= 8 || boardCut.hint, boardCut);
 

@@ -31,6 +31,7 @@
  */
 
 import KvStore from "../../storage/KvStore";
+import { publicEnvVar } from "../../env/publicEnv";
 import type {
   AIRequest,
   AIResponse,
@@ -91,7 +92,26 @@ interface DiscoveryState {
 /** True outside a browser (server/tests) or when the page is served from this machine. */
 function servedFromLocalhost(): boolean {
   if (typeof location === "undefined") return true;
-  return ["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname);
+  return LOOPBACK.has(location.hostname);
+}
+
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/**
+ * True when `baseUrl` is the address of LÉLU's own Neko browser. Neko and
+ * llama.cpp both default to port 8080, and Neko is never a model server: asking
+ * it for models only leaves an error on the page every time discovery runs.
+ */
+export function isNekoAddress(baseUrl: string, nekoUrl: string | undefined): boolean {
+  if (!nekoUrl) return false;
+  try {
+    const a = new URL(baseUrl);
+    const b = new URL(nekoUrl);
+    const sameHost = a.hostname === b.hostname || (LOOPBACK.has(a.hostname) && LOOPBACK.has(b.hostname));
+    return sameHost && a.protocol === b.protocol && a.port === b.port;
+  } catch {
+    return false;
+  }
 }
 
 function normalizeBaseUrl(input: string): string {
@@ -208,6 +228,9 @@ export default class LocalLLMAdapter {
       checkedAt: Date.now(),
       defaultModel: spec.defaultModel || undefined,
     };
+    if (isNekoAddress(spec.baseUrl, publicEnvVar("VITE_NEKO_URL"))) {
+      return { ...base, error: "This address is LÉLU's Neko browser, not a model server." };
+    }
     try {
       const controller = new AbortController();
       // `setTimeout`, not `window.setTimeout`: this adapter also runs in LÉLU's

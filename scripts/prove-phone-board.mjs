@@ -197,7 +197,7 @@ const offSaid = await page.locator(`${thread} [data-role="assistant"]`).last().i
 check("\"stop scrolling\" turns it off", /stopped scrolling/i.test(offSaid), offSaid.slice(0, 120));
 
 check("the build stamp is clean", stamp && !stamp.includes("dirty"), stamp);
-check("no errors from the page's own code", pageErrors.filter((error) => !/access control checks|localhost:8080\/v1/.test(error)).length === 0, pageErrors);
+check("no page errors", pageErrors.length === 0, pageErrors);
 writeFileSync(`${OUT}/iphone16e.json`, `${JSON.stringify({ device: "iPhone 16e, WebKit, touch", screen: device.screen, build: stamp, at: new Date().toISOString(), times, passed: checks.filter((item) => item.ok).length, of: checks.length, checks }, null, 2)}\n`);
 await browser.close();
 console.log(`${checks.filter((item) => item.ok).length} of ${checks.length}`, JSON.stringify(times));
