@@ -1,0 +1,10 @@
+{
+  "id": "full-proof",
+  "title": "Press every button I have on an iPhone 16e, and prove I feel a crash coming",
+  "why": "Heru asked on 2027-01-02 that every button, tool and function be tested with evidence, and that I confront a crash before it happens. The first two steps need a production build served by server.ts; on GitHub the Full proof workflow runs them in Safari's engine when scripts/proof/request.json changes.",
+  "spendsCredits": 0,
+  "steps": [
+    { "id": "ui-sweep", "title": "Open every screen of the command palette and press every visible control", "kind": "node", "script": "scripts/proof/ui-sweep.mjs", "args": ["http://127.0.0.1:4173", "ui-sweep"], "why": "A press that throws, freezes or kills the page is a failure; one that changes nothing is listed for a person to judge." },
+    { "id": "boot-and-crash", "title": "Measure the start on a slowed phone and make real strains for my crash sense", "kind": "node", "script": "scripts/proof/boot-and-crash.mjs", "args": ["http://127.0.0.1:4173", "boot-and-crash"], "why": "Blocks the main thread, leaks memory, fails the server, throws errors and kills a session; each must be sensed and survived." }
+  ]
+}

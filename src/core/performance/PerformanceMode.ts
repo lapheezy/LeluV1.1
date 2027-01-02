@@ -43,6 +43,7 @@ export function getPerformance(): PerformanceState {
   return state;
 }
 export function setPerformanceMode(mode: PerformanceModeId, by: PerformanceState["by"], reason: string): PerformanceState {
+  held = null;
   state = { ...state, mode, by, reason };
   try {
     MediatedStore.getInstance().set(KEY, { mode, by, reason });
@@ -51,6 +52,24 @@ export function setPerformanceMode(mode: PerformanceModeId, by: PerformanceState
   }
   emit();
   return state;
+}
+/**
+ * Crash sense: lightweight for now, without touching what the owner chose. Nothing is saved, so a restart
+ * (or `releaseLight`) gives their own setting back. Choosing a mode by hand ends the hold.
+ */
+let held: PerformanceState | null = null;
+export function holdLight(reason: string): void {
+  if (!held) held = state;
+  state = { ...state, mode: "light", by: "lelu", reason };
+  emit();
+}
+/** True when a hold was really lifted. */
+export function releaseLight(): boolean {
+  if (!held) return false;
+  state = { ...held, effective: state.effective };
+  held = null;
+  emit();
+  return true;
 }
 /** The app reports what the renderer really did with the mode. */
 export function publishEffective(effective: NonNullable<PerformanceState["effective"]>): void {
