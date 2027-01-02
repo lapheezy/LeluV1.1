@@ -85,15 +85,22 @@ export function WorldSvgLabelShield() {
     let last = 0;
     const tick = (time: number) => {
       raf = requestAnimationFrame(tick);
-      if (time - last < 120) return;
+      if (document.hidden || time - last < 120) return;
       last = time;
+      /*
+       * On most screens there are no world labels at all. Query them first
+       * and leave: scanning every button and reading its computed style at
+       * 8 Hz when nothing needs hiding was ~35 ms/s of forced layout on the
+       * 4x CPU profile (2026-12-31).
+       */
+      const labels = document.querySelectorAll<HTMLElement>("svg text, .lelu-visual-interface div, .lelu-visual-interface span, .lelu-visual-interface p");
+      if (labels.length === 0) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const buttons = Array.from(document.querySelectorAll<HTMLElement>("button")).filter((b) => {
         const r = b.getBoundingClientRect();
         return r.width > 10 && r.height > 10 && getComputedStyle(b).visibility !== "hidden";
       });
-      const labels = document.querySelectorAll<HTMLElement>("svg text, .lelu-visual-interface div, .lelu-visual-interface span, .lelu-visual-interface p");
       for (const el of labels) {
         const isSvgText = el instanceof SVGElement;
         if (el.closest("button") || el.closest("[data-world-label-guard]")) continue;

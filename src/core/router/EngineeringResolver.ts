@@ -29,8 +29,6 @@ import type { AIResponse } from "../../providers/AIProvider";
 import AgentEventBus from "../agent/AgentEvents";
 import { isIdentityOrProfileQuestion } from "../../brain/LeluIdentity";
 import ImprovementQueue from "../selfdev/ImprovementQueue";
-import SelfDevelopmentLoop from "../selfdev/SelfDevelopmentLoop";
-import SelfTestRunner from "../selfdev/SelfTestRunner";
 
 export default class EngineeringResolver {
   public async execute(context: RouterContext): Promise<BrainResult> {
@@ -289,6 +287,10 @@ export default class EngineeringResolver {
           ? `Improvement queue: ${open.length} open proposal(s) — ${open.slice(0, 3).map((item) => `"${item.title}" (${item.status})`).join(", ")}`
           : "Improvement queue: empty.",
       );
+      const [{ default: SelfDevelopmentLoop }, { default: SelfTestRunner }] = await Promise.all([
+        import("../selfdev/SelfDevelopmentLoop"),
+        import("../selfdev/SelfTestRunner"),
+      ]);
       const lastRun = SelfDevelopmentLoop.getInstance().getLastRun();
       lines.push(
         lastRun

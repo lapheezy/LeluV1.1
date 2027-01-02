@@ -26,14 +26,11 @@ import { arrangeWorkspace, setStage, type StewardHost } from "./layout/stewardAc
 import { transformConversation } from "./chat/stage/transformActions";
 import { TRANSFORM_TARGETS, type TransformTarget } from "../../../core/interface/WorkspaceSteward";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { scheduleIdle } from "../../../core/runtime/idleWork";
 import { useWorkspaceRoot } from "./useWorkspace";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "./GenesisCore";
 import { browserInstanceIdOf, browserWindowLabel } from "../../../core/workspace/BrowserInstances";
-import GenesisModuleHost, { type ModuleRenderers } from "./GenesisModuleHost";
-import InterfaceRuntime from "./interface/InterfaceRuntime";
-import InterfaceConsentBar from "./interface/InterfaceConsentBar";
-import InterfaceLayoutPreview from "./interface/InterfaceLayoutPreview";
-import PresenceVoice from "./presence/PresenceVoice";
+import type { ModuleRenderers } from "./GenesisModuleHost";
 import WorkspaceStewardStore from "../../../core/interface/WorkspaceStewardStore";
 import UIStateStore from "../../../core/cognition/UIStateStore";
 import UIActionBus from "../../../core/cognition/UIActionBus";
@@ -52,18 +49,27 @@ const GenesisCreationStudio = lazy(() => import("./studio/GenesisCreationStudio"
  * A lazy panel that appears in the boot graph is not lazy.
  */
 const StudioArtifactWindow = lazy(() => import("./studio/StudioArtifactWindow"));
-import { artifactIdOf, artifactWindowId } from "./studio/useStudio";
-import StudioStore from "../../../core/studio/StudioStore";
-import { STUDIO_OPEN_EVENT } from "../../../core/studio/StudioTools";
+import { artifactIdOf, artifactWindowId } from "./studio/studioIds";
+import { STUDIO_OPEN_EVENT } from "../../../core/studio/studioEvents";
 const AtelierWindow = lazy(() => import("./atelier/AtelierWindow"));
-import AtelierStore from "../../../core/atelier/AtelierStore";
-import { ATELIER_OPEN_EVENT } from "../../../core/atelier/AtelierTools";
+import { ATELIER_OPEN_EVENT } from "../../../core/atelier/atelierEvents";
 
 const ATELIER_WINDOW_PREFIX = "atelier:";
-import GenesisCommandPalette from "./GenesisCommandPalette";
+const GenesisCommandPalette = lazy(() => import("./GenesisCommandPalette"));
+const GenesisChat = lazy(() => import("./GenesisChat"));
+const ThemeVars = lazy(() => import("../worlds/ThemeVars"));
+const CosmosTheme = lazy(() => import("../worlds/CosmosTheme"));
+const GenesisModuleHost = lazy(() => import("./GenesisModuleHost"));
+const InterfaceRuntime = lazy(() => import("./interface/InterfaceRuntime"));
+const InterfaceConsentBar = lazy(() => import("./interface/InterfaceConsentBar"));
+const InterfaceLayoutPreview = lazy(() => import("./interface/InterfaceLayoutPreview"));
+type StudioStoreClass = typeof import("../../../core/studio/StudioStore").default;
+type AtelierStoreClass = typeof import("../../../core/atelier/AtelierStore").default;
+let cachedStudioStore: StudioStoreClass | null = null;
+let cachedAtelierStore: AtelierStoreClass | null = null;
+const PresenceVoice = lazy(() => import("./presence/PresenceVoice"));
 import PreviousWorkRestore from "./PreviousWorkRestore";
 import { genesisTheme } from "./GenesisTheme";
-import GenesisChat from "./GenesisChat";
 import ChatErrorBoundary from "./chat/ChatErrorBoundary";
 import { useSurface } from "./surface/useSurface";
 import ModuleLayoutStore from "./layout/ModuleLayoutStore";
@@ -107,7 +113,6 @@ const GenesisCognitiveTracePanel = lazy(() => import("./GenesisCognitiveTracePan
 const GenesisEngineeringPanel = lazy(() => import("./GenesisEngineeringPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisSelfDevPanel = lazy(() => import("./GenesisSelfDevPanel"));
-import GenesisSelfEvolutionPanel from "./GenesisSelfEvolutionPanel";
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisNotificationsPanel = lazy(() => import("./GenesisNotificationsPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -116,8 +121,9 @@ const GenesisVisualStudio = lazy(() => import("./GenesisVisualStudio"));
 const GenesisProvidersPanel = lazy(() => import("./GenesisProvidersPanel"));
 const GenesisEarthCore = lazy(() => import("./GenesisEarthCore"));
 const GenesisCosmosPanel = lazy(() => import("./GenesisCosmosPanel"));
-import ZodiacTransitDock from "./cosmos/ZodiacTransitDock";
-import CreativeObjectsDock from "./cosmos/CreativeObjectsDock";
+const GenesisSelfEvolutionPanel = lazy(() => import("./GenesisSelfEvolutionPanel"));
+const ZodiacTransitDock = lazy(() => import("./cosmos/ZodiacTransitDock"));
+const CreativeObjectsDock = lazy(() => import("./cosmos/CreativeObjectsDock"));
 // Code-split: this panel's chunk loads the first time it is opened.
 const GenesisIdentityPanel = lazy(() => import("./GenesisIdentityPanel"));
 // Code-split: this panel's chunk loads the first time it is opened.
@@ -194,8 +200,6 @@ import CosmosWorkspace from "./home/CosmosWorkspace";
 import { experience as currentExperience, subscribeExperience, setExperience as setExperienceMode } from "../../../core/experience/ExperienceMode";
 import HomeStoreForExperience from "./home/homeStore";
 import PerformanceModeBridge from "./PerformanceModeBridge";
-import CosmosTheme from "../worlds/CosmosTheme";
-import ThemeVars from "../worlds/ThemeVars";
 import "./performance.css";
 import "./home/coreControls";
 import SpatialNav, { type HomeSheet } from "./home/SpatialNav";
@@ -209,7 +213,6 @@ const UniverseChatWindow = lazy(() => import("./chat/universe/UniverseChatWindow
 import { useHomeStore } from "./home/useHomeStore";
 import AgentEventBus from "../../../core/agent/AgentEvents";
 import { useVoice } from "../../../core/voice/useVoice";
-import ExplorationController from "./ExplorationController";
 import GenesisPresenceEngine from "./GenesisPresenceEngine";
 import WorldRegistry, { type DestinationKind } from "./WorldRegistry";
 import CosmosEntityRegistry from "../../../core/cosmos/CosmosEntityRegistry";
@@ -338,6 +341,46 @@ function GenesisMinimizeButton() {
    StrictMode's mount→unmount→mount dev cycle keeps the count at 1. */
 let genesisInterfaceMountCount = 0;
 
+function useDockStage(total = 9, timeoutMs = 400): number {
+  const [stage, setStage] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    let started = false;
+    let count = 0;
+    let timer = 0;
+    const scheduleNext = () => {
+      if (cancelled || count >= total) return;
+      scheduleIdle(() => {
+        if (cancelled || count >= total) return;
+        count += 1;
+        setStage(count);
+        scheduleNext();
+      }, 250);
+    };
+    const begin = () => {
+      if (started || cancelled) return;
+      started = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("lelu:provider-ready", begin);
+      scheduleNext();
+    };
+    window.addEventListener("lelu:provider-ready", begin, { once: true });
+    timer = window.setTimeout(begin, timeoutMs + 6000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("lelu:provider-ready", begin);
+    };
+  }, [total, timeoutMs]);
+  return stage;
+}
+
+function exploreWith(action: (controller: import("./ExplorationController").default) => void): void {
+  void import("./ExplorationController").then((m) => {
+    try { action(m.default.getInstance()); } catch { /* contained */ }
+  }).catch(() => undefined);
+}
+
 export default function GenesisInterface() {
   const attachWorkspaceRoot = useWorkspaceRoot();
   const {
@@ -357,6 +400,19 @@ export default function GenesisInterface() {
   } = useGenesis();
   const surface = useSurface();
   const voice = useVoice();
+  const dockStage = useDockStage();
+  useEffect(() => {
+    if (dockStage < 8 || cachedStudioStore) return;
+    void import("../../../core/studio/StudioStore").then((studio) => {
+      cachedStudioStore = studio.default;
+    }).catch(() => undefined);
+  }, [dockStage]);
+  useEffect(() => {
+    if (dockStage < 9 || cachedAtelierStore) return;
+    void import("../../../core/atelier/AtelierStore").then((atelier) => {
+      cachedAtelierStore = atelier.default;
+    }).catch(() => undefined);
+  }, [dockStage]);
 
   /*
    * A screen that changes size re-fits the arrangement.
@@ -390,9 +446,8 @@ export default function GenesisInterface() {
      one window host. Two or more are placed side by side across the
      screen (a phone shows one window at a time anyway). */
   useEffect(() => {
-    const onOpen = (event: Event) => {
-      const detail = (event as CustomEvent<{ ids?: string[]; layout?: string }>).detail;
-      const ids = (detail?.ids ?? []).filter((id) => StudioStore.getInstance().get(id));
+    const openArtifacts = (detail: { ids?: string[]; layout?: string } | undefined, Store: StudioStoreClass) => {
+      const ids = (detail?.ids ?? []).filter((id) => Store.getInstance().get(id));
       if (ids.length === 0) return;
       const windows = ids.map(artifactWindowId);
       for (const id of windows) {
@@ -415,15 +470,31 @@ export default function GenesisInterface() {
       }
       raiseModule(windows[windows.length - 1]);
     };
-    // An Atelier project is one window; LÉLU opening it again raises it.
-    const onAtelier = (event: Event) => {
-      const projectId = (event as CustomEvent<{ id?: string }>).detail?.id;
-      if (!projectId || !AtelierStore.getInstance().get(projectId)) return;
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent<{ ids?: string[]; layout?: string }>).detail;
+      if (cachedStudioStore) { openArtifacts(detail, cachedStudioStore); return; }
+      void import("../../../core/studio/StudioStore").then((m) => {
+        cachedStudioStore = m.default;
+        openArtifacts(detail, cachedStudioStore);
+      }).catch(() => undefined);
+    };
+    const openAtelier = (projectId: string, Store: AtelierStoreClass) => {
+      if (!Store.getInstance().get(projectId)) return;
       const id = `${ATELIER_WINDOW_PREFIX}${projectId}`;
       openModule(id);
       setModulePresentation(id, "inline");
       if (window.innerWidth > 900) applyModuleLayout({ [id]: { presentation: "inline", position: { x: window.innerWidth > 1200 ? 280 : 24, y: 64 }, size: { width: Math.min(1100, window.innerWidth - 320), height: Math.min(window.innerHeight - 110, 920) } } });
       raiseModule(id);
+    };
+    // An Atelier project is one window; LÉLU opening it again raises it.
+    const onAtelier = (event: Event) => {
+      const projectId = (event as CustomEvent<{ id?: string }>).detail?.id;
+      if (!projectId) return;
+      if (cachedAtelierStore) { openAtelier(projectId, cachedAtelierStore); return; }
+      void import("../../../core/atelier/AtelierStore").then((m) => {
+        cachedAtelierStore = m.default;
+        openAtelier(projectId, cachedAtelierStore);
+      }).catch(() => undefined);
     };
     window.addEventListener(STUDIO_OPEN_EVENT, onOpen);
     window.addEventListener(ATELIER_OPEN_EVENT, onAtelier);
@@ -650,7 +721,7 @@ export default function GenesisInterface() {
         sentinel.info("tab_opened", `Panel opened: ${panel}`, "GenesisInterface", { panel });
       },
       selectDestination: (_dest) => {
-        ExplorationController.getInstance().setMode("EXPLORATION");
+        exploreWith((controller) => controller.setMode("EXPLORATION"));
         cosmosRegistry.register("search", _dest, _dest, "◎");
       },
       focusWorkspace: (_ws) => {
@@ -661,7 +732,7 @@ export default function GenesisInterface() {
         cosmosRegistry.register("search", panelId, label, icon);
       },
       setMode: (mode: string) => {
-        ExplorationController.getInstance().setMode(mode as any);
+        exploreWith((controller) => controller.setMode(mode as import("./ExplorationController").ExplorationMode));
       },
     });
   }, [openPanel, state.activePanel, handleDiscover]);
@@ -766,7 +837,7 @@ export default function GenesisInterface() {
       active = false;
       stopWaiting();
       loop?.stop();
-      ExplorationController.getInstance().stopAll();
+      exploreWith((controller) => controller.stopAll());
     };
   }, [state.minimized]);
 
@@ -979,8 +1050,8 @@ export default function GenesisInterface() {
   const labelForModule = useCallback(
     (id: string) => {
       const artifactId = artifactIdOf(id);
-      if (artifactId) return StudioStore.getInstance().get(artifactId)?.title ?? "Artifact";
-      if (id.startsWith(ATELIER_WINDOW_PREFIX)) return AtelierStore.getInstance().get(id.slice(ATELIER_WINDOW_PREFIX.length))?.title ?? "Atelier";
+      if (artifactId) return cachedStudioStore?.getInstance().get(artifactId)?.title ?? "Artifact";
+      if (id.startsWith(ATELIER_WINDOW_PREFIX)) return cachedAtelierStore?.getInstance().get(id.slice(ATELIER_WINDOW_PREFIX.length))?.title ?? "Atelier";
       const conversationId = conversationIdOf(id);
       if (!conversationId) return browserWindowLabel(id);
       return state.conversations.find((c) => c.id === conversationId)?.title ?? "Chat";
@@ -1034,9 +1105,11 @@ export default function GenesisInterface() {
            * whole session (unlike the theme's own drawn layer below, which steps aside when a surface owns
            * the screen), so switching the theme updates the windows already on screen.
            */}
-          <ThemeVars />
+          {dockStage >= 2 ? <Suspense fallback={null}><ThemeVars /></Suspense> : null}
           {/* The Cosmos's theme (the world engine's active world), behind the landing; none = primary Cosmos. */}
-          {!sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CosmosTheme /> : null}
+          {dockStage >= 2 && !sceneIsV2 && !systemEnvironmentActive && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+            <Suspense fallback={null}><CosmosTheme /></Suspense>
+          ) : null}
           {/* The first screen: the primary Cosmos with one chat box rising from her core. */}
           {!ogExperience && homeStore.immersive && (state.activePanel === "none" || openModuleIds.length > 0) && !sceneIsV2 && !systemEnvironmentActive ? (
             <>
@@ -1073,7 +1146,7 @@ export default function GenesisInterface() {
               the phone the top chrome (and its palette) is not rendered, so the
               dock's Search and the chat menu's "Command palette" — both of
               which send ⌘K — reached no listener and did nothing (Mission 3.7). */}
-          {surface.chatOwnsScreen || showHome ? <GenesisCommandPalette trigger={false} /> : null}
+          {surface.chatOwnsScreen || showHome ? (dockStage >= 2 ? <Suspense fallback={null}><GenesisCommandPalette trigger={false} /></Suspense> : null) : null}
           {surface.chatOwnsScreen || showHome ? null : (
           <div
             style={{
@@ -1136,7 +1209,7 @@ export default function GenesisInterface() {
               // the desktop dock rail.
               <div style={{ pointerEvents: "auto", display: "flex", gap: 8, alignItems: "center", marginLeft: "auto" }}>
                 {state.minimized ? null : <GenesisMinimizeButton />}
-                <GenesisCommandPalette />
+                {dockStage >= 2 ? <Suspense fallback={null}><GenesisCommandPalette /></Suspense> : null}
                 <GenesisFullscreenButton />
               </div>
             )}
@@ -1169,7 +1242,11 @@ export default function GenesisInterface() {
           H1.23, and now reported to the composer instead of lost. */}
       <ChatErrorBoundary onLeave={handleExitChat}>
         {/* Send engine only — draws nothing. The Chat Universe is the chat. */}
-        <GenesisChat hidden />
+        {dockStage >= 1 ? (
+          <Suspense fallback={null}>
+            <GenesisChat hidden />
+          </Suspense>
+        ) : null}
       </ChatErrorBoundary>
 
       {/* The Universe is the workspace. Looking at the Cosmos is not the
@@ -1210,21 +1287,43 @@ export default function GenesisInterface() {
           scene so tools remain part of the canonical chat surface. */}
       {/* The active layout's design language reaches every window from here. */}
       <CosmosLanguageRuntime />
-      <GenesisModuleHost renderers={MODULE_RENDERERS} resolve={resolveModule} labelFor={labelForModule} />
+      {dockStage >= 1 ? (
+        <Suspense fallback={null}>
+          <GenesisModuleHost renderers={MODULE_RENDERERS} resolve={resolveModule} labelFor={labelForModule} />
+        </Suspense>
+      ) : null}
 
       {/* Interface orchestration: the live bridge LÉLU's interface.* tools
           act through, the consent bar where the user approves or rejects
           her proposals, and the outlines that preview new window layouts. */}
-      <InterfaceRuntime windowIds={MODULE_WINDOW_IDS} labelOf={moduleLabel} />
-      <PresenceVoice place="floating" />
-      <InterfaceLayoutPreview />
-      <GenesisErrorBoundary>
-        <InterfaceConsentBar />
-      </GenesisErrorBoundary>
+      {dockStage >= 3 ? (
+        <Suspense fallback={null}>
+          <InterfaceRuntime windowIds={MODULE_WINDOW_IDS} labelOf={moduleLabel} />
+        </Suspense>
+      ) : null}
+      {dockStage >= 2 ? (
+        <Suspense fallback={null}>
+          <PresenceVoice place="floating" />
+        </Suspense>
+      ) : null}
+      {dockStage >= 4 ? (
+        <Suspense fallback={null}>
+          <InterfaceLayoutPreview />
+        </Suspense>
+      ) : null}
+      {dockStage >= 5 ? (
+        <GenesisErrorBoundary>
+          <Suspense fallback={null}>
+            <InterfaceConsentBar />
+          </Suspense>
+        </GenesisErrorBoundary>
+      ) : null}
 
       {/* Full-page / special surfaces keep their dedicated mounts. */}
       {state.activePanel === "self-evolution" ? (
-        <GenesisSelfEvolutionPanel />
+        <Suspense fallback={null}>
+          <GenesisSelfEvolutionPanel />
+        </Suspense>
       ) : null}
 
       {state.activePanel === "cosmos" ? (
@@ -1237,11 +1336,19 @@ export default function GenesisInterface() {
           in the Cosmos a gown can be picked up and moved without opening a
           window first. Portalled to the body so the canvas never paints over
           it and a thumb press lands on a button. */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <CreativeObjectsDock /> : null}
+      {dockStage >= 6 && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+        <Suspense fallback={null}>
+          <CreativeObjectsDock />
+        </Suspense>
+      ) : null}
 
       {/* The live zodiac readout (rising sign, true positions, natal transits). It shows itself
           only while the camera is near the zodiac, or when asked for with "lelu-zodiac-open". */}
-      {!state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? <ZodiacTransitDock /> : null}
+      {dockStage >= 7 && !state.minimized && !surface.chatOwnsScreen && !surface.workspaceOwnsScreen ? (
+        <Suspense fallback={null}>
+          <ZodiacTransitDock />
+        </Suspense>
+      ) : null}
 
       {/* H1.21E: one grounded offer to resume interrupted work. It renders
           nothing unless the continuity ledger holds an open item. */}

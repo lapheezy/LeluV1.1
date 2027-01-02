@@ -36,6 +36,15 @@ export function markPerf(milestone: string): void {
     // performance.mark unsupported — wall-clock value still recorded.
   }
   console.info(`[perf] ${milestone} @ ${Math.round(t)}ms`);
+  // Let deferred warm-ups (bridges, brain extras on send) wait for the real
+  // provider-ready moment instead of competing with boot for CPU.
+  try {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new Event(`lelu:${milestone.toLowerCase().replace(/_/g, "-")}`));
+    }
+  } catch {
+    // Non-browser or Event unsupported — marks must still work.
+  }
 }
 
 /** Measured snapshot for diagnostics/self-state — ms since app start. */

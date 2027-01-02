@@ -71,18 +71,28 @@ export default class LocalInferenceProvider implements AIProvider {
   readonly capabilities = ["chat", "reasoning", "local", "offline"] as const;
 
   private webProbe: RuntimeProbe = { status: "probing" };
+  private probePromise: Promise<RuntimeProbe> | null = null;
   private initialized = false;
 
   async initialize(): Promise<void> {
     this.initialized = true;
     this.webProbe = { status: "probing" };
-    try {
-      this.webProbe = await probeWebRuntimes();
-    } catch {
-      this.webProbe = {
-        status: "not-installed",
-        error: "In-browser runtime probe threw unexpectedly.",
-      };
+    // Probe in the background: the module probe tries dynamic imports of
+    // large in-browser runtimes, which must not delay provider readiness.
+    if (!this.probePromise) {
+      this.probePromise = probeWebRuntimes()
+        .then((probe) => {
+          this.webProbe = probe;
+          return probe;
+        })
+        .catch(() => {
+          const probe: RuntimeProbe = {
+            status: "not-installed",
+            error: "In-browser runtime probe threw unexpectedly.",
+          };
+          this.webProbe = probe;
+          return probe;
+        });
     }
     // Kick a background discovery of local HTTP inference servers
     // (Ollama / llama.cpp / LM Studio / vLLM). Never awaited here so
@@ -109,6 +119,9 @@ export default class LocalInferenceProvider implements AIProvider {
   async isAvailable(): Promise<boolean> {
     if (!this.initialized) {
       return false;
+    }
+    if (this.webProbe.status === "probing" && this.probePromise) {
+      await this.probePromise;
     }
     if (this.webProbe.status === "installed") {
       return true;

@@ -22,7 +22,9 @@
  */
 
 import {
+  lazy,
   useCallback,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -31,7 +33,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { motion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
@@ -62,7 +63,7 @@ import ScreenShare from "../../../core/perception/ScreenShare";
 import { explainScreenShareFailure, screenShareSupport } from "../../../core/perception/screenCapability";
 
 import AgentEventBus from "../../../core/agent/AgentEvents";
-import GenesisExecutionTimeline from "./GenesisExecutionTimeline";
+const GenesisExecutionTimeline = lazy(() => import("./GenesisExecutionTimeline"));
 import { useVoice } from "../../../core/voice/useVoice";
 import VoiceMicButton from "../../../core/voice/VoiceMicButton";
 import {
@@ -73,7 +74,6 @@ import {
   type ProcessedMedia,
 } from "../../../core/media/mediaProcessor";
 import { useGenesisActions, useGenesisState, type GenesisMessage } from "./GenesisCore";
-import ExplorationController from "./ExplorationController";
 import type { ProactiveQuestion } from "../../../core/proactive/ProactiveCore";
 import type AIServiceType from "../../../core/AIService";
 import type OrchestratorType from "../../../core/orchestrator/Orchestrator";
@@ -91,8 +91,8 @@ import { interruptedTurnText, reusableRetryId } from "../../../core/multichat/in
 import { bindMessage, bindTask, claimTurn, ownerForTask, releaseTurn } from "../../../core/multichat/TurnOwnership";
 import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../core/multichat/TurnActivity";
 import { recordTurnActivity } from "./chat/activityRecorder";
-import ChatTranscript from "./chat/ChatTranscript";
-import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
+const ChatTranscript = lazy(() => import("./chat/ChatTranscript"));
+import { modelFormatOf, type ModelAttachment } from "./chat/modelAttachment";
 import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscriptModel";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";
@@ -1089,11 +1089,13 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     });
     let turnFailed = false;
 
-    try {
-      ExplorationController.getInstance().parseCommand(display);
-    } catch {
-      // contained
-    }
+    void import("./ExplorationController").then((m) => {
+      try {
+        m.default.getInstance().parseCommand(display);
+      } catch {
+        // contained
+      }
+    }).catch(() => undefined);
 
     try {
       let context = "";
@@ -1799,11 +1801,8 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   // Minimized bubble
   if (chatMinimized) {
     return (
-      <motion.button
+      <button
         type="button"
-        initial={{ opacity: 0, scale: 0.85 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0 }}
         className="lelu-cc"
         style={{
           position: "fixed", zIndex: layer("navigation"),
@@ -1824,7 +1823,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
       >
         <span className="lelu-cc-orb" data-state={orbState} aria-hidden />
         <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: "0.18em" }}>LÉLU</span>
-      </motion.button>
+      </button>
     );
   }
 
@@ -1914,13 +1913,9 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   };
 
   return (
-    <motion.div
+    <div
       // Full screen opens in place: a scaled-down first frame showed a
       // band of whatever was behind it around the edges.
-      initial={{ opacity: 0, scale: isFullMobile ? 1 : 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
       className="lelu-cc"
       style={windowStyle}
       data-lelu-chat-window
@@ -2098,15 +2093,17 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
           aria-live="polite"
           aria-relevant="additions"
         >
-          <ChatTranscript
-            messages={state.messages}
-            live={visibleExchange}
-            inFlight={isSending}
-            liveExtras={liveExtras}
-            activity={activity}
-            speaking={voiceEcho}
-            onRetry={retry}
-          />
+          <Suspense fallback={null}>
+            <ChatTranscript
+              messages={state.messages}
+              live={visibleExchange}
+              inFlight={isSending}
+              liveExtras={liveExtras}
+              activity={activity}
+              speaking={voiceEcho}
+              onRetry={retry}
+            />
+          </Suspense>
           {interruptedTurn ? (
             <div className="lelu-cc-failure" role="status" data-lelu-interrupted>
               <strong>That turn stopped before it answered</strong>
@@ -2483,6 +2480,6 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         aria-hidden
         tabIndex={-1}
       />
-    </motion.div>
+    </div>
   );
 }

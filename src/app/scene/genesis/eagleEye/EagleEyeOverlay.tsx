@@ -41,6 +41,7 @@ import {
   ARCH_LAYER_ORDER,
   getArchitectureSnapshot,
   getArchUi,
+  loadArchitectureMapDetails,
   resetArchView,
   runDiagnostics,
   selectArchNode,
@@ -209,12 +210,14 @@ export default function EagleEyeOverlay() {
   }, [projectedArch, nodeById, vw, vh, uiTop]);
 
   const openCore = () => {
+    loadArchitectureMapDetails();
     setPanelMode((mode) => (mode === "core" ? "none" : "core"));
   };
   const openActivity = () => {
     setPanelMode((mode) => (mode === "activity" ? "none" : "activity"));
   };
   const pickNode = (id: string) => {
+    loadArchitectureMapDetails();
     selectArchNode(id);
     setPanelMode("core");
   };

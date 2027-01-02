@@ -1,0 +1,47 @@
+{
+ "profile": "390x844 cloud Chromium SwiftShader, CPU 4x, 1.6 Mbps/150 ms RTT, cold cache (not a real phone)",
+ "firstUiMs": 2782,
+ "atFirstUi": {
+  "bootPerfMs": 2650,
+  "stillPresent": true,
+  "globeComplete": true,
+  "globeNatural": [
+   512,
+   512
+  ],
+  "buttonRect": [
+   20,
+   179,
+   351,
+   351
+  ],
+  "globeRect": [
+   76,
+   235,
+   239,
+   239
+  ],
+  "centerTag": "BUTTON",
+  "centerIsTapTarget": true,
+  "canvases": [
+   "480x270"
+  ],
+  "errors": []
+ },
+ "tap": {
+  "x": 196,
+  "y": 355
+ },
+ "afterTap": {
+  "universe": "open",
+  "chatCards": 3,
+  "closeButton": true,
+  "errors": [],
+  "opened": true,
+  "openMsAfterTap": 5223,
+  "canvases": [
+   "480x270",
+   "300x150"
+  ]
+ }
+}
