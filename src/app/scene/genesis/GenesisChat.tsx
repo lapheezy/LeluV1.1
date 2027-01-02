@@ -94,9 +94,10 @@ import { finishActivity, hasVisibleActivity, type ChatActivity } from "../../../
 import { recordTurnActivity } from "./chat/activityRecorder";
 import ChatTranscript from "./chat/ChatTranscript";
 import { modelFormatOf, type ModelAttachment } from "./chat/Model3DView";
-import { describeFailure, isNearBottom, type ChatFailure } from "./chat/chatTranscriptModel";
+import { describeFailure, type ChatFailure } from "./chat/chatTranscriptModel";
 import { chatFillsScreen } from "./chat/chatLayout";
 import { chatExpand, useChatExpanded } from "./chat/chatExpand";
+import { useSmartScroll } from "./chat/smartScroll";
 import "./chat/cloudChat.css";
 
 const getAI = () => loadBrain().then(({ AIService }) => AIService.getInstance());
@@ -1515,44 +1516,12 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
   }, [optionsOpen, mediaOpen]);
 
   /* ----- Scrolling: one surface, follows the reply, never yanks ----- */
-  const scrollRef = useRef<HTMLDivElement>(null);
-  /** Following the newest content. Off once the user scrolls up. */
-  const followRef = useRef(true);
-  /** When the user last wheeled, touched, keyed or grabbed the scrollbar. */
-  const userScrollAtRef = useRef(0);
   const [awayFromLatest, setAwayFromLatest] = useState(false);
   const [unseenReply, setUnseenReply] = useState(false);
-
-  const scrollToLatest = useCallback((smooth = false) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    followRef.current = true;
-    userScrollAtRef.current = 0;
-    setAwayFromLatest(false);
-    setUnseenReply(false);
-    // Smooth only over a short distance: a long smooth scroll can be cut
-    // short by layout changes on the way and stop far from the end.
-    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
-    const glide = smooth && !prefersReducedMotion() && distance < el.clientHeight * 1.5;
-    el.scrollTo({ top: el.scrollHeight, behavior: glide ? "smooth" : "auto" });
-  }, []);
-
-  // Growth of the thread (streamed words, a diagram finishing, an image
-  // loading) keeps the view on the latest line only while the user is
-  // following; otherwise it raises the "new response" affordance.
-  useEffect(() => {
-    const scroller = scrollRef.current;
-    const content = scroller?.firstElementChild;
-    if (!scroller || !content || typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(() => {
-      // Hiding collapses the content to nothing; that is not a new reply.
-      if (hiddenRef.current) return;
-      if (followRef.current) scroller.scrollTop = scroller.scrollHeight;
-      else setUnseenReply(true);
-    });
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [chatMinimized]);
+  const { ref: scrollRef, toLatest: scrollToLatest } = useSmartScroll({
+    onFollowing: (following) => { setAwayFromLatest(!following); if (following) setUnseenReply(false); },
+    onUnseen: () => setUnseenReply(true),
+  });
 
   // A new turn of the user's own, or another conversation: back to the latest.
   const lastExchangeIdRef = useRef("");
@@ -1567,42 +1536,6 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
     return () => window.cancelAnimationFrame(id);
     // `hidden` too: a display:none scroller loses its position.
   }, [state.activeConversationId, chatMinimized, hidden, scrollToLatest]);
-
-  /**
-   * Only the user can stop the view following. Content growing under the
-   * view (a lazy image, a diagram finishing) also fires scroll events, and
-   * reading those as "the user scrolled away" is what left the newest line
-   * hidden. So a scroll counts as the user's only shortly after their own
-   * wheel, touch, key or scrollbar press.
-   */
-  const markUserScroll = useCallback((event?: { target: EventTarget | null }) => {
-    // A press on a control inside the conversation (jump, copy, retry) is
-    // not the user scrolling.
-    const target = event?.target as HTMLElement | null | undefined;
-    if (target?.closest?.("button, a, input, textarea, [role='menu']")) return;
-    userScrollAtRef.current = performance.now();
-  }, []);
-
-  function handleScroll() {
-    const el = scrollRef.current;
-    if (!el) return;
-    const near = isNearBottom(el.scrollHeight, el.scrollTop, el.clientHeight);
-    const userDriven = performance.now() - userScrollAtRef.current < 1200;
-    if (userDriven) {
-      followRef.current = near;
-      setAwayFromLatest(!near);
-      if (near) setUnseenReply(false);
-      return;
-    }
-    if (near) {
-      followRef.current = true;
-      setAwayFromLatest(false);
-      setUnseenReply(false);
-    } else if (followRef.current) {
-      // Moved by layout, not by the user: stay with the newest line.
-      el.scrollTop = el.scrollHeight;
-    }
-  }
 
   function handlePointerDown(e: ReactPointerEvent) {
     if ((e.target as HTMLElement).closest("button,input,textarea,[role='menu']")) return;
@@ -2094,12 +2027,6 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
         {/* The one conversation scroll surface. */}
         <div
           ref={scrollRef}
-          onScroll={handleScroll}
-          onWheel={markUserScroll}
-          onTouchStart={markUserScroll}
-          onTouchMove={markUserScroll}
-          onPointerDown={markUserScroll}
-          onKeyDown={markUserScroll}
           tabIndex={0}
           className="lelu-cc-scroll"
           data-lelu-dialogue-scroll
@@ -2130,7 +2057,7 @@ export default function GenesisChat({ onExit, hidden = false }: { onExit?: () =>
             </div>
           ) : null}
           {awayFromLatest ? (
-            <button type="button" className="lelu-cc-jump" onClick={() => scrollToLatest(true)} aria-label="Jump to the latest message">
+            <button type="button" className="lelu-cc-jump" onClick={scrollToLatest} aria-label="Jump to the latest message">
               <ArrowDown size={15} aria-hidden />
               {unseenReply ? "New response" : "Latest"}
             </button>

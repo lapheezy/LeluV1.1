@@ -183,6 +183,8 @@ export type AgentEvent =
       /** A picture of the page as the live browser showed it. */
       image?: string;
     }
+  /** She moved down a page she has already read: the same page, seen further down. */
+  | { type: "browser_scrolled"; taskId: string; url: string; image: string }
   | { type: "memory_retrieval"; taskId: string; query: string; count: number }
   | { type: "memory_update"; taskId: string; category: string }
   | { type: "provider_selected"; taskId: string; provider: string; priority?: number }

@@ -17,7 +17,7 @@ import test from "node:test";
 import { MAX_LANES, NekoLanes, looksBlocked, unwrapResultUrl } from "../plugins/nekoLanes";
 
 interface Page { title: string; text: string; lands?: string }
-interface Tab { id: string; url: string; typed: string }
+interface Tab { id: string; url: string; typed: string; top?: number }
 
 const LONG = "A mid-drive motor keeps its torque on a steep hill because it uses the gears. ".repeat(6);
 
@@ -67,7 +67,11 @@ async function fakeBrowser(pages: Record<string, Page>, slowMs = 0) {
     if (method === "Runtime.evaluate") {
       const code = String(params.expression);
       if (code === "JSON.stringify(location.href)") return { result: { value: JSON.stringify(tab.url) } };
-      if (code.includes("i.focus()") || code.includes("scrollBy")) return { result: { value: "true" } };
+      if (code.includes("i.focus()")) return { result: { value: "true" } };
+      if (code.includes("scrollBy")) {
+        tab.top = Math.min(1400, (tab.top ?? 0) + 60); // a page of 2000 in a window of 600
+        return { result: { value: JSON.stringify({ top: tab.top, height: 2000, end: tab.top >= 1400 }) } };
+      }
       const results = tab.url.includes("?q=");
       const page = pages[tab.url] ?? Object.values(pages).find((item) => item.lands === tab.url) ?? { title: "Results", text: LONG };
       const links = results ? [{ url: `https://duckduckgo.com/l/?uddg=${encodeURIComponent(`https://site.example/${tab.typed}`)}`, title: tab.typed, snippet: "" }] : [];
@@ -179,6 +183,28 @@ test("one order more than there are tabs is told so, and the last tab is never c
     browser.tabs.delete("person");
     for (let i = 0; i < MAX_LANES; i += 1) await lanes.run(`o${i}`, "close", {});
     assert.equal(browser.tabs.size, 1, "Chromium quits with its last tab");
+  } finally { await browser.close(); }
+});
+
+test("she moves down a page in small steps, stands still when told, and goes on from there", async () => {
+  const browser = await fakeBrowser({ "https://bikes.example/": { title: "Bikes", text: LONG } });
+  try {
+    const lanes = new NekoLanes(browser.base, anyUrl);
+    await lanes.run("bikes", "open", { url: "https://bikes.example/" });
+    const first = await lanes.run("bikes", "scroll", {});
+    assert.deepEqual([first.at, first.held], [{ top: 720, height: 2000, end: false }, undefined]);
+
+    const moving = lanes.run("bikes", "scroll", {});
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const told = Date.now();
+    await lanes.run("bikes", "hold", {});
+    const held = await moving;
+    assert.equal(held.held, true);
+    assert.ok(Date.now() - told < 200, `it took ${Date.now() - told} ms to stop`);
+    assert.ok(held.at!.top > 720 && held.at!.top < 1400, `stopped on the way, at ${held.at!.top}`);
+
+    const rest = await lanes.run("bikes", "scroll", {});
+    assert.deepEqual([rest.at!.end, rest.held], [true, undefined]);
   } finally { await browser.close(); }
 });
 

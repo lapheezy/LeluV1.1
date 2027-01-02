@@ -16,6 +16,10 @@ export interface LanePage {
   engine?: string;
   ms?: number;
   error?: string;
+  /** After a scroll: how far down the page she is. */
+  at?: { top: number; height: number; end: boolean };
+  /** She stopped on the way down, because the person started talking. */
+  held?: boolean;
 }
 
 export interface LiveBrowser {
@@ -24,6 +28,8 @@ export interface LiveBrowser {
   search(lane: string, query: string, front: boolean, signal: AbortSignal): Promise<LanePage>;
   open(lane: string, url: string, front: boolean, signal: AbortSignal): Promise<LanePage>;
   scroll(lane: string, front: boolean, signal: AbortSignal): Promise<LanePage>;
+  /** Stand still now, in the middle of a scroll if need be. The next scroll goes on from there. */
+  hold(lane: string): Promise<void>;
   close(lane: string): Promise<void>;
 }
 
@@ -66,6 +72,9 @@ export const nekoBrowser: LiveBrowser = {
   search: (lane, query, front, signal) => step({ lane, action: "search", query, front }, signal),
   open: (lane, url, front, signal) => step({ lane, action: "open", url, front }, signal),
   scroll: (lane, front, signal) => step({ lane, action: "scroll", front }, signal),
+  async hold(lane) {
+    await step({ lane, action: "hold" });
+  },
   async close(lane) {
     await step({ lane, action: "close" });
   },

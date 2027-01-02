@@ -37,6 +37,7 @@ import { CircularControl } from "../../../../../core/interaction";
 import { SlidersHorizontal } from "lucide-react";
 import VoiceInterim from "./VoiceInterim";
 import PresenceVoice from "../../presence/PresenceVoice";
+import { useSmartScroll } from "../smartScroll";
 import { useDraft, usePresence } from "../../presence/usePresence";
 import Model3DView from "../Model3DView";
 import SpatialSurfaces from "../SpatialSurface";
@@ -141,7 +142,6 @@ export default function UniverseChatWindow({
   const fileRef = useRef<HTMLInputElement>(null);
   const moduleId = chatWindowId(conversationId);
   const presentation = genesis.state.modules[moduleId]?.presentation ?? "inline";
-  const threadRef = useRef<HTMLDivElement>(null);
   const messageCount = conversation?.messages.length ?? 0;
   const lastText = conversation?.messages[messageCount - 1]?.text ?? "";
   const model = useMemo(
@@ -151,28 +151,18 @@ export default function UniverseChatWindow({
     [conversation?.title, messageCount, lastText],
   );
 
-  useEffect(() => {
-    threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
-  }, [messageCount, conversation?.processing, stage]);
-
-  /* Room taken from the thread (her words above the composer, a keyboard) must
-     not push the latest message out of sight. */
-  useEffect(() => {
-    const el = threadRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    // Until they scroll up themselves; a scroll still on its way to the end counts as there.
-    let following = true;
-    const byHand = () => requestAnimationFrame(() => { following = el.scrollHeight - el.scrollTop - el.clientHeight < 48; });
-    const observer = new ResizeObserver(() => { if (following) el.scrollTop = el.scrollHeight; });
-    observer.observe(el);
-    el.addEventListener("wheel", byHand, { passive: true });
-    el.addEventListener("touchmove", byHand, { passive: true });
-    return () => {
-      observer.disconnect();
-      el.removeEventListener("wheel", byHand);
-      el.removeEventListener("touchmove", byHand);
-    };
-  }, [stage]);
+  /* New words glide into view by themselves, and stop while the person talks. */
+  const following = useSmartScroll({ scroller: (el) => el.closest<HTMLElement>(".ts-chat") ?? el });
+  const reading = useSmartScroll({
+    // The page she is on, from its address bar down.
+    target: (el) => {
+      const page = [...el.querySelectorAll<HTMLElement>("[data-lelu-browser-view]")].pop();
+      return page ? page.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : el.scrollHeight;
+    },
+  });
+  const spoken = conversation?.messages.reduce((count, message) => count + (message.role === "user" ? 1 : 0), 0) ?? 0;
+  const { toLatest } = following;
+  useEffect(() => { if (spoken) toLatest(); }, [spoken, toLatest]);
 
   /*
    * LÉLU arranges the environment for the work, when a turn finishes:
@@ -354,7 +344,7 @@ export default function UniverseChatWindow({
   const thread = (
     <div
       className="lcu-thread lst-thread"
-      ref={threadRef}
+      ref={following.ref}
       data-lelu-universe-thread
       data-streaming={conversation.processing ? "true" : "false"}
     >
@@ -512,7 +502,7 @@ export default function UniverseChatWindow({
           rendered here. It is inert (renders nothing) without a request. */}
       <GenesisExecutionTimeline key={conversation.id} conversationId={conversation.id} approvalsOnly />
       {hasVisibleActivity(liveActivity) ? (
-        <div className="lcu-activity">
+        <div className="lcu-activity" ref={reading.ref}>
           <ChatActivityCard activity={liveActivity!} />
           {/* What the running turn has made so far — inside this conversation. */}
           {conversation.processing && liveActivity?.artifacts?.length ? <StudioArtifactCards artifacts={liveActivity.artifacts} /> : null}

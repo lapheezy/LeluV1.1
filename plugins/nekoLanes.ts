@@ -18,7 +18,8 @@ export const MAX_LANES = 4;
 const LANE_ID = /^[\w-]{1,48}$/;
 const IDLE_MS = 10 * 60_000;
 const REFUSED_MS = 10 * 60_000;
-const MAX_SHOTS = 48;
+/** Four orders, five pages each, a picture per screen she reads. */
+const MAX_SHOTS = 140;
 const TEXT_LIMIT = 16_000;
 
 export interface LaneLink {
@@ -41,6 +42,10 @@ export interface LaneReply {
   /** Milliseconds this step took in the browser. */
   ms?: number;
   error?: string;
+  /** After a scroll: how far down the page the view is now. */
+  at?: { top: number; height: number; end: boolean };
+  /** The scroll was stopped on the way, because the person started talking. */
+  held?: boolean;
 }
 
 interface Target { id: string; type: string; url: string; title?: string; webSocketDebuggerUrl?: string }
@@ -143,6 +148,11 @@ const readExpression = (engine?: Engine) => `(() => {
   return JSON.stringify({ url: location.href, title: document.title, text, ready: document.readyState, links });
 })()`;
 
+/** One reading stride is this share of the screen, in small steps that can stop anywhere. */
+const STRIDE = 0.8;
+const STEPS = 12;
+const STEP_MS = 55;
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class NekoLanes {
@@ -150,6 +160,8 @@ export class NekoLanes {
   private readonly shots = new Map<string, Buffer>();
   private readonly queues = new Map<string, Promise<unknown>>();
   private shotSeq = 0;
+  /** Lanes told to stand still. Looked at between the small steps of a scroll. */
+  private readonly still = new Set<string>();
   /** Search pages that asked for a human check, and when: left alone for a while. */
   private readonly refused = new Map<string, number>();
 
@@ -177,6 +189,12 @@ export class NekoLanes {
   /** Steps within a lane are in order; different lanes do not wait for each other. */
   run(lane: string, action: string, input: Record<string, unknown>): Promise<LaneReply> {
     if (!LANE_ID.test(lane)) return Promise.resolve({ ok: false, error: "a lane name is required" });
+    // Not queued behind the scroll it has to stop.
+    if (action === "hold") {
+      if (this.lanes.has(lane)) this.still.add(lane);
+      return Promise.resolve({ ok: true });
+    }
+    if (action === "scroll") this.still.delete(lane);
     const started = Date.now();
     const job = (this.queues.get(lane) ?? Promise.resolve()).then(async (): Promise<LaneReply> => {
       try {
@@ -212,9 +230,18 @@ export class NekoLanes {
     }
     if (action === "scroll") {
       return this.onTab(lane, input.front === true, async (send) => {
-        await evaluate(send, `(() => { window.scrollBy(0, Math.round(innerHeight * 0.8)); return "true"; })()`);
-        await wait(250);
-        return this.report(send);
+        // Small steps from here, not one smooth scroll inside the page: a page
+        // in a background tab animates nothing, and this can stop at any step.
+        let at: LaneReply["at"];
+        let held = false;
+        for (let step = 0; step < STEPS; step += 1) {
+          if ((held = this.still.has(lane))) break;
+          at = (await evaluate<NonNullable<LaneReply["at"]>>(send, `(() => { scrollBy({ top: Math.ceil(innerHeight * ${STRIDE} / ${STEPS}), behavior: "instant" }); const e = document.scrollingElement || document.documentElement; return JSON.stringify({ top: Math.round(e.scrollTop), height: e.scrollHeight, end: e.scrollTop + innerHeight >= e.scrollHeight - 4 }); })()`)) ?? undefined;
+          if (!at || at.end) break;
+          await wait(STEP_MS);
+        }
+        if (!held) await wait(200); // what came into view may still be loading
+        return { ...(await this.report(send)), ...(at ? { at } : {}), ...(held ? { held } : {}) };
       });
     }
     return { ok: false, error: "unknown browser step" };
@@ -331,6 +358,7 @@ export class NekoLanes {
   private async close(lane: string): Promise<LaneReply> {
     const known = this.lanes.get(lane);
     this.lanes.delete(lane);
+    this.still.delete(lane);
     if (known) {
       // Chromium quits with its last tab, and with it the person's live view.
       const pages = (await this.targetList().catch(() => [])).filter((target) => target.type === "page");

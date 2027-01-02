@@ -210,6 +210,10 @@ export function reduceActivity(activity: ChatActivity, event: AgentEvent): ChatA
       const loading = [...activity.pages].reverse().find((page) => page.status === "loading");
       return upsertPage(activity, { url: event.url, status: "loading" }, loading?.url);
     }
+    case "browser_scrolled": {
+      const page = activity.pages.find((item) => item.url === event.url);
+      return page ? { ...activity, pages: activity.pages.map((item) => (item === page ? { ...item, image: event.image } : item)) } : activity;
+    }
     case "browser_result": {
       if (!isUrl(event.url)) return activity;
       const status = event.status;

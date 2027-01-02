@@ -8,6 +8,7 @@
  */
 import { subjectWords } from "./orderLanguage";
 import type { LanePage, LiveBrowser } from "./liveBrowser";
+import { onPersonFloor, whenPersonDone } from "../voice/personFloor";
 
 export interface Finding {
   topic: string;
@@ -25,11 +26,15 @@ export interface ResearchEvents {
   searched(query: string, page: LanePage): void;
   opening(url: string): void;
   read(page: LanePage, points: string[]): void;
+  /** She moved down the page; the picture is what is in front of her now. */
+  scrolled(page: LanePage): void;
   finding(finding: Finding): void;
 }
 
 export const PAGES_WANTED = 5;
 const PAGES_TRIED = 8;
+/** Screens she goes down a page. A page that keeps growing at the end is not followed for ever. */
+export const SCREENS_READ = 5;
 
 const NOISE =
   /cookie|javascript|subscribe|newsletter|sign (?:in|up)|log ?in|advertis|affiliate|commission|privacy policy|terms of (?:use|service)|all rights reserved|©|click here|read more|share this|min(?:ute)? read|table of contents|skip to|add to cart|free shipping|last updated|we independently|editor'?s note|follow us|in this (?:guide|article|post)|learn more|as an amazon|^use (?:our|this|the)\b|to find out|see if (?:you|they)|get (?:a|your) (?:free )?quote|contact us|request a|sponsored|zip code|(?:home)?owners? (?:who|that) qualify|limited time/i;
@@ -109,7 +114,7 @@ export async function researchTopic(
     if (findings.length >= wanted) break;
     seen.add(link.url);
     tell.opening(link.url);
-    let page = await browser.open(lane, link.url, inFront(), signal);
+    const page = await browser.open(lane, link.url, inFront(), signal);
     signal.throwIfAborted();
     if (!page.ok) {
       refused.push({ host: hostOf(link.url), reason: page.error ?? "it could not be read" });
@@ -124,9 +129,31 @@ export async function researchTopic(
     }
     findings.push({ topic, title: page.title || link.title, url: page.url, host: hostOf(page.url), points, ...(page.image ? { image: page.image } : {}), at: Date.now() });
     tell.finding(findings[findings.length - 1]);
-    // Move down the page while she is on it, as the live view shows.
-    page = await browser.scroll(lane, inFront(), signal);
-    signal.throwIfAborted();
+    await readDown(browser, lane, inFront, tell, signal);
+    tell.scrolled(page); // done with it: the card shows the page from its top again
   }
   return { findings, refused };
+}
+
+/**
+ * Down the page she is on, a screen at a time, as the live view shows. She
+ * stands still the moment the person says something, in the middle of a screen
+ * if need be, and goes on from there when they are done.
+ */
+async function readDown(browser: LiveBrowser, lane: string, inFront: () => boolean, tell: ResearchEvents, signal: AbortSignal): Promise<void> {
+  const off = onPersonFloor((talking) => { if (talking) void browser.hold(lane).catch(() => undefined); });
+  try {
+    for (let screen = 0; screen < SCREENS_READ; ) {
+      await whenPersonDone(signal);
+      const page = await browser.scroll(lane, inFront(), signal);
+      signal.throwIfAborted();
+      if (!page.ok) return;
+      tell.scrolled(page);
+      if (page.held) continue; // the rest of this screen, once they are done
+      if (!page.at || page.at.end) return;
+      screen += 1;
+    }
+  } finally {
+    off();
+  }
 }

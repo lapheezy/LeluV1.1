@@ -391,6 +391,7 @@ const EVENT_STATUS: Record<AgentEvent["type"], TimelineEvent["status"]> = {
   file_changed: "ok",
   browser_opened: "ok",
   browser_navigation: "running",
+  browser_scrolled: "ok",
   browser_result: "ok",
   memory_retrieval: "ok",
   memory_update: "ok",

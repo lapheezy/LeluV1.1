@@ -44,6 +44,8 @@ export interface WorkOrder {
   finishedAt?: number;
   /** What is happening this moment, in words. */
   now: string;
+  /** Where on the page she is, while she moves down it. */
+  reading?: { url: string; top: number; height: number; held: boolean; at: number };
 }
 
 /** Something worth saying out loud when she is free to speak. */
@@ -99,6 +101,9 @@ const firstPoint = (finding: Finding): string => {
   const most = slow ? 90 : 170;
   return point.length > most ? `${point.slice(0, most - 10).replace(/[\s,;:(]+\S*$/, "")}…` : point;
 };
+/** Her voice is slower than speech: what she says now has to be a sentence she has ready (phrases.txt). The chat shows the rest. */
+const slowVoice = (): boolean => (speechWorkerRtf() ?? 0) > 1;
+const count = (many: number): string => ["None", "One", "Two", "Three", "Four"][many] ?? String(many);
 const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
 const safe = (text: string): string => text.replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim();
 
@@ -126,6 +131,9 @@ export default class WorkDesk {
   orders(): WorkOrder[] {
     return this.jobs.map((job) => job.order);
   }
+
+  /** Is this sentence already made in her voice? Told by the voice (WorkDeskBridge). */
+  canSay: (text: string) => boolean = () => false;
 
   hasWork(): boolean {
     return this.jobs.some((job) => job.order.state === "working" || job.order.state === "waiting");
@@ -203,7 +211,9 @@ export default class WorkDesk {
     const names = fresh.map((order) => (order.project ? `${lower(order.title)}, for ${order.project}` : lower(order.title)));
     const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
     // Short fixed sentences first: her voice has those ready (services/voxcpm/phrases.txt).
-    const opening = fresh.length > 1
+    const opening = slowVoice()
+      ? fresh.length > 1 ? `${count(fresh.length)} separate jobs. Each gets its own chat.` : "On it. It gets its own chat."
+      : fresh.length > 1
       ? `${fresh.length === 2 ? "Two" : fresh.length === 3 ? "Three" : fresh.length} separate jobs. I'm starting them side by side. ${capital(list(names))}.`
       : `On it. ${capital(names[0])}, in its own chat.`;
     if (others + fresh.length > MAX_WORKING) return `${opening} ${others >= MAX_WORKING ? "It starts" : "The last one starts"} as soon as one finishes.`;
@@ -250,13 +260,13 @@ export default class WorkDesk {
       case "minimize": {
         for (const job of targets) this.fold1(job.order);
         const working = targets.filter((job) => job.order.state === "working").length;
-        return { reply: `Folded away.${ids.length > 1 ? ` ${names.charAt(0).toUpperCase()}${names.slice(1)}.` : ""}${working ? ` ${working === 1 ? "It's" : "They're"} still running.` : ""}`, ids };
+        return { reply: `Folded away.${ids.length > 1 && !slowVoice() ? ` ${names.charAt(0).toUpperCase()}${names.slice(1)}.` : ""}${working ? ` ${working === 1 ? "It's" : "They're"} still running.` : ""}`, ids };
       }
       case "show":
         this.focused = ids[0];
         this.present(ids);
         // "Here it is." is one of her prepared lines, so a reopened chat answers at once.
-        return { reply: ids.length > 1 ? `Here's ${names}.` : "Here it is.", ids };
+        return { reply: ids.length === 1 ? "Here it is." : slowVoice() ? "Here they are." : `Here's ${names}.`, ids };
       case "stop":
         for (const job of targets) this.stop(job.order.id);
         return { reply: `Stopped.${ids.length > 1 ? ` ${names.charAt(0).toUpperCase()}${names.slice(1)}.` : " What it found stays in its chat."}`, ids };
@@ -277,6 +287,12 @@ export default class WorkDesk {
   }
 
   private statusWords(): string {
+    if (slowVoice()) {
+      const running = this.orders().filter((order) => order.state === "working" || order.state === "waiting").length;
+      const finished = this.orders().filter((order) => order.state === "done").length;
+      const words = [finished ? `${count(finished)} ${finished === 1 ? "is" : "are"} finished.` : "", running ? `${count(running)} ${running === 1 ? "is" : "are"} still running.` : ""].filter(Boolean).join(" ");
+      if (words) return words;
+    }
     const words = this.orders().slice(-4).map((order) => {
       const found = order.findings.length ? plural(order.findings.length, "result") : "nothing yet";
       return `${order.title}: ${order.state === "done" ? `finished, ${found}` : order.state === "stopped" ? `stopped, ${found}` : order.state === "waiting" ? "waiting its turn" : `working, ${found} so far`}.`;
@@ -285,6 +301,12 @@ export default class WorkDesk {
   }
 
   private reportWords(order: WorkOrder): string {
+    if (slowVoice()) {
+      if (!order.findings.length && order.state === "working") return "Nothing solid yet. I'm still reading.";
+      const lines = order.findings.map((finding) => `${finding.host} says: ${firstPoint(finding)}`).reverse();
+      // One she has already made in her voice is heard at once; otherwise the newest.
+      if (lines.length) return `Here's what I found. ${lines.find((line) => this.canSay(line)) ?? lines[0]} ${plural(order.findings.length, "result")} for ${lower(order.title)}.`;
+    }
     if (!order.findings.length) return order.state === "working" ? `Nothing solid yet on ${lower(order.title)}. I'm still reading.` : `I found nothing I could use on ${lower(order.title)}.`;
     const top = order.findings.slice(-2);
     return `${order.title}: ${plural(order.findings.length, "result")}${order.state === "working" ? " so far" : ""}. ${top.map((finding) => `${finding.host} says: ${firstPoint(finding)}`).join(" ")}`;
@@ -404,7 +426,8 @@ export default class WorkDesk {
       const first = order.findings[before];
       this.news({
         orderId: order.id, kind: "done", at: Date.now(),
-        say: found > before ? `One is finished. ${order.title}: ${plural(found, "result")}. ${first ? `${first.host} says: ${firstPoint(first)}` : ""}`.trim()
+        say: found > before && slowVoice() ? `One is finished. ${first.host} says: ${firstPoint(first)}`
+          : found > before ? `One is finished. ${order.title}: ${plural(found, "result")}. ${first ? `${first.host} says: ${firstPoint(first)}` : ""}`.trim()
           : error || live ? `I couldn't get results for ${lower(order.title)}. ${error ? `The reason: ${error}.` : "The pages had nothing on it."}`
           : this.turnWords(order),
       });
@@ -451,6 +474,12 @@ export default class WorkDesk {
           excerpt: page.ok ? points.join("\n") || "Nothing here was about the question." : undefined,
           ...(page.image ? { image: page.image } : {}),
         });
+      },
+      scrolled: (page: { url: string; image?: string; at?: { top: number; height: number }; held?: boolean }) => {
+        order.reading = page.at || page.held
+          ? { url: page.url, top: page.at?.top ?? order.reading?.top ?? 0, height: page.at?.height ?? order.reading?.height ?? 0, held: page.held === true, at: Date.now() }
+          : undefined;
+        if (page.image) bus.emit({ type: "browser_scrolled", taskId, url: page.url, image: page.image });
       },
       finding: (finding: Finding) => {
         order.findings.push(finding);

@@ -46,21 +46,37 @@ export default function WorkDeskBridge() {
     const stopDesk = desk.subscribe(publish);
     const stopNews = desk.onNews((item) => news.add(item));
 
+    desk.canSay = (text) => engine.sayable(text);
     let quietSince = 0;
+    let making = false;
+    /** Made in her voice, waiting for a gap. Newer news replaces it only once that is made too. */
+    let made: WorkNews | null = null;
     const timer = window.setInterval(() => {
+      if (!engine.getState().active) {
+        // With the microphone off there is nobody to tell; the chats hold it all.
+        news.clear();
+        made = null;
+        quietSince = 0;
+        return;
+      }
+      const item = news.next();
+      if (item && item !== made && !making) {
+        if (engine.sayable(item.say)) made = item;
+        else {
+          making = true;
+          void engine.prepareToSay(item.say).then((done) => { if (done) made = item; }).finally(() => { making = false; });
+        }
+      }
       if (!engine.canSpeakUp()) {
         quietSince = 0;
-        // With the microphone off there is nobody to tell; the chats hold it all.
-        if (!engine.getState().active) news.clear();
         return;
       }
       quietSince ||= Date.now();
-      if (Date.now() - quietSince < GAP_MS) return;
-      const item = news.next();
-      if (!item || !engine.speakUp(item.say)) return;
-      news.said(item);
-      said.push({ ...item, saidAt: Date.now() });
+      if (!made || Date.now() - quietSince < GAP_MS || !engine.speakUp(made.say)) return;
+      news.said(made);
+      said.push({ ...made, saidAt: Date.now() });
       if (said.length > 200) said.shift();
+      made = null;
       quietSince = 0;
     }, 300);
     publish();

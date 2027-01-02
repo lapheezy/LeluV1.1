@@ -17,11 +17,19 @@
  * The script only watches, apart from one tap on the microphone button. Every
  * number in the result is measured from the page's own events.
  *
+ * --phone is Playwright's iPhone 16e profile with the whole 390x844 screen: its
+ * size, pixel density, touch and Safari user agent, drawn by Chromium. It is
+ * not an iPhone and not WebKit.
+ *
+ * "First sound" is her first audible sound after the person stopped, which may
+ * be "Let me think about that."; "answer" is the first sound of the answer itself.
+ *
  * Scenario: [{ "id": "a1", "text": "…", "when": "free|speaking|reading|now", "shot": "name", "after": 2 }]
  */
 const fs = require("node:fs");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const { createHash } = require("node:crypto");
+const { chromium, devices } = require("playwright");
 
 const argv = process.argv.slice(2);
 const opt = (name, fallback = null) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : fallback);
@@ -37,7 +45,17 @@ fs.mkdirSync(out, { recursive: true });
 /* Runs in the page before the app: a microphone the clips are played into, and
    a record of every piece of sound the page plays. Nothing else is touched. */
 function observe() {
-  const acc = (window.__acc = { sound: [], said: [] });
+  const acc = (window.__acc = { sound: [], said: [], moves: [] });
+  // Every move of a view that follows by itself, and whether the person had the floor.
+  const was = new Map();
+  setInterval(() => {
+    for (const view of window.__leluScroll ?? []) {
+      const before = was.get(view.view);
+      if (before && before.at === view.at && before.held === view.held && before.target === view.target) continue;
+      was.set(view.view, view);
+      if (acc.moves.length < 20000) acc.moves.push({ t: Date.now(), ...view, view: view.view.split(" ")[0] });
+    }
+  }, 50);
   let mic = null;
   const openMic = () => {
     if (mic) return mic;
@@ -116,7 +134,7 @@ function observe() {
   const context = await browser.newContext({
     permissions: ["microphone"],
     ...(phone
-      ? { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36" }
+      ? { ...devices["iPhone 16e"], defaultBrowserType: undefined, viewport: { width: 390, height: 844 } }
       : { viewport: { width: 1440, height: 900 } }),
   });
   const page = await context.newPage();
@@ -140,8 +158,10 @@ function observe() {
     request.frame().page().on("requestfailed", (failed) => { if (failed === request) { entry.stopped = true; entry.stoppedMs = Date.now() - entry.at; } });
   });
   await page.addInitScript(observe);
+  const opening = Date.now();
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => Boolean(window.__leluWork), null, { timeout: 90_000 });
+  const opened = { usableSeconds: +((Date.now() - opening) / 1000).toFixed(2), ...(await page.evaluate(() => ({ firstPaintSeconds: +((performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0) / 1000).toFixed(2) }))) };
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("lelu-open-universe")));
   await page.waitForSelector(".lcu-composer", { timeout: 60_000 });
   await page.waitForTimeout(1500);
@@ -156,7 +176,7 @@ function observe() {
         sounding: window.__acc.sound.some((piece) => piece.from <= at && piece.to > at),
         soundFrom: window.__acc.sound.filter((piece) => piece.from <= at && piece.to > at).map((piece) => piece.from)[0] ?? null,
         pending: window.__acc.sound.some((piece) => piece.to > at),
-        orders: (window.__leluWork?.orders ?? []).map((order) => ({ title: order.title, state: order.state, folded: order.folded, now: order.now, findings: order.findings.length, pages: order.activity.pages.length })),
+        orders: (window.__leluWork?.orders ?? []).map((order) => ({ title: order.title, state: order.state, folded: order.folded, now: order.now, reading: order.reading ?? null, findings: order.findings.length, pages: order.activity.pages.length })),
         focused: window.__leluWork?.focused ?? null,
       };
     });
@@ -168,7 +188,7 @@ function observe() {
   const sampler = (async () => {
     while (sampling) {
       last = await look().catch(() => last);
-      if (last) samples.push({ t: t(last.at), phase: last.phase ?? null, sounding: last.sounding, orders: last.orders.map((order) => [order.title, order.state, order.folded ? "folded" : "open", order.findings, order.now]) });
+      if (last) samples.push({ t: t(last.at), phase: last.phase ?? null, sounding: last.sounding, orders: last.orders.map((order) => [order.title, order.state, order.folded ? "folded" : "open", order.findings, order.now, order.reading ? [order.reading.top, order.reading.height, order.reading.held ? "held" : "moving"] : null]) });
       await new Promise((resolve) => setTimeout(resolve, 300));
     }
   })();
@@ -191,7 +211,13 @@ function observe() {
       }));
   const shot = async (name) => {
     const file = `${label}-${name}.jpg`;
-    await page.screenshot({ path: path.join(out, file), type: "jpeg", quality: 82, timeout: 60_000 }).then(async () => shots.push({ file, t: t(now()), composers: await reach() }), (error) => errors.push(`screenshot ${name}: ${String(error).slice(0, 80)}`));
+    await page.screenshot({ type: "jpeg", quality: 82, timeout: 60_000, ...(phone ? { scale: "css" } : {}) }).then(async (picture) => {
+      // The same picture twice proves nothing the first did not: recorded, not kept.
+      const digest = createHash("sha256").update(picture).digest("hex");
+      const same = shots.find((other) => other.digest === digest);
+      if (!same) fs.writeFileSync(path.join(out, file), picture);
+      shots.push({ file: same ? null : file, name, digest, ...(same ? { sameAs: same.file } : {}), t: t(now()), composers: await reach() });
+    }, (error) => errors.push(`screenshot ${name}: ${String(error).slice(0, 80)}`));
   };
   const until = async (what, limit) => {
     const end = now() + limit * 1000;
@@ -255,6 +281,7 @@ function observe() {
     turns: window.__leluVoice?.turns ?? [],
     diagnostics: window.__leluVoice?.diagnostics ?? null,
     work: window.__leluWork,
+    moves: window.__acc.moves,
     layout: (() => {
       const box = (node) => { const r = node.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
       return { composers: [...document.querySelectorAll("[data-lelu-composer], .lcu-composer")].filter((node) => node.offsetParent !== null).map(box) };
@@ -292,6 +319,12 @@ function observe() {
     const reply = stretches.find((stretch) => t(stretch.from) > turn.saidTo && t(stretch.from) < end);
     turn.transcriptSeconds = turn.heardAt === null ? null : +(turn.heardAt - turn.saidTo).toFixed(2);
     turn.firstSoundSeconds = reply ? +(t(reply.from) - turn.saidTo).toFixed(2) : null;
+    // Her own words for it: everything but the line that only says she heard.
+    const line = /^(?:Let me think about that|I hear you|Of course|One moment)\.$/;
+    const answer = voice.find((entry) => entry.status === 200 && !line.test(entry.text) && t(entry.at) > (turn.heardAt ?? Infinity) - 0.5 && t(entry.at) < end);
+    const sounded = answer && stretches.concat(pieces).map((piece) => t(piece.from)).filter((from) => from >= t(answer.at) && from < end).sort((a, b) => a - b)[0];
+    turn.answerSeconds = sounded ? +(sounded - turn.saidTo).toFixed(2) : null;
+    turn.answerText = answer?.text.slice(0, 120) ?? null;
     const was = stretches.find((stretch) => t(stretch.from) < turn.saidFrom && t(stretch.to) > turn.saidFrom);
     if (was) turn.herVoiceStoppedSeconds = +(t(was.to) - turn.saidFrom).toFixed(2);
     turn.outcome = raw.turns.find((entry) => entry.turnId === heardId.get(turn.id) || entry.text === turn.heard)?.outcome ?? null;
@@ -301,6 +334,20 @@ function observe() {
     startedAt: t(order.createdAt), finishedAt: order.finishedAt ? t(order.finishedAt) : null,
     findings: order.findings.map((finding) => ({ t: t(finding.at), host: finding.host, url: finding.url, title: finding.title, points: finding.points })), refused: order.refused,
   }));
+  // While the person had the floor: how far did any view move by itself, and how soon did it stop?
+  const floor = [];
+  for (const view of new Set(raw.moves.map((move) => move.view))) {
+    const mine = raw.moves.filter((move) => move.view === view);
+    for (let i = 0; i < mine.length; i += 1) {
+      if (!mine[i].held || mine[i - 1]?.held) continue;
+      let j = i;
+      while (mine[j + 1]?.held) j += 1;
+      const after = mine[j + 1];
+      const later = mine.slice(j + 1).find((move) => move.at > mine[j].at);
+      floor.push({ view, from: t(mine[i].t), to: after ? t(after.t) : null, wasGliding: Boolean(mine[i - 1]?.gliding), movedPx: mine[j].at - mine[i].at, waitingPx: mine[j].target - mine[j].at, wentOnAfterSeconds: after && later && mine[j].target - mine[j].at > 1 ? +((later.t - after.t) / 1000).toFixed(2) : null });
+    }
+  }
+  const scrolled = raw.moves.filter((move, i) => !move.held && raw.moves.slice(0, i).reverse().find((other) => other.view === move.view)?.at < move.at).length;
   const inside = (at, list) => list.some((range) => range.from <= at && range.to >= at);
   const speech = stretches.map((stretch) => ({ from: t(stretch.from), to: t(stretch.to) }));
   const talking = turns.map((turn) => ({ from: turn.saidFrom, to: turn.saidTo }));
@@ -315,6 +362,9 @@ function observe() {
     saidOnHerOwn: raw.work?.said.length ?? 0,
     firstSoundMedianSeconds: middle(firsts),
     firstSoundWorstSeconds: Math.max(...firsts.filter((value) => value !== null), 0),
+    answerMedianSeconds: middle(turns.map((turn) => turn.answerSeconds)),
+    answerWorstSeconds: Math.max(...turns.map((turn) => turn.answerSeconds).filter((value) => value !== null), 0),
+    openedSeconds: opened.usableSeconds,
     transcriptMedianSeconds: middle(turns.map((turn) => turn.transcriptSeconds)),
     herSpeechSeconds: +speech.reduce((sum, range) => sum + range.to - range.from, 0).toFixed(1),
     dropoutsInsideSpeech: holes.length,
@@ -322,14 +372,20 @@ function observe() {
     pagesRead: all.length,
     findingsWhileSheSpoke: all.filter((finding) => inside(finding.t, speech)).length,
     findingsWhileThePersonSpoke: all.filter((finding) => inside(finding.t, talking)).length,
+    viewsMovedBySelf: scrolled,
+    timesPersonHeldTheView: floor.length,
+    pxMovedWhilePersonSpoke: floor.reduce((sum, item) => sum + Math.abs(item.movedPx), 0),
+    pageReadingStops: samples.filter((sample, i) => sample.orders.some((order, k) => order[5]?.[2] === "held" && samples[i - 1]?.orders[k]?.[5]?.[2] !== "held")).length,
+    coveredControls: shots.reduce((sum, item) => sum + item.composers.reduce((n, bar) => n + bar.blocked.length, 0), 0),
+    picturesKept: shots.filter((item) => item.file).length,
     bargeIns: raw.diagnostics?.bargeIns ?? null,
     pageErrors: errors.length,
   };
   const result = {
-    label, viewport: phone ? "390x844" : "1440x900", startedAt: new Date(began).toISOString(),
+    label, viewport: phone ? "390x844" : "1440x900", profile: phone ? "iPhone 16e (Playwright), drawn by Chromium" : "desktop", opened, startedAt: new Date(began).toISOString(),
     speaker: "synthetic clips (Piper, en_US ryan) played into the page's microphone stream; no physical microphone, loudspeaker or phone",
     summary, turns, orders, said: (raw.work?.said ?? []).map((item) => ({ t: t(item.saidAt), kind: item.kind, say: item.say })),
-    speech, holes, voice: voice.map((entry) => ({ ...entry, at: t(entry.at) })), layout: raw.layout, shots, errors, chats, diagnostics: raw.diagnostics, samples,
+    speech, holes, floor, voice: voice.map((entry) => ({ ...entry, at: t(entry.at) })), layout: raw.layout, shots, errors, chats, diagnostics: raw.diagnostics, samples,
   };
   fs.writeFileSync(path.join(out, `${label}.json`), JSON.stringify(result, null, 1));
   console.log(JSON.stringify(summary, null, 1));

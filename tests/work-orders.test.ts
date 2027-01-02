@@ -118,6 +118,7 @@ function steppedBrowser() {
       return hold(lane, `open ${n}`, page, signal);
     },
     scroll: (lane, _front, signal) => hold(lane, "scroll", { ok: true, status: "read", url: "", title: "", text: "", links: [] }, signal),
+    hold: async () => undefined,
     close: async (lane) => { closed.push(lane); },
   };
   const tick = () => new Promise((resolve) => setTimeout(resolve, 2));

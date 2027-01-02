@@ -28,6 +28,8 @@ import {
   isSpeechHeld,
   resumeSpeaking,
   speakText,
+  prepareSpeech,
+  speechReady,
   speechWorkerRtf,
   stopSpeaking,
   ttsQueueDepth,
@@ -35,6 +37,8 @@ import {
   unlockOutputAudio,
 } from "./elevenLabsTts";
 import { toSpokenText } from "./spokenText";
+import { notePersonTalking } from "./personFloor";
+import { THINKING_AFTER_MS, thinkingLineFor } from "./thinkingLine";
 import { joinSegments, SEGMENT_END_SILENCE_MS, turnGraceMs, turnShape } from "./turnTaking";
 import { resolveSpeechDelivery } from "./speechDelivery";
 import { DEFAULT_SPEECH_PROFILE, type SpeechProfileId } from "./speechProfile";
@@ -1760,6 +1764,9 @@ class VoiceEngine {
         // is the user (not her own voice coming back), she stops talking
         // and the user's words become the next turn.
         const heard = (finalText || interimText).trim();
+        // Words that are not hers: the person has the floor until the recogniser closes the sentence.
+        const talking = Boolean(interimText.trim()) && !isEchoUtterance(heard, this.lastSpokenText);
+        if (talking !== this._diagnostics.userSpeaking) this.patchDiagnostics({ userSpeaking: talking });
         // Live barge-in on this path too: the first recognised word that is
         // not her own voice holds her at once; the rule below then decides.
         if (heard && (this.isSpeaking() || isSpeechHeld()) && !isEchoUtterance(heard, this.lastSpokenText)) this.onSpeechOnset();
@@ -1830,6 +1837,7 @@ class VoiceEngine {
 
       recognition.onend = () => {
         this.recognitionRunning = false;
+        if (this._diagnostics.userSpeaking) this.patchDiagnostics({ userSpeaking: false });
         // Browsers end recognition on their own (silence, network blips).
         // While the session is active the mic must come back — in EVERY
         // phase, not only "listening": it used to restart only then, so a
@@ -2947,6 +2955,24 @@ class VoiceEngine {
     return true;
   }
 
+  /** Can this be said from its first word to its last without waiting for her voice to be made? */
+  sayable(text: string): boolean {
+    const rtf = speechWorkerRtf();
+    return rtf === null || rtf <= 1 || segmentsForVoice(toSpokenText(text), rtf).every(speechReady);
+  }
+
+  /**
+   * Have her voice make these sentences before she speaks up, so the microphone
+   * is not taken by half a minute of "speaking" with nothing to hear. Gives way
+   * to anything she has to say now; false means try again later.
+   */
+  async prepareToSay(text: string): Promise<boolean> {
+    for (const segment of segmentsForVoice(toSpokenText(text), speechWorkerRtf())) {
+      if (!(await prepareSpeech(segment, this.deliveryFor(segment)))) return false;
+    }
+    return true;
+  }
+
   /** Nobody is talking, nothing is being answered: she may speak up herself. */
   canSpeakUp(): boolean {
     return (
@@ -3061,6 +3087,22 @@ class VoiceEngine {
       // over the newer question (the M22.7 reply-drift defect).
       const streamOwner = crypto.randomUUID();
       let streamStarted = false;
+      // The answer can be half a minute away on a slow voice: say at once that
+      // she heard. Queued before the answer, so neither cuts the other.
+      const sayThinking = () => {
+        if (!thinking) return;
+        clearTimeout(thinking);
+        thinking = null;
+        if (this._turn?.id !== turnId || !this.elevenLabs || this._diagnostics.userSpeaking || this.isSpeaking()) return;
+        this.beginStreamingSpeech(streamOwner);
+        const line = thinkingLineFor(text);
+        this.lastSpokenText = line;
+        this.speakStreamSegment(line, true);
+        streamStarted = true;
+        onlyThinking = true;
+      };
+      let onlyThinking = false;
+      let thinking: ReturnType<typeof setTimeout> | null = setTimeout(sayThinking, THINKING_AFTER_MS);
       const unsubscribeStream = ai.subscribeStream((event) => {
         if (this._turn?.id !== turnId) return;
         if (event.conversationId && conversationId && event.conversationId !== conversationId) return;
@@ -3069,6 +3111,13 @@ class VoiceEngine {
         if (latency?.turnId === turnId && latency.firstTextAt === null) {
           latency.firstTextAt = Date.now();
           this.patchDiagnostics({ firstTextLatencyMs: latency.firstTextAt - latency.transcriptAt });
+        }
+        // Words are here, but this voice still needs many seconds for them.
+        if ((speechWorkerRtf() ?? 0) > 1) sayThinking();
+        else if (thinking) { clearTimeout(thinking); thinking = null; }
+        if (onlyThinking) {
+          onlyThinking = false;
+          this.updateState({ ...this._state, phase: "speaking" });
         }
         if (!streamStarted) {
           streamStarted = true;
@@ -3109,6 +3158,7 @@ class VoiceEngine {
       } finally {
         // The stream is this turn's; it ends when the turn does.
         unsubscribeStream();
+        if (thinking) { clearTimeout(thinking); thinking = null; }
       }
 
       if (this._turn?.id === turnId) {
@@ -3125,7 +3175,8 @@ class VoiceEngine {
           if (streamStarted) this.cancelSpeech();
           const outcome = outcomeForFailure(failure.kind);
           this.recordTurnOutcome(turnId, outcome);
-          if (!streamStarted) this.speakHoldingLine(outcome);
+          // "Let me think about that." was not the answer either.
+          if (!streamStarted || onlyThinking) this.speakHoldingLine(outcome);
           this._turn = { ...this._turn, response: response.text, failure };
           this.emitTurn(this._turn);
           this.updateState({ ...this._state, phase: "listening", turnFailure: { ...failure, at: Date.now() } });
@@ -3145,6 +3196,7 @@ class VoiceEngine {
     } catch (error) {
       console.error("[VoiceEngine] Chat failed:", error);
       if (this._turn?.id === turnId) {
+        if (this.streaming) this.cancelSpeech();
         const failure = failureFromError(error);
         const outcome = outcomeForFailure(failure.kind);
         this.recordTurnOutcome(turnId, outcome);
@@ -3652,7 +3704,7 @@ class VoiceEngine {
    * Counting the segment makes both true for the path every typed reply
    * and every streamed answer actually takes.
    */
-  private speakStreamSegment(segment: string): void {
+  private speakStreamSegment(segment: string, notAnswer = false): void {
     // "spoke" is recorded when audio actually starts, not when the sentence is
     // queued: a sentence the worker never produced used to leave the turn
     // marked "spoke" while nothing was heard.
@@ -3666,11 +3718,14 @@ class VoiceEngine {
       segment,
       {
         onStart: () => {
-          this.recordTurnOutcome(turnId, "spoke");
-          this.noteFirstAudio(turn);
+          if (!notAnswer) {
+            this.recordTurnOutcome(turnId, "spoke");
+            this.noteFirstAudio(turn);
+          }
           this.patchDiagnostics({ audioGenerated: true, audioPlaying: true, ttsStage: "playing" });
         },
         onAudible: () => {
+          if (notAnswer) return;
           this.noteAudible(turn);
           // What the person has actually heard of this reply (for an interruption).
           if (this._turn?.id === turnId) this.audibleSegments.push(segment);
@@ -3685,6 +3740,10 @@ class VoiceEngine {
       this.deliveryFor(segment),
     ).finally(() => {
       this.streamSegmentsPending = Math.max(0, this.streamSegmentsPending - 1);
+      // The line is over and the answer is not there yet: she is thinking, and says so.
+      if (notAnswer && this.streamSegmentsPending === 0 && this._turn?.id === turnId && this._turn?.response === null && this._state.phase === "speaking") {
+        this.updateState({ ...this._state, phase: "processing" });
+      }
       if (this.streamSegmentsPending === 0) {
         this.chainActive = false;
         this.settleSpeech();
@@ -3953,6 +4012,7 @@ class VoiceEngine {
     // Kept so a capability poll cannot reset what the pipeline just did.
     this.live = { ...this.live, ...patch };
     this._diagnostics = { ...this._diagnostics, ...patch };
+    if (patch.userSpeaking !== undefined) notePersonTalking(patch.userSpeaking);
     for (const listener of this.diagnosticsListeners) {
       try {
         listener(this._diagnostics);

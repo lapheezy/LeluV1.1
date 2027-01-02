@@ -149,7 +149,13 @@ export function priorTurnsFor(
     if (anchor < 0 && before.at(-1)?.role === "user") before = before.slice(0, -1);
     // In a merged chat each earlier message says which chat it came from,
     // so the model can keep the sources apart.
+    // Orders and the desk's short answers ("On it.", "Folded away.") are not
+    // conversation. A small model read them as the way to answer: asked "Why
+    // is the sky blue?" it said "On it. Adding that to the same chat."
+    // (measured 2027-01-01). An order's report, which has its work with it, stays.
+    const deskAnswer = (item: (typeof before)[number] | undefined) => item?.role === "assistant" && item.provider === "lelu-work" && !item.activity;
     return before
+      .filter((item, index) => !deskAnswer(item) && !(item.role === "user" && deskAnswer(before[index + 1])))
       .slice(-CONVERSATION_TURN_WINDOW)
       .map((item) => ({
         role: item.role,

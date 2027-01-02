@@ -277,8 +277,53 @@ let pumpSegment: QueuedSegment | null = null;
 /** Segments whose synthesis has started and that have not settled yet. */
 const inFlight = new Set<QueuedSegment>();
 
+/* ---- said later, made now ---- */
+
+/** Whole sentences already in her voice, newest last. Playing one starts at once, as often as it is said. */
+const ready = new Map<string, PreparedAudio>();
+const READY_KEPT = 24;
+/** A prepared phrase is answered well within this; a sentence still to be made is not. */
+const PREPARED_ANSWER_MS = 500;
+let preparing: { text: string; controller: AbortController } | null = null;
+
+export function speechReady(text: string): boolean {
+  return ready.has(text);
+}
+
+/**
+ * Make one sentence before it is needed, while nothing else is being made. A
+ * sentence she has to say now goes first: this one is then given up (false).
+ */
+export async function prepareSpeech(text: string, delivery?: SpeechProfileId): Promise<boolean> {
+  if (ready.has(text)) return true;
+  if (preparing || synthesising > 0 || queue.length > 0) return false;
+  const mine = (preparing = { text, controller: new AbortController() });
+  try {
+    const audio = await synthesize(text, delivery, mine.controller);
+    if (audio?.kind === "pcm") {
+      const stop = () => audio.feed.cancel();
+      mine.controller.signal.addEventListener("abort", stop, { once: true });
+      while (!audio.feed.done) await audio.feed.changed();
+      if (mine.controller.signal.aborted || audio.feed.failed || audio.feed.bytes === 0) return false;
+      audio.plan = null; // whole: it can start at its first sample
+    } else if (!audio) return false;
+    ready.set(text, audio);
+    while (ready.size > READY_KEPT) ready.delete(ready.keys().next().value!);
+    return true;
+  } finally {
+    if (preparing === mine) preparing = null;
+  }
+}
+
 function startSynthesis(segment: QueuedSegment): Promise<PreparedAudio | null> {
+  if (!segment.audio && ready.has(segment.text)) segment.audio = Promise.resolve(ready.get(segment.text)!);
   if (!segment.audio) {
+    if (preparing) {
+      const other = preparing;
+      const giveWay = setTimeout(() => other.controller.abort(), PREPARED_ANSWER_MS);
+      void segment.settled.then(() => clearTimeout(giveWay));
+      queueMicrotask(() => void segment.audio?.then(() => clearTimeout(giveWay)));
+    }
     segment.controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     // The worker generates one sentence at a time, in arrival order: this one
     // also waits for every sentence already sent ahead of it.
