@@ -26,7 +26,7 @@ export default function World3DStudio({ onClose }: { onClose: () => void }) {
   const [said, setSaid] = useState(""); useEffect(() => { if (toast.length > 110) setSaid(toast); }, [toast]); useEffect(() => setSaid(""), [tab]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), Math.min(9000, 2600 + toast.length * 45)); return () => clearTimeout(t); }, [toast]);
   const run = useCallback(async (what: string, job: () => Promise<string | void>) => { store.setBusy(what); try { const r = await job(); setToast(r || ""); } catch (e) { const m = e instanceof Error ? e.message : String(e); setToast(m === "stopped" ? "Stopped." : m.replace(/^./, (c) => c.toUpperCase())); } finally { store.setBusy(null); } }, [store]);
-  const putAt = useCallback((id: string, name: string, at: Vec3) => void run("Placing it", async () => { const r = await placeAsset(store.doc, id, { at }); await preloadImages(store.doc.world.images); store.changed(r.ids, `placed ${name}`); return `${name} is placed.`; }), [run, store]);
+  const putAt = useCallback((id: string, name: string, at: Vec3) => void run("Placing it", async () => { const r = await placeAsset(store.doc, id, { at }); await preloadImages(store.doc.world.images); store.changed(r.ids, `placed ${name}`); await new Promise((ok) => setTimeout(ok, 120)); const v = vp.current; if (v && !v.holds(r.ids)) v.see(store.doc.frame(r.ids, undefined, Math.min(1, v.aspect))); /* a large thing set down right before the eye */ return `${name} is placed.`; }), [run, store]);
 
   useEffect(() => {
     void store.ready(); if (!host.current) return;

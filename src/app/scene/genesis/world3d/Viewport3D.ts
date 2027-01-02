@@ -171,6 +171,12 @@ export class Viewport3D {
   see(c: { position: Vec3; target: Vec3; fov: number }) { const a = { p: this.camera.position.clone(), t: this.orbit.target.clone(), f: Number(this.camera.userData.fov ?? c.fov) }; let u = 0; this.flight = (dt) => { u = Math.min(1, u + dt / 0.45); const k = u * u * (3 - 2 * u); this.camera.position.lerpVectors(a.p, new THREE.Vector3(...c.position), k); this.orbit.target.lerpVectors(a.t, new THREE.Vector3(...c.target), k); this.camera.fov = this.fovFor(a.f + (c.fov - a.f) * k); this.camera.userData.fov = a.f + (c.fov - a.f) * k; this.camera.updateProjectionMatrix(); this.orbit.update(); return u < 1; }; }
   pose(): { position: Vec3; target: Vec3; fov: number } { const r = (v: THREE.Vector3) => v.toArray().map((n) => Math.round(n * 1000) / 1000) as Vec3; return { position: r(this.camera.position), target: r(this.orbit.target), fov: Math.round(Number(this.camera.userData.fov ?? this.camera.fov)) }; }
   get aspect() { return this.camera.aspect; }
+  /** Whether these things stand wholly in the picture (a little over the edge is still fine). */
+  holds(ids: string[]) {
+    const b = new THREE.Box3(); for (const id of ids) { const n = this.built?.scene.getObjectByName(id); if (n) b.expandByObject(n); } if (b.isEmpty()) return true;
+    this.camera.updateMatrixWorld(); const inside = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(this.camera); return v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15; };
+    return [b.min, b.max].every((i) => [b.min, b.max].every((j) => [b.min, b.max].every((k) => inside(i.x, j.y, k.z))));
+  }
   /** So a view kept as the world's own does not make the camera jump. */
   keepPose(c: { position: Vec3; target: Vec3; fov: number }) { this.cameraKey = JSON.stringify(c); }
 
