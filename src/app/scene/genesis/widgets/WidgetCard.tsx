@@ -15,6 +15,8 @@ interface WidgetCardProps {
   now: number;
   insets: BoardInsets;
   focused: boolean;
+  /** Another card is large over this one: kept in place, hidden, so the board comes back at once. */
+  covered?: boolean;
   /** A narrow screen: cards are miniatures that open with one tap. */
   phone: boolean;
 }
@@ -73,7 +75,7 @@ function agoLabel(timestamp: number, now: number): string {
   return `updated ${Math.round(seconds / 60)}m ago`;
 }
 
-export default function WidgetCard({ widget, index, total, now, insets, focused, phone }: WidgetCardProps) {
+export default function WidgetCard({ widget, index, total, now, insets, focused, covered = false, phone }: WidgetCardProps) {
   const store = WidgetStore.getInstance();
   const [panel, setPanel] = useState<"none" | "edit" | "new-tab">("none");
   const card = useRef<HTMLElement | null>(null);
@@ -222,6 +224,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused,
       data-skin={widget.skin}
       data-view={view.kind}
       data-focused={focused ? "true" : "false"}
+      data-covered={covered ? "true" : undefined}
       data-mini={mini ? "true" : undefined}
       data-widget-minimized={folded ? "true" : "false"}
       data-widget-manual={widget.manual ? "true" : "false"}

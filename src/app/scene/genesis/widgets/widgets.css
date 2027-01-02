@@ -80,6 +80,8 @@ body[data-lelu-widget-board] .cw { display: none; }
 .wg-card[data-widget-minimized="true"] .wg-head { flex: 1; cursor: pointer; touch-action: auto; }
 .wg-card[data-widget-minimized="true"] :is(.wg-titles small, .wg-lelu-badge) { display: none; }
 .wg-card[data-focused="true"] { position: absolute; z-index: 9999; }
+/* Under a large card: still mounted, so one tap back to the board does not build every card again. */
+.wg-card[data-covered="true"] { display: none; }
 
 .wg-head { flex: none; display: flex; align-items: center; gap: 7px; padding: 6px 6px 6px 11px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--raised); }
 .wg-head:active { cursor: grabbing; }
@@ -267,8 +269,8 @@ body[data-lelu-widget-board] .cw { display: none; }
   /* The board turns whole pages, so no card rests half out of view. */
   .wg-area[data-phone][data-focused="false"] { scroll-snap-type: y mandatory; scrollbar-width: none; }
   .wg-area[data-phone]::-webkit-scrollbar { display: none; }
-  /* Words of the home screen behind the gaps read like half-hidden cards. */
-  .wg-area[data-phone] { background: rgba(8, 8, 26, .93); }
+  /* The phone board is a full sheet: opaque, and the scene behind it stops painting (WidgetBoard tells its render budget). */
+  .wg-area[data-phone] { background: #08081a; }
   .wg-card[data-mini][data-skin="browser"] .wg-resize::after { border-color: #fff; }
   .wg-page-stop { position: absolute; left: 0; width: 1px; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
   .wg-card { min-height: 58px; }
@@ -294,6 +296,19 @@ body[data-lelu-widget-board] .cw { display: none; }
   body[data-lelu-widget-board] [data-workspace-pill], body[data-lelu-widget-board] [data-spatial-nav-tab] { display: none !important; }
   .wg-palette { left: 8px; right: 8px; grid-template-columns: 1fr 1fr; }
 }
+/* Phone: the board is a full sheet. The home scene behind it stops moving, so its
+   animations do not keep repainting the screen in software while nobody sees them.
+   The chat bar keeps its own animation. */
+@media (max-width: 719px) {
+  body[data-lelu-widget-board] :is([data-cosmos-sky], [data-lelu-eagle-eye-overlay], .lelu-visual-interface, .lsn),
+  body[data-lelu-widget-board] :is([data-cosmos-sky], [data-lelu-eagle-eye-overlay], .lelu-visual-interface, .lsn) * {
+    animation-play-state: paused !important;
+  }
+  /* Under the opaque sheet the scene's full-screen ambient layers are not seen, and painting them
+     through the sheet made every card change slow on a phone's software renderer. */
+  body[data-lelu-widget-board] :is([data-cosmos-sky], .lelu-visual-interface) { display: none; }
+}
+
 /* Fingers need bigger targets, and iOS zooms into any field under 16 px. */
 @media (pointer: coarse) {
   .wg-btn, .wg-toggle { min-height: 40px; }

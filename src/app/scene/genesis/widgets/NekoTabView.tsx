@@ -43,6 +43,9 @@ export default function NekoTabView({ tab, url, onBringForward, mini = false, tu
     let stopped = false;
     let misses = 0;
     let current = "";
+    // The server stamps every picture with Neko's frame time. A page that sits still keeps
+    // the same stamp, and swapping the same picture again would only repaint the widget.
+    let shownAt = "";
     let timer = 0;
     const next = async () => {
       let wait = 1500;
@@ -51,11 +54,18 @@ export default function NekoTabView({ tab, url, onBringForward, mini = false, tu
         if (stopped) return;
         if (response.ok) {
           const moving = response.headers.get("X-Neko-Tab-State") === "live";
-          const blob = URL.createObjectURL(await response.blob());
-          if (stopped) return URL.revokeObjectURL(blob);
-          setPicture(blob);
-          if (current) URL.revokeObjectURL(current);
-          current = blob;
+          const stamp = response.headers.get("X-Neko-Frame-At") ?? "";
+          if (!current || !stamp || stamp !== shownAt) {
+            const blob = URL.createObjectURL(await response.blob());
+            if (stopped) return URL.revokeObjectURL(blob);
+            shownAt = stamp;
+            setPicture(blob);
+            if (current) URL.revokeObjectURL(current);
+            current = blob;
+          } else {
+            // Same picture: let the reply go so the connection is free for the next poll.
+            try { void response.body?.cancel(); } catch { /* already read or closed */ }
+          }
           misses = 0;
           setState(moving ? "live" : "last-picture");
           // A miniature needs to be current, not fluent: the large view has the full rate.

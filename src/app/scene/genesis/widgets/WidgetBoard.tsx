@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import WidgetStore from "../../../../core/widgets/WidgetStore";
 import { PHONE_WIDTH, phonePageStep } from "../../../../core/widgets/model";
 import { WORKSPACE_OPEN_EVENT } from "../home/CosmosWorkspace";
+import { getSceneRenderBudget } from "../SceneRenderBudget";
 import WidgetCard from "./WidgetCard";
 import WidgetIcon from "./WidgetIcon";
 import "./widgets.css";
@@ -71,9 +72,14 @@ export default function WidgetBoard() {
       return;
     }
     document.body.dataset.leluWidgetBoard = "open";
+    // On a phone the board is a full-screen sheet: the scene behind it stops painting.
+    const budget = getSceneRenderBudget();
+    const coverScene = () => budget.setOccluded("widget-board", window.innerWidth < PHONE_WIDTH);
+    coverScene();
     const measure = () => store.setClearFrom(chatTop());
     const resized = () => {
       measure();
+      coverScene();
       store.reflow();
     };
     resized();
@@ -92,6 +98,7 @@ export default function WidgetBoard() {
     window.visualViewport?.addEventListener("resize", resized);
     return () => {
       delete document.body.dataset.leluWidgetBoard;
+      budget.setOccluded("widget-board", false);
       store.stopScheduler();
       window.clearInterval(clock);
       window.clearTimeout(settled);
@@ -161,8 +168,8 @@ export default function WidgetBoard() {
         <div style={{ height: canvasHeight }} aria-hidden />
         {phone && !focused ? Array.from({ length: pages }, (_, at) => <div key={`page-${at}`} className="wg-page-stop" aria-hidden style={{ top: at * pageStep }} />) : null}
         {ordered.length === 0 ? <p className="wg-none">No widgets here. Tap Add, or ask LÉLU to show you some.</p> : null}
-        {(focused ? [focused] : ordered).map((widget) => (
-          <WidgetCard key={widget.id} widget={widget} index={ordered.indexOf(widget)} total={ordered.length} now={now} insets={insets} focused={widget.id === focused?.id} phone={phone} />
+        {ordered.map((widget) => (
+          <WidgetCard key={widget.id} widget={widget} index={ordered.indexOf(widget)} total={ordered.length} now={now} insets={insets} focused={widget.id === focused?.id} covered={Boolean(focused && widget.id !== focused.id)} phone={phone} />
         ))}
       </div>
       {boardScrolls && !focused && !phone ? <span className="wg-board-more" data-widget-board-more style={{ bottom: insets.bottom + 8 }}>Scroll for more ▾</span> : null}

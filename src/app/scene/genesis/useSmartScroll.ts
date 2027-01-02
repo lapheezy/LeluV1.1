@@ -38,6 +38,10 @@ export function useSmartScroll(ref: RefObject<HTMLElement | null>, { mode, subje
     let wanted = true;
     let startAt = performance.now() + (mode === "read" ? FIRST_LOOK_MS : 0);
     let wake = 0;
+    let pace = 0;
+    let paced = false;
+    // How much longer than one frame her last move kept a slow renderer busy.
+    let slow = 0;
     let said = "";
     const say = (state: ScrollState) => {
       if (state === said) return;
@@ -46,12 +50,15 @@ export function useSmartScroll(ref: RefObject<HTMLElement | null>, { mode, subje
       report.current?.(state);
     };
     const end = () => Math.max(0, view.scrollHeight - view.clientHeight);
-    const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; window.clearTimeout(pace); pace = 0; };
     const step = (time: number) => {
       frame = 0;
       if (!smart.isFree()) return say("held");
       const target = end();
       const elapsed = before ? time - before : 16;
+      // A frame far over 17 ms means the screen is painted slowly (software rendering, a loaded phone).
+      if (before && !paced) slow = slow ? slow * 0.5 + Math.max(0, elapsed - 17) * 0.5 : Math.max(0, elapsed - 17);
+      paced = false;
       before = time;
       // Somebody else moved it (a flick still rolling): that is where we go on from.
       if (Math.abs(view.scrollTop - at) > 2) at = view.scrollTop;
@@ -59,13 +66,25 @@ export function useSmartScroll(ref: RefObject<HTMLElement | null>, { mode, subje
       view.scrollTop = at;
       if (target - at < 1) {
         wanted = false;
-        return say("end");
+        say("end");
+        return;
       }
       say("moving");
-      frame = requestAnimationFrame(step);
+      // A reading view leaves a slow renderer idle between moves, so a touch is answered without waiting behind a paint.
+      const gap = mode === "read" ? Math.min(200, Math.round(slow)) : 0;
+      if (gap > 40) {
+        pace = window.setTimeout(() => {
+          pace = 0;
+          if (!wanted || !smart.isFree()) return;
+          paced = true;
+          frame = requestAnimationFrame(step);
+        }, gap);
+      } else {
+        frame = requestAnimationFrame(step);
+      }
     };
     const go = () => {
-      if (!wanted || frame) return;
+      if (!wanted || frame || pace) return;
       if (!smart.isFree()) return say("held");
       if (end() - view.scrollTop < 1) { wanted = false; return say("end"); }
       const wait = startAt - performance.now();
