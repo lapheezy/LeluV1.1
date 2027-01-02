@@ -84,10 +84,21 @@ try {
   }
   const listed = (await page.evaluate(() => [...document.querySelectorAll("[data-core-controls] [data-environment]")].map((e) => e.getAttribute("data-environment")))).filter((x) => ALL.includes(x));
   check("the controls sheet lists all thirteen worlds", ALL.every((id) => listed.includes(id)) && listed.length === 13, listed.join(","));
-  await tapControl(page, `[data-environment="ocean"]`);
-  await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }).catch(() => {});
-  for (let i = 0; i < 140; i++) { const s = await state(page); if (!s.running && s.shown?.startsWith("ocean@")) break; await page.waitForTimeout(120); }
-  check("starts on Ocean by a tap", (await state(page)).shown?.startsWith("ocean@"), (await state(page)).shown);
+  // The sheet can still be settling when the tap lands; a world tap that did not take is tried again.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (!(await page.$(SHEET))) await openSheet(page);
+    if (!(await page.$(`[data-core-controls] [data-environment="ocean"]`))) {
+      await tapControl(page, `[data-theme-where="cosmos"]`).catch(() => {});
+      await page.waitForTimeout(450);
+    }
+    await tapControl(page, `[data-environment="ocean"]`).catch(() => {});
+    await page.waitForSelector(SHEET, { state: "detached", timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 60; i++) { const s = await state(page); if (!s.running && s.shown?.startsWith("ocean@")) break; await page.waitForTimeout(150); }
+    if ((await state(page)).shown?.startsWith("ocean@")) break;
+    await page.waitForTimeout(700);
+  }
+  const firstWorld = await state(page);
+  check("starts on Ocean by a tap", firstWorld.shown?.startsWith("ocean@"), JSON.stringify({ shown: firstWorld.shown, running: firstWorld.running }));
   // Fixed: Distort and Invert switched on by real taps; both must work while the theme stays Ocean.
   await openSheet(page);
   await tapControl(page, `[data-theme-where="cosmos"]`).catch(() => {});

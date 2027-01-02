@@ -1,0 +1,53 @@
+Round 14 — Distort and Invert, full-frame pictures of the running app on the clean build 63a317bf (stamp LÉLU 63a317b).
+Phone: iPhone 16e profile at 390 x 844; desktop: 1280 x 800 (secondary). Distort on Matrix (warp mix moves over time);
+Invert on Graffiti (colours and light flip, text stays readable, turns back on its own). Cloud Chromium software graphics.
+
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS Distort switch in the Mode row turns cosmos Distort on {"cosmosDistort":true,"on":"true"}
+PASS the controls name Distort and Invert beside Fixed, Cycle and Random 
+PASS Matrix warps: ripple filter on and a nonzero ripple, bend, stretch and shear mix {"world":"matrix","form":"code","warp":[0.6,0,-0.483,0.015],"attr":"on","filter":"url(#alive-warp)"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":15,"born":28,"era":0,"breath":"-0.0044","does":"glyphs copy themselves with errors and s"}
+PASS nothing covers the composer or chat bar {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-distort-desktop {"size":"1280x800","black":0.077,"thirds":[0.19,0.01,0.03],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-distort-desktop LÉLU 63a317b
+PASS the warp mix moves over time (not one frozen effect) {"before":[0.6,0,-0.483,0.015],"after":[0.786,0,0.042,0.277]}
+PASS picture r14-distort-later-desktop {"size":"1280x800","black":0.051,"thirds":[0.15,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-distort-later-desktop LÉLU 63a317b
+PASS no page errors 
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS Invert switch in the Mode row turns cosmos Invert on {"cosmosInvert":true,"on":"true"}
+PASS Graffiti turns over: colours and light flip dark to light {"beforePaper":"#14101c","turnedPaper":"#dadfcd","lum0":0.006,"lum1":0.7209,"invert":1,"filter":"invert(1.000) hue-rotate(180.0deg) saturate(1.20)"}
+PASS text stays readable through the turn (ink and paper are different colours) {"ink":"#0b121c","paper":"#dadfcd"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":16,"born":18,"era":0,"breath":"0.0060"}
+PASS nothing covers the composer or chat bar {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-invert-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-invert-desktop LÉLU 63a317b
+PASS it turns back to its own colours and light on its own {"backPaper":"#14101c","lum2":0.006,"lum0":0.006,"invert":0}
+PASS picture r14-invert-back-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-invert-back-desktop LÉLU 63a317b
+PASS no page errors 
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS Distort switch in the Mode row turns cosmos Distort on {"cosmosDistort":true,"on":"true"}
+PASS the controls name Distort and Invert beside Fixed, Cycle and Random 
+PASS Matrix warps: ripple filter on and a nonzero ripple, bend, stretch and shear mix {"world":"matrix","form":"code","warp":[0.405,0,-0.015,-0.004],"attr":"on","filter":"url(#alive-warp)"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":11,"born":23,"era":0,"breath":"0.0047","does":"glyphs copy themselves with errors and s"}
+PASS nothing covers the composer or chat bar {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-distort-phone {"size":"390x844","black":0.123,"thirds":[0.17,0.11,0.09],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-distort-phone LÉLU 63a317b
+PASS the warp mix moves over time (not one frozen effect) {"before":[0.405,0,-0.015,-0.004],"after":[0.742,0,-0.32,-0.032]}
+PASS picture r14-distort-later-phone {"size":"390x844","black":0.12,"thirds":[0.24,0.01,0.11],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-distort-later-phone LÉLU 63a317b
+PASS no page errors 
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS Invert switch in the Mode row turns cosmos Invert on {"cosmosInvert":true,"on":"true"}
+PASS Graffiti turns over: colours and light flip dark to light {"beforePaper":"#14101c","turnedPaper":"#dadfcd","lum0":0.006,"lum1":0.7209,"invert":1,"filter":"invert(1.000) hue-rotate(180.0deg) saturate(1.20)"}
+PASS text stays readable through the turn (ink and paper are different colours) {"ink":"#0b121c","paper":"#dadfcd"}
+PASS the stage is alive: its creatures live and breathing is on {"alive":15,"born":17,"era":0,"breath":"-0.0031"}
+PASS nothing covers the composer or chat bar {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-invert-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-invert-phone LÉLU 63a317b
+PASS it turns back to its own colours and light on its own {"backPaper":"#14101c","lum2":0.006,"lum0":0.006,"invert":0}
+PASS picture r14-invert-back-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-invert-back-phone LÉLU 63a317b
+PASS no page errors 
+QUEUE_DONE

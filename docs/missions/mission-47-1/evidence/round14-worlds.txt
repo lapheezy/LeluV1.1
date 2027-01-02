@@ -1,0 +1,166 @@
+Round 14 — the pictures: all thirteen worlds on phone, then on desktop (secondary example).
+Clean export build of 63a317bf (stamp LÉLU 63a317b · mission/47.1-generative-environment · development, no +dirty).
+Phone: iPhone 16e profile at the full 390 x 844 viewport, 2x pixels, touch; desktop: 1280 x 800. Cloud Chromium with
+software graphics, never an iPhone. Each picture is one full frame of the running app, taken after the world reported
+built and its living check passed. round14.mjs rejects a picture when 25 % or more of it is near black, or 50 % in any
+third; every line below shows the measured near-black share and the stamp.
+
+=== phone worlds (390 x 844) ===
+PASS chosen by hand {"shown":"peacock@1","form":"plumed"}
+PASS peacock is alive {"alive":7,"born":17,"died":10,"generation":1}
+PASS peacock bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-peacock-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-peacock-phone LÉLU 63a317b
+PASS peacock no page errors 
+PASS chosen by hand {"shown":"boondocks@1","form":"inked"}
+PASS boondocks is alive {"alive":10,"born":23,"died":13,"generation":2}
+PASS boondocks bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-boondocks-phone {"size":"390x844","black":0.006,"thirds":[0.01,0,0.01],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-boondocks-phone LÉLU 63a317b
+PASS boondocks no page errors 
+PASS chosen by hand {"shown":"forest@1","form":"branching"}
+PASS forest is alive {"alive":16,"born":17,"died":1,"generation":1}
+PASS forest bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-forest-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-forest-phone LÉLU 63a317b
+PASS forest no page errors 
+PASS chosen by hand {"shown":"ocean@1","form":"fluid"}
+PASS ocean is alive {"alive":17,"born":22,"died":5,"generation":1}
+PASS ocean bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-ocean-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-ocean-phone LÉLU 63a317b
+PASS ocean no page errors 
+PASS chosen by hand {"shown":"flower@1","form":"petal"}
+PASS flower is alive {"alive":17,"born":20,"died":3,"generation":1}
+PASS flower bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-flower-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-flower-phone LÉLU 63a317b
+PASS flower no page errors 
+PASS chosen by hand {"shown":"crystal@1","form":"crystalline"}
+PASS crystal is alive {"alive":17,"born":17,"died":0,"generation":1}
+PASS crystal bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-crystal-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-crystal-phone LÉLU 63a317b
+PASS crystal no page errors 
+PASS chosen by hand {"shown":"circuit@1","form":"circuit"}
+PASS circuit is alive {"alive":17,"born":19,"died":2,"generation":1}
+PASS circuit bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-circuit-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-circuit-phone LÉLU 63a317b
+PASS circuit no page errors 
+PASS chosen by hand {"shown":"doodle@1","form":"handdrawn"}
+PASS doodle is alive {"alive":14,"born":14,"died":0,"generation":0}
+PASS doodle bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-doodle-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-doodle-phone LÉLU 63a317b
+PASS doodle no page errors 
+PASS chosen by hand {"shown":"volcano@1","form":"molten"}
+PASS volcano is alive {"alive":16,"born":21,"died":5,"generation":2}
+PASS volcano bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-volcano-phone {"size":"390x844","black":0.003,"thirds":[0,0,0.01],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-volcano-phone LÉLU 63a317b
+PASS volcano no page errors 
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS matrix is alive {"alive":14,"born":22,"died":8,"generation":1}
+PASS matrix bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-matrix-phone {"size":"390x844","black":0.09,"thirds":[0.17,0,0.1],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-matrix-phone LÉLU 63a317b
+PASS matrix no page errors 
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS graffiti is alive {"alive":15,"born":16,"died":1,"generation":1}
+PASS graffiti bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-graffiti-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-graffiti-phone LÉLU 63a317b
+PASS graffiti no page errors 
+PASS chosen by hand {"shown":"chromium@1","form":"chromed"}
+PASS chromium is alive {"alive":16,"born":17,"died":1,"generation":1}
+PASS chromium bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-chromium-phone {"size":"390x844","black":0.011,"thirds":[0,0,0.03],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-chromium-phone LÉLU 63a317b
+PASS chromium no page errors 
+PASS chosen by hand {"shown":"mirror@1","form":"mirrored"}
+PASS mirror is alive {"alive":13,"born":16,"died":3,"generation":1}
+PASS mirror bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS picture r14-mirror-phone {"size":"390x844","black":0.092,"thirds":[0.26,0,0.02],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-mirror-phone LÉLU 63a317b
+PASS mirror no page errors 
+
+=== desktop worlds (1280 x 800) ===
+PASS chosen by hand {"shown":"ocean@1","form":"fluid"}
+PASS ocean is alive {"alive":15,"born":24,"died":9,"generation":1}
+PASS ocean bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-ocean-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-ocean-desktop LÉLU 63a317b
+PASS ocean no page errors 
+PASS chosen by hand {"shown":"forest@1","form":"branching"}
+PASS forest is alive {"alive":15,"born":17,"died":2,"generation":1}
+PASS forest bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-forest-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-forest-desktop LÉLU 63a317b
+PASS forest no page errors 
+PASS chosen by hand {"shown":"flower@1","form":"petal"}
+PASS flower is alive {"alive":17,"born":17,"died":0,"generation":1}
+PASS flower bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-flower-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-flower-desktop LÉLU 63a317b
+PASS flower no page errors 
+PASS chosen by hand {"shown":"crystal@1","form":"crystalline"}
+PASS crystal is alive {"alive":17,"born":17,"died":0,"generation":1}
+PASS crystal bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-crystal-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-crystal-desktop LÉLU 63a317b
+PASS crystal no page errors 
+PASS chosen by hand {"shown":"circuit@1","form":"circuit"}
+PASS circuit is alive {"alive":10,"born":18,"died":8,"generation":1}
+PASS circuit bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-circuit-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-circuit-desktop LÉLU 63a317b
+PASS circuit no page errors 
+PASS chosen by hand {"shown":"doodle@1","form":"handdrawn"}
+PASS doodle is alive {"alive":14,"born":14,"died":0,"generation":0}
+PASS doodle bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-doodle-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-doodle-desktop LÉLU 63a317b
+PASS doodle no page errors 
+PASS chosen by hand {"shown":"volcano@1","form":"molten"}
+PASS volcano is alive {"alive":11,"born":23,"died":12,"generation":2}
+PASS volcano bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-volcano-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-volcano-desktop LÉLU 63a317b
+PASS volcano no page errors 
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS matrix is alive {"alive":7,"born":20,"died":13,"generation":1}
+PASS matrix bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-matrix-desktop {"size":"1280x800","black":0.051,"thirds":[0.15,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-matrix-desktop LÉLU 63a317b
+PASS matrix no page errors 
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS graffiti is alive {"alive":16,"born":18,"died":2,"generation":1}
+PASS graffiti bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-graffiti-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-graffiti-desktop LÉLU 63a317b
+PASS graffiti no page errors 
+PASS chosen by hand {"shown":"peacock@1","form":"plumed"}
+PASS peacock is alive {"alive":16,"born":16,"died":0,"generation":0}
+PASS peacock bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-peacock-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-peacock-desktop LÉLU 63a317b
+PASS peacock no page errors 
+PASS chosen by hand {"shown":"chromium@1","form":"chromed"}
+PASS chromium is alive {"alive":15,"born":17,"died":2,"generation":1}
+PASS chromium bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-chromium-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-chromium-desktop LÉLU 63a317b
+PASS chromium no page errors 
+PASS chosen by hand {"shown":"boondocks@1","form":"inked"}
+PASS boondocks is alive {"alive":12,"born":28,"died":16,"generation":3}
+PASS boondocks bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-boondocks-desktop {"size":"1280x800","black":0.004,"thirds":[0,0,0.01],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-boondocks-desktop LÉLU 63a317b
+PASS boondocks no page errors 
+PASS chosen by hand {"shown":"mirror@1","form":"mirrored"}
+PASS mirror is alive {"alive":14,"born":20,"died":6,"generation":1}
+PASS mirror bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS picture r14-mirror-desktop {"size":"1280x800","black":0.017,"thirds":[0.04,0,0],"stamp":"LÉLU 63a317b"}
+PASS clean stamp r14-mirror-desktop LÉLU 63a317b
+PASS mirror no page errors 

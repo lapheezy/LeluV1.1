@@ -12,6 +12,9 @@ import { launch, open, choose, settled, state } from "./lib.mjs";
 import { readFileSync } from "node:fs";
 /** Share of processor time this virtual machine was NOT given while it wanted it. Above 10 % a row says nothing about the app. */
 const cpu = () => { const v = readFileSync("/proc/stat", "utf8").split("\n")[0].trim().split(/\s+/).slice(1).map(Number); return { steal: v[7] ?? 0, all: v.reduce((a, b) => a + b, 0) }; };
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+/** Host steal over the next ms (blocking this process only; the browser is idle while we wait). */
+const hostSteal = (ms = 1500) => { const a = cpu(); sleepSync(ms); const b = cpu(); return +((100 * (b.steal - a.steal)) / Math.max(1, b.all - a.all)).toFixed(1); };
 const ALL = ["ocean", "forest", "flower", "crystal", "circuit", "doodle", "volcano", "matrix", "graffiti", "peacock", "chromium", "boondocks", "mirror"];
 const record = (page, ms) => page.evaluate((ms) => new Promise((ok) => {
   const a = [], t0 = performance.now(); let l = t0;
@@ -35,6 +38,8 @@ async function measure(id) {
     await page.waitForTimeout(1200);
     let last = (await state(page)).tier, steady = 0;
     for (let i = 0; i < 24 && steady < 3; i++) { await page.waitForTimeout(1000); const t = (await state(page)).tier; steady = t === last ? steady + 1 : 0; last = t; }
+    // Time only while the host is quiet (up to 30 s): a row measured while the host took the processor says nothing about the app.
+    for (let i = 0; i < 20 && hostSteal() > 8; i++) { /* wait for the host to give the VM its processor back */ }
     const c0 = cpu(), f = await record(page, 6000), c1 = cpu(), stealPct = +((100 * (c1.steal - c0.steal)) / Math.max(1, c1.all - c0.all)).toFixed(1);
     return { world: id, ...f, stealPct, tier: (await state(page)).tier, arriveMs, builtMs, built, stallMs, errors: errors.join(" | ").slice(0, 200) || undefined };
   } finally { await b.close(); }
