@@ -105,7 +105,10 @@ async function worldShot(id) {
   check(`${id} bubble clear of the composer`, !!bubble.r && bubble.r.w === 40 && (!bubble.text || /^\d+\+?$/.test(bubble.text)) && (!bubble.bar || bubble.r.y + bubble.r.h < bubble.bar.y || bubble.r.x > bubble.bar.x + bubble.bar.w), JSON.stringify(bubble));
   await sleep(page, 3500);
   const before = await camOf(page);
-  check(`${id} explorer mounted at its opening pose`, before.cam === (id === "boondocks" ? "0.0,4.4,30.0" : "0.0,6.0,30.0") && !!before.look, JSON.stringify(before));
+  // poseOf(world): camera at (0, height, 30.0) looking at (0, height + 46 sin pitch, 30 - 46 cos pitch). Every world has
+  // its own camera height; the boondocks pitch is 0.09, the rest 0.13.
+  const opening = (c, l) => /^0\.0,\d+(\.\d+)?,30\.0$/.test(c ?? "") && /^0\.0,\d+(\.\d+)?,-15\.[678]$/.test(l ?? "");
+  check(`${id} explorer mounted at its opening pose`, opening(before.cam, before.look), JSON.stringify(before));
   await snap(page, `r15-${id}-${device}`);
   // Move the world the way a person does: drag to look, pinch/wheel to zoom, two-finger drag / right-drag to pan.
   if (desktop) {
