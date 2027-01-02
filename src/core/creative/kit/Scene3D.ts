@@ -22,13 +22,16 @@
 
 import type * as ThreeNS from "three";
 import { clamp, fbm, noise2D, rng, seedFrom } from "./Rng";
+import { ADVANCED, advancedGeometry, applyModifiers, preloadImages, readMesh, readModifiers, readPoints, readTexture, texturePixels, type MeshData, type Modifier, type SceneTexture, type TexturePixels } from "./SceneGeometry";
 
 type THREE = typeof ThreeNS;
 type Vec3 = [number, number, number];
 
 export const PRIMITIVES = ["box", "sphere", "cylinder", "cone", "torus", "torusKnot", "plane", "capsule", "icosahedron", "dodecahedron", "octahedron", "ring"] as const;
 export const COMPOUNDS = ["terrain", "tree", "rock", "building", "crystal", "garment", "water", "stars", "text-pillar"] as const;
-export type Shape = (typeof PRIMITIVES)[number] | (typeof COMPOUNDS)[number];
+export { ADVANCED } from "./SceneGeometry";
+export type Shape = (typeof PRIMITIVES)[number] | (typeof COMPOUNDS)[number] | (typeof ADVANCED)[number];
+const ALL_SHAPES: readonly string[] = [...PRIMITIVES, ...COMPOUNDS, ...ADVANCED];
 
 export interface SceneObject {
   id: string;
@@ -54,8 +57,33 @@ export interface SceneObject {
    */
   asset?: { url: string; low?: string; triangles?: number; lowTriangles?: number; label?: string };
   /** Copies of this object in a pattern. */
-  repeat?: { count: number; pattern: "ring" | "grid" | "line" | "scatter" | "spiral"; radius: number; spacing: number; jitter: number; seed: number };
-  animate?: { type: "spin" | "bob" | "orbit" | "pulse"; speed: number; amount: number };
+  repeat?: { count: number; pattern: "ring" | "grid" | "line" | "scatter" | "spiral"; radius: number; spacing: number; jitter: number; seed: number; /** Keep this far from the middle free. */ clear?: number };
+  animate?: SceneAnimation;
+  /** extrude: outline; lathe: [radius, height] profile; tube: path. */
+  points?: number[][];
+  /** extrude: cut-outs. */
+  holes?: number[][][];
+  mesh?: MeshData;
+  modifiers?: Modifier[];
+  texture?: SceneTexture;
+  /** Physical surface: 0..1 each, glass index for `ior`. */
+  clearcoat?: number; transmission?: number; sheen?: number; iridescence?: number; ior?: number;
+  /** The object this one is jointed to; position and rotation are then measured from it. */
+  parentId?: string;
+  /** Where the joint sits inside this object's own geometry. */
+  pivot?: Vec3;
+  /** The named group it belongs to (see Scene3DProgram.groups). */
+  groupId?: string;
+  hidden?: boolean;
+}
+
+export interface SceneKey { t: number; position?: Vec3; rotation?: Vec3; scale?: Vec3 }
+export interface SceneAnimation {
+  type: "spin" | "bob" | "orbit" | "pulse" | "swing" | "keys"; speed: number; amount: number;
+  /** swing: the axis it swings about and where in the cycle it starts (0..1). */
+  axis?: "x" | "y" | "z"; phase?: number;
+  /** keys: poses at moments of the clip, t from 0 to 1. */
+  keys?: SceneKey[];
 }
 
 export interface SceneLight { type: "ambient" | "hemisphere" | "directional" | "point" | "spot"; color: string; intensity: number; position: Vec3; ground?: string }
@@ -69,6 +97,10 @@ export interface Scene3DProgram {
   /** Seconds; the length of exported animation clips. */
   duration: number;
   seed: number;
+  /** Named groups; an exported file keeps them as parent nodes. */
+  groups?: Array<{ id: string; name: string; parentId?: string }>;
+  /** Pictures used as textures, by key (data URLs). */
+  images?: Record<string, string>;
   /** Preset used to start the scene, if any (recorded for revisions). */
   preset?: string;
   /**
@@ -117,7 +149,9 @@ export function normalizeScene(input: unknown): Scene3DProgram | string {
   for (const [i, raw] of rawObjects.slice(0, LIMITS3D.objects).entries()) {
     if (!isObj(raw)) return `object ${i + 1} is not an object`;
     const shape = String(raw.shape ?? raw.type ?? "box") as Shape;
-    if (![...PRIMITIVES, ...COMPOUNDS].includes(shape as never)) return `object ${i + 1}: unknown shape “${shape}” (use ${[...PRIMITIVES, ...COMPOUNDS].join(", ")})`;
+    if (!ALL_SHAPES.includes(shape)) return `object ${i + 1}: unknown shape “${shape}” (use ${ALL_SHAPES.join(", ")})`;
+    const own = shape === "mesh" ? readMesh(raw.mesh) : undefined;
+    if (typeof own === "string") return `object ${i + 1}: ${own}`;
     let id = String(raw.id ?? raw.name ?? `${shape}-${i + 1}`).replace(/[^\w-]/g, "-").slice(0, 60);
     while (ids.has(id)) id = `${id}-${i + 1}`;
     ids.add(id);
@@ -145,8 +179,11 @@ export function normalizeScene(input: unknown): Scene3DProgram | string {
         pattern: (["ring", "grid", "line", "scatter", "spiral"].includes(String(rep.pattern)) ? rep.pattern : "ring") as NonNullable<SceneObject["repeat"]>["pattern"],
         radius: num(rep.radius, 4, 0, 1000), spacing: num(rep.spacing, 2, 0, 1000), jitter: num(rep.jitter, 0, 0, 1),
         seed: typeof rep.seed === "number" ? rep.seed : seed + i,
+        ...(typeof rep.clear === "number" && rep.clear > 0 ? { clear: num(rep.clear, 0, 0, 1000) } : {}),
       } : undefined,
-      animate: anim && ["spin", "bob", "orbit", "pulse"].includes(String(anim.type)) ? { type: anim.type as "spin", speed: num(anim.speed, 1, 0.05, 20), amount: num(anim.amount, 0.5, 0, 100) } : undefined,
+      animate: anim ? animation(anim) : undefined,
+      ...extras(raw),
+      ...(own ? { mesh: own } : {}),
     });
   }
   const cam = isObj(v.camera) ? v.camera : {};
@@ -164,9 +201,40 @@ export function normalizeScene(input: unknown): Scene3DProgram | string {
     duration: num(v.duration, 6, 1, 120),
     seed,
     preset: base ? String(v.preset) : undefined,
+    ...(Array.isArray(v.groups) && v.groups.length ? { groups: v.groups.filter(isObj).filter((g) => typeof g.id === "string").map((g) => ({ id: String(g.id), name: String(g.name ?? g.id), ...(g.parentId ? { parentId: String(g.parentId) } : {}) })) } : {}),
+    ...(isObj(v.images) && Object.keys(v.images).length ? { images: v.images as Record<string, string> } : {}),
     ...(isObj(v.engine) ? { engine: v.engine } : {}),
     ...(isObj(v.build) ? { build: v.build } : {}),
   };
+}
+
+/** What the expanded world adds to an object. Absent fields stay absent, so an old program normalises to what it always did. */
+function extras(raw: Record<string, unknown>): Partial<SceneObject> {
+  const out: Partial<SceneObject> = {}, points = readPoints(raw.points), modifiers = readModifiers(raw.modifiers), texture = readTexture(raw.texture, color);
+  if (points) out.points = points;
+  if (Array.isArray(raw.holes)) { const h = raw.holes.map(readPoints).filter((x): x is number[][] => !!x); if (h.length) out.holes = h; }
+  if (modifiers) out.modifiers = modifiers;
+  if (texture) out.texture = texture;
+  for (const k of ["clearcoat", "transmission", "sheen", "iridescence"] as const) if (typeof raw[k] === "number" && (raw[k] as number) > 0) out[k] = clamp(raw[k] as number, 0, 1);
+  if (typeof raw.ior === "number") out.ior = clamp(raw.ior, 1, 2.4);
+  if (typeof raw.parentId === "string" && raw.parentId) out.parentId = raw.parentId;
+  if (Array.isArray(raw.pivot)) out.pivot = vec(raw.pivot, [0, 0, 0]);
+  if (typeof raw.groupId === "string" && raw.groupId) out.groupId = raw.groupId;
+  if (raw.hidden === true) out.hidden = true;
+  return out;
+}
+
+function animation(a: Record<string, unknown>): SceneAnimation | undefined {
+  const type = String(a.type) as SceneAnimation["type"];
+  if (!["spin", "bob", "orbit", "pulse", "swing", "keys"].includes(type)) return undefined;
+  const out: SceneAnimation = { type, speed: num(a.speed, 1, 0.05, 20), amount: num(a.amount, type === "swing" ? 25 : 0.5, 0, type === "swing" ? 180 : 100) };
+  if (type === "swing") { out.axis = (["x", "y", "z"].includes(String(a.axis)) ? a.axis : "x") as "x"; out.phase = num(a.phase, 0, 0, 1); }
+  if (type === "keys") {
+    const keys = (Array.isArray(a.keys) ? a.keys : []).filter(isObj).slice(0, 60).map((k): SceneKey => ({ t: num(k.t, 0, 0, 1), ...(k.position ? { position: vec(k.position, [0, 0, 0]) } : {}), ...(k.rotation ? { rotation: vec(k.rotation, [0, 0, 0]) } : {}), ...(k.scale ? { scale: vec(k.scale, [1, 1, 1]) } : {}) })).sort((x, y) => x.t - y.t);
+    if (keys.length < 2) return undefined;
+    out.keys = keys;
+  }
+  return out;
 }
 
 const DEFAULT_LIGHTS: SceneLight[] = [
@@ -288,13 +356,14 @@ function placements(o: SceneObject): Array<{ p: Vec3; r: number; s: number }> {
     else { const t = random() * Math.PI * 2; const r = Math.sqrt(random()) * rep.radius; x = Math.cos(t) * r; z = Math.sin(t) * r; }
     const j = rep.jitter * (rep.spacing || rep.radius * 0.2 || 1);
     x += (random() - 0.5) * j; z += (random() - 0.5) * j;
+    if (rep.clear) { const r = Math.hypot(x, z) || 0.01; if (r < rep.clear) { const k = (rep.clear + r * 0.6) / r; x *= k; z *= k; } }
     out.push({ p: [o.position[0] + x, o.position[1], o.position[2] + z], r: random() * Math.PI * 2, s: 1 - rep.jitter * 0.5 + random() * rep.jitter });
   }
   return out;
 }
 
 /** Height of procedural terrain at (x, z), so repeated objects sit on the ground. */
-function terrainHeight(o: SceneObject, x: number, z: number): number {
+export function terrainHeight(o: SceneObject, x: number, z: number): number {
   const noise = noise2D(seedFrom(o.id));
   const h = o.size.height ?? 3;
   const detail = o.size.detail ?? 1;
@@ -317,11 +386,30 @@ export function buildScene(program: Scene3DProgram, T: THREE): BuiltScene {
   const tracks: ThreeNS.KeyframeTrack[] = [];
   const terrain = program.objects.find((o) => o.shape === "terrain" && !o.repeat);
 
-  const material = (o: SceneObject, overrideColor?: string) => new T.MeshStandardMaterial({
+  const dataTexture = (px: TexturePixels, scale: number, srgb: boolean) => {
+    const t = new T.DataTexture(px.data, px.width, px.height, T.RGBAFormat);
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(scale, scale);
+    t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    if (srgb) t.colorSpace = T.SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
+  };
+  const surface = (o: SceneObject): Record<string, unknown> => {
+    const px = o.texture ? texturePixels(o.texture, o.color) : null;
+    if (!px || !o.texture) return {};
+    const k = o.texture.kind === "image" ? 1 : o.texture.scale;
+    // A procedural texture already holds the colour; a picture is tinted by it.
+    return { ...(o.texture.kind === "image" ? {} : { color: "#ffffff" }), map: dataTexture(px.color, k, true), ...(px.normal ? { normalMap: dataTexture(px.normal, k, false) } : {}) };
+  };
+  const physical = (o: SceneObject) => o.clearcoat || o.transmission || o.sheen || o.iridescence;
+  const material = (o: SceneObject, overrideColor?: string) => new (physical(o) ? T.MeshPhysicalMaterial : T.MeshStandardMaterial)({
     color: overrideColor ?? o.color, metalness: o.metalness, roughness: o.roughness,
+    ...(physical(o) ? { clearcoat: o.clearcoat ?? 0, transmission: o.transmission ?? 0, thickness: o.transmission ? 0.5 : 0, sheen: o.sheen ?? 0, iridescence: o.iridescence ?? 0, ior: o.ior ?? 1.5 } : {}),
+    ...surface(o),
     ...(o.emissive ? { emissive: new T.Color(o.emissive), emissiveIntensity: o.emissiveIntensity ?? 1 } : {}),
     transparent: o.opacity < 1, opacity: o.opacity, wireframe: o.wireframe === true, flatShading: o.flat === true,
-    side: o.shape === "plane" || o.shape === "garment" ? T.DoubleSide : T.FrontSide,
+    side: o.shape === "plane" || o.shape === "garment" || o.shape === "lathe" || o.shape === "mesh" ? T.DoubleSide : T.FrontSide,
   });
   const mesh = (geo: ThreeNS.BufferGeometry, mat: ThreeNS.Material, name: string) => {
     const m = new T.Mesh(geo, mat);
@@ -464,11 +552,16 @@ export function buildScene(program: Scene3DProgram, T: THREE): BuiltScene {
     return g;
   };
 
+  const nodes = new Map<string, ThreeNS.Group>();
   for (const o of program.objects) {
     const group = new T.Group();
     group.name = o.id;
+    group.userData.objectId = o.id;
     const isCompound = (COMPOUNDS as readonly string[]).includes(o.shape);
-    const sharedGeo = isCompound ? null : primitive(o);
+    let sharedGeo = isCompound ? null : (ADVANCED as readonly string[]).includes(o.shape) ? advancedGeometry(o, T) : primitive(o);
+    if (sharedGeo && o.modifiers) sharedGeo = applyModifiers(sharedGeo, o.modifiers, T, seedFrom(o.id));
+    if (sharedGeo && o.pivot) sharedGeo.translate(-o.pivot[0], -o.pivot[1], -o.pivot[2]);
+    if (o.hidden) group.visible = false;
     const sharedMat = isCompound ? null : material(o);
     placements(o).forEach((pl, i) => {
       const item: ThreeNS.Object3D = isCompound ? compound(o, (o.repeat?.seed ?? program.seed) + i * 131) : mesh(sharedGeo!, sharedMat!, `${o.id}-mesh`);
@@ -490,6 +583,17 @@ export function buildScene(program: Scene3DProgram, T: THREE): BuiltScene {
           tracks.push(new T.VectorKeyframeTrack(`${item.name}.position`, times, times.flatMap((t) => [item.position.x, item.position.y + Math.sin((t / period) * Math.PI * 2 * Math.max(1, Math.round(a.speed))) * a.amount, item.position.z])));
         } else if (a.type === "pulse") {
           tracks.push(new T.VectorKeyframeTrack(`${item.name}.scale`, times, times.flatMap((t) => { const k = 1 + Math.sin((t / period) * Math.PI * 2) * Math.min(0.9, a.amount); return [item.scale.x * k, item.scale.y * k, item.scale.z * k]; })));
+        } else if (a.type === "swing") {
+          // Whole cycles only, so the clip loops without a jump.
+          const steps = 8 * Math.max(1, Math.round(a.speed * 2)), ts = Array.from({ length: steps + 1 }, (_, k) => (k / steps) * period), axis = a.axis ?? "x";
+          tracks.push(new T.QuaternionKeyframeTrack(`${item.name}.quaternion`, ts, ts.flatMap((t) => { const e = item.rotation.clone(); e[axis] += Math.sin(((t / period) * Math.max(1, Math.round(a.speed * 2)) + (a.phase ?? 0)) * Math.PI * 2) * T.MathUtils.degToRad(a.amount); return new T.Quaternion().setFromEuler(e).toArray(); })));
+        } else if (a.type === "keys" && a.keys) {
+          const ts = a.keys.map((k) => k.t * period), pick = <K extends "position" | "rotation" | "scale">(k: SceneKey, f: K, d: Vec3) => k[f] ?? d;
+          if (new Set(ts).size === ts.length) {
+            if (a.keys.some((k) => k.position)) tracks.push(new T.VectorKeyframeTrack(`${item.name}.position`, ts, a.keys.flatMap((k) => pick(k, "position", o.position))));
+            if (a.keys.some((k) => k.scale)) tracks.push(new T.VectorKeyframeTrack(`${item.name}.scale`, ts, a.keys.flatMap((k) => pick(k, "scale", o.scale))));
+            if (a.keys.some((k) => k.rotation)) tracks.push(new T.QuaternionKeyframeTrack(`${item.name}.quaternion`, ts, a.keys.flatMap((k) => { const r = pick(k, "rotation", o.rotation); return new T.Quaternion().setFromEuler(new T.Euler(...(r.map((d) => T.MathUtils.degToRad(d)) as Vec3))).toArray(); })));
+          }
         } else if (a.type === "orbit") {
           const r = Math.hypot(item.position.x, item.position.z), base = Math.atan2(item.position.z, item.position.x);
           const steps = Array.from({ length: 17 }, (_, k) => (k / 16) * period);
@@ -498,6 +602,19 @@ export function buildScene(program: Scene3DProgram, T: THREE): BuiltScene {
       }
     });
     scene.add(group);
+    nodes.set(o.id, group);
+  }
+  // Joints: a child hangs on its parent's own node, so the parent's pose and animation carry it. A loop is left unjoined.
+  const byId = new Map(program.objects.map((o) => [o.id, o]));
+  const loops = (o: SceneObject) => { const seen = new Set([o.id]); for (let p = o.parentId; p; p = byId.get(p)?.parentId) { if (seen.has(p)) return true; seen.add(p); } return false; };
+  for (const o of program.objects) {
+    const parent = o.parentId ? nodes.get(o.parentId)?.children[0] : undefined;
+    if (parent && !loops(o)) parent.add(nodes.get(o.id)!);
+  }
+  if (program.groups?.length) {
+    const made = new Map(program.groups.map((g) => { const n = new T.Group(); n.name = g.name; n.userData.groupId = g.id; return [g.id, n] as const; }));
+    for (const g of program.groups) { const up = g.parentId && g.parentId !== g.id ? made.get(g.parentId) : undefined; if (up && up.parent !== made.get(g.id)) up.add(made.get(g.id)!); else scene.add(made.get(g.id)!); }
+    for (const o of program.objects) { const n = nodes.get(o.id)!; if (o.groupId && n.parent === scene) made.get(o.groupId)?.add(n); }
   }
   if (tracks.length) clips.push(new T.AnimationClip("lelu-animation", program.duration, tracks));
 
@@ -555,7 +672,10 @@ export async function exportScene(program: Scene3DProgram, format: "glb" | "gltf
   ensureFileReader();
   const T = await import("three");
   const { GLTFExporter } = await import("three/examples/jsm/exporters/GLTFExporter.js");
+  await preloadImages(program.images);
   const built = buildScene(program, T);
+  // A texture is written as an image file, which needs a canvas. Without one the surfaces keep their plain colours.
+  if (typeof document === "undefined" && typeof OffscreenCanvas === "undefined") built.scene.traverse((o) => { const m = (o as ThreeNS.Mesh).material as ThreeNS.MeshStandardMaterial | undefined; if (m?.map) { m.map = null; m.normalMap = null; } });
   // glTF (KHR_lights_punctual) has no ambient or hemisphere light: leave them
   // out of the file rather than have the exporter drop them with a warning.
   const ambient: ThreeNS.Object3D[] = [];
@@ -586,6 +706,6 @@ export function disposeScene(root: ThreeNS.Object3D): void {
     const m = child as ThreeNS.Mesh;
     m.geometry?.dispose?.();
     const mat = m.material as ThreeNS.Material | ThreeNS.Material[] | undefined;
-    if (Array.isArray(mat)) mat.forEach((x) => x.dispose()); else mat?.dispose?.();
+    for (const x of Array.isArray(mat) ? mat : mat ? [mat] : []) { (x as ThreeNS.MeshStandardMaterial).map?.dispose(); (x as ThreeNS.MeshStandardMaterial).normalMap?.dispose(); x.dispose?.(); }
   });
 }
