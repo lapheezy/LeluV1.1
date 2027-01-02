@@ -100,6 +100,7 @@
 /* While a world theme covers the primary Cosmos, the primary Cosmos's own tap layer (the still Earth and the
    hold-to-talk surface) steps aside: what is visible behind the chat is the themed world, so a drag or a pinch
    there turns, zooms or moves the themed world. With no theme this rule does not apply and the Cosmos is as it was. */
+body:has(.cosmos-theme:not([data-over-cosmos])) [data-cosmos-input-layer] { visibility: hidden; } /* the still Earth belongs to the primary Cosmos, not over a themed world */
 body:has(.cosmos-theme:not([data-over-cosmos])) [data-cosmos-input-layer],
 body:has(.cosmos-theme:not([data-over-cosmos])) [data-cosmos-input-layer] * { pointer-events: none !important; }
 body:has(.cosmos-theme:not([data-over-cosmos])) #root canvas[data-engine]:not(.tw-world canvas):not(.cosmos-theme canvas):not([data-lelu-companion] canvas),

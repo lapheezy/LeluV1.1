@@ -30,6 +30,8 @@ const L = (slot: LayerSlot, kind: string, params: Record<string, ParamValue> = {
  */
 export function depthLayers(style: string, c: { far: string; haze: string; glow: string; mid: string; mid2: string; fg: string; fg2: string; haze2: string; shaft: string; shaft2: string }, mode = "top"): Layer[] {
   return [
+    // Round 15: solid 3D objects of the world's own shape at every depth, so turning or moving the camera shows real volume and parallax.
+    L("objects3d", "depth-3d", { style, color: c.mid2, color2: c.glow, glow: c.glow, far: c.far, colour: c.haze }),
     L("objects3d", "parallax-far", { style, color: c.far, haze: c.haze, glow: c.glow }),
     L("objects3d", "parallax-mid", { style, count: 14, color: c.mid, color2: c.mid2, glow: c.glow }),
     L("objects3d", "parallax-fg", { style, color: c.fg, color2: c.fg2, glow: c.glow }),

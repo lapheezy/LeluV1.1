@@ -24,6 +24,7 @@ import { ChromeDrops, LiquidChrome } from "./ChromiumLayers";
 import { BoondocksCharacters, BoondocksTitle, DuskClouds, SuburbanStreet } from "./BoondocksLayers";
 import { MirrorCorridor, MirrorMotes, MirrorShards } from "./MirrorLayers";
 import { HazeBands, LightShafts, ParallaxFar, ParallaxFg, ParallaxMid } from "./DepthLayers";
+import { Depth3D } from "./Depth3D";
 import { fbm, riverX, rng, terrainHeight } from "../../../core/worlds/noise";
 
 export interface RenderBudget {
@@ -1510,6 +1511,8 @@ export function WorldScene({ world, budget }: { world: WorldConfig; budget: Rend
               return <MirrorShards layer={l} scale={budget.scale} time={time} />;
             case "code-lines":
               return <CodeLines layer={l} scale={budget.scale} time={time} />;
+            case "depth-3d":
+              return <Depth3D layer={l} scale={budget.scale} time={time} />;
             case "parallax-far":
               return <ParallaxFar layer={l} scale={budget.scale} time={time} />;
             case "parallax-mid":

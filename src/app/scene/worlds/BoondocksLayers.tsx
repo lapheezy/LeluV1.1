@@ -1104,72 +1104,173 @@ const CUT_PAD = 1.09;
  * picture together with the ink outline: two reads a pixel where the flat cut-out needed fourteen.
  * rg = surface direction, b = how far forward, a = ink outline and body.
  */
-const RELIEF_W = 192, RELIEF_H = 304;
-function measureRelief(img: CanvasImageSource, out: THREE.DataTexture): void {
+const RELIEF_W = 128, RELIEF_H = 203;
+const GRID_W = 56, GRID_H = 88;
+const THICK = 0.62;
+/**
+ * Round 15: each figure is a real 3D volume built from its reference photo, not a bent picture.
+ *
+ * The photo still draws the outline and every colour ("the photo wins"): the front shell samples the photo and cuts
+ * its silhouette from the photo's own alpha. What is new is the body behind it: the grid of the front shell is pushed
+ * out from a height field measured on the photo (distance from the outline: a head is a round head, an arm a thin
+ * arm), the same grid sits again at the back as an ink-dark shell, and the outline between them is closed with an ink
+ * skirt, so the figure has thickness and real normals. From any angle the evening light falls on true faces, the
+ * near side occludes the far one, and turning the camera shows the figure's side.
+ */
+function measureRelief(img: CanvasImageSource): { bump: Float32Array; inside: Uint8Array; W: number; H: number } {
   const W = RELIEF_W, H = RELIEF_H, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d", { willReadFrequently: true })!, iw = W / CUT_PAD, ih = H / CUT_PAD;
   g.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
-  const px = g.getImageData(0, 0, W, H).data, n = W * H, inside = new Float32Array(n), near = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const on = px[i * 4 + 3] > 96; inside[i] = on ? 1e3 : 0; near[i] = on ? 0 : 1e3; }
-  // distance to the outline from within, and to the body from outside (two sweeps each)
+  const px = g.getImageData(0, 0, W, H).data, n = W * H, inside = new Uint8Array(n), dist = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const on = px[i * 4 + 3] > 96; inside[i] = on ? 1 : 0; dist[i] = on ? 1e3 : 0; }
   const sweep = (f: Float32Array) => {
     for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; f[i] = Math.min(f[i], f[i - 1] + 1, f[i - W] + 1, f[i - W - 1] + 1.414, f[i - W + 1] + 1.414); }
     for (let y = H - 2; y >= 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; f[i] = Math.min(f[i], f[i + 1] + 1, f[i + W] + 1, f[i + W + 1] + 1.414, f[i + W - 1] + 1.414); }
   };
-  sweep(inside); sweep(near);
-  let high = inside.map((d) => Math.sqrt(Math.min(d, 46) / 46)), spare = new Float32Array(n);
-  for (let k = 0; k < 4; k++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; spare[i] = (high[i] * 2 + high[i - 1] + high[i + 1] + high[i - W] + high[i + W]) / 6; } [high, spare] = [spare, high]; }
-  const d = out.image.data as Uint8Array;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, o = ((H - 1 - y) * W + x) * 4, hx = (high[Math.min(n - 1, i + 1)] - high[Math.max(0, i - 1)]) * 11, hy = (high[Math.max(0, i - W)] - high[Math.min(n - 1, i + W)]) * 11, l = Math.hypot(hx, hy, 1);
-    d[o] = 127.5 - (hx / l) * 127; d[o + 1] = 127.5 - (hy / l) * 127; d[o + 2] = high[i] * 255;
-    d[o + 3] = Math.max(0, Math.min(1, 3.4 - near[i])) * 255; // the ink: three texels round the body
-  }
-  out.needsUpdate = true;
+  sweep(dist);
+  let high = dist.map((d) => Math.sqrt(Math.min(d, 40) / 40)), spare = new Float32Array(n);
+  for (let k = 0; k < 5; k++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; spare[i] = (high[i] * 2 + high[i - 1] + high[i + 1] + high[i - W] + high[i + W]) / 6; } [high, spare] = [spare, high]; }
+  return { bump: high, inside, W, H };
 }
-function cutoutMaterial(url: string, sun: number): { body: THREE.ShaderMaterial; shadow: THREE.ShaderMaterial } {
-  const relief = new THREE.DataTexture(new Uint8Array(RELIEF_W * RELIEF_H * 4), RELIEF_W, RELIEF_H);
-  relief.minFilter = relief.magFilter = THREE.LinearFilter; relief.needsUpdate = true;
-  const map = new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; measureRelief(t.image as HTMLImageElement, relief); });
+/** Bilinear read of the photo's height and body mask at a padded-plane uv. */
+function sampleBody(body: { bump: Float32Array; inside: Uint8Array; W: number; H: number }, u: number, v: number): { h: number; on: number } {
+  const { bump, inside, W, H } = body;
+  const fu = Math.max(0, Math.min(W - 1.001, ((u - 0.5) * CUT_PAD + 0.5) * W));
+  const fv = Math.max(0, Math.min(H - 1.001, (1 - ((v - 0.5) * CUT_PAD + 0.5)) * H));
+  const x0 = Math.floor(fu), y0 = Math.floor(fv), tx = fu - x0, ty = fv - y0, k = y0 * W + x0;
+  const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
+  return {
+    h: bump[k] * w00 + bump[k + 1] * w10 + bump[k + W] * w01 + bump[k + W + 1] * w11,
+    on: inside[k] * w00 + inside[k + 1] * w10 + inside[k + W] * w01 + inside[k + W + 1] * w11,
+  };
+}
+/** The elevated front and back shells: every grid vertex takes its height from the photo, in the padded frame the photo is drawn in. */
+function shapeShells(front: THREE.PlaneGeometry, back: THREE.PlaneGeometry, body: { bump: Float32Array; inside: Uint8Array; W: number; H: number }): void {
+  for (const [geo, sign] of [[front, 1], [back, -1]] as const) {
+    const pos = geo.attributes.position as THREE.BufferAttribute, uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const s = sampleBody(body, uv.getX(i), uv.getY(i)), f = s.on > 0.2 ? s.h : 0;
+      pos.setZ(i, sign * 0.02 + f * THICK * 0.92 * (sign > 0 ? 1 : 0.55));
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    if (sign < 0) { // the back faces away: flip its normals so light and shading are right
+      const n = geo.attributes.normal as THREE.BufferAttribute;
+      for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+      n.needsUpdate = true;
+    }
+  }
+}
+/** The ink side of the figure: a wall of quads between the front edge and the back edge wherever the photo's silhouette runs. */
+function buildSkirt(body: { bump: Float32Array; inside: Uint8Array; W: number; H: number }, w: number, h: number): THREE.BufferGeometry {
+  const GW = GRID_W, GH = GRID_H, { inside, W, H } = body;
+  const cell = (c: number, r: number) => {
+    if (c < 0 || r < 0 || c >= GW || r >= GH) return false;
+    const u = (c + 0.5) / GW, v = (r + 0.5) / GH;
+    const x = Math.floor(((u - 0.5) * CUT_PAD + 0.5) * W), y = Math.floor((1 - ((v - 0.5) * CUT_PAD + 0.5)) * H);
+    return x >= 0 && x < W && y >= 0 && y < H && inside[y * W + x] === 1;
+  };
+  const height = (u: number, v: number) => sampleBody(body, u, v).h * THICK * 0.92;
+  const pos: number[] = [], idx: number[] = [];
+  const quad = (u0: number, v0: number, u1: number, v1: number, outX: number, outY: number) => {
+    const x0 = (u0 - 0.5) * w + outX * 0.04, x1 = (u1 - 0.5) * w + outX * 0.04, y0 = (v0 - 0.5) * h + outY * 0.04, y1 = (v1 - 0.5) * h + outY * 0.04;
+    // the grid's y runs upward (uv.y 0 is the bottom of the plane): the mask's height was read in the same orientation
+    const z0 = 0.02 + height(u0, v0), z1 = 0.02 + height(u1, v1), zb = -0.02 - THICK * 0.55, base = pos.length / 3;
+    pos.push(x0, y0, z0, x1, y1, z1, x1, y1, zb, x0, y0, zb);
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  };
+  for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) {
+    if (!cell(c, r)) continue;
+    const uL = c / GW, uR = (c + 1) / GW, vB = r / GH, vT = (r + 1) / GH;
+    if (!cell(c - 1, r)) quad(uL, vB, uL, vT, -1, 0);
+    if (!cell(c + 1, r)) quad(uR, vB, uR, vT, 1, 0);
+    if (!cell(c, r - 1)) quad(uL, vB, uR, vB, 0, -1);
+    if (!cell(c, r + 1)) quad(uL, vT, uR, vT, 0, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** The front: the reference photo on a true 3D surface with real normals; the photo's colours stay, the light only models them. */
+function bodyMaterial(url: string, sun: number, onBody: (map: THREE.Texture, body: ReturnType<typeof measureRelief>) => void, front: THREE.PlaneGeometry, back: THREE.PlaneGeometry): { body: THREE.ShaderMaterial; ink: THREE.ShaderMaterial; map: THREE.Texture } {
+  const map = new THREE.TextureLoader().load(url, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+    const im = t.image as HTMLImageElement | ImageBitmap;
+    if ((im as HTMLImageElement).naturalWidth || (im as ImageBitmap).width) {
+      const body = measureRelief(im);
+      shapeShells(front, back, body);
+      onBody(t, body);
+    }
+  });
   map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
   const body = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
-    uniforms: { uMap: { value: map }, uRelief: { value: relief }, uInk: { value: new THREE.Color(INK) }, uRim: { value: new THREE.Color("#ff9a45") }, uSun: { value: sun }, uTurn: { value: 0 }, uBreath: { value: 0 } },
-    vertexShader: `uniform sampler2D uRelief; uniform float uBreath; varying vec2 vUv, vPad;
-      void main(){ vPad = uv; vUv = (uv - 0.5) * ${CUT_PAD.toFixed(2)} + 0.5;
-        float f = texture2D(uRelief, uv).b; vec3 p = position;
-        p.z += f * 0.85 + f * uBreath * 0.10 * smoothstep(0.62, 0.42, uv.y) * smoothstep(0.2, 0.34, uv.y); // the chest fills
-        p.y += uBreath * 0.035 * smoothstep(0.3, 0.55, uv.y);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `uniform sampler2D uMap, uRelief; uniform vec3 uInk, uRim; uniform float uSun, uTurn; varying vec2 vUv, vPad;
-      // Round 10: nothing counts outside the art, so no edge pixel repeats and no box is drawn round a figure.
-      float aAt(vec2 uv){ if (uv.x < 0.006 || uv.x > 0.994 || uv.y < 0.006 || uv.y > 0.994) return 0.0; return texture2D(uMap, uv).a; }
+    transparent: true, depthWrite: true, toneMapped: false, side: THREE.FrontSide,
+    uniforms: { uMap: { value: map }, uInk: { value: new THREE.Color(INK) }, uRim: { value: new THREE.Color("#ff9a45") }, uSun: { value: sun }, uBreath: { value: 0 }, uRelief: { value: 1 } },
+    vertexShader: `uniform float uBreath, uRelief; varying vec2 vUv; varying vec3 vN, vV;
+      void main(){ vUv = uv; vec3 p = vec3(position.xy, position.z * uRelief) + normal * (uBreath * 0.045) * smoothstep(0.25, 0.75, uv.y) * smoothstep(0.3, 0.6, uv.x);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); vV = mv.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D uMap; uniform vec3 uInk, uRim; uniform float uSun; varying vec2 vUv; varying vec3 vN, vV;
       void main(){
-        vec4 rel = texture2D(uRelief, vPad);
-        if (rel.a < 0.30) discard;
-        vec4 art = vec4(texture2D(uMap, clamp(vUv, 0.006, 0.994)).rgb, aAt(vUv));
-        vec3 N = vec3(rel.rg * 2.0 - 1.0, 0.0); N.z = sqrt(max(0.05, 1.0 - dot(N.xy, N.xy)));
-        N = normalize(vec3(N.x + uTurn * N.z, N.y, N.z));
-        // The low sun stands behind them to the right: warm along that side, the sky's violet fills the left.
-        float key = clamp(dot(N, normalize(vec3(0.62, 0.42, 0.66))) * 0.5 + 0.5, 0.0, 1.0), cool = clamp(-N.x * 0.7 - N.y * 0.25, 0.0, 1.0), edge = 1.0 - N.z;
-        vec3 c = art.rgb * mix(vec3(0.50, 0.46, 0.64), vec3(1.16, 1.06, 0.92), key * key * (0.72 + 0.28 * uSun));
-        c *= 0.74 + 0.26 * smoothstep(0.0, 0.5, rel.b);                       // folds and the sides turn into shade
-        c *= mix(0.72, 1.0, smoothstep(0.02, 0.34, vPad.y));                  // legs stand in the shade of the body
-        c = mix(c, c * vec3(0.62, 0.64, 0.98), cool * 0.55);
-        c += uRim * smoothstep(0.25, 0.8, edge) * smoothstep(0.1, 0.7, N.x + N.y * 0.5) * (0.34 + 0.5 * dot(art.rgb, vec3(0.33))) * uSun;
-        c = mix(uInk, c, smoothstep(0.35, 0.7, art.a));
-        gl_FragColor = vec4(c, smoothstep(0.30, 0.55, rel.a));${OUT}
+        vec2 uv = (vUv - 0.5) * ${CUT_PAD.toFixed(2)} + 0.5;
+        if (uv.x < 0.006 || uv.x > 0.994 || uv.y < 0.006 || uv.y > 0.994) discard;
+        vec4 art = texture2D(uMap, uv); if (art.a < 0.35) discard;
+        vec3 N = normalize(vN), V = normalize(-vV);
+        // The low sun is behind them to the right; the sky's violet fills the left. True faces take the light.
+        float key = max(0.0, dot(N, normalize(vec3(0.62, 0.42, 0.66)))) * 0.62 + 0.38;
+        float cool = max(0.0, dot(N, normalize(vec3(-0.7, -0.2, 0.4))));
+        vec3 c = art.rgb * mix(vec3(0.62, 0.58, 0.72), vec3(1.12, 1.04, 0.93), key * (0.7 + 0.3 * uSun));
+        c = mix(c, c * vec3(0.66, 0.68, 0.98), cool * 0.45);
+        float rim = pow(1.0 - max(0.0, dot(N, V)), 2.6);
+        c += uRim * rim * (0.16 + 0.3 * max(0.0, dot(N, normalize(vec3(0.5, 0.4, 0.6))))) * uSun;
+        c = mix(uInk, c, smoothstep(0.35, 0.72, art.a));
+        gl_FragColor = vec4(c, smoothstep(0.32, 0.6, art.a));${OUT}
       }`,
   });
-  // Their own shape on the road: the sun is behind them, so it falls toward the viewer and to the left, soft and short.
-  const shadow = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40, uniforms: { uRelief: { value: relief } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D uRelief; varying vec2 vUv; void main(){ float k = 0.004 + 0.03 * vUv.y;
-      float a = 0.25 * (texture2D(uRelief, vUv + vec2(k, 0.0)).a + texture2D(uRelief, vUv - vec2(k, 0.0)).a + texture2D(uRelief, vUv + vec2(0.0, k)).a + texture2D(uRelief, vUv - vec2(0.0, k)).a);
-      gl_FragColor = vec4(0.055, 0.035, 0.11, a * mix(0.66, 0.16, smoothstep(0.2, 1.0, vUv.y)));${OUT} }`,
+  // Back and side: the cut-out's ink-dark body; the photo's alpha keeps the same outline from behind.
+  const ink = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    uniforms: { uMap: { value: map }, uInk: { value: new THREE.Color("#251612") }, uRim: { value: new THREE.Color("#ff9a45") }, uSun: { value: sun } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uMap; uniform vec3 uInk, uRim; uniform float uSun; varying vec2 vUv; varying vec3 vN;
+      void main(){
+        vec2 uv = (vUv - 0.5) * ${CUT_PAD.toFixed(2)} + 0.5;
+        if (uv.x < 0.006 || uv.x > 0.994 || uv.y < 0.006 || uv.y > 0.994) discard;
+        vec4 art = texture2D(uMap, uv); if (art.a < 0.4) discard;
+        vec3 N = normalize(vN);
+        float key = max(0.0, dot(N, normalize(vec3(0.55, 0.45, 0.7))));
+        vec3 own = uInk + art.rgb * 0.14;
+        vec3 c = own * (0.55 + 0.9 * key) + uRim * pow(key, 4.0) * 0.28 * uSun;
+        gl_FragColor = vec4(c, smoothstep(0.36, 0.64, art.a));${OUT}
+      }`,
   });
-  return { body, shadow };
+  return { body, ink, map };
+}
+
+/** Just the dark skin of the skirt (no photo: it is the side of the cut-out). */
+function skirtMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    uniforms: { uInk: { value: new THREE.Color("#22130f") }, uRim: { value: new THREE.Color("#ff9a45") }, uSun: { value: 0.9 } },
+    vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 uInk, uRim; uniform float uSun; varying vec3 vN;
+      void main(){ vec3 N = normalize(vN); float key = max(0.0, dot(N, normalize(vec3(0.55, 0.5, 0.65))));
+        vec3 c = uInk * (0.5 + 1.0 * key) + uRim * pow(key, 3.0) * 0.3 * uSun;
+        gl_FragColor = vec4(c, 1.0);${OUT} }`,
+  });
+}
+
+/** The figure's shadow on the road: the same silhouette as the photo, stretched toward the viewer by the low sun. */
+function castShadowMaterial(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -40,
+    uniforms: {},
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; void main(){ vec2 q = (vUv - vec2(0.5, 0.18)) / vec2(0.34, 0.3);
+      float a = smoothstep(1.0, 0.05, length(q)); gl_FragColor = vec4(0.055, 0.035, 0.11, a * mix(0.55, 0.10, smoothstep(0.2, 1.0, vUv.y)));${OUT} }`,
+  });
 }
 
 /* Round 11: no star-sign chip may cover a Boondocks figure. The zodiac and core labels are drei <Html> nodes in the
@@ -1214,24 +1315,29 @@ export function BoondocksCharacters({ layer, time }: Props) {
     const people: Person[] = [];
     for (const key of CAST_ORDER) {
       const c = CAST[key];
-      // Round 10: height is the visible figure height. Scale the whole quad so the art (frac of the texture) is
-      // that tall, then drop the quad so the shoe soles (foot fraction above the texture bottom) land on root.y.
+      // Round 10: height is the visible figure height. Scale the whole figure so the art (frac of the texture) is
+      // that tall, then drop it so the shoe soles (foot fraction above the texture bottom) land on root.y.
       const visH = c.height / c.frac, h = visH * CUT_PAD, w = visH * (1024 / 1624) * CUT_PAD;
-      const { body, shadow } = cutoutMaterial(c.url, c.sun);
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 40, 64), body);
+      const front = new THREE.PlaneGeometry(w, h, GRID_W, GRID_H);
+      const back = new THREE.PlaneGeometry(w, h, GRID_W, GRID_H);
+      const group = new THREE.Group();
+      const skirt = skirtMaterial();
+      const mats = bodyMaterial(c.url, c.sun, (_t, body) => { const m = new THREE.Mesh(buildSkirt(body, w, h), skirt); m.renderOrder = c.order - 2; group.add(m); }, front, back);
+      const frontMesh = new THREE.Mesh(front, mats.body), backMesh = new THREE.Mesh(back, mats.ink);
+      frontMesh.renderOrder = c.order; backMesh.renderOrder = c.order - 1;
+      group.add(frontMesh, backMesh);
       const padSide = h * ((CUT_PAD - 1) / (2 * CUT_PAD));
       const footOff = padSide + h * (c.foot / CUT_PAD);
-      mesh.position.y = h * 0.5 - footOff;
-      mesh.renderOrder = c.order;
+      group.position.y = h * 0.5 - footOff;
       const root = new THREE.Group();
       root.position.set(c.x, hill(c.z) + 0.012, c.z);
       root.rotation.y = c.x < 0 ? 0.05 : c.x > 0 ? -0.05 : 0;
-      root.add(mesh); all.add(root);
-      people.push({ root, baseY: root.position.y, phase: c.phase, lean: root.rotation.y, body });
+      root.add(group); all.add(root);
+      people.push({ root, baseY: root.position.y, phase: c.phase, lean: root.rotation.y, body: mats.body });
       // the cast shadow lies on the falling street in front of the feet
       const cast = new THREE.PlaneGeometry(1, 1, 1, 24), at = cast.attributes.position as THREE.BufferAttribute, long = 11.5; // a low sun: the first third lies behind the crest from where we look
       for (let i = 0; i < at.count; i++) { const v = at.getY(i) + 0.5, z = c.z + 0.1 + v * long; at.setXYZ(i, c.x + at.getX(i) * w * (1 + 0.22 * v) - v * 2.4, hill(z) + 0.14, z); }
-      const thrown = new THREE.Mesh(cast, shadow); thrown.renderOrder = 5; all.add(thrown);
+      const thrown = new THREE.Mesh(cast, castShadowMaterial()); thrown.renderOrder = 5; all.add(thrown);
     }
     // Round 10: three soft layered contact shadows on the ground directly under each pair of feet
     const shadowGeos: THREE.BufferGeometry[][] = [[], [], []];
@@ -1263,7 +1369,7 @@ export function BoondocksCharacters({ layer, time }: Props) {
       // then each looks round to somewhere else and stays with it for a while.
       const look = Math.sin(t * 0.23 + p.phase * 3.1) + 0.6 * Math.sin(t * 0.37 + p.phase * 5.3), turn = p.lean + 0.34 * Math.tanh(look * 1.6);
       p.root.rotation.y = turn; p.root.rotation.z = Math.sin(t * 0.42 + p.phase * 1.3) * 0.010;
-      p.body.uniforms.uTurn.value = turn * 0.7; p.body.uniforms.uBreath.value = Math.sin(t * 1.25 + p.phase * 2.0);
+      p.body.uniforms.uBreath.value = Math.sin(t * 1.25 + p.phase * 2.0);
     }
   });
   return <primitive object={built.all} />;

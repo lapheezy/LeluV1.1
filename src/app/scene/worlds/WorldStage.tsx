@@ -230,7 +230,6 @@ function WorldStage({ world, paused = false, still = false, interactive = true, 
   const frame = layersOf(world, "spatialUI")[0];
   const exploring = interactive && !morph;
   const look = useMemo(() => poseOf(world).target, [world.id, world.camera.height, world.camera.distance]);
-  const motionLayer = layersOf(world, "motion")[0];
   const vars = {
     "--w-tint": String(frame?.params.tint ?? "#1a0b3a"),
     "--w-edge": String(frame?.params.edge ?? world.palette.glow),
@@ -276,7 +275,7 @@ function WorldStage({ world, paused = false, still = false, interactive = true, 
             )}
             {exploring ? <ExploreRig world={world} /> : <CameraRig world={world} morph={morph} />}
           </Suspense>
-          {interactive ? <OrbitControls makeDefault enabled={!morph} enablePan enableZoom enableRotate screenSpacePanning minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * (world.id.startsWith("env-") ? 0.68 : 0.53)} target={look} panSpeed={0.9} zoomSpeed={0.9} rotateSpeed={0.8} autoRotate={world.camera.auto && motion > 0} autoRotateSpeed={0.25 * (Number(motionLayer?.params.parallax ?? 0.5) + 0.2)} /> : null}
+          {interactive ? <OrbitControls makeDefault enabled={!morph} enablePan enableZoom enableRotate screenSpacePanning minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * (world.id.startsWith("env-") ? 0.68 : 0.53)} target={look} panSpeed={0.9} zoomSpeed={0.9} rotateSpeed={0.8} /> : null}
           {world.quality === "auto" && !stopped && !still && motion > 0 && !morph ? <FrameMeter pace={pace} onTier={setLevel} root={root} /> : null}
         </Canvas>
         </StageBoundary>

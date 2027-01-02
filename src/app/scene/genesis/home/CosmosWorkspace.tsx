@@ -191,7 +191,8 @@ export default function CosmosWorkspace() {
     const onWheel = (e: WheelEvent) => {
       if (open || e.deltaY < 30) return;
       const t = e.target as HTMLElement | null;
-      if (t?.closest("[data-core-chat], .lelu-radial-items, .lsn, [data-lelu-module-window], .lcu, input, textarea, select")) return;
+      // Round 15: a wheel inside a theme world zooms the world; it never opens this workspace.
+      if (t?.closest("[data-core-chat], .cosmos-theme, .lelu-radial-items, .lsn, [data-lelu-module-window], .lcu, input, textarea, select")) return;
       if (!document.querySelector("[data-core-chat]")) return; // only from the Cosmos landing
       setOpen(true);
     };
@@ -200,7 +201,8 @@ export default function CosmosWorkspace() {
     const onTouchEnd = (e: TouchEvent) => {
       const dy = startY - (e.changedTouches[0]?.clientY ?? startY);
       const t = e.target as HTMLElement | null;
-      if (!open && dy > 80 && document.querySelector("[data-core-chat]") && !t?.closest("[data-core-chat], .lsn, .lelu-radial-items")) setOpen(true);
+      // Round 15: a two-finger pan or a drag on the world behind the chat moves the world; it never opens this workspace.
+      if (!open && dy > 80 && document.querySelector("[data-core-chat]") && !t?.closest("[data-core-chat], .cosmos-theme, .lsn, .lelu-radial-items")) setOpen(true);
     };
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });

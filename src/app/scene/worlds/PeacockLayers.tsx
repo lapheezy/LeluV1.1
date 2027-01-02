@@ -6,8 +6,9 @@
  * fronds without eyes. Row shadows, a cupped shape and bending feathers give the depth; nothing is a flat rainbow.
  * Same contract as ElementalLayers.
  */
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rng } from "../../../core/worlds/noise";
 import { col, num, OUT, useDispose, type Props } from "./ElementalLayers";
 
@@ -39,103 +40,183 @@ vec4 eyeSpot(vec2 q, float glow){
 }
 `;
 
+/**
+ * Round 15: the train is real 3D geometry now, not curved pictures.
+ *
+ * Every feather is its own mesh: a real cupped surface built across its width and along its length, with a raised
+ * shaft ridge, a dished vane that bends toward the viewer, and a domed eye at the tip (its rings are actual height on
+ * the surface, so they catch the light and shift as the camera turns). Real vertex normals drive the sheen: the
+ * iridescent colour depends on the angle the light leaves each face, so dragging round the fans slides emerald,
+ * turquoise, blue, violet and bronze across them. The rows sit at different depths, the fans stand in an arc on
+ * their own stems, and a sculpted bird — body, folded wing, neck, head, crest and tail root — stands in front,
+ * joined to the train. Teal fronds stand behind as long 3D blades.
+ * Same contract as ElementalLayers.
+ */
 export function PeacockFan({ layer, scale, time }: Props) {
-  const mesh = useMemo(() => {
-    // Round 12: near = 0 — the two foreground teal fronds that crossed the front and hid the fans are not drawn at all.
-    const fans = Math.max(3, Math.round(num(layer, "count", 4) * Math.max(0.6, scale))), near = 0, r = rng(31);
-    void near;
-    type Feather = { fan: number; row: number; at: number; kind: number; z: number };
-    const all: Feather[] = [];
-    // rows from the back: how many feathers stand in each (the front ones sit in the gaps of those behind)
-    const rows = scale < 0.5 ? [13, 12, 9] : [15, 14, 11, 8];
-    for (let f = 0; f < fans; f++) rows.forEach((n, row) => { for (let j = 0; j < n; j++) all.push({ fan: f, row, at: n > 1 ? j / (n - 1) : 0.5, kind: 0, z: 0 }); });
-    // the plain teal fronds stand behind every fan: one wide sheaf
-    for (let j = 0; j < 26; j++) all.push({ fan: j % 2, row: 0, at: j / 25, kind: 1, z: 0 });
-    const n = all.length, aPlace = new Float32Array(n * 4), aOwn = new Float32Array(n * 2);
-    all.forEach((q, i) => { aPlace.set([q.fan, q.row, q.at, q.kind], i * 4); aOwn.set([r(), r() - 0.5], i * 2); });
-    const geo = new THREE.PlaneGeometry(1, 1, 2, 9); geo.translate(0, 0.5, 0); // x across -0.5..0.5, y along 0..1, bends along its length
-    geo.setAttribute("aPlace", new THREE.InstancedBufferAttribute(aPlace, 4));
-    geo.setAttribute("aOwn", new THREE.InstancedBufferAttribute(aOwn, 2));
-    const m = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
-      side: THREE.DoubleSide, alphaToCoverage: true,
+  const built = useMemo(() => {
+    const fans = Math.max(3, Math.round(num(layer, "count", 4) * Math.max(0.6, scale))), r = rng(31);
+    const phone = scale < 0.7;
+    const rows = phone ? [12, 11, 8] : [14, 13, 10, 7];
+    const SEG_U = phone ? 4 : 6, SEG_V = phone ? 10 : 15, cols = SEG_U + 1, rws = SEG_V + 1, vpf = cols * rws;
+    type F = { fan: number; row: number; at: number; kind: number };
+    const all: F[] = [];
+    for (let f = 0; f < fans; f++) rows.forEach((n, row) => { for (let j = 0; j < n; j++) all.push({ fan: f, row, at: n > 1 ? j / (n - 1) : 0.5, kind: 0 }); });
+    const fronds = phone ? 18 : 24;
+    for (let j = 0; j < fronds; j++) all.push({ fan: j % 2, row: 0, at: j / (fronds - 1), kind: 1 });
+    const n = all.length, count = n * vpf;
+    const pos = new Float32Array(count * 3), uv = new Float32Array(count * 2);
+    const aPlace = new Float32Array(count * 4), aBase = new Float32Array(count * 4), aOwn = new Float32Array(count * 2), aLocal = new Float32Array(count * 4), aEye = new Float32Array(count * 2);
+    const idx: number[] = [];
+    const rowLength = (k: number) => 1 - 0.205 * k;
+    // The tail root every fan comes from: a 3D stem under each fan, painted with the body.
+    const stems: Array<{ x: number; y: number; z: number; top: [number, number, number] }> = [];
+    all.forEach((q, fi) => {
+      const { fan, row, at, kind } = q, seed = r(), seed2 = r() - 0.5;
+      const side = fan < 0.5 ? 0 : fan % 2 < 1 ? 1 : -1, pair = Math.ceil(fan / 2);
+      let bx = side * (9.2 + 6.0 * (pair - 1)), by = -2.2 + pair * 1.2, bz = -13.0 - pair * 6.5;
+      let size = fan < 0.5 ? 15.5 : 13.5 - pair, k = size / 15.5;
+      let ang = (at - 0.5) * 2.72 * 0.86 + seed2 * 0.045;
+      let len = size * rowLength(row) * (0.97 + 0.06 * seed) * (1.0 - 0.10 * at * at * 4.0) * 0.5;
+      let wide = 1.35 * (size / 15.5), zrow = row * 0.55 + seed * 0.12;
+      let eS = len - 1.72 * k * 0.5, rx = 1.34 * k * 0.5, ry = 1.66 * k * 0.5;
+      if (kind > 0.5) { // long plain teal fronds, a sheaf behind every fan
+        bx = (fan - 0.5) * 7.0; by = -4.4; bz = -25.0;
+        ang = (at - 0.5) * 2.5 + seed2 * 0.16; len = 14.5 * (0.80 + 0.28 * seed); wide = 1.25; zrow = seed * 1.5; eS = len; rx = 0; ry = 0;
+      }
+      if (kind < 0.5) stems.push({ x: bx, y: by, z: bz, top: [bx * 0.25, by - 0.4, bz + 2.0] });
+      const phase = fan * 2.1 + row * 0.4 + seed * 0.6;
+      const base0 = fi * vpf;
+      for (let j = 0; j <= SEG_V; j++) {
+        const v = j / SEG_V, sAlong = v * len;
+        const eyeHalf = kind < 0.5 ? rx * Math.sqrt(Math.max(0, 1 - ((sAlong - eS) / Math.max(0.001, ry)) ** 2)) : 0;
+        const blade = wide * (0.22 + 0.78 * Math.sin(Math.PI * Math.pow(Math.min(1, v * 1.04), 0.82)));
+        const half = Math.max(blade * (kind < 0.5 && sAlong > eS - ry * 0.7 ? 0.4 : 1), eyeHalf);
+        const lean = ang + Math.sign(ang) * ang * ang * 0.10 * v * v;
+        const dx = Math.sin(lean), dy = Math.cos(lean), ax = Math.cos(lean), ay = -Math.sin(lean);
+        // cupped vane bending toward the viewer with its length; the eye dome bulges out of the tip
+        const bow = v * v * 2.2 * k + 0.35 * k - 0.5 * k;
+        const dome = kind < 0.5 && eyeHalf > 0 ? 0.62 * k * Math.sqrt(Math.max(0, 1 - (((sAlong - eS) / Math.max(0.001, ry)) ** 2))) : 0;
+        for (let i = 0; i <= SEG_U; i++) {
+          const u = (i / SEG_U) * 2 - 1, xw = u * half, vi = base0 + j * cols + i;
+          const px = bx + dx * sAlong + ax * xw, py = by + dy * sAlong + ay * xw;
+          // vane edges droop back, the shaft ridge lifts the middle toward the viewer: a real cross-section
+          const pz = bz + zrow + bow + dome + (1 - u * u) * 0.34 * k - (Math.abs(u) ** 2) * 0.42 * k + (kind > 0.5 ? v * v * 1.0 : 0);
+          pos[vi * 3] = px; pos[vi * 3 + 1] = py; pos[vi * 3 + 2] = pz;
+          uv[vi * 2] = u; uv[vi * 2 + 1] = v;
+          aPlace.set([fan, row, at, kind], vi * 4); aBase.set([bx, by, bz, phase], vi * 4); aOwn.set([seed, seed2], vi * 2);
+          aLocal.set([xw, sAlong, eS, len], vi * 4); aEye.set([rx, ry], vi * 2);
+        }
+      }
+      for (let j = 0; j < SEG_V; j++) for (let i = 0; i < SEG_U; i++) {
+        const a = base0 + j * cols + i, b = a + 1, c = a + cols, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    geo.setAttribute("aPlace", new THREE.BufferAttribute(aPlace, 4));
+    geo.setAttribute("aBase", new THREE.BufferAttribute(aBase, 4));
+    geo.setAttribute("aOwn", new THREE.BufferAttribute(aOwn, 2));
+    geo.setAttribute("aLocal", new THREE.BufferAttribute(aLocal, 4));
+    geo.setAttribute("aEye", new THREE.BufferAttribute(aEye, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    // Solid vanes need no alpha cut-out, so no alphaToCoverage: the silhouette is real geometry now.
+    const featherMat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
       uniforms: {
-        uTime: time, uFans: { value: fans },
+        uTime: time,
         uA: col(layer, "color", "#12f2a0"), uB: col(layer, "color2", "#1f4dff"), uC: col(layer, "color3", "#ff9a2e"),
         uE: col(layer, "color5", "#8a2cff"), uF: col(layer, "color6", "#00e8ff"), uG: col(layer, "color7", "#ffd23c"),
         uFog: { value: new THREE.Color("#0a2f52") },
       },
-      vertexShader: `attribute vec4 aPlace; attribute vec2 aOwn; uniform float uTime, uFans; varying vec3 vAt; varying vec4 vSelf; varying float vNext, vLux;
-        float rowLength(float k){ return 1.0 - 0.205 * k; }
+      vertexShader: `attribute vec4 aPlace, aBase, aLocal; attribute vec2 aOwn, aEye; uniform float uTime; varying vec2 vUv; varying vec4 vSelf, vLocal; varying vec2 vEye, vOwn; varying vec3 vN, vW;
         void main(){
-          float fan = aPlace.x, row = aPlace.y, at = aPlace.z - 0.5, kind = aPlace.w, y = position.y;
-          // Which fan: the first stands in the middle and nearest, the others to its sides and further back.
-          float side = fan < 0.5 ? 0.0 : mod(fan, 2.0) < 0.5 ? 1.0 : -1.0, pair = ceil(fan / 2.0);
-          vec3 base = vec3(side * (9.2 + 6.0 * (pair - 1.0)), -2.2 + pair * 1.2, -13.0 - pair * 6.5);
-          float size = fan < 0.5 ? 15.5 : 13.5 - pair;
-          // It opens and folds on its own slow beat, and now and then the whole train rattles.
-          float open = 0.86 + 0.14 * sin(uTime * 0.27 + fan * 2.1);
-          float rattle = pow(max(0.0, sin(uTime * 0.31 + fan * 1.9)), 12.0) * sin(uTime * 21.0 + at * 40.0 + row) * 0.010;
-          float ang = at * 2.72 * open + aOwn.y * 0.045 + sin(uTime * 0.6 + at * 5.0 + row * 0.7 + fan) * 0.014 + rattle;
-          float len = size * rowLength(row) * (0.97 + 0.06 * aOwn.x) * (1.0 - 0.10 * at * at * 4.0);
-          float wide = 3.0 * (size / 15.5), z = row * 0.55 + aOwn.x * 0.12;
-          if (kind > 0.5) { // teal fronds: longer, thinner, no eye, a haze behind the fans
-            base = vec3((fan - 0.5) * 7.0, -5.0, -25.0); ang = at * 2.5 + aOwn.y * 0.16 + sin(uTime * 0.35 + at * 9.0) * 0.03;
-            len = 29.0 * (0.80 + 0.28 * aOwn.x); wide = 2.6; z = aOwn.x * 1.5;
-          }
-          // Cupped toward the viewer and bending under its own weight, the outer ones most.
-          float lean = ang + sign(ang) * ang * ang * 0.10 * y * y;
-          vec2 dir = vec2(sin(lean), cos(lean)), across = vec2(dir.y, -dir.x);
-          vec3 p = base + vec3(dir * y * len + across * position.x * wide, z + y * y * (kind > 0.5 ? 1.0 : 2.6) - abs(position.x) * 0.5);
-          vAt = vec3(position.x * wide, y * len, len); vSelf = vec4(fan, row, aOwn.x, kind);
-          vNext = row < ${(rows.length - 1).toFixed(1)} && kind < 0.5 ? size * rowLength(row + 1.0) : 0.0;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          vLux = 0.5 + 0.5 * sin(lean * 2.0 + uTime * 0.25 + fan * 1.3 + aOwn.x * 1.5);
-          gl_Position = projectionMatrix * mv;
+          vUv = uv; vSelf = aPlace; vLocal = aLocal; vEye = aEye; vOwn = aOwn;
+          vec3 p = position, base = aBase.xyz;
+          // The whole train breathes and now and then rattles, turning a little about the fan's stem.
+          float phase = aBase.w, fan = aPlace.x;
+          float open = aPlace.w < 0.5 ? sin(uTime * 0.27 + fan * 2.1) * 0.030 : sin(uTime * 0.35 + phase) * 0.028;
+          float rattle = aPlace.w < 0.5 ? pow(max(0.0, sin(uTime * 0.31 + fan * 1.9)), 12.0) * sin(uTime * 21.0 + vUv.y * 40.0 + aOwn.x * 5.0) * 0.007 : 0.0;
+          float a = open + rattle, ca = cos(a), sa = sin(a);
+          vec3 rel = p - base;
+          p = base + vec3(rel.x * ca + rel.z * sa, rel.y, -rel.x * sa + rel.z * ca);
+          vec4 w = modelMatrix * vec4(p, 1.0); vW = w.xyz;
+          mat3 m = mat3(modelMatrix);
+          vN = normalize(m * vec3(normal.x * ca + normal.z * sa, normal.y, -normal.x * sa + normal.z * ca));
+          gl_Position = projectionMatrix * viewMatrix * w;
         }`,
-      fragmentShader: `uniform float uTime; uniform vec3 uA, uB, uC, uE, uF, uG, uFog; varying vec3 vAt; varying vec4 vSelf; varying float vNext, vLux;
+      fragmentShader: `uniform float uTime; uniform vec3 uA, uB, uC, uE, uF, uG, uFog; varying vec2 vUv; varying vec4 vSelf, vLocal; varying vec2 vEye, vOwn; varying vec3 vN, vW;
         ${IRID}
         void main(){
-          float u = vAt.x, v = vAt.y, len = vAt.z, au = abs(u), plain = vSelf.w;
-          float tipR = mix(1.42, 0.0, plain), tipC = len - 1.72;
-          vec2 q = vec2(u / 1.34, (v - tipC) / 1.66);
-          float tip = plain > 0.5 ? 0.0 : 1.0 - smoothstep(0.90, 1.0, length(q) + 0.05 * sin(atan(q.y, q.x) * 42.0));
-          // Barbs: thin separate hairs that leave the shaft at an angle toward the tip and end unevenly.
-          float reach = mix(0.22, plain > 0.5 ? 1.0 : 1.05, smoothstep(0.05, 0.75, v / len)) * smoothstep(len, len - 1.2, v);
-          float hair = v * 4.6 - au * 5.2 + vSelf.z * 6.0, id = floor(hair), cut = fract(hair);
-          reach *= 0.72 + 0.28 * fract(sin(id * 12.99 + sign(u) * 3.1) * 437.5);
-          float barb = smoothstep(0.0, 0.16, cut) * smoothstep(0.74, 0.5, cut) * smoothstep(reach, reach - 0.12, au);
-          float shaft = smoothstep(0.085, 0.045, au) * smoothstep(len - 1.0, len - 1.6, v);
-          float a = max(max(tip, barb), shaft);
-          if (a < 0.30) discard;
-          // Colour: green body that turns to turquoise and blue with the angle; each side of the shaft takes the light differently.
-          float turn = 0.02 + 0.26 * vLux + 0.10 * (v / len) + vSelf.x * 0.05 + 0.03 * sin(uTime * 0.4 + v * 0.6);
-          vec3 c = irid(turn) * 0.62;
-          c = mix(c, mix(uC, uG, 0.4) * 0.55, smoothstep(reach * 0.55, reach, au) * 0.55 * (1.0 - tip)); // bronze ends
-          c *= 0.66 + 0.34 * smoothstep(0.0, 0.6, cut) + 0.16 * sign(u);
-          if (tip > 0.0) {
-            vec3 body = mix(irid(turn + 0.05) * 0.66, mix(uA, uG, 0.35) * 0.7, smoothstep(0.55, 1.0, length(q)));
-            body *= 0.72 + 0.28 * sin(atan(q.y, abs(q.x)) * 34.0) * 0.6 + 0.10 * sign(u);
-            vec4 e = eyeSpot(vec2(u / 0.94, (v - tipC - 0.06) / 1.08), 0.35 + 0.65 * pow(vLux, 3.0));
-            body = mix(body, e.rgb, e.a);
-            c = mix(c, body, tip);
-          }
-          c = mix(c, mix(uG, vec3(1.0, 0.97, 0.88), 0.55) * (0.72 + 0.2 * sign(u)), shaft * (1.0 - smoothstep(tipC - 1.5, tipC - 0.9, v)));
-          // The row in front throws its shadow on this one; the foot of the fan is deep in shade.
-          if (vNext > 0.0) c *= mix(0.30, 1.0, smoothstep(vNext - 1.6, vNext + 1.3, v));
-          c *= 0.42 + 0.58 * smoothstep(0.0, len * 0.55, v);
-          c *= 0.80 + 0.075 * vSelf.y;
-          float glint = pow(max(0.0, sin(uTime * 0.7 - v * 0.55 + vSelf.x * 2.0 + vSelf.z)), 18.0);
-          c += irid(turn + 0.12) * glint * 0.35;
-          if (plain > 0.5) c = mix(mix(uA, uF, 0.55) * 0.30, uFog, 0.38) * (0.65 + 0.5 * cut) + uF * shaft * 0.10;
-          else c = mix(c, uFog, min(0.34, ceil(vSelf.x / 2.0) * 0.17));
-          gl_FragColor = vec4(c, a);${OUT}
+          float fan = vSelf.x, row = vSelf.y, plain = vSelf.w;
+          float u = vLocal.x, s = vLocal.y, eS = vLocal.z, len = vLocal.w, rx = vEye.x, ry = vEye.y;
+          vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+          if (dot(N, V) < 0.0) N = -N;
+          vec3 L = normalize(vec3(-0.35, 0.55, 0.78));
+          float nl = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
+          float fres = clamp(1.0 - abs(dot(N, V)), 0.0, 1.0);
+          float v = clamp(s / max(0.001, len), 0.0, 1.0);
+          // Sheen: the angle the light leaves each real face picks the colour of the spectrum; dragging slides it.
+          float turn = 0.04 + 0.30 * v + 0.26 * fres + 0.05 * fan + 0.03 * nl;
+          vec3 c = irid(turn) * (0.30 + 0.55 * nl + 0.28 * fres) * (0.42 + 0.58 * smoothstep(0.0, 0.5, v));
+          if (plain < 0.5) {
+            vec2 q = vec2(u / max(0.001, rx), (s - eS) / max(0.001, ry));
+            float d = length(q);
+            if (d < 1.0) {
+              vec4 e = eyeSpot(vec2(q.x * 1.42, q.y * 0.70), 0.32 + 0.68 * nl * nl * nl);
+              c = mix(c, e.rgb, smoothstep(1.0, 0.86, d));
+            }
+            c *= 0.80 + 0.075 * row;
+            c = mix(c, uFog, min(0.34, ceil(fan / 2.0) * 0.17));
+          } else c = mix(mix(uA, uF, 0.55) * 0.32, uFog, 0.36) * (0.65 + 0.45 * nl);
+          vec3 R = reflect(-V, N);
+          c += irid(turn + 0.10) * pow(clamp(dot(R, L), 0.0, 1.0), 18.0) * 0.32;
+          gl_FragColor = vec4(c, 1.0);${OUT}
         }`,
-    }), n);
-    m.frustumCulled = false;
-    return m;
+    });
+    // One merged solid (every feather's own vertices, normals and eye in place): drawn once, never instanced over itself.
+    const feathers = new THREE.Mesh(geo, featherMat);
+    feathers.frustumCulled = false;
+
+    // The bird: body, folded wing, neck, head, beak, crest and tail root, all real solids with the same sheen.
+    const bodyMat = new THREE.ShaderMaterial({
+      uniforms: { uA: col(layer, "color", "#12f2a0"), uB: col(layer, "color2", "#1f4dff"), uC: col(layer, "color3", "#ff9a2e"), uG: col(layer, "color7", "#ffd23c"), uF: col(layer, "color6", "#00e8ff") },
+      vertexShader: `varying vec3 vN, vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform vec3 uA, uB, uC, uG, uF; varying vec3 vN, vW;
+        void main(){
+          vec3 N = normalize(vN), V = normalize(cameraPosition - vW); if (dot(N, V) < 0.0) N = -N;
+          vec3 L = normalize(vec3(-0.35, 0.55, 0.78));
+          float nl = dot(N, L) * 0.5 + 0.5, fres = pow(1.0 - abs(dot(N, V)), 2.2);
+          // deep blue back turning emerald and cyan at the edges, gold beak and crest
+          vec3 c = mix(uB * 0.42, uA * 0.62, smoothstep(0.25, 0.95, nl) * 0.7) * (0.40 + 0.72 * nl);
+          c = mix(c, uF * 0.75, fres * 0.55);
+          c += uG * pow(max(0.0, dot(reflect(-V, N), L)), 30.0) * 0.5 + vec3(0.8, 0.95, 1.0) * pow(fres, 3.0) * 0.22;
+          gl_FragColor = vec4(c, 1.0);${OUT}
+        }`,
+    });
+    const group = new THREE.Group();
+    group.add(feathers);
+    const at: [number, number, number] = [0.4, -2.2, -9.4], parts: THREE.BufferGeometry[] = [];
+    const add = (g: THREE.BufferGeometry, p: [number, number, number], s: [number, number, number], rot: [number, number, number] = [0, 0, 0]) => { g.scale(s[0], s[1], s[2]); g.rotateX(rot[0]); g.rotateY(rot[1]); g.rotateZ(rot[2]); g.translate(at[0] + p[0], at[1] + p[1], at[2] + p[2]); parts.push(g.index ? g.toNonIndexed() : g); };
+    add(new THREE.SphereGeometry(1, phone ? 12 : 18, phone ? 8 : 12), [-0.3, 0.6, 0], [1.25, 1.75, 1.35], [0.12, 0, 0.25]); // body
+    add(new THREE.SphereGeometry(1, phone ? 10 : 14, phone ? 7 : 10), [0.05, 0.75, 0.55], [0.95, 1.25, 0.95], [0.1, 0.4, 0.5]); // folded wing
+    const neck = new THREE.CylinderGeometry(0.34, 0.62, 2.6, phone ? 8 : 12, 3); neck.translate(0, 1.3, 0); add(neck, [0.25, 1.9, 0.1], [1, 1, 1], [0.12, 0, -0.22]);
+    add(new THREE.SphereGeometry(1, phone ? 10 : 14, phone ? 7 : 10), [0.75, 3.55, 0.3], [0.52, 0.46, 0.52]); // head
+    const beak = new THREE.ConeGeometry(0.2, 0.75, phone ? 6 : 8); beak.rotateZ(-Math.PI / 2); add(beak, [1.35, 3.45, 0.34], [1, 1, 1], [0, 0.2, -0.06]);
+    for (let i = 0; i < 5; i++) { const crest = new THREE.CylinderGeometry(0.022, 0.032, 0.95 + (i % 2) * 0.25, 5, 1); crest.translate(0, 0.5, 0); add(crest, [0.65 + (i - 2) * 0.1, 3.95, 0.28], [1, 1, 1], [0.12, 0, (i - 2) * 0.22]); const tip = new THREE.SphereGeometry(0.09, 6, 5); add(tip, [0.65 + (i - 2) * 0.1 - Math.sin((i - 2) * 0.22) * (0.95 + (i % 2) * 0.25), 3.95 + Math.cos((i - 2) * 0.22) * (0.95 + (i % 2) * 0.25), 0.33], [1, 1, 1]); }
+    const tailRoot = new THREE.ConeGeometry(1.15, 4.0, phone ? 8 : 12, 1); tailRoot.rotateX(-0.28); add(tailRoot, [0.0, 0.45, -2.35], [1, 1, 0.7], [Math.PI * 0.5, 0, 0]);
+    for (const st of stems) { const sx = st.top[0] - st.x, sy = st.top[1] - st.y, sz = st.top[2] - st.z, sl = Math.hypot(sx, sy, sz); const stem = new THREE.CylinderGeometry(0.30, 0.62, sl, phone ? 6 : 8, 1); stem.translate(0, sl / 2, 0); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(sx, sy, sz).normalize()); stem.applyQuaternion(q); stem.translate(st.x, st.y, st.z); parts.push(stem.index ? stem.toNonIndexed() : stem); }
+    // One solid for the whole bird and its stems: one draw call, one shader to compile on a phone.
+    const birdMesh = new THREE.Mesh(mergeGeometries(parts)!, bodyMat);
+    birdMesh.frustumCulled = false;
+    parts.forEach((g) => g.dispose());
+    group.add(birdMesh);
+    return group;
   }, [layer, scale, time]);
-  useDispose(mesh);
-  return <primitive object={mesh} />;
+  useEffect(() => () => built.traverse((c) => { const m = c as THREE.Mesh; if (!m.isMesh) return; m.geometry?.dispose(); ((m.material as THREE.Material) ?? null)?.dispose?.(); }), [built]);
+  return <primitive object={built} />;
 }
 
 /** Eye feathers that have let go, far up in the sky behind the fans: a downy tip round the same eye, turning as it falls. */
