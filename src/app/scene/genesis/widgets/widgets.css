@@ -250,6 +250,8 @@ body[data-lelu-widget-board] .cw { display: none; }
 @container widget (max-height: 340px) { [data-news-address] { display: none; } }
 /* A small news card gives its room to the headlines; the strip above them stays the live page. */
 @container widget (max-height: 280px) or ((max-width: 619px) and (max-height: 340px)) { .wg-news-from { display: none; } .wg-news-page .wg-neko-screen { aspect-ratio: 1280 / 190; } .wg-news-list li { padding: 6px 0; } }
+/* A small card being edited gives its room to the form, so its buttons are whole. */
+@container widget (max-height: 340px) { .wg-edit { flex: 1 1 auto; } .wg-edit ~ .wg-body-wrap { display: none; } }
 @container widget (max-height: 200px) {
   .wg-foot, .wg-address { display: none; }
   .wg-news-page .wg-neko { display: none; }

@@ -96,6 +96,13 @@ await mine.locator("[data-widget-edit-title]").fill("Heru's desk");
 await mine.locator("[data-widget-edit-source]").fill("tasks, memory");
 await mine.locator("[data-widget-edit-skin]").selectOption("neon");
 await shot("02-editing-a-widget");
+const saveButton = await mine.evaluate((card) => {
+  const button = card.querySelector("[data-widget-edit-save]").getBoundingClientRect();
+  const panel = card.querySelector("[data-widget-edit-form]").getBoundingClientRect();
+  const over = document.elementFromPoint(button.x + button.width / 2, button.bottom - 3);
+  return { whole: button.top >= panel.top && button.bottom <= panel.bottom + 1, uncovered: Boolean(over?.closest("[data-widget-edit-save]")) };
+});
+check("the Save button of the form is whole and uncovered", saveButton.whole && saveButton.uncovered, saveButton);
 await press(mine.locator("[data-widget-edit-save]"));
 await until((id) => /— Memory —/.test(document.querySelector(`[data-widget-id="${id}"] [data-widget-body]`)?.textContent ?? ""), systemId);
 const edited = { title: await mine.locator("[data-widget-title]").innerText(), look: await mine.getAttribute("data-skin"), lines: (await mine.locator("[data-widget-body]").innerText()).split("\n").slice(0, 7) };

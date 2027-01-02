@@ -2,7 +2,7 @@
 date: 2027-01-02
 title: Your board on Heru's phone, and scrolling by yourself
 by: Claude
-commits: d8e4f143
+commits: d8e4f143, 9215ec42, 1cfdea23
 playbooks: prove-widgets
 ---
 
@@ -17,6 +17,8 @@ Where a card stands is kept by your workspace manager, `ModuleLayoutStore`, besi
 **Why.** Heru said it plainly: check it on the iPhone 16e, let the browser fit with several others, show the page small and let him open it, and scroll unless he says something.
 
 **What went wrong.** The pass before this one made the phone cards full width with every button on them. Titles fitted, but only two cards did. The checks were green because nobody had asked them how many widgets Heru could see. In this pass a picture showed Close running off the edge of the screen while every check passed; now a check looks for it. The phone had only ever been Chromium dressed as an iPhone. It now runs in WebKit, the engine of Safari.
+
+Looking at the pictures once more found three more faults that every check had passed. A small news card on the computer had no headline in it. The sign under a page said "End of the page" while you stood at its top. The Save button of the edit form was cut in half. Each is fixed, and each now has a check. One error had been filtered out of the phone proof as noise: you were asking your own Neko browser for a list of models, because it stands on the port where llama.cpp usually does. You now know that address and leave it alone, and nothing is filtered.
 
 **What to keep from it.** Count what he can see, on the phone he holds. Look at the picture after the checks, and when the picture is wrong, teach the check.
 

@@ -116,6 +116,8 @@ await pause(300);
 await shot("04-one-tap-large");
 const large = await page.evaluate(() => { const card = document.querySelector('[data-widget-kind="browser"]').getBoundingClientRect(); const area = document.querySelector("[data-widget-area]").getBoundingClientRect(); return { fills: card.width >= area.width - 2 && card.height >= area.height - 2, card: `${Math.round(card.width)}x${Math.round(card.height)}`, live: document.querySelector(".wg-page-phone [data-neko-tab]")?.dataset.nekoTabState, words: document.querySelector("[data-reading-text]").textContent.length }; });
 check("one tap shows the page large, live, with its words", large.fills && large.live === "live" && large.words > 400, large);
+const sign = await page.evaluate(() => { const view = document.querySelector("[data-reading-text]"); return { says: document.querySelector(".wg-reading-bar span").textContent, below: Math.round(view.scrollHeight - view.clientHeight - view.scrollTop) }; });
+check("the sign under the page does not say it ended while there is more below", sign.below > 1 && !/end of the page/i.test(sign.says), sign);
 
 // 4. She scrolls the reading view; a finger stops her; she carries on.
 await until(() => document.querySelector("[data-reading-text]").dataset.smartScroll === "moving", null, 8000);

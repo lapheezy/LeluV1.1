@@ -1,6 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { SmartScroll, glideStep, readStep } from "../../../core/interface/SmartScroll";
 
+/** "soon": there is more below and she is about to start. "end": nothing more below. */
+export type ScrollState = "soon" | "moving" | "held" | "end";
+
 interface Options {
   /** "follow" keeps the newest line in view; "read" moves down at a reading pace. */
   mode: "follow" | "read";
@@ -8,7 +11,7 @@ interface Options {
   subject: string;
   enabled?: boolean;
   /** Told when it starts and stops moving, for a sign on the view. */
-  onState?: (state: "moving" | "held" | "end") => void;
+  onState?: (state: ScrollState) => void;
 }
 
 /** A moment to see where a page begins before it moves. */
@@ -36,7 +39,7 @@ export function useSmartScroll(ref: RefObject<HTMLElement | null>, { mode, subje
     let startAt = performance.now() + (mode === "read" ? FIRST_LOOK_MS : 0);
     let wake = 0;
     let said = "";
-    const say = (state: "moving" | "held" | "end") => {
+    const say = (state: ScrollState) => {
       if (state === said) return;
       said = state;
       view.dataset.smartScroll = state;
@@ -67,6 +70,7 @@ export function useSmartScroll(ref: RefObject<HTMLElement | null>, { mode, subje
       if (end() - view.scrollTop < 1) { wanted = false; return say("end"); }
       const wait = startAt - performance.now();
       if (wait > 0) {
+        say("soon");
         window.clearTimeout(wake);
         wake = window.setTimeout(go, wait);
         return;

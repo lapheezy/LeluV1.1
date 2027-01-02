@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SmartScroll } from "../../../../core/interface/SmartScroll";
-import { useSmartScroll } from "../useSmartScroll";
+import { useSmartScroll, type ScrollState } from "../useSmartScroll";
 
 interface ReadingViewProps {
   url: string;
@@ -19,7 +19,7 @@ const isOff = () => SmartScroll.getInstance().isOff();
 export default function ReadingView({ url, title, lines, error }: ReadingViewProps) {
   const view = useRef<HTMLDivElement | null>(null);
   const [read, setRead] = useState<Words | null>(null);
-  const [state, setState] = useState<"moving" | "held" | "end">("end");
+  const [state, setState] = useState<ScrollState>("end");
   const off = useSyncExternalStore(subscribe, isOff, isOff);
   useSmartScroll(view, { mode: "read", subject: url, onState: setState });
 
@@ -51,7 +51,7 @@ export default function ReadingView({ url, title, lines, error }: ReadingViewPro
         )}
       </div>
       <div className="wg-reading-bar">
-        <span>{!shown ? "Opening" : off ? "Scrolling is off" : state === "moving" ? "LÉLU is scrolling" : state === "held" ? "Stopped while you are busy" : "End of the page"}</span>
+        <span>{!shown ? "Opening" : off ? "Scrolling is off" : state === "soon" ? "LÉLU scrolls in a moment" : state === "moving" ? "LÉLU is scrolling" : state === "held" ? "Stopped while you are busy" : "End of the page"}</span>
         <button type="button" data-smart-scroll-toggle data-state={off ? "off" : state} aria-pressed={!off} onClick={() => SmartScroll.getInstance().setOff(!off)}>{off ? "Scroll for me" : "Stop"}</button>
       </div>
     </div>
