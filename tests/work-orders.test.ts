@@ -71,6 +71,8 @@ test("window words act on the order they name, and ask when they name none", () 
   assert.deepEqual(ids("Minimise the electric bikes and keep going."), ["minimize", "bikes"]);
   assert.deepEqual(ids("Hide everything except the solar panels."), ["minimize", "bikes", "keys"]);
   assert.deepEqual(ids("Put away the others.", "keys"), ["minimize", "bikes", "solar"]);
+  // Whisper wrote this for the same words in the live phone and desktop runs.
+  assert.deepEqual(ids("HUT AWAYING the others!", "solar"), ["minimize", "bikes", "keys"]);
   assert.deepEqual(ids("Bring back the first one."), ["show", "bikes"]);
   // A recogniser near-miss for "bring" still reopens the folded chat it names.
   assert.deepEqual(ids("Ring back the keyboards."), ["show", "keys"]);

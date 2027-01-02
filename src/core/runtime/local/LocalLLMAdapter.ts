@@ -34,8 +34,8 @@ import KvStore from "../../storage/KvStore";
 import type {
   AIRequest,
   AIResponse,
-  AIMessage,
 } from "../../../providers/AIProvider";
+import { toOpenAIMessages, trailingUserTurn } from "../../../providers/openaiTools";
 import type { LocalBackendKind, LocalBackendStatus } from "./LocalRuntimeTypes";
 
 interface BackendSpec {
@@ -316,10 +316,15 @@ export default class LocalLLMAdapter {
     const started = Date.now();
     const { backend, model } = this.pickModel(request);
 
-    const messages: AIMessage[] =
-      request.messages.length > 0
-        ? request.messages
-        : [{ role: "user", content: request.prompt }];
+    // The person's words are the trailing user turn. Without it a question
+    // asked in a chat that had history was never sent: the local template
+    // refused a history ending in two work messages ("Cannot have 2 or more
+    // assistant messages at the end of the list.", measured 2027-01-02 in the
+    // phone run), and the model answered from old desk lines instead.
+    const messages = [
+      ...(request.messages.length > 0 ? toOpenAIMessages(request.messages) : []),
+      ...trailingUserTurn(request, request.prompt),
+    ];
 
     const body: Record<string, unknown> = {
       model,

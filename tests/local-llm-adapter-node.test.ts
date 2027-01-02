@@ -67,3 +67,43 @@ test("a reachable backend is still the only thing that counts as available", asy
     stub.restore();
   }
 });
+
+test("the person's question is the last turn sent to the local server, also when the chat has history", async () => {
+  // Measured 2027-01-02 in the phone run: the history ended with two desk
+  // turns, the question was not appended, llama.cpp refused the list and
+  // "Why is the sky blue?" ended as provider-unavailable.
+  const original = globalThis.fetch;
+  let sent: { messages?: { role: string; content: unknown }[] } | null = null;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith("/v1/models")) {
+      return new Response(JSON.stringify({ data: [{ id: "qwen2.5:1.5b" }] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (url.endsWith("/v1/chat/completions")) {
+      sent = JSON.parse(String(init?.body ?? "{}"));
+      return new Response(JSON.stringify({ choices: [{ message: { content: "Sunlight scatters blue." } }], model: "qwen2.5:1.5b" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    throw new TypeError("fetch failed");
+  }) as typeof fetch;
+  try {
+    const adapter = LocalLLMAdapter.getInstance();
+    await adapter.discover(true);
+    const answer = await adapter.generate({
+      prompt: "Why is the sky blue?",
+      messages: [
+        { role: "assistant", content: "Folded away." },
+        { role: "assistant", content: "Here it is." },
+      ],
+    });
+    assert.equal(answer.text, "Sunlight scatters blue.");
+    assert.ok(sent, "the local server was asked");
+    const messages = sent!.messages ?? [];
+    assert.deepEqual(messages.at(-1), { role: "user", content: "Why is the sky blue?" });
+    assert.equal(messages.filter((item) => item.role === "assistant").length, 2, "the chat history is kept");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
