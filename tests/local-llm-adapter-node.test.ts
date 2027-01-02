@@ -68,6 +68,23 @@ test("a reachable backend is still the only thing that counts as available", asy
   }
 });
 
+test("with Neko published at runtime on 8080, discovery leaves it alone and still asks the others", async () => {
+  const had = process.env.VITE_NEKO_URL;
+  process.env.VITE_NEKO_URL = "http://127.0.0.1:8080";
+  const stub = stubFetch({});
+  try {
+    const adapter = LocalLLMAdapter.getInstance();
+    const backends = await adapter.discover(true);
+    assert.equal(stub.calls.some((call) => call.url.startsWith("http://localhost:8080")), false, "Neko is never asked for models");
+    assert.equal(stub.calls.some((call) => call.url.startsWith("http://localhost:11434")), true, "other local servers are still probed");
+    assert.match(backends.find((backend) => backend.kind === "llamacpp")?.error ?? "", /Neko/);
+  } finally {
+    stub.restore();
+    if (had === undefined) delete process.env.VITE_NEKO_URL;
+    else process.env.VITE_NEKO_URL = had;
+  }
+});
+
 test("her Neko browser is never asked for models, and a real llama.cpp on that port still is", () => {
   assert.equal(isNekoAddress("http://localhost:8080", "http://127.0.0.1:8080"), true, "the same port on this machine is Neko");
   assert.equal(isNekoAddress("http://localhost:8080", "http://127.0.0.1:8080/"), true);

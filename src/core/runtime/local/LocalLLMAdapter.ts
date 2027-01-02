@@ -31,6 +31,7 @@
  */
 
 import KvStore from "../../storage/KvStore";
+import { resolveEnvValue } from "../../resolveEnv";
 import { publicEnvVar } from "../../env/publicEnv";
 import type {
   AIRequest,
@@ -228,7 +229,9 @@ export default class LocalLLMAdapter {
       checkedAt: Date.now(),
       defaultModel: spec.defaultModel || undefined,
     };
-    if (isNekoAddress(spec.baseUrl, publicEnvVar("VITE_NEKO_URL"))) {
+    // The server publishes Neko's address at runtime (__LELU_NEKO_URL__); a
+    // build-time value is only the fallback when no server bridge is present.
+    if (isNekoAddress(spec.baseUrl, resolveEnvValue("VITE_NEKO_URL") ?? publicEnvVar("VITE_NEKO_URL"))) {
       return { ...base, error: "This address is LÉLU's Neko browser, not a model server." };
     }
     try {
