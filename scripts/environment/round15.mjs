@@ -7,7 +7,7 @@
  *   node scripts/environment/round15.mjs <phone|desktop> <world> [more …]
  */
 import sharp from "sharp";
-import { PICTURES, launch, open, settled, state } from "./lib.mjs";
+import { PICTURES, launch, open, settled, state, closeControls } from "./lib.mjs";
 const [device, ...jobs] = process.argv.slice(2);
 if (!/^(phone|desktop)$/.test(device ?? "") || !jobs.length) throw new Error("usage: round15.mjs <phone|desktop> <world> …");
 const desktop = device === "desktop", SHEET = "[data-core-controls]";
@@ -47,8 +47,15 @@ const ensureSheet = async (page) => {
   return false;
 };
 const closeSheet = async (page) => {
-  await page.evaluate(() => { const btn = document.querySelector("[data-sheet-close]"); if (btn) btn.click(); else document.querySelector(".ccx-plus")?.click(); });
-  await page.waitForTimeout(500);
+  // The "+" button opens and closes the sheet; the little handle at its top does not close it.
+  for (let i = 0; i < 4 && (await page.$(SHEET)); i++) {
+    await closeControls(page);
+    await page.waitForTimeout(500);
+    if (!(await page.$(SHEET))) break;
+    const x = await page.$(`${SHEET} [data-sheet-close]`);
+    if (x) await x.click().catch(() => {});
+    await page.waitForTimeout(500);
+  }
   await page.waitForSelector(SHEET, { state: "detached", timeout: 8000 }).catch(() => {});
 };
 const choose = async (page, world) => {
