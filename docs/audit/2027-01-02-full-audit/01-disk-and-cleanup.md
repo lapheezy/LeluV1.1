@@ -24,7 +24,13 @@
 - Duplicate pictures: 8,767 hashed files (>20 KB) gave 286 groups, 426 redundant files, 369.6 MB (mission h1-59 248 MB, leluverse characters 63.2 MB, artifacts/foundry/m25c 14.6 MB). **Not deleted** (tracked art; needs a reference check first). See [10](10-assets-and-media.md).
 - Git history: no rewrite, no force-push. Remote repo size 7,767,100 KB (~7.4 GiB) stays; deleting branches frees refs, not history.
 
-## Build and run checks in this pass
-- `bun run typecheck` exit 0.
-- `bun run build` exit 0 (built in 6.71 s after fix).
-- Local server on port 3000 and 4173, `/healthz` OK, crash sense calm.
+## Pass 2 cleanup (2027-01-02, same day)
+- Installed for the full suite and browser runs: `node_modules` 1,210 MB, `.lelu-engineering/shared/venv` 1,349 MB, Playwright Chromium `$HOME/.cache/ms-playwright` 656 MB, browser libs in `/tmp/lelu-browser-libs` 35 MB, `dist` 76 MB.
+- After all runs: stopped servers on 3000 and 4173, removed `node_modules`, `dist`, the venv, Playwright browsers, `/tmp/lelu-browser-libs`, `/tmp` sweep/boot/test outputs, `.lelu-runtime`, `$HOME/.bun` and `$HOME/.npm`.
+- Disk: used 19,634 MB → **16,525 MB** of 31,950 MB; free 12,301 → **15,410 MB** (**3,109 MB freed**).
+- Kept: runtime-made `events.ndjson` (modified) and `manifests/live-state.json` (untracked), untouched; `.lelu-engineering/shared` empty folder left (gitignored).
+
+## Build and run checks
+- Pass 1: `bun run typecheck` exit 0; `bun run build` exit 0 (6.71 s).
+- Pass 2: `bun run build` (tsc -b + vite build) exit 0 after the palette change (4.83 s idle, 37.50 s under 4-browser load).
+- Local servers on port 3000 and 4173, `/healthz` OK, crash sense calm; all stopped before cleanup.
