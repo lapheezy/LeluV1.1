@@ -64,7 +64,7 @@ export default function CosmosTheme() {
   return createPortal(
     <div className="cosmos-theme" data-cosmos-theme={world.families[0] ?? world.id} data-over-cosmos={overCosmos ? "" : undefined} style={{ position: "fixed", inset: 0, pointerEvents: "none" }}>
       <Suspense fallback={null}>
-        <WorldStage key={environment ? "environment" : world.id} world={world} morph={morph} still={light} interactive={false} />
+        <WorldStage key={environment ? "environment" : world.id} world={world} morph={morph} still={light} interactive />
         <AliveLayer />
       </Suspense>
     </div>,

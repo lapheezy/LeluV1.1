@@ -839,6 +839,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
           CoreHoldGesture observes pointer events for hold-to-voice;
           it does NOT intercept or prevent R3F / Three.js events. */}
       <div
+        data-cosmos-input-layer=""
         style={{
           position: "absolute",
           inset: 0,

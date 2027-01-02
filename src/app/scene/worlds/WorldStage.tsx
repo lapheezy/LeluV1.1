@@ -138,6 +138,41 @@ function SceneSlot({ world, budget, morph }: { world: WorldConfig; budget: { sca
   );
 }
 
+/** Where a resting camera looks, and how high it is tilted. Shared by the still camera and the explorer so that the opening view does not move. */
+const LOOK = 46;
+function poseOf(world: WorldConfig): { pitch: number; height: number; distance: number; target: [number, number, number] } {
+  // Round 11: Boondocks looks a little lower (pitch 0.09) so the three whole figures and the title card stand
+  // clear above the desktop composer bar (y 458 on 1280 x 800); the other twelve worlds keep 0.13.
+  const pitch = world.id === "env-boondocks" ? 0.09 : world.id.startsWith("env-") ? 0.13 : 0;
+  const height = world.camera.height, distance = world.camera.distance;
+  return { pitch, height, distance, target: [0, height + LOOK * Math.sin(pitch), distance - LOOK * Math.cos(pitch)] };
+}
+
+/** Round 15: the explorer's opening pose. OrbitControls (below) keeps the camera here until a person moves it. */
+function ExploreRig({ world }: { world: WorldConfig }) {
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const controls = useThree((s) => s.controls) as { target?: { x: number; y: number; z: number } } | null;
+  useLayoutEffect(() => {
+    const p = poseOf(world);
+    camera.position.set(0, p.height, p.distance);
+    camera.rotation.set(p.pitch, 0, 0);
+    camera.updateMatrixWorld();
+  }, [camera, world.id, world.camera.height, world.camera.distance]);
+  // What the camera really is, for the checks: written on the canvas, read from the running scene.
+  const last = useRef(0);
+  useFrame(({ clock }) => {
+    if (clock.elapsedTime - last.current < 0.2) return;
+    last.current = clock.elapsedTime;
+    const el = gl.domElement, t = controls?.target;
+    const pose = `${camera.position.x.toFixed(1)},${camera.position.y.toFixed(1)},${camera.position.z.toFixed(1)}`;
+    if (el.dataset.camera !== pose) el.dataset.camera = pose;
+    const look = t ? `${t.x.toFixed(1)},${t.y.toFixed(1)},${t.z.toFixed(1)}` : "";
+    if (look && el.dataset.look !== look) el.dataset.look = look;
+  });
+  return null;
+}
+
 function CameraRig({ world, morph }: { world: WorldConfig; morph: StageMorph | null }) {
   const camera = useThree((s) => s.camera);
   useFrame(() => {
@@ -145,9 +180,7 @@ function CameraRig({ world, morph }: { world: WorldConfig; morph: StageMorph | n
     const t = morph ? morph.progress.current : 1, e = t * t * (3 - 2 * t);
     const pull = morph ? Math.sin(e * Math.PI) * 2.5 : 0;
     // An environment looks a little upward: on a tall phone the ground stays under the chat box and the galaxy above it.
-    // Round 11: Boondocks looks a little lower (pitch 0.09) so the three whole figures and the title card stand
-    // clear above the desktop composer bar (y 458 on 1280 x 800); the other twelve worlds keep 0.13.
-    camera.rotation.set(world.id === "env-boondocks" ? 0.09 : world.id.startsWith("env-") ? 0.13 : 0, 0, 0);
+    camera.rotation.set(poseOf(world).pitch, 0, 0);
     camera.position.set(0, (a?.height ?? b.height) * (1 - e) + b.height * e, (a?.distance ?? b.distance) * (1 - e) + b.distance * e + pull);
   });
   return null;
@@ -195,6 +228,8 @@ function WorldStage({ world, paused = false, still = false, interactive = true, 
   const show3d = world.mode !== "2d";
   const show2d = world.mode !== "3d";
   const frame = layersOf(world, "spatialUI")[0];
+  const exploring = interactive && !morph;
+  const look = useMemo(() => poseOf(world).target, [world.id, world.camera.height, world.camera.distance]);
   const motionLayer = layersOf(world, "motion")[0];
   const vars = {
     "--w-tint": String(frame?.params.tint ?? "#1a0b3a"),
@@ -214,6 +249,7 @@ function WorldStage({ world, paused = false, still = false, interactive = true, 
       data-world={world.id}
       data-world-families={world.families.join(" ")}
       data-world-mode={world.mode}
+      data-world-explore={interactive ? "true" : undefined}
       data-world-layers={world.layers.filter((l) => l.enabled).length}
       data-world-tier={tier}
       data-world-quality={world.quality}
@@ -238,9 +274,9 @@ function WorldStage({ world, paused = false, still = false, interactive = true, 
                 <SceneSlot key={w.id} world={w} budget={{ scale: TIER_SCALE[tier] * w.density, motion: reduced ? 0 : w.motion }} morph={morph ? { role: i === 0 ? "out" : "in", other: all[1 - i] ?? null, progress: morph.progress } : null} />
               ) : null,
             )}
-            {interactive ? null : <CameraRig world={world} morph={morph} />}
+            {exploring ? <ExploreRig world={world} /> : <CameraRig world={world} morph={morph} />}
           </Suspense>
-          {interactive ? <OrbitControls makeDefault enablePan={false} enableZoom minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * 0.53} target={[0, 4, -16]} autoRotate={world.camera.auto && motion > 0} autoRotateSpeed={0.25 * (Number(motionLayer?.params.parallax ?? 0.5) + 0.2)} /> : null}
+          {interactive ? <OrbitControls makeDefault enabled={!morph} enablePan enableZoom enableRotate screenSpacePanning minDistance={8} maxDistance={90} maxPolarAngle={Math.PI * (world.id.startsWith("env-") ? 0.68 : 0.53)} target={look} panSpeed={0.9} zoomSpeed={0.9} rotateSpeed={0.8} autoRotate={world.camera.auto && motion > 0} autoRotateSpeed={0.25 * (Number(motionLayer?.params.parallax ?? 0.5) + 0.2)} /> : null}
           {world.quality === "auto" && !stopped && !still && motion > 0 && !morph ? <FrameMeter pace={pace} onTier={setLevel} root={root} /> : null}
         </Canvas>
         </StageBoundary>
