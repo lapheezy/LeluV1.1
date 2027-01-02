@@ -16,6 +16,8 @@ Kept refs after pruning: **4** = `main` + the 3 live mission branches Heru named
 ## Removed branches
 Every removed branch, its tip SHA, ahead/behind, date and reason: **`REMOVED_BRANCHES.tsv`** in this folder (160 rows + header; 3 rows marked KEEP, 157 marked REMOVE).
 
+All 157 REMOVE rows were deleted on GitHub with `GITHUB_DELETE_A_REFERENCE` (each returned success). After deletion the GitHub API listed **exactly 4 branches**: `main` (d9b95ff2dd8dc34d63c13992f8a6c532244893b0), `mission/47.1-generative-environment` (ab7c96af), `mission/47.2-widget-system` (3e0fb9e3), `mission/live-voice-while-working` (0366d69e). The 3 mission branches were not touched.
+
 ## Notes on the 16 unmerged branches removed
 - `claude/awesome-archimedes-pajwz8`: changes already on this branch (`fc23d69b`, `793d4d88`).
 - `integration/lelu-four-workforce-consolidation`: superseded by main's newer contabo workflow; its 5 commits are also on local branch `audit-prev-d94` (never pushed).
@@ -23,11 +25,11 @@ Every removed branch, its tip SHA, ahead/behind, date and reason: **`REMOVED_BRA
 - Others: old `mission/h1-18/19/20/21/22/23/5/59`, `mission/genesis-crash`, `claude/wp21-multi-theme-graphics-engine`, `claude/peaceful-galileo-4442a2`, `freebuff/84d15a2e…`, `h1-21g-lelu-c2` — unverified stale work, not merged. **Their commits are not in main**; the tip SHA in the TSV lets Heru restore any of them on GitHub (`git push origin <sha>:refs/heads/<name>`).
 
 ## Commits
-- Merged this branch into `main` by pull request (ordinary merge, no force-push, main not rewritten).
+- Merged this branch into `main` by pull request #18 (`https://github.com/lapheezy/LeluV1.1/pull/18`), merge commit `d9b95ff2`, ordinary merge, no force-push, main not rewritten.
 - Local-only branches: `audit-prev-d94` (5 old commits, superseded), `freebuff-base`; not pushed.
 
 ## Default branch
-Changed from `claude/open-session-rbwmdw` to `main` so the old default branch can be removed and main is the default.
+Changed from `claude/open-session-rbwmdw` to `main` (verified `default_branch: "main"` on the repository). The old default branch was then deleted; main is the default.
 
 ## Vibe of the repo size
 GitHub repo size 7,767,100 KB (~7.4 GiB) stays: history is not rewritten and no force-push is allowed. Branch removal frees refs/labels, not blob history.

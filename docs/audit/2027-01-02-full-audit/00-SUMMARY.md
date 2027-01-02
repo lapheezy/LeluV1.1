@@ -30,13 +30,16 @@ Every number below comes from a real run in this pass or is marked as a record f
 1. Tool sweep fault settled and fixed: harness bug in `scripts/proof/tools-sweep.mts` (`stepOf` took the first, permanent PENDING step). With `.at(-1)` all 30 registrars load: 287 tools registered, 254 with an executor, 94 worked, 160 refused with a reason, 0 unreachable, 0 hung.
 2. Crash self-sense graphics sign made real: a lost WebGL context stops the render loop that published `__leluRenderStats`, so the sign stayed calm. Added `src/core/sentinel/graphicsContextSignal.ts`, wired in `RenderContextGuard.tsx` and read in `crashSenseBrowser.ts`. Proven live: real `loseContext()` gives `relieved`, "the graphics context was lost", light renderer, app alive.
 3. UI sweep on iPhone 16e profile (390x844): 70 palette entries + 10 home controls; 0 failures, 0 page errors; 79 screenshots.
-4. Reports and journal committed and pushed before cleanup.
+4. Reports and journal committed (`cdbbb5ca`) and pushed, then merged into main by PR #18 (`d9b95ff2`).
+5. Branches pruned: 157 removed with manifest `REMOVED_BRANCHES.tsv`; 4 refs left = main + 3 live mission branches. Default branch switched from `claude/open-session-rbwmdw` to `main`.
+6. Disk cleanup: 1,145 MB freed (`01b-space-freed.txt`); servers stopped.
 
 ## Open items (short list; details in 19)
 - Real iPhone 16e run not possible from this VM; speed and recovery there are unverified.
 - 4 unit tests need `.lelu-engineering/shared/venv/bin/python` (record from earlier full run; not re-run).
 - Full-proof workflow run 53232407471 failed 5 jobs; cause not read, not re-run.
 - 16 removed branches had unmerged commits; tips kept by SHA in `REMOVED_BRANCHES.tsv` only.
+- Default branch is now `main` (done); Heru only needs to confirm this is expected.
 - Duplicate pictures (370 MB) and root junk files listed but not deleted.
 - Supabase live tables not reachable from this sandbox (DNS); schema audit only.
 - GitHub history (7.4 GiB) not rewritten.

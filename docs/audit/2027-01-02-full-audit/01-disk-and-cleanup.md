@@ -8,15 +8,15 @@
 | Item | Size | Verdict | Action |
 |---|---:|---|---|
 | `node_modules/` | 993 MB | rebuildable build need | removed at end |
-| `$HOME/.bun` (package cache) | 983 MB | cache, rebuildable | removed at end |
+| `$HOME/.bun` (package cache) | 28 MB at removal (983 MB while install ran) | cache, rebuildable | removed at end |
 | `dist/` (build output) | 76 MB | build output, rebuild with `bun run build` | removed at end |
 | `$HOME/.npm` | 48 MB | cache | removed at end |
-| `/tmp` logs, tool sweep JSON, test logs | ~14 MB | temp | removed at end |
-| `.lelu-runtime/` | 1.7 MB | runtime state made by the local server | removed at end |
+| `/tmp` logs, tool sweep JSON, test logs | ~13 MB | temp | removed at end |
+| `.lelu-runtime/` | 2 MB | runtime state made by the local server | removed at end |
 | `$HOME/.cache` | 8 KB | small cache | left |
 | Chromium/Playwright downloads | none found (`$HOME/.cache/ms-playwright` absent); cloud browser used instead | – | – |
 
-Actual freed bytes are recorded in [01b](01b-space-freed.txt) after removal.
+**Actual result: 1,145 MB freed** (used 17,246 → 16,101 MB of 31,950 MB; free 14,688 → 15,833 MB). Full breakdown in [01b-space-freed.txt](01b-space-freed.txt). After cleanup `node_modules`, `dist`, `.lelu-runtime`, `$HOME/.bun`, `$HOME/.npm` are gone; both local servers stopped.
 
 ## Kept on purpose
 - Every source file, reference photo, proof picture (including the 79 new screenshots, 34 MB), journal and playbook.
