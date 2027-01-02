@@ -91,11 +91,16 @@ Secrets and the browser:
 
 ### Merging provider keys from another machine
 
-From any machine where the keys are environment variables **and** `ssh root@157.173.116.95` works:
+From any machine where the keys are environment variables **and** `ssh $LELU_VPS` works (as root, or as a
+user with passwordless sudo). `LELU_VPS` has no default, and the retired VPS is refused:
 
 ```bash
+export LELU_VPS=leluadmin@169.58.148.86
+bash scripts/push-provider-env.sh --check       # read-only: pinned host key, login, sudo, server state
 bash scripts/push-provider-env.sh --dry-run     # names that would travel, nothing sent
 bash scripts/push-provider-env.sh               # merge (existing values win), restart twice, verify
+bash scripts/push-provider-env.sh --no-restart  # merge only, then:
+bash scripts/push-provider-env.sh --runtime     # run /opt/lelu-main as lelu-main.service (127.0.0.1:4174) and prove a real answer
 bash scripts/push-provider-env.sh --replace     # same, but incoming values replace existing ones
 ```
 
@@ -107,6 +112,10 @@ every merged name, asks Groq through the broker, restarts again and repeats the 
 Anthropic names are refused on both ends; a pre-existing Anthropic line is left untouched.
 New providers need no change: any `*_API_KEY[_n]`, `*_ACCESS_TOKEN`, `*_API_TOKEN`, `*_SECRET_KEY`,
 a bare alias from `plugins/bareSecretAliases.ts`, or a name in `LELU_PUSH_EXTRA` is picked up.
+
+The `Contabo provider env` workflow does the same from GitHub, in the `contabo-production` environment
+(variable `LELU_VPS`; secrets `LELU_VPS_SSH_KEY`, `LELU_VPS_KNOWN_HOSTS`, provider keys). It always runs
+`--check` first and sends keys only when `check_only` is explicitly `false`.
 
 ## 4. Operating it
 

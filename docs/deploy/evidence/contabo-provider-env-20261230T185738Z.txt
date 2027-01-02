@@ -1,0 +1,7 @@
+run: https://github.com/lapheezy/LeluV1.1/actions/runs/52812492199
+commit: b9b11311cadd8ad992890bacf85b9623b2f54757
+== secrets visible to this run (names only)
+INFO  1 secrets visible
+FAIL  LELU_VPS_SSH_KEY missing
+FAIL  LELU_VPS_KNOWN_HOSTS missing
+FAIL  no provider secret is stored in contabo-production or the repository

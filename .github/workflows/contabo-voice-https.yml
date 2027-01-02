@@ -29,6 +29,8 @@
 #
 # Secrets (contabo-production): LELU_VPS_SSH_KEY (the deploy identity's key,
 # NOT a root key), LELU_VPS_KNOWN_HOSTS. No provider key is read here.
+# Variable (optional): LELU_VOICE_VPS. Not LELU_VPS: that one names the admin
+# login of contabo-provider-env.yml, which has no forced command.
 name: Contabo voice and HTTPS
 
 on:
@@ -87,7 +89,7 @@ jobs:
 
       - name: Reachability and host key (reads no secret)
         env:
-          LELU_VPS: ${{ vars.LELU_VPS || 'lelu-deploy@157.173.116.95' }}
+          LELU_VPS: ${{ vars.LELU_VOICE_VPS || 'lelu-deploy@169.58.148.86' }}
         run: |
           host=${LELU_VPS#*@}
           timeout 10 bash -c "echo > /dev/tcp/$host/22" 2>/dev/null && echo "PASS  port 22 reachable from a GitHub runner" || echo "FAIL  port 22 NOT reachable from a GitHub runner"
@@ -98,7 +100,7 @@ jobs:
         # The VPS checking its own public IP is still the VPS. This is a
         # neutral network: system trust store, no pinning, no override.
         env:
-          LELU_VPS: ${{ vars.LELU_VPS || 'lelu-deploy@157.173.116.95' }}
+          LELU_VPS: ${{ vars.LELU_VOICE_VPS || 'lelu-deploy@169.58.148.86' }}
         run: |
           host=${LELU_VPS#*@}
           curl -s -m 15 -o /dev/null -w "INFO  http://$host/healthz %{http_code} in %{time_total}s\n" "http://$host/healthz"
@@ -136,7 +138,7 @@ jobs:
       - name: Run on the VPS (one action word; the VPS keeps DETAIL lines to itself)
         if: steps.act.outputs.action != 'external'
         env:
-          LELU_VPS: ${{ vars.LELU_VPS || 'lelu-deploy@157.173.116.95' }}
+          LELU_VPS: ${{ vars.LELU_VOICE_VPS || 'lelu-deploy@169.58.148.86' }}
           ACTION: ${{ steps.act.outputs.action }}
         run: |
           case "$ACTION" in
