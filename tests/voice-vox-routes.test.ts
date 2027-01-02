@@ -247,6 +247,30 @@ test("closing the client request aborts the worker request (STOP)", async () => 
   }
 });
 
+test("a page's stop ends the sentence although its request still looks open", async () => {
+  const worker = await fakeWorker("READY");
+  const env: Record<string, string> = { VOXCPM_BASE_URL: worker.url, VOXCPM_LOCAL_FALLBACK: "0", VOICE_PROVIDER: "voxcpm" };
+  const { voiceApiPlugin } = await import("../plugins/voiceApi");
+  const routes: Array<[string, (req: unknown, res: unknown, next: () => void) => void]> = [];
+  (voiceApiPlugin((name: string) => env[name]) as unknown as { configureServer(s: unknown): void }).configureServer({ middlewares: { use: (path: string, run: never) => routes.push([path, run]) } });
+  const server = http.createServer((req, res) => routes.find(([path]) => req.url === path)?.[1](req, res, () => res.end()));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const send = (path: string, body: unknown, headers = {}) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+  try {
+    const response = await send("/api/voice/tts", { text: "hello", stream: true, buffered: true }, { "X-Lelu-Request": "sentence-0001" });
+    assert.equal(response.status, 200);
+    assert.equal(worker.aborted(), false);
+    assert.equal((await send("/api/voice/hush", { request: "sentence-0001" })).status, 200);
+    for (let i = 0; i < 50 && !worker.aborted(); i += 1) await new Promise((r) => setTimeout(r, 20));
+    assert.equal(worker.aborted(), true);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await worker.close();
+  }
+});
+
 test("timeouts grow with text length and are capped", () => {
   assert.ok(speechTimeoutMs(500) > speechTimeoutMs(20));
   assert.equal(speechTimeoutMs(100_000), 600_000);

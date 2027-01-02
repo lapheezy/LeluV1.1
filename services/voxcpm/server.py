@@ -873,6 +873,14 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/v1/audio/speech":
             self._speech()
             return
+        if path == "/hush" and hasattr(self.engine, "hush"):
+            try:
+                self.engine.hush(int(self._body().get("ms") or 0))
+            except (ValueError, TypeError) as exc:
+                self._json(400, {"ok": False, "error": str(exc)})
+                return
+            self._json(200, {"ok": True})
+            return
         self._json(404, {"ok": False, "error": f"no route {path}"})
 
     def _client_gone(self) -> bool:

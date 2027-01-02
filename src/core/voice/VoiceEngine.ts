@@ -3158,6 +3158,7 @@ class VoiceEngine {
       } finally {
         // The stream is this turn's; it ends when the turn does.
         unsubscribeStream();
+        if ((speechWorkerRtf() ?? 0) > 1) sayThinking();
         if (thinking) { clearTimeout(thinking); thinking = null; }
       }
 

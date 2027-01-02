@@ -598,6 +598,36 @@ export function createVoiceApi(readEnv?: ReadEnv): {
     });
   }
 
+  /**
+   * STOP for one sentence, said by the page that asked for it (X-Lelu-Request).
+   * Under Bun a closed request is not reported until something is written to
+   * it, and a sentence being made writes nothing: the worker went on for a
+   * minute on sentences nobody would hear (measured 2027-01-02).
+   */
+  const sentences = new Map<string, AbortController>();
+  const sentence = (id: string): AbortController => {
+    let found = sentences.get(id);
+    if (!found) {
+      sentences.set(id, (found = new AbortController()));
+      // Kept a little while, so a stop that overtakes its sentence still counts.
+      if (sentences.size > 200) sentences.delete(sentences.keys().next().value!);
+    }
+    return found;
+  };
+  function handleHush(req: ConnectLikeReq, res: ConnectLikeRes, next: () => void): void {
+    if ((req.method ?? "GET") !== "POST") return next();
+    if (isCrossOrigin(req)) return sendJson(res, { ok: false, error: "Cross-origin requests are not allowed." }, 403);
+    void readJsonBody(req).then(
+      (body) => {
+        const id = typeof body.request === "string" ? body.request : "";
+        if (!/^[\w-]{8,64}$/.test(id)) return sendJson(res, { ok: false, error: "Which sentence?" }, 400);
+        sentence(id).abort();
+        sendJson(res, { ok: true });
+      },
+      () => sendJson(res, { ok: false, error: "Malformed request body." }, 400),
+    );
+  }
+
   function handleTts(req: ConnectLikeReq, res: ConnectLikeRes, next: () => void): void {
     if ((req.method ?? "GET") !== "POST") {
       next();
@@ -646,6 +676,7 @@ export function createVoiceApi(readEnv?: ReadEnv): {
           extraHeaders: { "X-Lelu-Voice-Provider": WORKER_VOICE_ID, ...(wantsStream ? { "X-Lelu-Streaming": "worker" } : {}) },
           maxStreamRtf: workerStreamMaxRtf,
           clientBuffers: body.buffered === true,
+          ...(/^[\w-]{8,64}$/.test(String(req.headers?.["x-lelu-request"] ?? "")) ? { stop: sentence(String(req.headers?.["x-lelu-request"])).signal } : {}),
         });
         if (outcome === "handled") return;
       }
@@ -824,6 +855,14 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       // Local Whisper worker (services/stt/server.py): used when STT_BASE_URL is set.
       // It is free and needs no key; its JSON { text, language, ms, model } is relayed as-is.
       if (localStt) {
+        // On one machine her ears and her voice share the cores: no voice is made
+        // for the second it takes to understand what was said (server_gguf.py).
+        const voice = readSecret(readEnv, ["VOXCPM_BASE_URL"]);
+        const hush = (ms: number) => {
+          if (!/^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::|\/|$)/.test(voice)) return;
+          void fetch(`${voice.replace(/\/+$/, "")}/hush`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ms }), signal: AbortSignal.timeout(1000) }).catch(() => undefined);
+        };
+        hush(8000);
         try {
           const query = new URL(req.url ?? "/", "http://localhost").search;
           const upstream = await fetch(`${localStt.replace(/\/+$/, "")}/api/voice/stt${query}`, {
@@ -835,6 +874,8 @@ export function createVoiceApi(readEnv?: ReadEnv): {
           sendJson(res, payload, upstream.status);
         } catch (error) {
           sendJson(res, { ok: false, error: `Local STT failed: ${(error as Error).message}` }, 502);
+        } finally {
+          hush(0);
         }
         return;
       }
@@ -1230,6 +1271,7 @@ export function createVoiceApi(readEnv?: ReadEnv): {
       middlewares.use("/api/voice/resources", handleResources);
       middlewares.use("/api/voice/status", handleStatus);
       middlewares.use("/api/voice/diagnostic", handleDiagnostic);
+      middlewares.use("/api/voice/hush", handleHush);
       middlewares.use("/api/voice/tts", handleTts);
       middlewares.use("/api/voice/stt", handleStt);
     },

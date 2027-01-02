@@ -185,7 +185,7 @@ class PcmFeed {
   firstAt: number | null = null;
   readonly openedAt = Date.now();
 
-  constructor(body: ReadableStream<Uint8Array>) {
+  constructor(body: ReadableStream<Uint8Array>, private readonly ended?: () => void, private readonly givenUp?: () => void) {
     this.reader = body.getReader();
     void this.pull();
   }
@@ -212,6 +212,7 @@ class PcmFeed {
       this.failed = true;
     } finally {
       this.done = true;
+      this.ended?.();
       this.wake();
     }
   }
@@ -233,6 +234,8 @@ class PcmFeed {
   }
 
   cancel(): void {
+    if (this.done) return; // whole already; a sentence made ahead stays playable
+    this.givenUp?.();
     void this.reader.cancel().catch(() => {});
   }
 }
@@ -410,6 +413,7 @@ async function synthesize(
   // source "elevenlabs-tts"). A spent budget lands in onFail, whose
   // fallback is the browser's own (free) voice — never another paid one.
   const gate = UsageBudgetGate.getInstance();
+  const request = crypto.randomUUID();
   const reservation = await gate.reserve("api", "elevenlabs-tts");
   const started = Date.now();
   let response: Response;
@@ -421,6 +425,16 @@ async function synthesize(
   const headerTimer = controller
     ? setTimeout(() => controller.abort(), ttsHeaderTimeoutMs(text.length + aheadChars, statusCache?.workerRtf ?? null))
     : null;
+  // Given up (STOP, or something to say first): the server is told, because a
+  // closed request alone does not always reach it.
+  let over = false;
+  const giveUp = () => {
+    if (over) return;
+    over = true;
+    // A beacon also gets through while the page is closing.
+    if (typeof navigator !== "undefined") navigator.sendBeacon?.("/api/voice/hush", new Blob([JSON.stringify({ request })], { type: "application/json" }));
+  };
+  controller?.signal.addEventListener("abort", giveUp, { once: true });
   try {
     response = await fetch("/api/voice/tts", {
       ...(controller ? { signal: controller.signal } : {}),
@@ -428,7 +442,7 @@ async function synthesize(
       // `stream` asks the local engine for PCM as it is generated. A provider
       // that speaks MP3 (ElevenLabs) ignores the flag and answers with a file,
       // which is handled below — one request shape, two providers.
-      headers: { "Content-Type": "application/json", Accept: "audio/*" },
+      headers: { "Content-Type": "application/json", Accept: "audio/*", "X-Lelu-Request": request },
       // `delivery` names one of the closed profiles in speechProfile.ts. The
       // server validates it against that set; a profile is a delivery choice,
       // never a change to her words.
@@ -484,13 +498,14 @@ async function synthesize(
     const rtf = headerNumber("X-Lelu-Worker-Rtf") ?? statusCache?.workerRtf ?? null;
     return {
       kind: "pcm",
-      feed: new PcmFeed(response.body),
+      feed: new PcmFeed(response.body, () => { over = true; }, giveUp),
       // The header is the authority; 16 kHz is only a last resort.
       sampleRate: Number.isFinite(declared) && declared > 0 ? declared : 16_000,
       plan: buffered ? { expectedSeconds: estimateSpeechSeconds(text), rtf } : null,
     };
   }
   const blob = await response.blob();
+  over = true;
   return blob.size ? { kind: "blob", blob } : null;
 }
 

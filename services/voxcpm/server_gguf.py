@@ -25,6 +25,8 @@ import io
 import json
 import os
 import shutil
+import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -60,6 +62,10 @@ class GgufEngine(server.Engine):
         self._reference_b64 = ""
         super().__init__(config)
         self.mid_sentence_cancel = True
+        self._child_up = threading.Event()
+        self._child_lock = threading.Lock()
+        self._paused_until = 0.0
+        self.stopped_sentences = 0
         atexit.register(self.close)
 
     @property
@@ -69,6 +75,7 @@ class GgufEngine(server.Engine):
     def close(self) -> None:
         child, self._child = self._child, None
         if child and child.poll() is None:
+            child.send_signal(signal.SIGCONT)  # a paused process does not hear "terminate"
             child.terminate()
             try:
                 child.wait(5)
@@ -100,7 +107,8 @@ class GgufEngine(server.Engine):
         return target
 
     def ensure_model(self):
-        if self._model is not None and self._child and self._child.poll() is None:
+        # After a stopped sentence the process is on its way back: wait for it, do not load twice.
+        if self._model is not None and self._child_up.wait(30) and self._child and self._child.poll() is None:
             return self._model
         with self._load_lock:
             if self._model is not None and self._child and self._child.poll() is None:
@@ -112,27 +120,9 @@ class GgufEngine(server.Engine):
                 self._set_state("FAILED", f"load: {self.load_error}")
                 raise RuntimeError(self.load_error)
             self._set_state("LOADING")
-            started = time.time()
-            self._child = subprocess.Popen(
-                [self.binary, "-m", str(self.weights), "-mm", str(self.projector), "-t", str(self.llama_threads), "-np", "1", "-c", "4096", "--host", "127.0.0.1", "--port", str(self.llama_port)],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            while True:
-                if self._child.poll() is not None or time.time() - started > 180:
-                    self.load_error = f"llama-server did not start (exit {self._child.poll()})"
-                    self._set_state("FAILED", f"load: {self.load_error}")
-                    self.close()
-                    raise RuntimeError(self.load_error)
-                try:
-                    probe = http.client.HTTPConnection("127.0.0.1", self.llama_port, timeout=2)
-                    probe.request("GET", "/health")
-                    if probe.getresponse().status == 200:
-                        break
-                except OSError:
-                    pass
-                time.sleep(0.3)
-            self.load_seconds = round(time.time() - started, 1)
+            with self._child_lock:
+                self._child_up.clear()
+                self._start_child()
             self.load_error = None
             self._set_state("INITIALIZING")
             self._model = self
@@ -148,6 +138,87 @@ class GgufEngine(server.Engine):
             self._set_state("READY")
             threading.Thread(target=self._prepare_phrases, daemon=True).start()
             return self._model
+
+    def _start_child(self) -> None:
+        started = time.time()
+        self._child = subprocess.Popen(
+            [self.binary, "-m", str(self.weights), "-mm", str(self.projector), "-t", str(self.llama_threads), "-np", "1", "-c", "4096", "--host", "127.0.0.1", "--port", str(self.llama_port)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        while True:
+            if self._child.poll() is not None or time.time() - started > 180:
+                self.load_error = f"llama-server did not start (exit {self._child.poll()})"
+                self._set_state("FAILED", f"load: {self.load_error}")
+                self.close()
+                raise RuntimeError(self.load_error)
+            try:
+                probe = http.client.HTTPConnection("127.0.0.1", self.llama_port, timeout=2)
+                probe.request("GET", "/health")
+                if probe.getresponse().status == 200:
+                    break
+            except OSError:
+                pass
+            time.sleep(0.3)
+        self.load_seconds = round(time.time() - started, 1)
+        self._child_up.set()
+
+    # Nobody is listening any more. llama.cpp looks for a closed connection only
+    # between two pieces of sound, and on a CPU those are many seconds apart: it
+    # kept all four cores for 1.5 to 25 s (over a minute in a conversation) on a
+    # sentence nobody would hear, and the person's next words took 8 s to
+    # transcribe instead of 1.4 (measured 2027-01-02). If hanging up did not stop
+    # it, its process is ended; the weights stay in memory and it is back in ~2 s.
+    def _still_working(self) -> bool:
+        try:
+            ask = http.client.HTTPConnection("127.0.0.1", self.llama_port, timeout=0.3)
+            ask.request("GET", "/slots")
+            return any(slot.get("is_processing") for slot in json.loads(ask.getresponse().read() or b"[]"))
+        except (OSError, ValueError, http.client.HTTPException):
+            return True  # too busy to answer
+
+    def _stop_child(self) -> None:
+        self._child_up.clear()  # nothing new goes to a process that may be ended
+        with self._child_lock:
+            time.sleep(0.15)
+            if not self._still_working():
+                self._child_up.set()
+                return
+            self.stopped_sentences += 1
+            child, self._child = self._child, None
+            if child and child.poll() is None:
+                child.kill()  # asked politely it finishes its piece of sound first
+                child.wait(5)
+        threading.Thread(target=self._child_back, daemon=True).start()
+
+    def _child_back(self) -> None:
+        with self._child_lock:
+            if self._child_up.is_set():
+                return
+            try:
+                self._start_child()
+            except Exception as exc:  # ensure_model() tries again, and says why
+                sys.stderr.write(json.dumps({"event": "restart_failed", "error": str(exc)[:200]}) + "\n")
+
+    def hush(self, ms: int) -> None:
+        """Her ears go first: make no voice for `ms` (0: go on). It always goes on by itself."""
+        ms = max(0, min(10_000, ms))
+        self._paused_until = time.time() + ms / 1000
+        self._signal_child(signal.SIGSTOP if ms else signal.SIGCONT)
+        if ms:
+            timer = threading.Timer(ms / 1000, self._go_on)
+            timer.daemon = True
+            timer.start()
+
+    def _go_on(self) -> None:
+        if time.time() >= self._paused_until - 0.01:
+            self._signal_child(signal.SIGCONT)
+
+    def _signal_child(self, sig: int) -> None:
+        child = self._child
+        # A process that is still loading is left alone: its start is timed.
+        if child and child.poll() is None and (self._child_up.is_set() or sig == signal.SIGCONT):
+            child.send_signal(sig)
 
     # Her fixed short sentences ("On it.") are generated once by the same model,
     # in the same voice, and kept on disk, so the first thing she says does not
@@ -191,9 +262,12 @@ class GgufEngine(server.Engine):
     def stream_for(self, text, cfg_value=None, timesteps=None, cancelled=None):
         pcm = self._phrase(text, cfg_value, timesteps)
         if pcm is None:
-            yield from super().stream_for(text, cfg_value, timesteps, cancelled)
+            server._step_check.fn = cancelled
+            try:
+                yield from super().stream_for(text, cfg_value, timesteps, cancelled)
+            finally:
+                server._step_check.fn = None
             return
-        self.ensure_model()
         self.served_from_cache += 1
         yield pcm
 
@@ -222,7 +296,29 @@ class GgufEngine(server.Engine):
             # One seed: the same sentence is said the same way, and her voice does not wander between sentences.
             "seed": 7, "flow_steps": timesteps, "cfg_scale": cfg_value,
         }
+        if not self._child_up.wait(30):
+            raise RuntimeError("the speech engine is not back yet")
         connection = http.client.HTTPConnection("127.0.0.1", self.llama_port, timeout=180)
+        gone = getattr(server._step_check, "fn", None)
+        over = threading.Event()
+        stopped = threading.Event()
+
+        def watch() -> None:
+            while not over.wait(0.1):
+                if gone():
+                    stopped.set()
+                    self._child_up.clear()
+                    if connection.sock:
+                        try:
+                            connection.sock.shutdown(socket.SHUT_RDWR)
+                        except OSError:
+                            pass
+                    self._stop_child()
+                    return
+
+        if gone is not None:
+            threading.Thread(target=watch, daemon=True).start()
+        finished = False
         try:
             connection.request("POST", "/tts", json.dumps(body), {"Content-Type": "application/json"})
             response = connection.getresponse()
@@ -236,8 +332,19 @@ class GgufEngine(server.Engine):
                 data = rest + data
                 rest = data[len(data) // 2 * 2 :]
                 yield np.frombuffer(data[: len(data) // 2 * 2], dtype="<i2").astype("float32") / 32768.0
+            if stopped.is_set():
+                raise server.Cancelled()
+            finished = True
+        except (OSError, http.client.HTTPException, RuntimeError):
+            if stopped.is_set():
+                raise server.Cancelled() from None
+            raise
         finally:
+            over.set()
             connection.close()
+            # Left before the end (the client's socket broke on a write): the same stop.
+            if not finished and not stopped.is_set():
+                self._stop_child()
 
     def _generate(self, model, text: str, cfg_value: float, timesteps: int, streaming: bool = False):
         chunks = self._chunks(text, cfg_value, timesteps)

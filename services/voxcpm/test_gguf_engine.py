@@ -24,10 +24,13 @@ LOG = %r
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        self.send_response(200); self.end_headers(); self.wfile.write(b"{}")
+        self.send_response(200); self.end_headers(); self.wfile.write(json.dumps([{"is_processing": True}]).encode() if H.deaf else b"{}")
+    deaf = False
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         words = body["input"].split()
+        if words[0] == "Deaf":  # as the real one: busy, and no look at who is still there
+            H.deaf = True; time.sleep(20)
         sent = 0
         self.send_response(200); self.end_headers()
         try:
@@ -113,6 +116,32 @@ class GgufEngineTest(unittest.TestCase):
         finally:
             web.shutdown()
             web.server_close()
+
+    def test_an_engine_that_works_on_for_nobody_is_ended_and_comes_back(self):
+        import server
+        before = self.engine._child.pid
+        gone = threading.Event()
+        threading.Timer(0.4, gone.set).start()
+        started = time.time()
+        with self.assertRaises(server.Cancelled):
+            list(self.engine.stream_for("Deaf to everybody.", cancelled=gone.is_set))
+        self.assertLess(time.time() - started, 2)
+        # What she has ready is said without waiting for it; a new sentence is made by the new one.
+        self.assertTrue(list(self.engine.stream_for(self.phrases[0])))
+        self.assertTrue(list(self.engine.stream_for("She is back.")))
+        self.assertNotEqual(self.engine._child.pid, before)
+
+    def test_her_ears_go_first_and_her_voice_goes_on_by_itself(self):
+        state = lambda: Path(f"/proc/{self.engine._child.pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        self.engine.hush(300)
+        time.sleep(0.1)
+        self.assertEqual(state(), "T")
+        time.sleep(0.5)
+        self.assertNotEqual(state(), "T")
+        self.engine.hush(5000)
+        self.engine.hush(0)
+        time.sleep(0.05)
+        self.assertNotEqual(state(), "T")
 
     def _stopped_early(self):
         end = time.time() + 10

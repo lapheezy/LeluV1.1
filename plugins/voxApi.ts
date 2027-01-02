@@ -159,6 +159,8 @@ export async function relayWorkerSpeech(options: {
    * than with a whole WAV, and never plays in fragments.
    */
   clientBuffers?: boolean;
+  /** The page said stop. Bun's node:http does not report a page that hung up while nothing is being written. */
+  stop?: AbortSignal;
 }): Promise<"handled" | "no-ready-worker"> {
   const { pool, text, res } = options;
   let { format, stream } = options;
@@ -184,6 +186,9 @@ export async function relayWorkerSpeech(options: {
   res.on("close", () => {
     if (!res.writableFinished) controller.abort(new Error("client closed"));
   });
+  const stopped = () => controller.abort(new Error("client closed"));
+  if (options.stop?.aborted) stopped();
+  else options.stop?.addEventListener("abort", stopped, { once: true });
 
   /* The worker keeps a small bounded queue and answers 503 "queue is full"
    * when it is full (VOXCPM_MAX_QUEUE). A live conversation asks for several
@@ -203,7 +208,10 @@ export async function relayWorkerSpeech(options: {
       });
     } catch (error) {
       clearTimeout(timer);
-      if (controller.signal.aborted && String(controller.signal.reason).includes("client closed")) return "handled";
+      if (controller.signal.aborted && String(controller.signal.reason).includes("client closed")) {
+        if (!res.headersSent) json(res, 499, { ok: false, reason: "stopped" });
+        return "handled";
+      }
       pool.markFailure(worker.id);
       const timedOut = String(controller.signal.reason ?? "").includes("timeout");
       if (!res.headersSent) json(res, timedOut ? 504 : 502, { ok: false, reason: timedOut ? "timeout" : "unreachable", error: (error as Error).message });
