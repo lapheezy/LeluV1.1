@@ -31,7 +31,7 @@
 import { sessionAuthHeader } from "../core/persistence/sessionAuth";
 
 /** Knowledge/research providers the relay can reach — see aiProxyApi.ts. */
-export type RelayKnowledgeId = "news" | "youtube" | "meshy" | "guardian" | "gnews" | "newsdata" | "geoapify" | "nasa" | "firms" | "arxiv";
+export type RelayKnowledgeId = "news" | "youtube" | "meshy" | "guardian" | "gnews" | "newsdata" | "geoapify" | "nasa" | "firms" | "arxiv" | "adsb";
 
 /**
  * A knowledge-provider GET, with the credential added server-side.

@@ -282,9 +282,14 @@ async function fetchFlights(ctx: ProviderFetchContext): Promise<SpatialEntity[]>
   const focus = ctx.focus;
   if (!focus) return [];
   const radiusNm = Math.min(300, Math.max(10, Math.round((ctx.radiusKm ?? 200) / 1.852)));
-  const data = (await fetchJson(
-    `https://api.adsb.lol/v2/point/${focus.lat.toFixed(3)}/${focus.lon.toFixed(3)}/${radiusNm}`,
-  )) as { ac?: AdsbAircraft[] };
+  const url = `https://api.adsb.lol/v2/point/${focus.lat.toFixed(3)}/${focus.lon.toFixed(3)}/${radiusNm}`;
+  // adsb.lol sends no CORS header: a browser reaches it through this server's relay.
+  const response =
+    typeof document !== "undefined"
+      ? await knowledgeFetch("adsb", url, { signal: AbortSignal.timeout(10000) })
+      : await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = (await response.json()) as { ac?: AdsbAircraft[] };
   const now = Date.now();
   return (data.ac ?? [])
     .filter((a) => typeof a.lat === "number" && typeof a.lon === "number")
