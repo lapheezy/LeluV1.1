@@ -84,8 +84,11 @@ export default class BrainResolver {
     //     MEASURED state, online or offline. The model never gets to
     //     guess what LÉLU is doing; telemetry decides.
     if (ExecutiveRuntime.isOperationalStatusQuestion(prompt)) {
+      // A hello with nothing else in it gets a sign of life, not a report:
+      // that the words arrived is the measurement.
+      const hello = /^(?:(?:hi|hey|hello|ok(?:ay)?)\s+)?(?:l[eé]l[uú]\s+)?(?:can|do) you hear me(?: now| l[eé]l[uú])?$/i.test(prompt.replace(/[^\p{L} ]/gu, " ").replace(/\s+/g, " ").trim());
       const response: AIResponse = {
-        text: ExecutiveRuntime.getInstance().composeStatusAnswer(prompt),
+        text: hello ? "I hear you." : ExecutiveRuntime.getInstance().composeStatusAnswer(prompt),
         provider: "executive",
         model: "self-state",
         processingTime: Date.now() - context.started,

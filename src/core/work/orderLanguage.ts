@@ -171,7 +171,8 @@ function readOne(raw: string, orders: OrderRef[], focusedId: string | null, sepa
   if (/^(?:(?:ok(?:ay)?|hey|lelu|lulu|please|wait) )*(?:stop|stop talking|be quiet|quiet|hush|shush|pause|hold on|wait|one second|one sec|hang on|enough|stop there|hold that thought)(?: (?:a|one|for a) (?:second|sec|moment|minute))?(?: (?:please|lelu|talking|speaking))*$/.test(bare)) return { kind: "hush" };
 
   if (orders.length) {
-    if (/\b(?:minimi[sz]e|fold|shrink|tuck|hide|put away|move (?:it |that )?(?:aside|away)|collapse|close|get rid of|clear away)\b/i.test(text)) {
+    // The ears may write "Minimized the solar one." for "Minimize the solar one."
+    if (/^minimi[sz]ed\b|\b(?:minimi[sz]e|fold|shrink|tuck|hide|put away|move (?:it |that )?(?:aside|away)|collapse|close|get rid of|clear away)\b/i.test(text)) {
       return windowsIntent(text, "minimize", orders, focusedId) ?? (/\b(?:one|chat|window|results?)\b/i.test(text) ? { kind: "unclear", about: "minimize" } : { kind: "talk" });
     }
     if (/\b(?:stop|cancel|drop|forget|quit|end|abandon)\b/i.test(text) && !/\bdon'?t (?:stop|cancel|drop)\b/i.test(text)) {

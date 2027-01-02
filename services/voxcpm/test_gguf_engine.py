@@ -143,6 +143,16 @@ class GgufEngineTest(unittest.TestCase):
         time.sleep(0.05)
         self.assertNotEqual(state(), "T")
 
+    def test_a_ready_phrase_does_not_wait_for_an_engine_that_is_away(self):
+        self.engine._child_up.clear()
+        try:
+            started = time.time()
+            self.assertTrue(list(self.engine.stream_for(self.phrases[0])))
+            self.assertGreater(len(self.engine.wav_for(self.phrases[0])[0]), 1000)
+            self.assertLess(time.time() - started, 1)
+        finally:
+            self.engine._child_up.set()
+
     def _stopped_early(self):
         end = time.time() + 10
         cut = []

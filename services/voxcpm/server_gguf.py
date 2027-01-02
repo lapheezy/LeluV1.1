@@ -162,6 +162,8 @@ class GgufEngine(server.Engine):
             time.sleep(0.3)
         self.load_seconds = round(time.time() - started, 1)
         self._child_up.set()
+        if self._paused_until > time.time():
+            self._signal_child(signal.SIGSTOP)  # back in the middle of a pause: it still holds
 
     # Nobody is listening any more. llama.cpp looks for a closed connection only
     # between two pieces of sound, and on a CPU those are many seconds apart: it
@@ -275,7 +277,8 @@ class GgufEngine(server.Engine):
         pcm = self._phrase(text, cfg_value, timesteps) if use_cache else None
         if pcm is None:
             return super().wav_for(text, cfg_value, timesteps, cancelled, use_cache)
-        self.ensure_model()
+        # No ensure_model(): a ready phrase must not wait for an engine that is
+        # starting again ("One moment." came 12 s late for that).
         self.served_from_cache += 1
         samples = np.frombuffer(pcm, dtype="<i2").astype("float32") / 32768.0
         return self._wav_bytes(samples), {"cached": True, "ms": 0, "audioSeconds": round(len(samples) / SAMPLE_RATE, 2), "rtf": None}

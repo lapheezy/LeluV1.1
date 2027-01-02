@@ -67,6 +67,7 @@ test("window words act on the order they name, and ask when they name none", () 
     return "orderIds" in intent ? [intent.kind, ...intent.orderIds] : [intent.kind];
   };
   assert.deepEqual(ids("Minimize the solar one."), ["minimize", "solar"]);
+  assert.deepEqual(ids("Minimized the Solar One."), ["minimize", "solar"], "as Whisper wrote it");
   assert.deepEqual(ids("Minimise the electric bikes and keep going."), ["minimize", "bikes"]);
   assert.deepEqual(ids("Hide everything except the solar panels."), ["minimize", "bikes", "keys"]);
   assert.deepEqual(ids("Put away the others.", "keys"), ["minimize", "bikes", "solar"]);
