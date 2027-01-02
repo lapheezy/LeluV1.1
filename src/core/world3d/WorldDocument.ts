@@ -473,6 +473,16 @@ export class EditableWorld {
     return frameBox(b, direction ?? (this.world.camera.position.map((n, i) => n - this.world.camera.target[i]) as Vec3), this.world.camera.fov, aspect);
   }
 
+  /** The nearest spot on the ground where something this wide can stand without standing in anything else. */
+  freeSpot(width = 1): Vec3 {
+    const m = measure(this.program()), taken: THREE.Box3[] = [];
+    for (const o of this.world.objects) { const q = m.box.get(o.id); if (!q || q.isEmpty() || o.hidden || ["terrain", "water", "stars"].includes(o.shape)) continue; if (q.max.y > 0.12 && q.min.y < 2) taken.push(q); }
+    m.free();
+    const h = width / 2, free = (x: number, z: number) => taken.every((q) => x + h < q.min.x || x - h > q.max.x || z + h < q.min.z || z - h > q.max.z);
+    for (let r = 0; r <= 12; r += 0.3) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, x = Math.round(Math.cos(a) * r * 100) / 100, z = Math.round(Math.sin(a) * r * 100) / 100; if (free(x, z)) return [x, 0, z]; if (!r) break; }
+    return [13, 0, 0];
+  }
+
   /** The same world under a new name, or varied: another seed for what is scattered, colours turned round the wheel. */
   copy(name: string, vary?: { seed?: number; hue?: number }): EditableWorld {
     const w = structuredClone(this.world), now = Date.now(), e = new EditableWorld({ ...w, id: newId("world"), name: name.slice(0, 80), copyOf: this.world.id, createdAt: now, updatedAt: now, version: 1, exports: [], validation: undefined, versions: w.versions, history: [{ at: now, by: "user", label: `copied from ${this.world.name}` }] });

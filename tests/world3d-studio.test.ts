@@ -94,3 +94,9 @@ test("seeing everything frames the things, not the floor under them", () => {
   const only = EditableWorld.create("only a floor"); only.apply([{ op: "add", objects: [{ shape: "cylinder", scale: [20, 0.1, 20], position: [0, 0, 0] }] }]); const d = only.frame();
   assert.ok(Math.hypot(...d.position.map((n, i) => n - d.target[i])) > 12, "a floor alone is still seen whole");
 });
+
+test("a new person is set down beside the other things, not inside one", () => {
+  const e = makeFromText("a wooden treasure chest beside two red mushrooms").world, at = e.freeSpot(0.9), m = measure(e.program());
+  for (const o of e.world.objects) { const q = m.box.get(o.id)!; if (q.max.y <= 0.12) continue; assert.ok(at[0] + 0.45 < q.min.x || at[0] - 0.45 > q.max.x || at[2] + 0.45 < q.min.z || at[2] - 0.45 > q.max.z, `it would stand in ${o.name}`); }
+  m.free(); assert.ok(Math.hypot(at[0], at[2]) < 4, "and near them"); assert.deepEqual(EditableWorld.create("empty").freeSpot(), [0, 0, 0]);
+});

@@ -26,7 +26,7 @@
 .w3-context { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
 .w3-context .w3-b { flex: none; }
 .w3-empty { position: absolute; inset: auto 12% 22%; text-align: center; pointer-events: none; text-shadow: 0 1px 6px #000; }
-.w3-toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: min(74%, 420px); padding: 7px 12px; border-radius: 10px; background: rgba(14, 12, 30, .88); color: #fff; font-size: 12.5px; text-align: center; pointer-events: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } /* never between a finger and the world; the whole of a long one stands in the panel */
+.w3-toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: min(74%, 420px); padding: 7px 12px; border-radius: 10px; background: rgba(14, 12, 30, .88); color: #fff; font-size: 12.5px; text-align: center; pointer-events: none; } .w3-toast > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } /* never between a finger and the world; the whole of a long one stands in the panel */
 .w3-said { border-top: 1px solid var(--w3-line); padding-top: 8px; }
 .w3-side { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--w3-line); border-radius: 12px; overflow: hidden; }
 .w3-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-bottom: 1px solid var(--w3-line); }
