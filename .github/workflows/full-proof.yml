@@ -28,13 +28,20 @@ jobs:
         include:
           - { name: speed-and-crash, browser: chromium, run: "node scripts/proof/boot-and-crash.mjs http://127.0.0.1:4173 proof" }
           - { name: speed-before, browser: chromium, ref: ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071, run: "node /tmp/proof/boot-and-crash.mjs http://127.0.0.1:4173 proof --boot-only" }
-          - { name: webkit-1, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 1/5" }
-          - { name: webkit-2, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 2/5" }
-          - { name: webkit-3, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 3/5" }
-          - { name: webkit-4, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 4/5" }
-          - { name: webkit-5, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 5/5" }
-          - { name: desktop-1, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 1/2" }
-          - { name: desktop-2, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 2/2" }
+          # A screen may take 150 s (webkit) or 60 s (desktop), so a shard must hold few
+          # enough to end inside timeout-minutes: with 35 desktop screens in one it could not.
+          - { name: webkit-1, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 1/8" }
+          - { name: webkit-2, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 2/8" }
+          - { name: webkit-3, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 3/8" }
+          - { name: webkit-4, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 4/8" }
+          - { name: webkit-5, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 5/8" }
+          - { name: webkit-6, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 6/8" }
+          - { name: webkit-7, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 7/8" }
+          - { name: webkit-8, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 8/8" }
+          - { name: desktop-1, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 1/4" }
+          - { name: desktop-2, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 2/4" }
+          - { name: desktop-3, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 3/4" }
+          - { name: desktop-4, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 4/4" }
     name: ${{ matrix.name }}
     steps:
       # Only what the app is built from: the full tree is 9 GB of evidence.
