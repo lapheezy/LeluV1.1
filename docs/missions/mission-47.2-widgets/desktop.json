@@ -1,9 +1,9 @@
 {
   "device": "desktop",
-  "build": "LÉLU 06dce15 · mission/47.2-widget-system · production · built 2027-01-01 23:31Z",
-  "at": "2027-01-01T23:33:34.321Z",
-  "passed": 29,
-  "of": 29,
+  "build": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z",
+  "at": "2027-01-02T00:29:47.030Z",
+  "passed": 37,
+  "of": 37,
   "checks": [
     {
       "name": "01-several-widgets: the chat bar is whole and uncovered",
@@ -26,6 +26,50 @@
         "system: live",
         "memory: live"
       ]
+    },
+    {
+      "name": "a card whose text is cut off shows a scroll hint",
+      "ok": true,
+      "seen": [
+        {
+          "kind": "news",
+          "overflow": 894,
+          "hint": true
+        },
+        {
+          "kind": "browser",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "notifications",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "calendar",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "system",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "memory",
+          "overflow": 0,
+          "hint": false
+        }
+      ]
+    },
+    {
+      "name": "a board that goes on below the edge shows a scroll hint",
+      "ok": true,
+      "seen": {
+        "scrolls": 0,
+        "hint": false
+      }
     },
     {
       "name": "02-editing-a-widget: the chat bar is whole and uncovered",
@@ -137,29 +181,29 @@
       "seen": {
         "headlines": [
           {
-            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
-            "source": "AP News",
-            "time": "2h ago"
+            "title": "Trump says the U.S. has launched airstrikes against Iran",
+            "source": "CNBC",
+            "time": "1h ago"
           },
           {
-            "title": "Panel advances Trump plan to build plaza at Lincoln Memorial, paint Eisenhower building",
-            "source": "The Washington Post",
-            "time": "9h ago"
+            "title": "Scoop: Trump, Eisenkot speak ahead of New Year's Day U.S. meeting on Iran",
+            "source": "Axios",
+            "time": "4h ago"
+          },
+          {
+            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
+            "source": "AP News",
+            "time": "3h ago"
+          },
+          {
+            "title": "In Havana's bombed shipyard, collapsed roofs and crushed appliances are scattered across the scene",
+            "source": "AP News",
+            "time": "4h ago"
           },
           {
             "title": "Winter storm batters California, spawns tornadoes, cuts power as flooding threatens",
             "source": "Reuters",
-            "time": "2h ago"
-          },
-          {
-            "title": "Trump celebrates New Year at Mar-a-Lago by complaining Iran military official stole his war term",
-            "source": "The Independent",
-            "time": "8h ago"
-          },
-          {
-            "title": "Diet Pills, Pets and Jet Skis: New U.S. Laws Taking Effect on Jan. 1",
-            "source": "The New York Times",
-            "time": "5h ago"
+            "time": "3h ago"
           }
         ],
         "neko": [
@@ -227,7 +271,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 430,
+        "boardBottom": 431,
         "screen": 900
       }
     },
@@ -237,7 +281,7 @@
       "seen": {
         "copies": 1,
         "by": "lelu",
-        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 11\nMemory providers: 4 registered · 2 avai"
+        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 10\nMemory providers: 4 registered · 2 avai"
       }
     },
     {
@@ -246,7 +290,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 409,
+        "boardBottom": 410,
         "screen": 900
       }
     },
@@ -265,7 +309,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 430,
+        "boardBottom": 410,
         "screen": 900
       }
     },
@@ -322,9 +366,88 @@
       ]
     },
     {
+      "name": "open cards do not sit on top of each other",
+      "ok": true,
+      "seen": [
+        {
+          "kind": "briefings",
+          "x": 104,
+          "y": 64,
+          "w": 432,
+          "h": 300
+        },
+        {
+          "kind": "usage",
+          "x": 548,
+          "y": 64,
+          "w": 432,
+          "h": 300
+        },
+        {
+          "kind": "voice",
+          "x": 992,
+          "y": 64,
+          "w": 432,
+          "h": 300
+        }
+      ]
+    },
+    {
+      "name": "open card titles are not cut with dots",
+      "ok": true,
+      "seen": [
+        {
+          "title": "Briefings",
+          "fits": true
+        },
+        {
+          "title": "Usage",
+          "fits": true
+        },
+        {
+          "title": "Voice",
+          "fits": true
+        }
+      ]
+    },
+    {
       "name": "the minimized bars are whole in the picture",
       "ok": true,
       "seen": 7
+    },
+    {
+      "name": "folded bar titles are not cut with dots",
+      "ok": true,
+      "seen": [
+        {
+          "title": "Briefings",
+          "fits": true
+        },
+        {
+          "title": "News",
+          "fits": true
+        },
+        {
+          "title": "Browser",
+          "fits": true
+        },
+        {
+          "title": "Notifications",
+          "fits": true
+        },
+        {
+          "title": "Calendar & Time",
+          "fits": true
+        },
+        {
+          "title": "System & Runtime",
+          "fits": true
+        },
+        {
+          "title": "Morning Desk",
+          "fits": true
+        }
+      ]
     },
     {
       "name": "13-old-info-minimized-one-opened: the chat bar is whole and uncovered",
@@ -332,7 +455,7 @@
       "seen": {
         "chatTop": 688,
         "chatBottom": 744,
-        "boardBottom": 451,
+        "boardBottom": 452,
         "screen": 900
       }
     },
@@ -355,14 +478,68 @@
       "name": "the clock card kept itself current with no page reload",
       "ok": true,
       "seen": {
-        "atStart": "11:31:58 PM",
-        "atEnd": "11:33:34 PM"
+        "atStart": "12:28:33 AM",
+        "atEnd": "12:29:42 AM"
+      }
+    },
+    {
+      "name": "14-tidy-layout: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 452,
+        "screen": 900
+      }
+    },
+    {
+      "name": "tidy lays the cards out with no card on another",
+      "ok": true,
+      "seen": [
+        {
+          "kind": "usage",
+          "x": 104,
+          "y": 64,
+          "w": 432,
+          "h": 300
+        },
+        {
+          "kind": "voice",
+          "x": 548,
+          "y": 64,
+          "w": 432,
+          "h": 300
+        },
+        {
+          "kind": "calendar",
+          "x": 992,
+          "y": 64,
+          "w": 432,
+          "h": 300
+        },
+        {
+          "kind": "memory",
+          "x": 104,
+          "y": 376,
+          "w": 432,
+          "h": 300
+        }
+      ]
+    },
+    {
+      "name": "15-folded-bars-whole: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 688,
+        "chatBottom": 744,
+        "boardBottom": 452,
+        "screen": 900
       }
     },
     {
       "name": "the build stamp is clean",
       "ok": true,
-      "seen": "LÉLU 06dce15 · mission/47.2-widget-system · production · built 2027-01-01 23:31Z"
+      "seen": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z"
     },
     {
       "name": "no page errors",

@@ -1,9 +1,9 @@
 {
   "device": "phone",
-  "build": "LÉLU 06dce15 · mission/47.2-widget-system · production · built 2027-01-01 23:31Z",
-  "at": "2027-01-01T23:34:51.196Z",
-  "passed": 29,
-  "of": 29,
+  "build": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z",
+  "at": "2027-01-02T00:28:16.344Z",
+  "passed": 37,
+  "of": 37,
   "checks": [
     {
       "name": "01-several-widgets: the chat bar is whole and uncovered",
@@ -28,6 +28,50 @@
       ]
     },
     {
+      "name": "a card whose text is cut off shows a scroll hint",
+      "ok": true,
+      "seen": [
+        {
+          "kind": "news",
+          "overflow": 827,
+          "hint": true
+        },
+        {
+          "kind": "browser",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "notifications",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "calendar",
+          "overflow": 0,
+          "hint": false
+        },
+        {
+          "kind": "system",
+          "overflow": 62,
+          "hint": true
+        },
+        {
+          "kind": "memory",
+          "overflow": 44,
+          "hint": true
+        }
+      ]
+    },
+    {
+      "name": "a board that goes on below the edge shows a scroll hint",
+      "ok": true,
+      "seen": {
+        "scrolls": 652,
+        "hint": true
+      }
+    },
+    {
       "name": "02-editing-a-widget: the chat bar is whole and uncovered",
       "ok": true,
       "seen": {
@@ -48,7 +92,7 @@
           "0 task(s): 0 running · 0 queued · 0 done",
           "No tasks in the engine yet.",
           "— Memory —",
-          "Stored memories: 7",
+          "Stored memories: 8",
           "Memory providers: 4 registered · 2 available",
           "local: ready"
         ]
@@ -75,21 +119,21 @@
       "seen": {
         "before": {
           "x": 8,
-          "y": 430,
-          "w": 183,
-          "h": 138
+          "y": 260,
+          "w": 374,
+          "h": 150
         },
         "moved": {
-          "x": 68,
-          "y": 340,
-          "w": 183,
-          "h": 138
+          "x": 16,
+          "y": 170,
+          "w": 374,
+          "h": 150
         },
         "resized": {
-          "x": 68,
-          "y": 340,
-          "w": 253,
-          "h": 228
+          "x": 16,
+          "y": 170,
+          "w": 374,
+          "h": 240
         }
       }
     },
@@ -137,29 +181,29 @@
       "seen": {
         "headlines": [
           {
-            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
-            "source": "AP News",
-            "time": "2h ago"
-          },
-          {
             "title": "Live Updates: Explosions Rock Iran in New Wave of U.S. and Israeli Strikes",
             "source": "The New York Times",
-            "time": "29m ago"
+            "time": "23m ago"
           },
           {
-            "title": "Panel advances Trump plan to build plaza at Lincoln Memorial, paint Eisenhower building",
-            "source": "The Washington Post",
-            "time": "9h ago"
+            "title": "US intel agencies brief Congress but provide no evidence Cuba was planning an imminent drone attack",
+            "source": "AP News",
+            "time": "3h ago"
           },
           {
-            "title": "Live updates: Parts of LA remain under flash flood threat",
-            "source": "NBC Los Angeles",
-            "time": "15m ago"
+            "title": "Winter storm batters California, spawns tornadoes, cuts power as flooding threatens",
+            "source": "Reuters",
+            "time": "3h ago"
           },
           {
             "title": "Truck explosion in New York City injures eight people",
             "source": "BBC",
-            "time": "3h ago"
+            "time": "4h ago"
+          },
+          {
+            "title": "Trump celebrates New Year at Mar-a-Lago by complaining Iran military official stole his war term",
+            "source": "The Independent",
+            "time": "9h ago"
           }
         ],
         "neko": [
@@ -237,7 +281,7 @@
       "seen": {
         "copies": 1,
         "by": "lelu",
-        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 9\nMemory providers: 4 registered · 2 avail"
+        "body": "— Tasks & Missions —\n0 task(s): 0 running · 0 queued · 0 done\nNo tasks in the engine yet.\n— Memory —\nStored memories: 12\nMemory providers: 4 registered · 2 avai"
       }
     },
     {
@@ -265,7 +309,7 @@
       "seen": {
         "chatTop": 580,
         "chatBottom": 636,
-        "boardBottom": 327,
+        "boardBottom": 463,
         "screen": 760
       }
     },
@@ -275,38 +319,38 @@
       "seen": [
         {
           "kind": "news",
-          "top": 292,
-          "h": 48
+          "top": 474,
+          "h": 44
         },
         {
           "kind": "browser",
-          "top": 292,
-          "h": 48
+          "top": 522,
+          "h": 44
         },
         {
           "kind": "notifications",
-          "top": 348,
-          "h": 48
+          "top": 570,
+          "h": 44
         },
         {
           "kind": "calendar",
-          "top": 348,
-          "h": 48
+          "top": 618,
+          "h": 44
         },
         {
           "kind": "memory",
-          "top": 404,
-          "h": 48
+          "top": 666,
+          "h": 44
         },
         {
           "kind": "system",
-          "top": 404,
-          "h": 48
+          "top": 714,
+          "h": 44
         },
         {
           "kind": "morning-desk",
-          "top": 460,
-          "h": 48
+          "top": 762,
+          "h": 44
         }
       ]
     },
@@ -322,9 +366,88 @@
       ]
     },
     {
+      "name": "open cards do not sit on top of each other",
+      "ok": true,
+      "seen": [
+        {
+          "kind": "briefings",
+          "x": 8,
+          "y": 60,
+          "w": 374,
+          "h": 150
+        },
+        {
+          "kind": "usage",
+          "x": 8,
+          "y": 218,
+          "w": 374,
+          "h": 150
+        },
+        {
+          "kind": "voice",
+          "x": 8,
+          "y": 376,
+          "w": 374,
+          "h": 150
+        }
+      ]
+    },
+    {
+      "name": "open card titles are not cut with dots",
+      "ok": true,
+      "seen": [
+        {
+          "title": "Briefings",
+          "fits": true
+        },
+        {
+          "title": "Usage",
+          "fits": true
+        },
+        {
+          "title": "Voice",
+          "fits": true
+        }
+      ]
+    },
+    {
       "name": "the minimized bars are whole in the picture",
       "ok": true,
-      "seen": 7
+      "seen": 5
+    },
+    {
+      "name": "folded bar titles are not cut with dots",
+      "ok": true,
+      "seen": [
+        {
+          "title": "Briefings",
+          "fits": true
+        },
+        {
+          "title": "News",
+          "fits": true
+        },
+        {
+          "title": "Browser",
+          "fits": true
+        },
+        {
+          "title": "Notifications",
+          "fits": true
+        },
+        {
+          "title": "Calendar & Time",
+          "fits": true
+        },
+        {
+          "title": "System & Runtime",
+          "fits": true
+        },
+        {
+          "title": "Morning Desk",
+          "fits": true
+        }
+      ]
     },
     {
       "name": "13-old-info-minimized-one-opened: the chat bar is whole and uncovered",
@@ -355,14 +478,68 @@
       "name": "the clock card kept itself current with no page reload",
       "ok": true,
       "seen": {
-        "atStart": "11:33:51 PM",
-        "atEnd": "11:34:51 PM"
+        "atStart": "12:26:52 AM",
+        "atEnd": "12:28:13 AM"
+      }
+    },
+    {
+      "name": "14-tidy-layout: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 580,
+        "chatBottom": 636,
+        "boardBottom": 327,
+        "screen": 760
+      }
+    },
+    {
+      "name": "tidy lays the cards out with no card on another",
+      "ok": true,
+      "seen": [
+        {
+          "kind": "usage",
+          "x": 8,
+          "y": 60,
+          "w": 374,
+          "h": 150
+        },
+        {
+          "kind": "voice",
+          "x": 8,
+          "y": 218,
+          "w": 374,
+          "h": 150
+        },
+        {
+          "kind": "calendar",
+          "x": 8,
+          "y": 376,
+          "w": 374,
+          "h": 150
+        },
+        {
+          "kind": "memory",
+          "x": 8,
+          "y": 534,
+          "w": 374,
+          "h": 150
+        }
+      ]
+    },
+    {
+      "name": "15-folded-bars-whole: the chat bar is whole and uncovered",
+      "ok": true,
+      "seen": {
+        "chatTop": 580,
+        "chatBottom": 636,
+        "boardBottom": 327,
+        "screen": 760
       }
     },
     {
       "name": "the build stamp is clean",
       "ok": true,
-      "seen": "LÉLU 06dce15 · mission/47.2-widget-system · production · built 2027-01-01 23:31Z"
+      "seen": "LÉLU 0230bf9 · mission/47.2-widget-system · production · built 2027-01-02 00:26Z"
     },
     {
       "name": "no page errors",
