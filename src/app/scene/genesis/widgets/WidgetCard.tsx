@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import WidgetStore from "../../../../core/widgets/WidgetStore";
 import { QUICK_PAGES, WIDGET_SKINS, WIDGET_SOURCES, addressToUrl, skinFor } from "../../../../core/widgets/catalog";
 import type { BoardInsets } from "../../../../core/widgets/model";
@@ -45,7 +45,9 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
   const store = WidgetStore.getInstance();
   const [panel, setPanel] = useState<"none" | "edit" | "new-tab">("none");
   const card = useRef<HTMLElement | null>(null);
+  const body = useRef<HTMLDivElement | null>(null);
   const tabs = useRef<HTMLDivElement | null>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
   const view: WidgetView = widget.views.find((item) => item.id === widget.activeViewId) ?? widget.views[0];
   const snapshot = widget.snapshot;
   const skin = skinFor(widget.skin);
@@ -55,6 +57,22 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
   const folded = Boolean(widget.minimized) && !focused;
   const shownUrl = snapshot?.livePage?.ok ? snapshot.livePage.url : view.url;
   const canGoBack = Boolean(view.trail?.length) || widget.history.filter((id) => widget.views.some((item) => item.id === id)).length > 1;
+
+  // Text that is cut by the edge of the card says so, so a reader knows it scrolls.
+  const checkBody = useCallback(() => {
+    const node = body.current;
+    if (!node) return;
+    setMoreBelow(node.scrollHeight - node.scrollTop - node.clientHeight > 4);
+  }, []);
+  useEffect(() => {
+    checkBody();
+    const node = body.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(checkBody);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [checkBody]);
+  useEffect(() => { checkBody(); });
 
   // Keep the active tab in sight when LÉLU or Heru switches.
   useEffect(() => {
@@ -258,15 +276,18 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
         </form>
       ) : null}
 
-      <div className="wg-body" data-widget-body>
-        {view.kind === "news" ? <NewsBody widget={widget} view={view} /> : view.kind === "browser" ? <PageBody widget={widget} view={view} engine={engine} /> : (
-          <>
-            {snapshot?.error ? <p className="wg-error">{snapshot.error}</p> : null}
-            <ul className="wg-lines" data-widget-lines>
-              {(snapshot?.error ? [] : snapshot?.lines ?? [`Reading ${view.label}…`]).map((line, at) => <li key={`${at}-${line.slice(0, 24)}`}>{line}</li>)}
-            </ul>
-          </>
-        )}
+      <div className="wg-body-wrap">
+        <div className="wg-body" data-widget-body ref={body} onScroll={checkBody}>
+          {view.kind === "news" ? <NewsBody widget={widget} view={view} /> : view.kind === "browser" ? <PageBody widget={widget} view={view} engine={engine} /> : (
+            <>
+              {snapshot?.error ? <p className="wg-error">{snapshot.error}</p> : null}
+              <ul className="wg-lines" data-widget-lines>
+                {(snapshot?.error ? [] : snapshot?.lines ?? [`Reading ${view.label}…`]).map((line, at) => <li key={`${at}-${line.slice(0, 24)}`}>{line}</li>)}
+              </ul>
+            </>
+          )}
+        </div>
+        {moreBelow ? <span className="wg-more" data-widget-more>Scroll for more ▾</span> : null}
       </div>
 
       <footer className="wg-foot" data-live-status={status}>

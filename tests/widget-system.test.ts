@@ -161,12 +161,15 @@ test("desktop and phone layouts tile widgets inside the safe area, clear of the 
     const laid = layoutWidgets(widgets, viewport);
     const insets = boardInsets(viewport);
     assert.equal(laid.length, widgets.length);
+    // A phone stacks six cards one under another: the board scrolls below its first cards.
+    const scrolls = laid.some((widget) => widget.y + widget.height > viewport.height - insets.bottom + 1);
+    assert.equal(scrolls, viewport.width < 720, `only the phone stack scrolls at ${viewport.width}`);
     for (const widget of laid) {
       assert.ok(widget.width >= 120 && widget.height >= 80, `${widget.kind} keeps usable size at ${viewport.width}`);
       assert.ok(widget.x >= insets.left - 1, `${widget.kind} starts after the left inset`);
       assert.ok(widget.y >= insets.top - 1, `${widget.kind} starts below the top inset`);
       assert.ok(widget.x + widget.width <= viewport.width - insets.right + 1, `${widget.kind} ends before the right edge`);
-      assert.ok(widget.y + widget.height <= viewport.height - insets.bottom + 1, `${widget.kind} stays above the composer`);
+      if (!scrolls || widget.y === insets.top) assert.ok(widget.y + widget.height <= viewport.height - insets.bottom + 1, `${widget.kind} stays above the composer`);
     }
     for (let i = 0; i < laid.length; i += 1) {
       for (let j = i + 1; j < laid.length; j += 1) {
@@ -185,16 +188,24 @@ test("desktop and phone layouts tile widgets inside the safe area, clear of the 
   assert.equal(pinned.y, 180);
 });
 
-test("phone layout keeps News and Browser wide, compact cards in pairs", () => {
+test("phone layout stacks every card and folded bar full width, one per row", () => {
+  const viewport = { width: 390, height: 844 };
   const widgets = ["news", "browser", "notifications", "calendar"].map((kind, index) =>
     createWidget(kind as never, { id: `w-${kind}`, order: index }),
   );
-  const laid = layoutWidgets(widgets, { width: 390, height: 844 });
-  const news = laid.find((widget) => widget.id === "w-news")!;
-  const browser = laid.find((widget) => widget.id === "w-browser")!;
-  const calendar = laid.find((widget) => widget.id === "w-calendar")!;
-  assert.ok(news.width > calendar.width * 1.5, "news spans both phone columns");
-  assert.ok(browser.width > calendar.width * 1.5, "browser spans both phone columns");
+  const folded = { ...createWidget("memory", { id: "w-memory", order: 4 }), minimized: true };
+  const laid = layoutWidgets([...widgets, folded], viewport);
+  const left = 8;
+  const width = viewport.width - 16;
+  for (const widget of laid) {
+    assert.equal(widget.x, left, `${widget.kind} fills the phone width from the left margin`);
+    assert.equal(widget.width, width, `${widget.kind} is full width`);
+  }
+  const open = laid.filter((widget) => !widget.minimized).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < open.length; i += 1) assert.ok(open[i].y >= open[i - 1].y + open[i - 1].height, `${open[i].kind} sits below the card before it, not on it`);
+  const bar = laid.find((widget) => widget.id === "w-memory")!;
+  assert.ok(bar.y >= open[open.length - 1].y + open[open.length - 1].height, "the folded bar sits below the open cards");
+  assert.ok(bar.height < 60, "a folded bar is a title bar");
 });
 
 /* --------------------------- multi-browsing ----------------------------- */

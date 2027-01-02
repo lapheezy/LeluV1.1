@@ -115,7 +115,14 @@ body[data-lelu-widget-board] .cw { display: none; }
 .wg-panel input, .wg-panel select, .wg-panel textarea { flex: 1; min-width: 0; min-height: 34px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); font-size: 14px; }
 .wg-quick { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.wg-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
+.wg-body-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+.wg-body { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
+/* A card whose text goes on below the edge fades out and says so, in place of a silent cut. */
+.wg-more {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 22px 12px 5px; pointer-events: none;
+  font-size: 11.5px; font-weight: 650; letter-spacing: .01em; text-align: center; color: var(--ink);
+  background: linear-gradient(to bottom, transparent, var(--ground) 72%);
+}
 .wg-lines { margin: 0; padding: 10px 13px; list-style: none; display: flex; flex-direction: column; gap: 6px; font: 13.5px/1.45 var(--face); }
 .wg-lines li { overflow-wrap: anywhere; }
 .wg-lines li:first-child { font-size: 15px; font-weight: 600; }
@@ -214,6 +221,8 @@ body[data-lelu-widget-board] .cw { display: none; }
   .wg-toggle { top: calc(110px + env(safe-area-inset-top)); left: auto; right: 12px; }
   .wg-board-bar { left: 8px; right: 8px; gap: 6px; padding: 0 6px 0 12px; }
   .wg-bar-count { visibility: hidden; }
+  /* A folded bar is the full width of the phone, so its title is never cut with dots. */
+  .wg-card[data-widget-minimized="true"] .wg-titles strong { font-size: 14px; }
   /* Two home controls float where the cards are on a phone; they come back when the board closes. */
   body[data-lelu-widget-board] [data-workspace-pill], body[data-lelu-widget-board] [data-spatial-nav-tab] { display: none !important; }
   .wg-palette { left: 8px; right: 8px; grid-template-columns: 1fr 1fr; }

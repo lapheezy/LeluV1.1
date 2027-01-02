@@ -622,7 +622,8 @@ export function boardInsets(viewport: WidgetViewport, clearFrom?: number | null)
 /**
  * Tile every widget that was NOT placed by hand inside the board area.
  * Rows share the height while they stay readable; past that the board scrolls.
- * A phone gives News and Browser the full width and packs the others in pairs.
+ * A phone is too narrow for two readable cards side by side: every card gets
+ * the full width, stacked, and folded bars get the full width so titles fit.
  * Hand-placed widgets stay put, pulled back only if this screen would cut them off.
  */
 export function layoutWidgets(
@@ -632,14 +633,15 @@ export function layoutWidgets(
 ): WidgetInstance[] {
   const compact = viewport.width < 720;
   const gap = compact ? 8 : 12;
-  const columns = compact ? 2 : viewport.width >= 1200 ? 3 : 2;
+  const columns = compact ? 1 : viewport.width >= 1200 ? 3 : 2;
   const availableW = Math.max(120, viewport.width - insets.left - insets.right);
   const availableH = Math.max(120, viewport.height - insets.top - insets.bottom);
 
   // Folded cards are bars below the open ones, whatever their place in the order.
   const folded = ordered(widgets).filter((widget) => widget.minimized);
-  const bar = compact ? MINIMIZED_HEIGHT + 4 : MINIMIZED_HEIGHT;
-  const barsH = Math.ceil(folded.length / columns) * (bar + gap);
+  const bar = MINIMIZED_HEIGHT;
+  const barsGap = compact ? 4 : gap;
+  const barsH = Math.ceil(folded.length / columns) * (bar + barsGap);
 
   const rows: Array<{ tall: boolean; cells: Array<{ id: string; col: number; span: number }>; used: number }> = [];
   for (const widget of ordered(widgets)) {
@@ -657,7 +659,7 @@ export function layoutWidgets(
   const weight = (tall: boolean) => (tall ? 1.5 : 1);
   const smallest = (tall: boolean) => (compact ? (tall ? 168 : 112) : 220);
   // Once the board scrolls anyway, cards take the height that reads well.
-  const scrolling = (tall: boolean) => (compact ? (tall ? 250 : 138) : 300);
+  const scrolling = (tall: boolean) => (compact ? (tall ? 260 : 150) : 300);
   const unit = (availableH - barsH - gap * Math.max(0, rows.length - 1)) / Math.max(1, rows.reduce((sum, row) => sum + weight(row.tall), 0));
   const fits = rows.every((row) => unit * weight(row.tall) >= smallest(row.tall));
   const cellW = (availableW - gap * (columns - 1)) / columns;
@@ -677,7 +679,7 @@ export function layoutWidgets(
   }
   folded.forEach((widget, index) => placed.set(widget.id, {
     x: Math.round(insets.left + (index % columns) * (cellW + gap)),
-    y: Math.round(y + Math.floor(index / columns) * (bar + gap)),
+    y: Math.round(y + Math.floor(index / columns) * (bar + barsGap)),
     width: Math.round(cellW),
     height: bar,
   }));

@@ -65,6 +65,11 @@ const allLive = await until(() => { const all = [...document.querySelectorAll("[
 const clockAt = await card("calendar").locator("[data-widget-lines] li").first().innerText();
 await shot("01-several-widgets");
 check("six widgets are live at once", allLive, await page.locator("[data-widget-id]").evaluateAll((all) => all.map((item) => `${item.dataset.widgetKind}: ${item.dataset.widgetLiveStatus}`)));
+const cutCards = await page.evaluate(() => [...document.querySelectorAll('[data-widget-id][data-widget-minimized="false"]')].map((card) => {
+  const body = card.querySelector("[data-widget-body]");
+  return { kind: card.dataset.widgetKind, overflow: body ? body.scrollHeight - body.clientHeight : 0, hint: Boolean(card.querySelector("[data-widget-more]")) };
+}));
+check("a card whose text is cut off shows a scroll hint", cutCards.length >= 6 && cutCards.every((item) => item.overflow <= 4 || item.hint), cutCards);
 
 // 2. Edited, moved and resized by hand.
 const system = card("system");
@@ -176,6 +181,9 @@ const openBottom = await page.locator('[data-widget-minimized="false"]').evaluat
 check("older widgets are minimized below the new ones", old.length >= 6 && old.every((item) => item.h < 60 && item.top >= openBottom), old);
 const presented = await page.locator('[data-widget-id][data-widget-updated-by="lelu"]').evaluateAll((all) => all.map((item) => `${item.dataset.widgetKind}: ${item.dataset.widgetLiveStatus}`));
 check("LÉLU presents several widgets at once", ["briefings: live", "usage: live", "voice: live"].every((item) => presented.includes(item)), presented);
+const openBoxes = await page.locator('[data-widget-minimized="false"][data-widget-manual="false"]').evaluateAll((all) => all.map((item) => { const r = item.getBoundingClientRect(); return { kind: item.dataset.widgetKind, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+const onEachOther = openBoxes.some((a, i) => openBoxes.slice(i + 1).some((b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
+check("open cards do not sit on top of each other", openBoxes.length >= 3 && !onEachOther, openBoxes);
 
 // 7. Old information is one tap away, and folds again.
 await tell("minimize the briefings widget");
@@ -188,12 +196,27 @@ await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, are
 await page.waitForTimeout(400);
 const barsSeen = await page.locator("[data-widget-area]").evaluate((area) => { const view = area.getBoundingClientRect(); return [...area.querySelectorAll('[data-widget-minimized="true"]')].filter((item) => { const r = item.getBoundingClientRect(); return r.top >= view.top && r.bottom <= view.bottom + 1; }).length; });
 check("the minimized bars are whole in the picture", barsSeen >= 4, barsSeen);
+const barTitles = await page.locator('[data-widget-minimized="true"] [data-widget-title]').evaluateAll((all) => all.map((item) => ({ title: item.textContent, fits: item.scrollWidth <= item.clientWidth + 1 })));
+check("folded bar titles are not cut with dots", barTitles.length >= 4 && barTitles.every((item) => item.fits), barTitles);
 await shot("13-old-info-minimized-one-opened");
 check("LÉLU minimized one widget and a tap opened an older one", (await card("briefings").getAttribute("data-widget-minimized")) === "true" && (await card("memory").getAttribute("data-widget-minimized")) === "false", { stillMinimized: await page.locator('[data-widget-minimized="true"]').evaluateAll((all) => all.map((item) => item.dataset.widgetKind)) });
 
 await press(card("calendar").locator('[data-widget-action="restore"]'));
 const clockNow = await card("calendar").locator("[data-widget-lines] li").first().textContent();
 check("the clock card kept itself current with no page reload", clockNow !== clockAt && (await page.evaluate(() => window.__sameLoad === true)), { atStart: clockAt, atEnd: clockNow });
+// 8. Tidy: the stacked phone layout and whole folded bars.
+await press(page.locator('[data-widget-action="tidy"]'));
+await page.waitForTimeout(500);
+await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, 0));
+await page.waitForTimeout(300);
+await shot("14-tidy-layout");
+const tidyBoxes = await page.locator('[data-widget-minimized="false"]').evaluateAll((all) => all.map((item) => { const r = item.getBoundingClientRect(); return { kind: item.dataset.widgetKind, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }));
+const tidyOverlap = tidyBoxes.some((a, i) => tidyBoxes.slice(i + 1).some((b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
+const tidyStacked = !phone || tidyBoxes.every((box) => box.x === tidyBoxes[0].x && box.w === tidyBoxes[0].w);
+check("tidy lays the cards out with no card on another", tidyBoxes.length >= 2 && !tidyOverlap && tidyStacked, tidyBoxes);
+await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, area.scrollHeight));
+await page.waitForTimeout(300);
+await shot("15-folded-bars-whole");
 const stamp = (await page.locator("body").innerText()).match(/LÉLU [0-9a-f]{7,}\S* · [^\n]+/)?.[0];
 check("the build stamp is clean", stamp && !stamp.includes("dirty"), stamp);
 check("no page errors", pageErrors.length === 0, pageErrors);
