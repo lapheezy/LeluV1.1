@@ -7,7 +7,7 @@
  *   node scripts/environment/round15.mjs <phone|desktop> <world> [more …]
  */
 import sharp from "sharp";
-import { PICTURES, launch, open, settled, state, closeControls } from "./lib.mjs";
+import { PICTURES, ask, launch, open, settled, state, closeControls } from "./lib.mjs";
 const [device, ...jobs] = process.argv.slice(2);
 if (!/^(phone|desktop)$/.test(device ?? "") || !jobs.length) throw new Error("usage: round15.mjs <phone|desktop> <world> …");
 const desktop = device === "desktop", SHEET = "[data-core-controls]";
@@ -70,9 +70,8 @@ const choose = async (page, world) => {
   await page.waitForSelector('[data-interface-bar="applied"]', { state: "detached", timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(1000);
 };
-const alive = (page) => page.evaluate(async () => {
-  const mod = await import("/src/core/environment/AliveEngine.ts");
-  const A = mod.default.getInstance(), stage = document.querySelector(".cosmos-theme"), r = A.report("cosmos");
+const alive = (page) => ask(page, ["/src/core/environment/AliveEngine.ts", ["report", "life", "palette"]], (A) => {
+  const stage = document.querySelector(".cosmos-theme"), r = A.report("cosmos");
   return { report: r, breath: stage?.style.getPropertyValue("--alive-breath") ?? "", canvas: !!document.querySelector("[data-alive-beings]") };
 });
 const darkness = async (path) => {

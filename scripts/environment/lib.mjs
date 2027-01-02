@@ -70,11 +70,28 @@ export async function choose(page, id) {
   await page.evaluate((x) => document.querySelector(`[data-environment="${x}"]`)?.click(), id);
 }
 export const closeControls = (page) => page.evaluate(() => { const b = document.querySelector(".ccx-plus"); if (b?.getAttribute("aria-expanded") === "true") b.click(); });
+/**
+ * One of her running engines, asked inside the page. On the development server it is imported by its source file; in the
+ * built app, where names are shortened, it is found among the files the page has already loaded by the methods it has.
+ */
+export const ask = (page, [src, methods], question, arg) =>
+  page.evaluate(async ([src, methods, question, arg]) => {
+    const kept = (window.__leluEngines ??= {});
+    if (!kept[src]) {
+      if (document.querySelector('script[src*="/@vite/client"]')) kept[src] = (await import(src)).default;
+      else {
+        const files = new Set([...document.querySelectorAll('script[src*="/assets/"]')].map((e) => e.src).concat([...document.querySelectorAll('link[rel="modulepreload"]')].map((e) => e.href), performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/assets\/[^?]+\.js$/.test(n))));
+        for (const f of files) { const m = await import(f).catch(() => ({})); for (const v of Object.values(m)) if (typeof v === "function" && typeof v.getInstance === "function" && methods.every((k) => k in v.prototype)) kept[src] = v; if (kept[src]) break; }
+      }
+      if (!kept[src]) throw new Error(`${src} is not in the files this page has loaded`);
+    }
+    return new Function("engine", "arg", `return (${question})(engine, arg)`)(kept[src].getInstance(), arg);
+  }, [src, methods, question.toString(), arg]);
+const ENVIRONMENT = ["/src/core/environment/EnvironmentEngine.ts", ["applyPair", "restorePrevious", "languageId"]];
 /** What is really on screen: read from the document and the running engine, not from what was asked for. */
 export const state = (page) =>
-  page.evaluate(async () => {
-    const { default: Engine } = await import("/src/core/environment/EnvironmentEngine.ts");
-    const e = Engine.getInstance(), v = e.getView(), r = document.documentElement, cs = getComputedStyle(r), stage = document.querySelector(".cosmos-theme .ws");
+  ask(page, ENVIRONMENT, (e) => {
+    const v = e.getView(), r = document.documentElement, cs = getComputedStyle(r), stage = document.querySelector(".cosmos-theme .ws");
     return { shown: v.shown ? `${v.shown.id}@${v.shown.version}` : null, running: v.running, progress: +e.coordinator.state.progress.toFixed(3), previewing: v.previewing, attr: r.getAttribute("data-lelu-environment"), form: r.getAttribute("data-env-form"), composition: r.getAttribute("data-cosmos-composition"), paper: cs.getPropertyValue("--env-paper").trim(), world: stage?.getAttribute("data-world") ?? null, tier: stage?.getAttribute("data-world-tier") ?? null, ms: stage?.getAttribute("data-world-ms") ?? null, galaxy: document.querySelector(".cosmos-theme canvas")?.dataset.galaxy ?? null, flat: !!document.querySelector("[data-world-flat]") };
   });
 /** One-shot animations and colour transitions have ended: only then can two moments be compared. */
