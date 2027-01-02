@@ -1,132 +1,109 @@
-# Live voice while working: a 10-minute VoxCPM2 conversation with real browsers, interruption and overlapping orders
+# Live voice while working — phone-first proof (2027-01-02)
 
-Mission date: 2027-01-01. Branch: `mission/live-voice-while-working` (continues from `1be55b27`, head includes `120e961d` plus the report commit). Machine: 4 CPU cores, 15 GiB RAM, no GPU. Nothing is merged to `main`.
+Mission date: 2027-01-02, continuing the 2027-01-01 mission. Branch: `mission/live-voice-while-working` (continues from `1be55b27`). Machine: 4 CPU cores, 15 GiB RAM, no GPU. Nothing is merged to `main`.
+
+The proof pictures show the clean build badge **`LÉLU a9e5fb1 · mission/live-voice-while-working · production · built 2027-01-02 02:22`**, no `+dirty`. `a9e5fb19` is the last code commit; the commit that adds this report and the fresh evidence is documentation only.
 
 ## In plain words
 
-1. **Her own voice, for 10 minutes.** In one desktop run of **606 s (10 min 06 s)** LÉLU held an 18-turn live spoken conversation. All 18 utterances were heard and transcribed. Every answered speech request was **VoxCPM2** in her reference voice (`X-Lelu-Engine: voxcpm2`, worker `local`, port 8788); there were **no 5xx answers**. First sound after a turn: median **4.75 s**, worst **7.85 s**. Transcript: median **3.81 s**. Her audible speech: 16.0 s; **2 dropouts** inside a sentence (135 ms and 126 ms gaps between buffered sentences).
-2. **Working in real browsers while talking.** During that same conversation she ran **4 orders** in **4 separate chats**, each with its own live-browser lane (Neko's Chromium, one tab per order), read **14 real pages** (electricbikeexplorer.com, ebikegearlab.com, sparklingpicks.com, myelectricbikelife.com, himiwaybike.com, ebikerevolt.com, solar.com, consumeraffairs.com, keychron.com, forbes.com, wikihow.com, thisoldhouse.com, keter.com, mybuilder.com), showed each finding as it was read, and announced finished orders aloud while still listening. One finding landed while she spoke and two while the person spoke; 13 barge-ins happened without stopping the work.
-3. **Interruption stops her voice, not her work.** "Wait, stop." at 17 s cut her voice **0.67 s** after she started speaking (`playback-failed`/`cancelled`, worker request aborted), and both research orders kept reading pages. New orders that arrived while she was speaking (a8, a11) or while a page was being read (a5, a6, a9) were taken into the right chat; when a newer order took over her voice, the older answer was marked `superseded` and the research stayed done.
-4. **Overlapping, back-to-back and other-project orders stay apart.** Order 2 ("…also look up what home solar panels cost") started while order 1 was running; order 3 was "For my home office project, find quiet mechanical keyboards" (a different project, `Home office`); order 4 was "Start a new project called Garden Shed, and research how to build a shed base" (project `Garden Shed`). She named which was which ("Two separate jobs.", "…in its own chat"), folded the solar order when Heru said "Minimize the solar one." (and folded it back when he asked for its results), folded the others on "Put away the others.", and brought one back on "Bring back the keyboards." No order lost its findings: all four ended `done` with 6, 2, 2 and 4 results.
-5. **Multiple results.** The final state has four finished orders with several findings each; her final answers quote several pages per order (e.g. bikes: 6 results, shed: 4 results). Pages that refused or asked for a human check were recorded as refused, not faked (e.g. lowes.com "the site refused the page", amazon.com "nothing on the page was about this", 331racing.com "the site asked for a human check").
-6. **What is synthetic, and what still needs Heru's phone.** The person is a **synthetic speaker** (Piper en_US ryan) played into the page's microphone stream at the moment the page is in the right state; no physical microphone, loudspeaker or phone took part. The phone picture is a **390×844 mobile viewport** (Pixel 8 user agent, touch) in Chromium, not a phone. Real iPhone/Android microphone and speaker tests still need Heru's own phone.
+1. **The phone comes first.** In one **iPhone 16e profile run at 390×844** (Chromium mobile emulation), LÉLU held a **420.9 s (7 min 01 s)** live spoken conversation with **18 of 18** utterances heard and transcribed. **15** had her first sound, median **2.22 s**, worst **4.15 s** (the first proof's worst was 30.29 s). Transcript after speech end: median **1.90 s**. Her audible speech: **36.6 s**; **6** short dropouts inside a sentence (under 400 ms). **0 composer controls covered** in all 12 pictures; **12 unique pictures, no duplicates**. All **27** answered voice requests were **VoxCPM2 / local** (`X-Lelu-Engine: voxcpm2`, worker `local`); **0** 5xx answers; **0** page errors. Page usable in **3.06 s** (under 4 s).
+2. **Desktop is the secondary example.** In one 1440×900 run of **503.9 s (8 min 24 s)**: **18/18** heard, **15** first sounds, median **3.86 s**, worst **7.90 s**; transcript median **3.28 s**; **0 covered controls** in 12 unique pictures; **23** answered voice requests, all VoxCPM2/local, **0** 5xx. Page usable in **4.51 s** (0.51 s over 4 s; stated as measured).
+3. **She works in real browsers while talking.** Both runs opened **4 orders** in **4 separate chats**, each with its own live-browser lane (Neko's Chromium, one tab per order): the phone run read **25 real pages**, the desktop run **23** (bike shops, solar sites, Keychron, Amazon, Forbes, wikiHow, Angi, This Old House, home-improvement sites and others). Refused pages are recorded as refused, not faked. Her findings kept arriving while she spoke and while the person spoke.
+4. **Smart scroll.** She moves the chat and any page she is reading down by herself as new words, pages or pictures arrive: **308** self-moves on the phone, **287** on desktop. When the person speaks, the view stops at once and carries on when they are done: **55** holds in each run; **0.00 s** restart delay after the hold; pixels moved during a hold: **68 px** on the phone (two activity lists, 34 px each, while speech was being confirmed; the chat thread moved 0 px) and **2 px** on desktop. **3 / 4** page-reading stops matched the person's speech.
+5. **A real audio-device test (not a phone).** `scripts/verify-audio-devices.cjs` replaced nothing in the page: Chromium opened a real PulseAudio microphone with `getUserMedia`, played her voice to a real PulseAudio loudspeaker output, recorded it, and fed both the recording and an **AAC/MP4 (iPhone format)** clip to the app's own speech-to-text. All three spoken clips were heard (transcript **1.80 / 1.79 / 2.43 s**), first sound **2.09 / 2.46 / 3.07 s**, the recorded loudspeaker carried "I hear you.", "Let me think about that." and "One moment.", and the AAC clip came back as **"Bring back the keyboards."** in **1.59 s** (HTTP 200). See `evidence/audio-devices.json`.
+6. **What is still synthetic, and what still needs Heru's phone.** The person is a **synthetic speaker** (Piper en_US ryan) played into the page's microphone stream; no physical microphone, loudspeaker or phone took part. The phone picture is Chromium's **iPhone 16e profile (390×844)**, not an iPhone. Real iPhone/Android microphone, loudspeaker and Safari audio tests still need Heru's own phone.
 
-## What was fixed in this turn (to make the proof honest)
+## The faults Heru found — closed, with the fresh numbers
 
-| Commit | Fix | Why it mattered |
-|---|---|---|
-| `c503fcb7` | Wait for a busy VoxCPM2 worker instead of a 15 s cooldown after a slow health probe; drop Whisper's trailing slash tokens | A 7-minute run lost 8 short replies to 503 "no speech engine" |
-| `abac192a` | Wait and retry when the worker answers 503 "queue is full"; local worker queue default 4 → 16; strip a lone trailing `//` token | Live conversation asks for several sentences at once |
-| `7d6c321d` | Retry the momentary 503 "model unavailable: llama.cpp answered 503" that follows a cancelled generation, and never cool down a healthy worker for it | 5 replies were lost right after a barge-in; worst latency 45 s, later 7.85 s |
-| `120e961d` | Let a chat stage shrink inside a short module window; clean Whispers trailing slashes on the live transcript path too | The phone split gives each chat a short window; a 520 px floor pushed content out of it |
+| Fault from the first proof | Cause found | Fix (commit) | Fresh result |
+|---|---|---|---|
+| Purple reply block covered the chat and clipped the composer on a phone | Full `.lpv` card sat between the stage and composer in a short stacked window | One-line pill above the composer; Read it / Not now still one tap (`ce2b85b4`) | Visible as a slim pill in `phone-08`, `phone-09`, `phone-10`, `phone-11`; chat and composer clear |
+| 32 covered composer controls in 8/12 phone pictures | Background stacked chats kept live composers under the front one | Back chat in a phone split is inactive: its composer and reply pill are hidden; only the front chat takes input (`ce2b85b4`, `ff6c4869`, `bd20aaa9`) | **coveredControls 0** in 12/12 phone pictures and 12/12 desktop pictures |
+| 30.29 s worst first sound on the phone | Three causes: "Ring back" routed to the slow local model; a cached "Let me think about that." waited 28 s because the HTTP path asked for the starting voice engine first; the local model was niced to 8/6 and given up as unreachable | `bring/ring/put/fetch back/up` reopen folded chats (`ce2b85b4`); cached phrase served without waiting for the engine, sample rate known while away (`33d503a6`, `19065997`); `scripts/ears-first.sh` puts Whisper 0, local model 3, reading browser 10 (`5025400b`, `33d503a6`) | Phone worst first sound **4.15 s** (median 2.22 s); a11 general question first sound 3.87 s, a17 2.22 s |
+| "Bring back the keyboards." mis-heard and did not reopen the chat | Show words lacked the recogniser near-miss "ring back" | Tolerant reopen words + spoken confirmation; test added (`ce2b85b4`) | Heard correctly in both fresh runs: phone "Bring back the keyboards." → "Here it is." **1.63 s**, keyboards chat reopened; desktop same → "Here it is." **3.39 s** |
+| Other clear faults in the runs | (1) Whisper wrote **"HUT AWAYING the others!"** for "Put away the others." and the desk took it for small talk, so nothing folded. (2) "Why is the sky blue?" returned **provider-unavailable** because `LocalLLMAdapter.generate` sent the chat history **without the person's question**; llama.cpp answered `400 Cannot have 2 or more assistant messages at the end of the list.` | (1) put/hut … away/awaying taken as minimise; test added. (2) The question is now the trailing user turn, as in every other provider; test added (`a9e5fb1`) | Phone a13 "HUT AWAYING THE others!" → "Folded away." **1.56 s**; fold samples show solar kept and the others folded. a17 "Why is the sky blue?" answered with a Rayleigh-scattering explanation; a11 answered "…Kilimanjaro…five thousand eight hundred ninety-five metres…". Desktop a13 folded at **2.87 s** |
+| Duplicate phone proof files (phone-09 = phone-10, phone-11 = phone-end) | Old proof set was copied twice | Script keeps only unique pictures (records `sameAs`); old duplicate set replaced | Fresh phone set: **12 pictures, 12 unique SHA-256, 0 duplicates**; desktop: 12 unique |
 
-Tests added: `tests/voice-vox-routes.test.ts` (busy probe waited for, full queue waited for, momentary llama.cpp 503 retried) and `tests/voice-finalization.test.ts` (`cleanTranscript`). No existing assertion was weakened.
+## Measurements — phone run (iPhone 16e profile, 390×844), primary
 
-## Measurements (desktop final run, 1440×900)
-
-Evidence: `evidence/desktop.json` (full page events) and `TRANSCRIPT-desktop.md` (per-turn table and voice requests). Screenshots: `proof/desktop/` (12 pictures; build badge `LÉLU 7d6c321 · mission/live-voice-while-working · production`, no `+dirty`).
-
-| Measure | Value |
-|---|---|
-| Session length | **606.0 s (10 min 06 s)** |
-| Spoken by person / heard | **18 / 18** |
-| Answered aloud (`spoke`) | 13 (plus 4 `superseded`, 1 `cancelled`) |
-| First sound after turn | median **4.75 s**, worst **7.85 s** |
-| Transcript after speech end | median **3.81 s** |
-| Her audible speech | 16.0 s |
-| Dropouts inside a sentence | **2** (135 ms, 126 ms) |
-| Barge-ins | 13 |
-| Orders / pages read | **4 / 14** |
-| Findings while she spoke / while person spoke | 1 / 2 |
-| Voice requests | 15 answered, **all `voxcpm2`/`local`** (11 prepared from cache, 4 generated); 12 stopped before answering (barge-in / superseded) and never played |
-| 5xx answers | **0** |
-| Page errors | 0 |
-| Composer controls covered by a panel | **0** across all 12 pictures |
-
-### Per-turn table (seconds from session start)
-
-| Turn | How the person spoke | Heard by LÉLU | Spoken | First sound | Outcome |
-|---|---|---|---|---|---|
-| a1 | free | Hi, Lélu, can you hear me? | 2.80–4.17 | — | spoke |
-| a2 | free | Research the best electric bikes for steep hills and also look up what home solar panels cost. | 7.85–12.89 | 3.40 | spoke (two orders) |
-| a3 | speaking | Wait, stop. | 16.90–17.74 | cut her voice after 0.67 | cancelled |
-| a4 | reading | Why do leaves change color in autumn? | 25.91–27.73 | — | superseded |
-| a5 | reading | For my home office project, find quiet mechanical keyboards. | 35.61–39.10 | 7.80 | spoke |
-| a6 | reading | Minimize the solar one. | 53.40–54.63 | 6.40 | spoke |
-| a7 | free | How is it going? | 66.15–66.97 | — | spoke |
-| a8 | speaking | For the electric bikes, also check the battery range. | 111.10–114.13 | 2.13 | spoke |
-| a9 | reading | Start a new project called Garden Shed and research how to build a shed base. | 123.96–128.20 | 7.85 | spoke (new project + chat) |
-| a10 | free | What did you find about the electric bikes? | 146.21–147.95 | — | spoke |
-| a11 | speaking | What is the tallest mountain in Africa? | 217.32–219.10 | — | superseded |
-| a12 | free | Show me the solar results. | 297.89–299.35 | 3.94 | spoke |
-| a13 | free | Put away the others. | 308.73–309.81 | 4.75 | spoke |
-| a15 | free | Ring back the keyboards. | 319.25–320.60 | — | superseded |
-| a16 | free | For the garden shed, also check what gravel costs. | 399.46–402.22 | 3.72 | spoke |
-| a17 | reading | Why is the sky blue? | 434.35–435.69 | — | superseded |
-| a18 | free | What did you find for the garden shed? | 515.12–516.49 | — | spoke |
-| a14 | free | Thank you, that is everything for now. | 525.90–527.72 | — | spoke |
-
-The clip transcript for a9 carried Whisper's trailing `// // //` run at transcribe time (fixed after this run in `src/core/voice/VoiceEngine.ts`); it became part of that chat's title in these pictures.
-
-### Orders, chat separation and folding
-
-| Order | Project | Results | State | Fold history |
-|---|---|---|---|---|
-| Best electric bikes for steep hills | — | 6 (3 hosts refused for a human check) | done | folded at 47 s when the keyboards order came, reopened at 153 s, folded again at 303 s; final state folded |
-| Home solar panels cost | — | 2 | done | folded at 61 s on "Minimize the solar one.", reopened at 303 s on "Show me the solar results.", folded again at 314 s on "Put away the others." |
-| Quiet mechanical keyboards | Home office | 2 (amazon.com refused: page not about the question) | done | folded at 153 s; "Bring back the keyboards." was transcribed "Ring back the keyboards." so it stayed folded |
-| Build a shed base | Garden Shed | 4 (lowes.com refused the page, rona.ca no readable text) | done | open from 136 s, folded at 314 s on "Put away the others.", reopened at 520 s |
-
-Each order has its own conversation id and its own Neko browser lane; in the pictures two chats sit side by side and the named ones fold (see `proof/desktop/`). Folding was measured by the work desk samples: solar folded on the named order at 61 s, and all non-prevalent orders folded at 314 s while the newest work continued.
-
-### Pictures (desktop)
-
-- `desktop-01-interrupted-two-orders-working.jpg` — after "Wait, stop.", two orders working in two chats at once, microphone still listening.
-- `desktop-02-question-while-reading.jpg` — a question answered while a page is being read.
-- `desktop-03-third-order-other-project.jpg` — third order, own project, own chat.
-- `desktop-04-solar-folded.jpg` — solar chat folded after "Minimize the solar one."
-- `desktop-05-more-for-the-bikes.jpg` — "also check the battery range" added to the bikes order.
-- `desktop-06-fourth-order-new-project.jpg` — fourth order, new project Garden Shed.
-- `desktop-07-bike-results.jpg`, `desktop-08-solar-results.jpg`, `desktop-09-others-folded.jpg` — results and folding on demand.
-- `desktop-10-more-for-the-shed.jpg`, `desktop-11-shed-results.jpg` — more research for the shed and several results.
-- `desktop-end.jpg` — end state.
-
-## Phone view (390×844) — measured
-
-Evidence: `evidence/phone.json`, `TRANSCRIPT-phone.md`; pictures `proof/phone/` (12 pictures; build badge `LÉLU 120e961 · mission/live-voice-while-working · production`, no `+dirty`).
+Evidence: `evidence/phone.json`; full transcript and voice requests: `TRANSCRIPT-phone.md`; pictures: `proof/phone/` (12 run pictures + `audio-devices.jpg`).
 
 | Measure | Value |
 |---|---|
-| Session length | **417.1 s (6 min 57 s)** |
+| Session length | **420.9 s (7 min 01 s)** |
 | Spoken by person / heard | **18 / 18** |
-| Answered aloud (`spoke`) | 16 (plus 1 `superseded`, 1 `cancelled`) |
-| First sound after turn | median **3.49 s**, worst **30.29 s** |
-| Transcript after speech end | median **2.40 s** |
-| Her audible speech | 19.5 s |
-| Dropouts inside a sentence | **3** |
-| Barge-ins | 14 |
-| Orders / pages read | **4 / 15** |
-| Findings while she spoke / while person spoke | 2 / 3 |
-| Voice requests | 18 answered, **all `voxcpm2`/`local`**; 13 stopped before answering and never played |
-| 5xx answers | **0** |
+| First sound present (`answeredAloud`) | **15** (15 `spoke`, 3 `cancelled`: a3 "Wait, stop.", a4, a11) |
+| First sound after turn | median **2.22 s**, worst **4.15 s** |
+| Transcript after speech end | median **1.90 s** |
+| Full spoken answer after a general question | a11 answered at first sound 3.87 s; a17's full answer took **74.42 s** to sound on this CPU; answer median 2.13 s |
+| Her audible speech | 36.6 s |
+| Dropouts inside a sentence (<400 ms) | 6 |
+| Barge-ins | 6 |
+| Orders / pages read (findings) | **4 / 25** |
+| Findings while she spoke / while person spoke | 1 / 3 |
+| Voice requests | 34 total; **27 answered 200, all `voxcpm2`/`local`** (22 prepared from cache, 5 generated); 18 cancelled before finishing; **0 5xx** |
+| Page usable after open | **3.06 s** |
+| Smart scroll | **308** self-moves · **55** holds on the person · **68 px** moved during holds (activity lists only; thread 0) · **3** page-reading stops |
+| Composer controls covered | **0** across all 12 pictures |
+| Pictures / duplicates | **12 / 0** |
 | Page errors | 0 |
 
-Phone limitations, stated plainly:
-- This is Chromium mobile emulation at 390×844 with a synthetic microphone, **not a physical phone**; real iPhone/Android microphone, speaker and touch tests still need Heru's phone.
-- Two chats are stacked in the phone split. The check's reach probe reports **32 covered controls** across 8 of the 12 phone pictures (0 in the other 4). They are the background Cosmos/Universe composer controls that sit underneath the stacked chat windows (the probe scans every composer in the page), not the foreground chat's own composer, which is visible and clear in the bottom window. On desktop the same probe reports **0** covered controls in all 12 pictures. This background-composer overlap on a phone should be cleaned up in a later change; it is not claimed as fixed.
-- The phone run was made alone on the machine, with the desktop run's fixes already in place.
+Orders (all four `done`): Best electric bikes for steep hills — 9 findings, 2 refused (electricbikewiki.com, 331racing.com asked for a human check); Home solar panels cost — 5 findings; Quiet mechanical keyboards (Home office) — 5 findings; Build a shed base (Garden Shed) — 6 findings, 3 refused (lowes.com refused the page, amazon.com and bestproductsreviews.com nothing on the page was about it). Fold history (samples): bikes folded when the keyboards order came (39.4 s); solar folded on "Minimized the Solar One." (50.1 s); bikes reopened on its report request (92.0 s); "Show me the solar results." opened solar and folded bikes (255.3 s); "HUT AWAYING the others!" folded the shed and keyboards while keeping solar (263.6 s); "Bring back the keyboards." reopened keyboards (272.2 s); the final report question opened the shed and folded solar (369.4 s).
+
+Pictures (phone first): `phone-01-interrupted-two-orders-working.jpg`, `phone-02-question-while-reading.jpg`, `phone-03-third-order-other-project.jpg`, `phone-04-solar-folded.jpg`, `phone-05-more-for-bikes.jpg`, `phone-06-fourth-order-new-project.jpg`, `phone-07-bike-results.jpg`, `phone-08-solar-results.jpg`, `phone-09-others-folded.jpg`, `phone-10-more-for-shed.jpg`, `phone-11-shed-results.jpg`, `phone-end.jpg`; plus `audio-devices.jpg` (real audio-device check, phone profile).
+
+## Measurements — desktop run (1440×900), secondary example
+
+Evidence: `evidence/desktop.json`; transcript: `TRANSCRIPT-desktop.md`; pictures: `proof/desktop/` (12).
+
+| Measure | Value |
+|---|---|
+| Session length | **503.9 s (8 min 24 s)** |
+| Spoken by person / heard | **18 / 18** |
+| First sound present | **15** (4 `superseded` include a4, a11, a17; 1 `cancelled` a3) |
+| First sound after turn | median **3.86 s**, worst **7.90 s** |
+| Transcript after speech end | median **3.28 s** |
+| Her audible speech | 28.6 s |
+| Dropouts inside a sentence (<400 ms) | 7 |
+| Barge-ins | 5 |
+| Orders / pages read (findings) | **4 / 23** |
+| Findings while she spoke / while person spoke | 4 / 2 |
+| Voice requests | 23 answered 200, **all `voxcpm2`/`local`** (22 prepared, 1 generated); 13 cancelled before finishing; **0 5xx** |
+| Page usable after open | **4.51 s** |
+| Smart scroll | **287** self-moves · **55** holds · **2 px** moved during holds · **4** page-reading stops |
+| Composer controls covered | **0** across all 12 pictures |
+| Pictures / duplicates | **12 / 0** |
+| Page errors | 0 |
+
+Desktop orders (all `done`): bikes 8 findings, 1 refused; solar 5; keyboards 5, 2 refused; shed 5, 3 refused. "HUT AWAYING THE others!" folded at 2.87 s and "Bring back the keyboards." answered "Here it is." at 3.39 s.
+
+## Real audio devices and speech-to-text
+
+`scripts/verify-audio-devices.cjs`, run alone on the clean build (`evidence/audio-devices.json`, `evidence/loudspeaker.wav`, `proof/phone/audio-devices.jpg`):
+
+- Path: PulseAudio microphone (null-sink monitor, listed as "Remapped Monitor of Null Output") → Chromium `getUserMedia` → LÉLU → `AudioContext` → PulseAudio output sink → recorded → app `/api/voice/stt`. Nothing in the page replaced; `pageTouched` false; audio context running; 4 output devices.
+- a1 "Hi, Lélu. Can you hear me?" → heard "Hi! Well, can you hear me?" (transcript 1.80 s, first sound 2.09 s, loudspeaker recorded "I hear you.").
+- a4 "Why do leaves change color in autumn?" → heard exactly (1.79 s, first sound 2.46 s, loudspeaker recorded "Let me think about that."; superseded by a15 within the script's 7 s window).
+- a15 "Bring back the keyboards." → heard exactly (2.43 s, first sound 3.07 s, loudspeaker recorded "One moment.").
+- iPhone format: the a15 clip converted to **AAC in MP4, 48 kHz** posted as `audio/mp4` → HTTP 200 in **1.59 s**, text **"Bring back the keyboards."** (This is the format an iPhone records; Safari's own audio rules still need the phone.)
+- One barge-in was held within 0 ms of onset and her voice stopped after 3.23 s.
 
 ## Tests and typecheck
 
 - `npx tsc -p tsconfig.app.json --noEmit`: **exit 0**.
-- Focused scenario, voice and self tests: `tests/voice-vox-routes.test.ts`, `tests/voice-finalization.test.ts`, `tests/work-orders.test.ts`, `tests/neko-lanes.test.ts`, `tests/voice-voxcpm-live.test.ts`, `tests/self-awareness.test.ts`: **56 tests, 55 pass, 0 fail, 1 skipped** (the skipped one is the live-worker test that only runs with a VoxCPM2 server address).
-- `tests/work-orders.test.ts` alone: 16 pass (order separation, chat per order, interrupt keeps working, minimize/fold, multiple results, spoken news). `tests/voice-vox-routes.test.ts` covers the three busy-worker cases added this turn; `tests/voice-finalization.test.ts` covers the transcript cleanup.
-- `tests/neko-lanes.test.ts` and `tests/voice-voxcpm-live.test.ts` passed in the batch above.
+- Focused batch: `tests/voice-vox-routes.test.ts`, `tests/voice-finalization.test.ts`, `tests/work-orders.test.ts`, `tests/neko-lanes.test.ts`, `tests/voice-voxcpm-live.test.ts`, `tests/self-awareness.test.ts`, `tests/local-llm-adapter-node.test.ts`: **62 tests, 62 pass, 0 fail, 0 skipped** (the live-worker test runs because the VoxCPM2 worker is up).
+- Tests added this pass: `tests/work-orders.test.ts` — "Ring back the keyboards." (in `ce2b85b4`) and "HUT AWAYING the others!" taken as minimize; `tests/local-llm-adapter-node.test.ts` — the person's question is the trailing user turn sent to the local server even with history. No existing assertion was weakened.
+- No new dependency, no LangGraph or LangChain; Three.js and React Three Fiber are unchanged.
 
 ## Evidence integrity and limits
 
-- The check script `scripts/verify-work-while-talking.cjs` only taps the microphone button and plays clips when the page is in a named state; every number is read from the page's own events, the voice requests' response headers, the work desk, and Neko's live browser. No mock output, no canned transcript, no fake progress.
-- The person is synthetic (Piper en_US ryan). No physical microphone, speaker or phone was used. A real iPhone/Android phone-mic test is still needed from Heru.
-- On this CPU VoxCPM2 is slower than speech (RTF measured 5.7–24 by the worker's own status), so she answers with short spoken lines while the full findings stay in the chat; first sound can still take several seconds (up to 7.85 s in this run).
-- A run is timing-sensitive: running tests or a build in parallel slowed Whisper once and dropped a transcript; the evidence runs were made alone.
-- To keep the disk lean, `dist`, `node_modules` and `/tmp` scratch were removed after the runs (see the final message).
+- `scripts/verify-work-while-talking.cjs` only taps the microphone button and plays clips when the page is in a named state; every number is read from the page's own events, the voice requests' response headers, the work desk and Neko's live browser. No mock output, no canned transcript, no fake progress.
+- The person is synthetic; the phone is an emulated iPhone 16e profile with a synthetic microphone. The audio-device check uses PulseAudio devices, not a microphone capsule or a loudspeaker cone. Real iPhone/Android hardware tests still need Heru's phone.
+- On this 4-core CPU VoxCPM2 is slower than speech and the local 1.5B model runs at about 4–7 tokens/s. A first sound (a holding line like "Let me think about that.") is fast, but a full general-knowledge answer can take long to speak: on the phone a17's full answer took 74.42 s; the first sound itself was 2.22 s. This is model and voice speed, not phone audio start.
+- Page usable time: **3.06 s** on the phone run (under 4 s); **4.51 s** on the desktop run (0.51 s over 4 s), measured the same way.
+- The evidence runs were made alone on the machine: no test or build ran with them. `scripts/ears-first.sh` kept Whisper at 0, the local model at 3 and Neko's reading browser at 10.
+- To keep the disk lean, scratch files and build output are cleaned after the runs; `node_modules`/`dist` are not committed.
+
+## How to repeat
+
+Follow the playbook `live-voice-while-working` (`leluverse/self/playbooks/live-voice-while-working.json`): build from a clean tracked tree, run the phone check first and desktop second, each alone, then the audio-device check, and read the JSON summary as described there.

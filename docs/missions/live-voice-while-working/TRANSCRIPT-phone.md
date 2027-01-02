@@ -1,133 +1,166 @@
-# Phone viewport run (390x844): measured transcript and timings
+# Phone run (iPhone 16e profile, 390x844): measured transcript and timings
 
-Started 2027-01-01T22:44:43.106Z. Viewport 390x844 (Chromium mobile emulation, Pixel 8 user agent; not a physical phone). Speaker: synthetic clips (Piper, en_US ryan) played into the page's microphone stream; no physical microphone, loudspeaker or phone.
+Started 2027-01-02T02:24:47.911Z. Viewport 390x844 (iPhone 16e (Playwright), drawn by Chromium). Speaker: synthetic clips (Piper, en_US ryan) played into the page's microphone stream; no physical microphone, loudspeaker or phone.
 
 ## Summary
 
-- **sessionSeconds**: 417.1
+- **sessionSeconds**: 420.9
 - **spokenByPerson**: 18
 - **heard**: 18
-- **answeredAloud**: 10
-- **saidOnHerOwn**: 4
-- **firstSoundMedianSeconds**: 3.49
-- **firstSoundWorstSeconds**: 30.29
-- **transcriptMedianSeconds**: 2.4
-- **herSpeechSeconds**: 19.5
-- **dropoutsInsideSpeech**: 3
+- **answeredAloud**: 15
+- **saidOnHerOwn**: 0
+- **firstSoundMedianSeconds**: 2.22
+- **firstSoundWorstSeconds**: 4.15
+- **answerMedianSeconds**: 2.13
+- **answerWorstSeconds**: 74.42
+- **openedSeconds**: 3.06
+- **transcriptMedianSeconds**: 1.9
+- **herSpeechSeconds**: 36.6
+- **dropoutsInsideSpeech**: 6
 - **orders**: 4
-- **pagesRead**: 15
-- **findingsWhileSheSpoke**: 2
+- **pagesRead**: 25
+- **findingsWhileSheSpoke**: 1
 - **findingsWhileThePersonSpoke**: 3
-- **bargeIns**: 14
+- **viewsMovedBySelf**: 308
+- **timesPersonHeldTheView**: 55
+- **pxMovedWhilePersonSpoke**: 68
+- **pageReadingStops**: 3
+- **coveredControls**: 0
+- **picturesKept**: 12
+- **bargeIns**: 6
 - **pageErrors**: 0
 
 ## Turns (seconds from session start)
 
-| # | clip | Heru said (as heard) | spoken | heard | transcript s | first sound s | cut her voice s | outcome |
-|---|---|---|---|---|---|---|---|---|
-| a1 | now | Hi, Lélu. Can you hear me? | 2.63-4.02 | 5.73 | 1.71 | None | None | spoke |
-| a2 | free | Research the best electric bikes for steep hills and also look up what home solar panels cost. | 7.08-12.08 | 14.01 | 1.93 | 2.07 | None | spoke |
-| a3 | speaking | Wait, stop. | 14.82-15.65 | 17.54 | 1.89 | None | 0.61 | cancelled |
-| a4 | reading | Why do leaves change color in autumn? | 23.13-24.91 | 28.38 | 3.47 | None | None | superseded |
-| a5 | reading | For my home office project, find quiet mechanical keyboards. | 32.14-35.55 | 40.51 | 4.96 | 5.26 | None | spoke |
-| a6 | reading | Minimize the solar one. | 47.07-48.29 | 51.62 | 3.33 | 3.54 | None | spoke |
-| a7 | free | How is it going? | 56.61-57.44 | 60.48 | 3.04 | None | None | spoke |
-| a8 | speaking | For the electric bikes, also check the battery range. | 100.63-103.65 | 105.61 | 1.96 | 2.1 | None | spoke |
-| a9 | reading | Start a new project called Garden Shed and research how to build a shed base. | 133.15-137.21 | 140.44 | 3.23 | 3.49 | None | spoke |
-| a10 | free | What did you find about the electric bikes? | 150.89-152.64 | 155.22 | 2.58 | None | None | spoke |
-| a11 | speaking | What is the tallest mountain in Africa? | 219.69-221.69 | 223.63 | 1.94 | None | None | spoke |
-| a12 | free | Show me the solar results. | 258-259.46 | 262.08 | 2.62 | 2.88 | None | spoke |
-| a13 | free | Put away the others. | 267.55-268.6 | 271.06 | 2.46 | 2.59 | None | spoke |
-| a15 | free | Ring back the keyboards. | 276.48-277.82 | 279.98 | 2.16 | 30.29 | None | spoke |
-| a16 | free | For the garden shed, also check what gravel costs. | 310.44-313.18 | 315.33 | 2.15 | 2.33 | None | spoke |
-| a17 | reading | Why is the sky blue? | 344.05-345.36 | 347.33 | 1.97 | 27.24 | None | spoke |
-| a18 | free | What did you find for the garden shed? | 376.05-377.42 | 379.37 | 1.95 | None | None | spoke |
-| a14 | free | Thank you, that is everything for now. | 384.68-386.49 | 388.89 | 2.4 | None | None | spoke |
+| # | clip | Heru said (as heard) | spoken | heard | transcript s | first sound s | answer s | cut her voice s | outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| a1 | now | Hi! LeLU! Can you hear me? | 2.63-4.14 | 6.04 | 1.9 | 2.28 | None | None | spoke |
+| a2 | free | Research the best electric bikes for steep hills and also look up what home solar panels cost. | 8.63-14.06 | 15.73 | 1.67 | 1.84 | 1.84 | None | spoke |
+| a3 | speaking | Wait, stop. | 16.59-17.57 | 19.27 | 1.7 | None | None | 0.59 | cancelled |
+| a4 | reading | Why do leaves change color in autumn? | 26.23-27.93 | 30.27 | 2.34 | 2.98 | None | None | cancelled |
+| a5 | reading | For my home office project, find quite mechanical keyboards. | 32.23-35.84 | 39.35 | 3.51 | 3.8 | 3.8 | 0.28 | spoke |
+| a6 | reading | Minimized the Solar One. | 46.08-47.3 | 50.1 | 2.8 | 2.98 | 2.98 | None | spoke |
+| a7 | free | How is it going? | 55.09-55.95 | 57.96 | 2.01 | 2.1 | 2.1 | None | spoke |
+| a8 | speaking | For the electric bikes, also check the battery range. | 58.81-61.98 | 63.91 | 1.93 | 2.13 | 2.13 | 0.68 | spoke |
+| a9 | reading | Start a new project called Garden Shed and research how to build a shed base. | 70.77-75.37 | 79.37 | 4 | 4.15 | 4.15 | None | spoke |
+| a10 | free | What did you find about the electric bikes? | 87.12-89.06 | 91.91 | 2.85 | None | None | None | spoke |
+| a11 | speaking | What is the tallest mount in Africa? | 171.72-173.61 | 176.81 | 3.2 | 3.87 | None | None | cancelled |
+| a12 | free | Show me the solar results. | 252.18-253.65 | 255.16 | 1.51 | 1.64 | 1.64 | None | spoke |
+| a13 | free | HUT AWAYING THE others! | 260.65-261.87 | 263.33 | 1.46 | 1.56 | 1.56 | None | spoke |
+| a15 | free | Bring back the keyboards. | 269.14-270.58 | 272.11 | 1.53 | 1.63 | 1.63 | None | spoke |
+| a16 | free | For the garden shed, also check what gravel costs. | 274.72-277.52 | 278.92 | 1.4 | 1.52 | 1.52 | None | spoke |
+| a17 | reading | Why is the sky blue? | 287.79-289.08 | 290.62 | 1.54 | 2.22 | 74.42 | None | spoke |
+| a18 | free | What did you find for the garden shed? | 365.94-367.45 | 369.3 | 1.85 | None | None | 3.24 | spoke |
+| a14 | free | Thank you, as everything for now. | 374.74-376.64 | 378.3 | 1.66 | 2.34 | 41.7 | None | spoke |
 
 ## Voice requests
 
-| at s | engine | worker | status | prepared | stopped | text |
-|---|---|---|---|---|---|---|
-| 6.03 | voxcpm2 | local | 200 | False | True | The last thing I worked on was "Self-study: Why is the development runtime unreachable, and what can I still v |
-| 14.04 | voxcpm2 | local | 200 | True | False | Two separate jobs. |
-| 40.55 | voxcpm2 | local | 200 | True | False | On it. |
-| 41.49 | None | None | None | None | True | Quiet mechanical keyboards, for Home office, in its own chat. |
-| 51.63 | voxcpm2 | local | 200 | True | False | Folded away. |
-| 54.24 | voxcpm2 | local | 200 | True | False | One is finished. |
-| 55.68 | None | None | None | None | True | Home solar panels cost: three results. solar dot com says: A single four hundred-watt home solar panel costs a |
-| 60.48 | None | None | None | None | True | Best electric bikes for steep hills: finished, five results. |
-| 105.61 | voxcpm2 | local | 200 | True | False | On it. |
-| 106.43 | voxcpm2 | local | 200 | True | False | Adding that to the same chat. |
-| 109.72 | voxcpm2 | local | 200 | True | True | One is finished. |
-| 111.09 | None | None | None | None | True | Best electric bikes for steep hills: five results. electricbikeexplorer dot com says: It is one of the most co |
-| 140.45 | voxcpm2 | local | 200 | True | False | On it. |
-| 141.38 | None | None | None | None | True | Build a shed base, for Garden Shed, in its own chat. |
-| 155.25 | None | None | None | None | True | Best electric bikes for steep hills: six results. himiwaybike dot com says: Yes, properly equipped electric bi |
-| 256.78 | None | None | None | None | True | Best electric bikes for steep hills: six results. himiwaybike dot com says: Yes, properly equipped electric bi |
-| 262.14 | voxcpm2 | local | 200 | True | False | Here it is. |
-| 265.13 | voxcpm2 | local | 200 | True | True | One is finished. |
-| 266.5 | None | None | None | None | True | Quiet mechanical keyboards: three results. keychron dot com says: The best silent mechanical keyboard combines |
-| 271.07 | voxcpm2 | local | 200 | True | False | Folded away. |
-| 272.34 | None | None | None | None | True | Best electric bikes for steep hills, quiet mechanical keyboards and build a shed base. |
-| 307.99 | voxcpm2 | local | 200 | True | False | Folded away. |
-| 309.27 | None | None | None | None | True | Best electric bikes for steep hills, quiet mechanical keyboards and build a shed base. |
-| 315.35 | voxcpm2 | local | 200 | True | False | On it. |
-| 316.21 | voxcpm2 | local | 200 | True | False | Adding that to the same chat. |
-| 319.73 | voxcpm2 | local | 200 | True | False | One is finished. |
-| 321.13 | None | None | None | None | True | Best electric bikes for steep hills: six results. ebikerevolt dot com says: Its 500W rear hub motor with sixty |
-| 372.51 | voxcpm2 | local | 200 | True | False | On it. |
-| 373.26 | voxcpm2 | local | 200 | True | True | Adding that to the same chat. |
-| 379.38 | None | None | None | None | True | Build a shed base: three results. angi dot com says: In two thousand twenty-six the national average cost for  |
-| 416.4 | None | None | None | None | True | Build a shed base: three results. angi dot com says: In two thousand twenty-six the national average cost for  |
+| at s | engine | worker | status | prepared | first byte ms | stopped ms | text |
+|---|---|---|---|---|---|---|---|
+| 6.34 | voxcpm2 | local | 200 | true | 43 | 61 | I hear you. |
+| 15.76 | voxcpm2 | local | 200 | true | 102 | None | Two separate jobs. |
+| 26.63 | None | None | None | None | None | 65831 | I found something. electricbikeexplorer dot com says: It is one of the most confidence‑inspiring bikes on steep mixed terrain. |
+| 30.86 | voxcpm2 | local | 200 | true | 30 | None | Let me think about that. |
+| 39.39 | voxcpm2 | local | 200 | true | 208 | None | On it. |
+| 40.3 | voxcpm2 | local | 200 | true | 48 | 76 | It gets its own chat. |
+| 42.02 | voxcpm2 | local | 200 | true | 50 | 88 | I'm keeping the others going. |
+| 50.1 | voxcpm2 | local | 200 | true | 135 | None | Folded away. |
+| 51.44 | voxcpm2 | local | 200 | true | 23 | 103 | It's still running. |
+| 57.96 | voxcpm2 | local | 200 | true | 69 | None | Three are still running. |
+| 63.91 | voxcpm2 | local | 200 | true | 98 | 98 | On it. |
+| 64.77 | voxcpm2 | local | 200 | true | 22 | None | Adding that to the same chat. |
+| 79.38 | voxcpm2 | local | 200 | true | 77 | None | On it. |
+| 80.18 | voxcpm2 | local | 200 | true | 11 | None | It gets its own chat. |
+| 81.88 | voxcpm2 | local | 200 | true | 28 | 34 | It starts as soon as one finishes. |
+| 91.94 | None | None | None | None | None | 84835 | Here's what I found. myelectricbikelife dot com says: At around two thousand eight hundred ninety-nine dollars it undercuts most name-brand electric mountain bikes while... |
+| 176.91 | None | None | None | None | None | 36795 | One is finished. solar dot com says: A single four hundred-watt home solar panel costs about one hundred fifty dollars to four hundred fifty dollars depending on where... |
+| 177.44 | voxcpm2 | local | 200 | true | 20 | None | Let me think about that. |
+| 213.19 | voxcpm2 | local | 200 | false | 16138 | 41737 | The tallest mountain in Africa is Kilimanjaro, which stands at approximately five thousand eight hundred ninety-five meters, nineteen thousand three hundred forty feet, above sea level. |
+| 229.37 | voxcpm2 | local | 200 | false | 34757 | 82939 | One is finished. solar dot com says: A single four hundred-watt home solar panel costs about one hundred fifty dollars to four hundred fifty dollars depending on where... |
+| 255.19 | voxcpm2 | local | 200 | true | 66 | None | Here it is. |
+| 263.33 | voxcpm2 | local | 200 | true | 65 | None | Folded away. |
+| 272.12 | voxcpm2 | local | 200 | true | 66 | None | Here it is. |
+| 278.92 | voxcpm2 | local | 200 | true | 81 | None | On it. |
+| 279.7 | voxcpm2 | local | 200 | true | 17 | None | Adding that to the same chat. |
+| 291.21 | voxcpm2 | local | 200 | true | 72 | None | Let me think about that. |
+| 311.81 | voxcpm2 | local | 200 | false | 15924 | 51671 | The sky appears blue due to a phenomenon called Rayleigh scattering. This is the reason why blue light is scattered more than other colors when they interact with the Earth's atmosphere. |
+| 327.73 | voxcpm2 | local | 200 | false | 38718 | 41461 | As sunlight travels through the atmosphere, it encounters gas molecules and dust particles that scatter the light in all directions. |
+| 366.45 | None | None | None | None | None | 2743 | Blue light has a shorter wavelength and is scattered more than other colors, making them more visible during the day. The scattered blue light from the Earth's surface then appears as the sky. |
+| 369.32 | None | None | None | None | None | 9567 | Here's what I found. hellogravel dot com says: It goes two to three inches deep over four to six inches of compacted road base. six results for build a shed base. |
+| 378.88 | voxcpm2 | local | 200 | true | 68 | None | Of course. |
+| 379.09 | None | None | None | None | None | 20773 | One is finished. solar dot com says: A single four hundred-watt home solar panel costs about one hundred fifty dollars to four hundred fifty dollars depending on where... |
+| 399.29 | voxcpm2 | local | 200 | false | 5602 | 19029 | You're welcome! If you have any more questions, |
+| 405.19 | None | None | None | None | None | None | One is finished. solar dot com says: A single four hundred-watt home solar panel costs about one hundred fifty dollars to four hundred fifty dollars depending on where... |
 
 ## Orders
 
-- **Best electric bikes for steep hills** (project: None) state done, folded at end True, from 13.93s to 112.57s
-  - 23.96s electricbikeexplorer.com — Best Electric Bikes for Hills (2026 Guide) – Steep Climbs, Real Torque Picks - Electric Bike Explorer
-  - 26.67s ebikegearlab.com — Best Electric Bike for Hills 2026: Top Climbing E-Bikes Compared & Ranked
-  - 28.71s sparklingpicks.com — Best E-Bikes for Hills 2026 — Tested on Real Climbs | Sparkling Picks
-  - 31.96s myelectricbikelife.com — Best Electric Bikes for Hills and Steep Climbs
-  - 36.24s himiwaybike.com — Best Electric Bikes For Climbing Steep Hills - Himiway Ebike
-  - 111.99s ebikerevolt.com — Best E-Bikes for Hills: 7 Powerful Models That Conquer Steep | eBike Revolt
-  - refused electricbikewiki.com: the site asked for a human check
-- **Home solar panels cost** (project: None) state done, folded at end False, from 13.94s to 32.78s
-  - 24.46s solar.com — Solar Panel Cost in 2026: Prices by Size & State | Solar.com
-  - 27.35s consumeraffairs.com — How Much Do Solar Panels Cost? (2027)
-  - 31.75s thisoldhouse.com — Solar Panel Cost in 2027: Pricing and Savings Breakdown
-- **Quiet mechanical keyboards** (project: Home office) state done, folded at end True, from 40.39s to 56.2s
-  - 48.17s keychron.com — Silent Mechanical Keyboard
-  - 52.64s amazon.com — Amazon.com : quiet mechanical keyboard
-  - 55.59s forbes.com — Quietest Keyboards 2026 - Forbes Vetted
-- **Build a shed base** (project: Garden Shed) state done, folded at end False, from 140.38s to 323.81s
-  - 145.93s wikihow.com — How to Build a Shed: A Step by Step Guide with Design Plans
-  - 321.32s angi.com — How Much Does a Gravel Pad for a Shed Cost? [2026 Data] | Angi
-  - 323.24s site-measure.com — Gravel Pad for a Shed: How to Build the Base, Size & Cost
-  - refused lowes.com: the site refused the page
+- **Best electric bikes for steep hills** (project: None) state done, folded at end true, from 15.65s to 194.51s
+  - 26.55s electricbikeexplorer.com — Best Electric Bikes for Hills (2026 Guide) – Steep Climbs, Real Torque Picks - Electric Bike Explorer
+  - 48.04s ebikegearlab.com — Best Electric Bike for Hills 2026: Top Climbing E-Bikes Compared & Ranked
+  - 69s sparklingpicks.com — Best E-Bikes for Hills 2026 — Tested on Real Climbs | Sparkling Picks
+  - 89.84s myelectricbikelife.com — Best Electric Bikes for Hills and Steep Climbs
+  - 110.26s himiwaybike.com — Best Electric Bikes For Climbing Steep Hills - Himiway Ebike
+  - 139.86s ebikerevolt.com — Best E-Bikes for Hills: 7 Powerful Models That Conquer Steep | eBike Revolt
+  - 166.78s lectricebikes.com — Find eBikes for Sale | Best eBike Deals | Lectric – Lectric eBikes®
+  - 185.28s buyereviews.com — Our 10 Best Ebike In The US - 01/2027 | Buyereviews.com
+  - 188.13s gotrax.com — Electric Bikes for Adults & Teens | GOTRAX
+  - refused [object Object]
+  - refused [object Object]
+- **Home solar panels cost** (project: None) state done, folded at end true, from 15.65s to 121.48s
+  - 26.92s solar.com — Solar Panel Cost in 2026: Prices by Size & State | Solar.com
+  - 53.47s greenridgesolar.com — Calculator - Solar Panel Costs - Green Ridge Solar
+  - 78.7s consumeraffairs.com — How Much Do Solar Panels Cost? (2027)
+  - 96.74s forbes.com — Solar Panel Costs: By Type, Installation And More – Forbes Home
+  - 110.7s thisoldhouse.com — Solar Panel Cost in 2027: Pricing and Savings Breakdown
+- **Quite mechanical keyboards** (project: Home office) state done, folded at end false, from 39.25s to 170.79s
+  - 55.43s rtings.com — The 6 Best Quiet Keyboards of 2026 - RTINGS.com
+  - 81.33s keychron.com — Silent Mechanical Keyboard
+  - 105.09s amazon.com — Amazon.com : silent mechanical keyboard
+  - 125.44s rkgamingstore.com — Quiet Mechanical Keyboards for Work & Office | RK Royal Kludge
+  - 148.46s keyboardgear.com — 7 Best Quiet Mechanical Keyboards (2027): Silent Picks
+- **Build a shed base** (project: Garden Shed) state done, folded at end false, from 79.31s to 328.77s
+  - 140.34s wikihow.com — How to Build a Shed: A Step by Step Guide with Design Plans
+  - 285.17s angi.com — How Much Does a Gravel Pad for a Shed Cost? [2026 Data] | Angi
+  - 293.93s site-measure.com — Gravel Pad for a Shed: How to Build the Base, Size & Cost
+  - 300.98s theshedplanner.com — Gravel Base for a Shed: Best Stone, Depth and Yards by Size
+  - 308.35s buildblueprint.com — How to Build a Shed Gravel Pad Foundation - Build Blueprint
+  - 320.44s hellogravel.com — Driveway Gravel Delivery | Hello Gravel
+  - refused [object Object]
+  - refused [object Object]
+  - refused [object Object]
 
 ## What she announced on her own
 
-- 54.24s (done): One is finished. Home solar panels cost: 3 results. solar.com says: A single 400-watt home solar panel costs about $150 to $450, depending on where…
-- 109.72s (done): One is finished. Best electric bikes for steep hills: 5 results. electricbikeexplorer.com says: It is one of the most confidence‑inspiring bikes on steep mixed terrain.
-- 265.12s (done): One is finished. Quiet mechanical keyboards: 3 results. keychron.com says: The best silent mechanical keyboard combines quiet performance with premium…
-- 319.72s (done): One is finished. Best electric bikes for steep hills: 6 results. ebikerevolt.com says: Its 500W rear hub motor with 65 Nm torque handles moderate to steep hills…
+- (none)
 
 ## Speech stretches (her audible voice)
 
-14.15-15.43, 40.81-41.45, 51.83-52.95, 54.31-55.59, 105.75-106.39, 106.48-108.24, 109.8-111.08, 140.7-141.34, 262.34-263.62, 265.21-266.49, 271.19-272.31, 308.11-309.23, 315.51-316.15, 316.28-318.04, 319.79-321.07, 372.6-373.24, 373.33-375.09
+6.42-7.54, 15.9-17.18, 30.91-32.51, 39.64-40.28, 40.4-41.99, 42.1-44.02, 50.28-51.41, 51.56-52.68, 58.05-59.49, 64.11-66.57, 79.52-80.16, 80.22-81.82, 81.93-84.17, 177.48-179.08, 255.29-256.57, 263.43-264.55, 272.21-273.49, 279.04-279.68, 279.74-281.5, 291.3-292.9, 363.5-369.18, 378.98-379.62, 418.34-420.58
 
-Dropouts inside speech: [{'t': 106.39, 'ms': 86}, {'t': 316.15, 'ms': 134}, {'t': 373.24, 'ms': 93}]
+Dropouts inside speech: [{"t":40.28,"ms":118},{"t":41.99,"ms":104},{"t":51.41,"ms":154},{"t":80.16,"ms":67},{"t":81.82,"ms":105},{"t":279.68,"ms":65}]
+
+## Smart scroll and the person's floor
+
+- Moves made by the view on its own: **308**
+- Times the person's speech held a view: **55**
+- Pixels moved while the person had the floor: **68**
+- Page-reading stops on the person's speech: **3**
+  - lcu-activity#1 26.47-29.36s: stayed -34 px during the hold; went on after n/as
+  - lcu-activity#3 26.47-29.36s: stayed -34 px during the hold; went on after n/as
 
 ## Screenshots and composer reach
 
-- phone-01-interrupted-two-orders-working.jpg at 23.09s; composer controls reported covered: 0
-- phone-02-question-while-reading.jpg at 31.05s; composer controls reported covered: 0
-- phone-03-third-order-other-project.jpg at 47.03s; composer controls reported covered: 4
-- phone-04-solar-folded.jpg at 55.18s; composer controls reported covered: 0
-- phone-05-more-for-the-bikes.jpg at 113s; composer controls reported covered: 0
-- phone-06-fourth-order-new-project.jpg at 149.94s; composer controls reported covered: 4
-- phone-07-bike-results.jpg at 159.62s; composer controls reported covered: 4
-- phone-08-solar-results.jpg at 266.51s; composer controls reported covered: 4
-- phone-09-others-folded.jpg at 275.54s; composer controls reported covered: 4
-- phone-10-more-for-the-shed.jpg at 323.97s; composer controls reported covered: 4
-- phone-11-shed-results.jpg at 383.75s; composer controls reported covered: 4
-- phone-end.jpg at 417.23s; composer controls reported covered: 4
+- phone-01-interrupted-two-orders-working.jpg at 26.18s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-02-question-while-reading.jpg at 32.15s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-03-third-order-other-project.jpg at 46.03s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-04-solar-folded.jpg at 54.17s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-05-more-for-bikes.jpg at 70.68s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-06-fourth-order-new-project.jpg at 86.17s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-07-bike-results.jpg at 96.66s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-08-solar-results.jpg at 259.73s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-09-others-folded.jpg at 268.21s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-10-more-for-shed.jpg at 287.77s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-11-shed-results.jpg at 373.8s; composer controls reported covered: 0; visible composers: 4 controls
+- phone-end.jpg at 420.98s; composer controls reported covered: 0; visible composers: 4 controls
+
+Page errors: none

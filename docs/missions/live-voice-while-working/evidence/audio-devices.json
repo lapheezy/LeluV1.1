@@ -1,0 +1,116 @@
+{
+  "at": "2027-01-02T02:23:30.512Z",
+  "path": "PulseAudio source → getUserMedia → LÉLU → AudioContext → PulseAudio sink (recorded)",
+  "turns": [
+    {
+      "id": "a1",
+      "said": "Hi, Lélu. Can you hear me?",
+      "heard": "Hi! Well, can you hear me?",
+      "transcriptSeconds": 1.8,
+      "firstSoundSeconds": 2.09,
+      "cameOutOfTheLoudspeaker": "I hear you."
+    },
+    {
+      "id": "a4",
+      "said": "Why do leaves change color in autumn?",
+      "heard": "Why do leaves change color in autumn?",
+      "transcriptSeconds": 1.79,
+      "firstSoundSeconds": 2.46,
+      "cameOutOfTheLoudspeaker": "Let me think about that."
+    },
+    {
+      "id": "a15",
+      "said": "Bring back the keyboards.",
+      "heard": "Bring back the keyboards.",
+      "transcriptSeconds": 2.43,
+      "firstSoundSeconds": 3.07,
+      "cameOutOfTheLoudspeaker": "One moment."
+    }
+  ],
+  "requests": [
+    {
+      "t": 9.37,
+      "what": "tts",
+      "text": "I hear you.",
+      "status": 200,
+      "seconds": 0.06
+    },
+    {
+      "t": 10.6,
+      "what": "tts",
+      "text": "Before you asked, nothing was assigned, I was in my own back",
+      "status": 200,
+      "seconds": 6.15
+    },
+    {
+      "t": 17.86,
+      "what": "hush",
+      "status": 200,
+      "seconds": 0.02
+    },
+    {
+      "t": 18.46,
+      "what": "tts",
+      "text": "Let me think about that.",
+      "status": 200,
+      "seconds": 0.01
+    },
+    {
+      "t": 27.52,
+      "what": "tts",
+      "text": "One moment.",
+      "status": 200,
+      "seconds": 0.02
+    }
+  ],
+  "pageTouched": false,
+  "microphone": [
+    "audioinput: Default",
+    "audioinput: Remapped Monitor of Null Output",
+    "audiooutput: Default",
+    "audiooutput: Null Output",
+    "audiooutput: Null Output",
+    "audiooutput: Null Output"
+  ],
+  "voice": [
+    {
+      "said": "Hi! Well, can you hear me?",
+      "outcome": "spoke"
+    },
+    {
+      "said": "Why do leaves change color in autumn?",
+      "outcome": "superseded"
+    },
+    {
+      "said": "Bring back the keyboards.",
+      "outcome": null
+    }
+  ],
+  "audio": {
+    "audioContext": "running",
+    "loudspeakers": 4,
+    "outcomes": {
+      "spoke": 1,
+      "superseded": 1
+    },
+    "last": "superseded",
+    "interruption": {
+      "at": 1798856628587,
+      "heldWithinMs": 0,
+      "stoppedAfterOnsetMs": 3232
+    },
+    "bargeIns": 1,
+    "lastHold": {
+      "reason": "interrupted",
+      "heldMs": 3232,
+      "at": 1798856628587
+    }
+  },
+  "iphoneFormat": {
+    "format": "AAC in MP4, 48 kHz",
+    "said": "Bring back the keyboards.",
+    "status": 200,
+    "seconds": 1.59,
+    "text": "Bring back the keyboards."
+  }
+}

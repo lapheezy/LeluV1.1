@@ -33,15 +33,21 @@
   },
   {
    "id": "run",
-   "title": "PLAYWRIGHT_BROWSERS_PATH=<playwright> node scripts/verify-work-while-talking.cjs --clips <dir> --out <dir> --label desktop --min-seconds 330 --tail-seconds 90",
+   "title": "Phone first: node scripts/verify-work-while-talking.cjs --clips <dir> --out <dir> --phone --label phone --min-seconds 330 --tail-seconds 90 (iPhone 16e profile, 390x844), then the same without --phone for desktop (1440x900) as the secondary example",
    "kind": "note",
-   "why": "Same with --phone for the 390x844 mobile viewport. Run it alone on the machine: a test or a build in parallel slows Whisper and VoxCPM2 enough to change the measured latency and, once, to drop a transcript. The script only taps the microphone button and plays clips; it reads numbers from the page's own events, the voice requests' headers (X-Lelu-Engine), and the work desk."
+   "why": "Run each alone on the machine: a test or a build in parallel slows Whisper and VoxCPM2 enough to change the measured latency and, once, to drop a transcript. The script only taps the microphone button and plays clips; it reads numbers from the page's own events, the voice requests' headers (X-Lelu-Engine), and the work desk. Run scripts/ears-first.sh first so Whisper stays at 0, the local model at 3 and Neko's reading browser at 10."
+  },
+  {
+   "id": "audio",
+   "title": "PULSE=<dir with pactl and pacat> PULSE_LIBS=<libpulsecommon dir> PULSE_SERVER=unix:<socket> PW_LIBS=<playwright libs> node scripts/verify-audio-devices.cjs --clips <dir> --out <dir> --say a1,a4,a15",
+   "kind": "note",
+   "why": "This one replaces nothing in the page: Chromium opens a real PulseAudio microphone (a null-sink monitor) with getUserMedia, plays her voice to a real PulseAudio sink, records what came out and sends it to /api/voice/stt, and also sends a clip converted to AAC in MP4 (what an iPhone records). It is still not a phone: Safari on iPhone has its own audio rules."
   },
   {
    "id": "read",
    "title": "Read <label>.json: summary, turns, orders, said, voice, chats, shots",
    "kind": "note",
-   "why": "Check every voice request has engine voxcpm2 when it answered (stopped requests were cancelled by STOP and never spoke), every turn has a heard transcript, no shot has a blocked composer control, and each order ended done in its own chat. A 503 or playback-failed turn is a lost sentence, not a pass."
+   "why": "Check every answered voice request has engine voxcpm2 (stopped requests were cancelled by STOP and never spoke), every turn has a heard transcript, coveredControls is 0 in every shot, each order ended done in its own chat, and the smart-scroll numbers are real: viewsMovedBySelf, timesPersonHeldTheView, pxMovedWhilePersonSpoke (small residual at speech onset only; wentOnAfterSeconds 0), pageReadingStops. A 5xx, provider-unavailable or playback-failed turn is a lost sentence, not a pass."
   }
  ]
 }
