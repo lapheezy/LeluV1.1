@@ -23,6 +23,32 @@ function plain(html: string): string {
     .trim();
 }
 
+/**
+ * The words of a page in reading order, as its own headings and paragraphs. Menus,
+ * footers and buttons are left out. Empty when the page does not mark its paragraphs.
+ */
+export function readParagraphs(source: string, limit = 160): Array<{ heading: boolean; text: string }> {
+  const html = source
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(script|style|noscript|template|svg|nav|footer|form|button|aside|dialog)\b[\s\S]*?<\/\1>/gi, " ");
+  const found: Array<{ heading: boolean; text: string }> = [];
+  const seen = new Set<string>();
+  for (const match of html.matchAll(/<(h[1-3]|p|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const heading = /^h/i.test(match[1]);
+    const text = plain(match[2].replace(/<sup\b[\s\S]*?<\/sup>/gi, ""));
+    if (text.length < (heading ? 3 : 40) || seen.has(text)) continue;
+    seen.add(text);
+    // A heading with nothing under it is a menu entry, unless it is a headline.
+    const last = found[found.length - 1];
+    if (heading && last?.heading && last.text.split(" ").length < 5) found.pop();
+    found.push({ heading, text });
+    if (found.length >= limit) break;
+  }
+  const end = found[found.length - 1];
+  if (end?.heading && end.text.split(" ").length < 5) found.pop();
+  return found;
+}
+
 export function readHeadings(source: string, baseUrl: string, limit = 24): PageHeading[] {
   const html = source.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ");
   const found: PageHeading[] = [];

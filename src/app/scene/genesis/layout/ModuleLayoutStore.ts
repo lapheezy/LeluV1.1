@@ -15,6 +15,7 @@
 
 import KvStore from "../../../../core/storage/KvStore";
 import {
+  BOARD_WORKSPACE,
   DEFAULT_WORKSPACE,
   LAYOUT_STORAGE_KEY,
   LEGACY_DOCK_KEY,
@@ -125,7 +126,26 @@ export default class ModuleLayoutStore {
   }
 
   order(): string[] {
-    return dockOrder(this.layout.entries);
+    return dockOrder(this.shellEntries());
+  }
+
+  /** Windows, portals and chats. The widget board's cards are kept beside them and tiled by their own rules. */
+  private shellEntries(): ModuleLayoutEntry[] {
+    return this.layout.entries.filter((entry) => entry.workspace !== BOARD_WORKSPACE);
+  }
+
+  /**
+   * The widget board's cards, as this manager keeps them. The board decides
+   * where they go (it has to stay clear of the chat bar); their place, size,
+   * order of depth and folding live here with every other surface.
+   */
+  setBoardEntries(cards: ModuleLayoutEntry[]): void {
+    const before = this.entries(BOARD_WORKSPACE);
+    const next = workspaceEntries(cards.map((card) => ({ ...card, workspace: BOARD_WORKSPACE })), BOARD_WORKSPACE);
+    if (JSON.stringify(before) === JSON.stringify(next)) return;
+    // Shell windows did not move, so nobody who draws them is woken: a drag on a card stays smooth.
+    this.layout = { ...this.layout, entries: [...this.shellEntries(), ...next], updatedAt: Date.now() };
+    this.persist();
   }
 
   subscribe(listener: Listener): () => void {
@@ -133,8 +153,9 @@ export default class ModuleLayoutStore {
     return () => this.listeners.delete(listener);
   }
 
-  private commit(entries: ModuleLayoutEntry[]): WorkspaceLayout {
-    this.layout = { ...this.layout, entries, updatedAt: Date.now() };
+  /** Save new shell entries; the board's cards ride along untouched. */
+  private commit(shell: ModuleLayoutEntry[]): WorkspaceLayout {
+    this.layout = { ...this.layout, entries: [...shell, ...this.entries(BOARD_WORKSPACE)], updatedAt: Date.now() };
     this.persist();
     for (const listener of this.listeners) listener(this.layout);
     return this.layout;
@@ -149,8 +170,8 @@ export default class ModuleLayoutStore {
   }
 
   ensure(moduleId: string, workspace = DEFAULT_WORKSPACE): void {
-    if (this.layout.entries.some((entry) => entry.moduleId === moduleId)) return;
-    this.commit(autoArrange(addEntry(this.layout.entries, moduleId, workspace), defaultViewport()));
+    if (this.shellEntries().some((entry) => entry.moduleId === moduleId)) return;
+    this.commit(autoArrange(addEntry(this.shellEntries(), moduleId, workspace), defaultViewport()));
   }
 
   /** A drag or resize the person performed: manual from now on. */
@@ -159,7 +180,7 @@ export default class ModuleLayoutStore {
     this.ensure(moduleId);
     this.commit(
       placeManual(
-        this.layout.entries,
+        this.shellEntries(),
         moduleId,
         {
           x: rect.x ?? current.x,
@@ -173,23 +194,23 @@ export default class ModuleLayoutStore {
   }
 
   release(moduleId: string): void {
-    this.commit(releaseManual(this.layout.entries, moduleId));
+    this.commit(releaseManual(this.shellEntries(), moduleId));
   }
 
   arrange(viewport = defaultViewport()): void {
-    this.commit(autoArrange(this.layout.entries, viewport));
+    this.commit(autoArrange(this.shellEntries(), viewport));
   }
 
   /** Explicit "regenerate my layout": every entry returns to auto. */
   restore(viewport = defaultViewport()): string[] {
-    const { entries, changed } = restoreAutoLayout(this.layout.entries, viewport);
+    const { entries, changed } = restoreAutoLayout(this.shellEntries(), viewport);
     this.commit(entries);
     return changed;
   }
 
   reflow(viewport = defaultViewport()): void {
     this.viewport = viewport;
-    this.commit(reflowForViewport(this.layout.entries, viewport));
+    this.commit(reflowForViewport(this.shellEntries(), viewport));
   }
 
   /**
@@ -201,7 +222,7 @@ export default class ModuleLayoutStore {
     const previous = this.viewport;
     this.viewport = next;
     if (Math.abs(previous.width - next.width) < 2 && Math.abs(previous.height - next.height) < 2) return;
-    const scaled = scaleToViewport(this.layout.entries, previous, next);
+    const scaled = scaleToViewport(this.shellEntries(), previous, next);
     const reflowed = reflowForViewport(scaled, next);
     /*
      * The conversation is the primary surface. Auto-arrange gives a dock
@@ -235,18 +256,18 @@ export default class ModuleLayoutStore {
   }
 
   pin(moduleId: string, pinned: boolean): void {
-    this.commit(setPinned(this.layout.entries, moduleId, pinned));
+    this.commit(setPinned(this.shellEntries(), moduleId, pinned));
   }
 
   minimize(moduleId: string, minimized: boolean): void {
-    this.commit(setMinimized(this.layout.entries, moduleId, minimized));
+    this.commit(setMinimized(this.shellEntries(), moduleId, minimized));
   }
 
   move(moduleId: string, overId: string): void {
-    this.commit(reorder(this.layout.entries, moduleId, overId));
+    this.commit(reorder(this.shellEntries(), moduleId, overId));
   }
 
   forget(moduleId: string): void {
-    this.commit(removeEntry(this.layout.entries, moduleId));
+    this.commit(removeEntry(this.shellEntries(), moduleId));
   }
 }

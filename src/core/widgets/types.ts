@@ -124,6 +124,8 @@ export interface WidgetInstance {
   manual: boolean;
   /** Older information, folded to its title bar below the open cards. */
   minimized?: boolean;
+  /** Height Heru gave this card on a phone; the phone grid keeps it. */
+  phoneHeight?: number;
   views: WidgetView[];
   activeViewId: string;
   /** Visited view ids, newest last, so "back" always returns. */

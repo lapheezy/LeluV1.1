@@ -58,6 +58,8 @@ export interface WorkspaceLayout {
 
 export const LAYOUT_VERSION = 2 as const;
 export const DEFAULT_WORKSPACE = "default";
+/** The widget board's cards. They are smaller than windows and have their own tiling (core/widgets/model). */
+export const BOARD_WORKSPACE = "widgets";
 export const LAYOUT_STORAGE_KEY = "lelu.layout.v2";
 /** The dock settings the shell already persisted, read during migration. */
 export const LEGACY_DOCK_KEY = "lelu.dock.v1";
@@ -527,6 +529,23 @@ export function readLayout(
     }
     if (!Number.isFinite(entry.rect.x) || !Number.isFinite(entry.rect.y)) {
       skipped += 1;
+      continue;
+    }
+    if (entry.workspace === BOARD_WORKSPACE) {
+      // A card is smaller than any window, so window limits would change it. The board checks it when it opens.
+      if (![entry.rect.width, entry.rect.height].every((side) => Number.isFinite(side) && side > 0)) {
+        skipped += 1;
+        continue;
+      }
+      entries.push({
+        moduleId: entry.moduleId,
+        rect: { x: entry.rect.x, y: entry.rect.y, width: entry.rect.width, height: entry.rect.height },
+        zIndex: Number.isFinite(entry.zIndex) ? Number(entry.zIndex) : 1,
+        manual: entry.manual === true,
+        pinned: false,
+        minimized: entry.minimized === true,
+        workspace: BOARD_WORKSPACE,
+      });
       continue;
     }
     entries.push({

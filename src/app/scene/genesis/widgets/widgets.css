@@ -123,11 +123,10 @@ body[data-lelu-widget-board] .cw { display: none; }
 
 .wg-body-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
 .wg-body { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: auto; }
-/* A card whose text goes on below the edge fades out and says so, in place of a silent cut. */
+/* Text that goes on below the edge ends at a whole line (WidgetCard sets where), and the card says there is more. */
 .wg-more {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 22px 12px 5px; pointer-events: none;
-  font-size: 11.5px; font-weight: 650; letter-spacing: .01em; text-align: center; color: var(--ink);
-  background: linear-gradient(to bottom, transparent, var(--ground) 72%);
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
+  font-size: 11.5px; font-weight: 650; letter-spacing: .01em; color: var(--ink); background: var(--ground);
 }
 .wg-lines { margin: 0; padding: 10px 13px; list-style: none; display: flex; flex-direction: column; gap: 6px; font: 13.5px/1.45 var(--face); }
 .wg-lines li { overflow-wrap: anywhere; }
@@ -171,10 +170,44 @@ body[data-lelu-widget-board] .cw { display: none; }
 .wg-neko-type { flex: none; display: flex; gap: 6px; padding: 6px; background: var(--raised); }
 .wg-neko-type input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--ground); color: var(--ink); font-size: 13px; }
 .wg-neko-type button { height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 650; cursor: pointer; }
-.wg-reader { padding: 14px 18px 20px; background: #fbfaf7; color: #1f2328; min-height: 100%; box-sizing: border-box; font: 15px/1.6 Georgia, "Times New Roman", serif; }
+.wg-reading { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #fbfaf7; }
+.wg-reader { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 20px; color: #1f2328; box-sizing: border-box; font: 15px/1.6 Georgia, "Times New Roman", serif; }
+/* Says what the scrolling does, under the words and never over them. */
+.wg-reading-bar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 18px; border-top: 1px solid #dcd8cc; background: #f1eee4; color: #3f3b33; font-size: 12.5px; }
+.wg-board .wg-reading-bar button { min-height: 34px; padding: 0 12px; border: 0; background: none; color: #1f2328; font-size: 13px; font-weight: 650; cursor: pointer; }
 .wg-reader h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; }
+.wg-reader h4 { margin: 14px 0 5px; font-size: 16.5px; line-height: 1.3; }
 .wg-reader p { margin: 0 0 10px; max-width: 68ch; }
 .wg-reader .wg-error { color: #7f1d1d; background: #fee2e2; }
+
+/* A phone card: its whole name, whole lines, and for a page the whole page small. */
+.wg-mini-head { gap: 6px; min-height: 32px; padding: 0 2px 0 0; cursor: pointer; touch-action: auto; }
+.wg-grip { flex: none; display: grid; place-items: center; width: 34px; height: 32px; cursor: grab; touch-action: none; }
+.wg-mini-title { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; font: 650 14px/1.15 var(--face); }
+.wg-mini-left { flex: 1; min-width: 0; text-align: right; font-size: 12px; color: var(--quiet); white-space: nowrap; }
+.wg-body.wg-mini-body { overflow: hidden; }
+.wg-mini-lines { margin: 0; padding: 4px 11px 6px; list-style: none; display: flex; flex-direction: column; gap: 3px; font: 13px/1.35 var(--face); }
+.wg-mini-lines li { overflow-wrap: anywhere; }
+.wg-mini-lines[data-news-headlines] { gap: 6px; }
+.wg-mini-by { font-size: 12px; color: var(--quiet); }
+.wg-mini-web { display: flex; gap: 10px; height: 100%; padding: 0 8px 8px; background: var(--raised); color: #fff; }
+.wg-mini-page { flex: none; height: 100%; aspect-ratio: 1280 / 633; max-width: 74%; overflow: hidden; border-radius: 7px; background: #fbfaf7; color: #1f2328; }
+.wg-mini-page img { display: block; width: 100%; margin-top: calc(-100% * 87 / 1280); -webkit-user-drag: none; }
+/* Text drawn at page size and shown at a third of it, so it looks like the page it is. */
+.wg-mini-text { width: 300%; height: 300%; padding: 24px 32px; overflow: hidden; transform: scale(.3334); transform-origin: 0 0; font: 17px/1.5 Georgia, "Times New Roman", serif; }
+.wg-mini-text h3 { margin: 0 0 10px; font-size: 27px; line-height: 1.2; }
+.wg-mini-text p { margin: 0 0 9px; }
+.wg-mini-about { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.3; overflow: hidden; }
+.wg-mini-about b { overflow-wrap: anywhere; }
+.wg-mini-open { margin-top: auto; align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #fff; color: #16181d; font-size: 12px; font-weight: 650; white-space: nowrap; }
+
+/* The same page large on a phone: live on top, its words below. */
+.wg-page-phone { display: flex; flex-direction: column; }
+.wg-page-phone .wg-neko { position: relative; flex: none; height: auto; }
+.wg-page-phone .wg-neko-screen { flex: none; aspect-ratio: 1280 / 633; }
+.wg-page-phone .wg-reading { flex: 1; height: auto; border-top: 1px solid var(--line); }
+.wg-page-phone .wg-reader { padding-top: 10px; }
+.wg-board .wg-neko-keys { position: absolute; right: 8px; top: calc(100cqw * 633 / 1280 - 40px); min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; background: rgba(15, 23, 42, .9); color: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 
 /* ----------------------------------- looks ------------------------------- */
 
@@ -223,15 +256,33 @@ body[data-lelu-widget-board] .cw { display: none; }
 }
 @container widget (max-height: 160px) { .wg-tabs { display: none; } .wg-lines { padding: 7px 11px; gap: 3px; } }
 
-@media (max-width: 720px) {
+@media (max-width: 719px) {
   .wg-toggle { top: calc(110px + env(safe-area-inset-top)); left: auto; right: 12px; }
   .wg-board-bar { left: 8px; right: 8px; gap: 6px; padding: 0 6px 0 12px; }
   .wg-bar-count { visibility: hidden; }
-  /* A phone card is full width but has five controls in its header: tighter gaps and buttons
-     give the title the whole line, so no title is cut with dots. The subtitle stays on desktop. */
+  .wg-board .wg-pages { flex: none; min-height: 40px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: #f5f3ff; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  /* The board turns whole pages, so no card rests half out of view. */
+  .wg-area[data-phone][data-focused="false"] { scroll-snap-type: y mandatory; scrollbar-width: none; }
+  .wg-area[data-phone]::-webkit-scrollbar { display: none; }
+  /* Words of the home screen behind the gaps read like half-hidden cards. */
+  .wg-area[data-phone] { background: rgba(8, 8, 26, .93); }
+  .wg-card[data-mini][data-skin="browser"] .wg-resize::after { border-color: #fff; }
+  .wg-page-stop { position: absolute; left: 0; width: 1px; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  .wg-card { min-height: 58px; }
+  .wg-card[data-mini] { cursor: pointer; box-shadow: none; }
+  .wg-card[data-mini] .wg-resize { width: 26px; height: 22px; }
+  .wg-card[data-mini] .wg-resize::after { right: 4px; bottom: 4px; width: 9px; height: 9px; border-right-width: 2px; border-bottom-width: 2px; }
+  /* Large: the way back is the last and the brightest button. The line of text below has the room of the footer. */
+  .wg-card[data-focused="true"] [data-widget-action="focus"] { order: 9; margin-left: 6px; background: var(--accent); color: var(--on-accent); }
+  .wg-card[data-focused="true"][data-skin="browser"] .wg-head [data-widget-action="focus"] { background: #fff; color: #16181d; }
+  .wg-card[data-focused="true"] .wg-foot { display: none; }
+  /* Her answer takes three lines of the screen while the board is open; it moves past by itself. */
+  body[data-lelu-widget-board] .ccx-last { max-height: 76px; padding: 7px 14px; }
+  /* A large card has five controls in its header: tighter gaps and buttons give the title
+     the whole line, so no title is cut with dots. The subtitle stays on desktop. */
   .wg-card .wg-titles small { display: none; }
-  .wg-card .wg-head { gap: 5px; padding: 5px 5px 5px 9px; }
-  .wg-card .wg-head .wg-iconbtn { width: 33px; height: 33px; }
+  .wg-card:not([data-mini]) .wg-head { gap: 5px; padding: 5px 5px 5px 9px; }
+  .wg-card .wg-head .wg-iconbtn { width: 33px; height: 32px; }
   .wg-card .wg-head-actions { gap: 0; }
   .wg-card .wg-titles strong { font-size: 13.5px; }
   .wg-card[data-widget-minimized="true"] .wg-titles strong { font-size: 14px; }

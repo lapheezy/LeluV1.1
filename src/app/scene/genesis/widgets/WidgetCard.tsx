@@ -6,6 +6,7 @@ import { nekoTabKey } from "../../../../core/widgets/providers";
 import type { BrowserEngine, WidgetInstance, WidgetView } from "../../../../core/widgets/types";
 import WidgetIcon from "./WidgetIcon";
 import NekoTabView from "./NekoTabView";
+import ReadingView from "./ReadingView";
 
 interface WidgetCardProps {
   widget: WidgetInstance;
@@ -14,6 +15,37 @@ interface WidgetCardProps {
   now: number;
   insets: BoardInsets;
   focused: boolean;
+  /** A narrow screen: cards are miniatures that open with one tap. */
+  phone: boolean;
+}
+
+/**
+ * Text that goes on below the edge of a card must end at a whole line, never through one.
+ * Returns where the last whole item ends (from the top of the view) and how many are left.
+ */
+function wholeEdge(view: HTMLElement, sign: number): { edge: number; left: number } | null {
+  if (view.scrollHeight - view.scrollTop - view.clientHeight <= 4) return null;
+  const box = view.getBoundingClientRect();
+  const limit = box.top + view.clientHeight - sign;
+  const items = [...view.querySelectorAll<HTMLElement>("li, p, h3")];
+  let edge = 0;
+  let left = 0;
+  let cut: HTMLElement | null = null;
+  for (const item of items) {
+    const bottom = item.getBoundingClientRect().bottom;
+    if (bottom <= limit + 1) edge = Math.max(edge, bottom - box.top);
+    else {
+      cut ??= item;
+      left += 1;
+    }
+  }
+  if (edge <= 0 && cut) {
+    // One item taller than the card: keep its whole lines.
+    const words = document.createRange();
+    words.selectNodeContents(cut);
+    for (const line of words.getClientRects()) if (line.bottom <= limit + 1) edge = Math.max(edge, line.bottom - box.top);
+  }
+  return { edge: Math.round(edge > 0 ? edge : limit - box.top), left };
 }
 
 const ENGINE_NAMES: Record<BrowserEngine, string> = { neko: "Neko live", reader: "Reader", frame: "Web frame" };
@@ -41,13 +73,14 @@ function agoLabel(timestamp: number, now: number): string {
   return `updated ${Math.round(seconds / 60)}m ago`;
 }
 
-export default function WidgetCard({ widget, index, total, now, insets, focused }: WidgetCardProps) {
+export default function WidgetCard({ widget, index, total, now, insets, focused, phone }: WidgetCardProps) {
   const store = WidgetStore.getInstance();
   const [panel, setPanel] = useState<"none" | "edit" | "new-tab">("none");
   const card = useRef<HTMLElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
   const tabs = useRef<HTMLDivElement | null>(null);
-  const [moreBelow, setMoreBelow] = useState(false);
+  const [more, setMore] = useState<{ edge: number; left: number } | null>(null);
+  const dragged = useRef(false);
   const view: WidgetView = widget.views.find((item) => item.id === widget.activeViewId) ?? widget.views[0];
   const snapshot = widget.snapshot;
   const skin = skinFor(widget.skin);
@@ -55,15 +88,16 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
   const isPage = view.kind === "browser" || view.kind === "news";
   const engine: BrowserEngine = view.engine ?? "neko";
   const folded = Boolean(widget.minimized) && !focused;
+  const mini = phone && !focused && !folded;
   const shownUrl = snapshot?.livePage?.ok ? snapshot.livePage.url : view.url;
   const canGoBack = Boolean(view.trail?.length) || widget.history.filter((id) => widget.views.some((item) => item.id === id)).length > 1;
 
-  // Text that is cut by the edge of the card says so, so a reader knows it scrolls.
+  // Text that goes on below the card ends at a whole line, and the card says there is more.
   const checkBody = useCallback(() => {
     const node = body.current;
-    if (!node) return;
-    setMoreBelow(node.scrollHeight - node.scrollTop - node.clientHeight > 4);
-  }, []);
+    const next = node ? wholeEdge(node, mini ? 0 : 24) : null;
+    setMore((was) => (was?.edge === next?.edge && was?.left === next?.left ? was : next));
+  }, [mini]);
   useEffect(() => {
     checkBody();
     const node = body.current;
@@ -88,7 +122,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
     setPanel(panel === next ? "none" : next);
   }
 
-  function follow(event: ReactPointerEvent<HTMLElement>, apply: (dx: number, dy: number) => void) {
+  function follow(event: ReactPointerEvent<HTMLElement>, apply: (dx: number, dy: number) => void, done?: () => void) {
     const { pointerId, clientX, clientY } = event;
     const onMove = (move: PointerEvent) => {
       if (move.pointerId === pointerId) apply(move.clientX - clientX, move.clientY - clientY);
@@ -98,6 +132,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      done?.();
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -108,11 +143,20 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
     if (event.button !== 0 || focused || folded || (event.target as HTMLElement).closest("button,input,select,textarea,a")) return;
     event.preventDefault();
     const { x, y } = widget;
+    dragged.current = false;
+    store.hold(widget.id);
     follow(event, (dx, dy) => {
       // A tap that trembles is not a move.
-      if (Math.abs(dx) + Math.abs(dy) < 5 && !store.find(widget.id)?.manual) return;
+      if (Math.abs(dx) + Math.abs(dy) < 5 && !dragged.current) return;
+      dragged.current = true;
       store.move(widget.id, Math.max(insets.left, x + dx), Math.max(insets.top, y + dy), undefined, "heru");
-    });
+    }, () => store.letGo({ moved: dragged.current }));
+  }
+
+  /** One tap on a miniature shows it large; its page comes to Neko's screen on the way. */
+  function openLarge() {
+    store.focus(widget.id);
+    if (isPage) void store.refresh(widget.id, { force: true, front: true });
   }
 
   function startResize(event: ReactPointerEvent<HTMLElement>) {
@@ -121,7 +165,12 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
     event.stopPropagation();
     store.raise(widget.id);
     const { width, height } = widget;
-    follow(event, (dx, dy) => store.resize(widget.id, width + dx, height + dy, undefined, "heru"));
+    dragged.current = false;
+    store.hold(widget.id);
+    follow(event, (dx, dy) => {
+      dragged.current = true;
+      store.resize(widget.id, width + dx, height + dy, undefined, "heru");
+    }, () => store.letGo({ sized: dragged.current }));
   }
 
   function resizeByKey(event: React.KeyboardEvent) {
@@ -173,6 +222,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
       data-skin={widget.skin}
       data-view={view.kind}
       data-focused={focused ? "true" : "false"}
+      data-mini={mini ? "true" : undefined}
       data-widget-minimized={folded ? "true" : "false"}
       data-widget-manual={widget.manual ? "true" : "false"}
       data-widget-updated-by={widget.updatedBy}
@@ -183,8 +233,13 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
       aria-label={widget.title}
       style={{ ...frame, "--site": siteHue(view.url) } as CSSProperties}
       onPointerDown={() => store.raise(widget.id)}
+      onClick={mini ? (event) => {
+        // The end of a drag also counts as a click; it is not a tap.
+        if (dragged.current) dragged.current = false;
+        else if (!(event.target as HTMLElement).closest("button,[data-widget-resize]")) openLarge();
+      } : undefined}
     >
-      <header className="wg-head" data-widget-drag-handle title={folded ? "Tap to open" : focused ? undefined : "Drag to move"} onPointerDown={startDrag} onClick={folded ? () => store.minimize(widget.id, false) : undefined} onDoubleClick={folded ? undefined : () => store.focus(focused ? null : widget.id)}>
+      {mini ? <MiniHead widget={widget} status={status} left={more?.left ?? 0} onDrag={startDrag} onOpen={openLarge} /> : <header className="wg-head" data-widget-drag-handle title={folded ? "Tap to open" : focused ? undefined : "Drag to move"} onPointerDown={startDrag} onClick={folded ? () => store.minimize(widget.id, false) : undefined} onDoubleClick={folded ? undefined : () => store.focus(focused ? null : widget.id)}>
         <span className="wg-glyph" aria-hidden>{WidgetStore.definition(widget.kind)?.glyph ?? skin.glyph}</span>
         <div className="wg-titles">
           <strong data-widget-title>{widget.title}</strong>
@@ -199,9 +254,17 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
           <button type="button" className="wg-iconbtn wg-wide-only" data-widget-action="minimize" aria-label={`Minimize ${widget.title}`} title="Minimize" onClick={() => store.minimize(widget.id, true)}><WidgetIcon name="minimize" /></button>
           <button type="button" className="wg-iconbtn wg-wide-only" data-widget-action="remove" data-danger="true" aria-label={`Remove ${widget.title}`} title="Remove" onClick={() => store.remove(widget.id)}><WidgetIcon name="close" /></button>
         </div>}
-      </header>
+      </header>}
 
-      {folded ? null : <>
+      {mini ? (
+        <div className="wg-body-wrap">
+          <div className="wg-body wg-mini-body" data-widget-body ref={body}>
+            {view.kind === "browser" ? <MiniPage widget={widget} view={view} engine={engine} /> : <MiniLines widget={widget} view={view} />}
+          </div>
+          {more ? <span className="wg-more" data-widget-more style={{ top: more.edge }} aria-hidden /> : null}
+        </div>
+      ) : null}
+      {folded || mini ? null : <>
       <div className="wg-tabs" data-widget-views>
         <button type="button" className="wg-tabbtn" data-widget-action="back" aria-label={`Go back in ${widget.title}`} title="Back" disabled={!canGoBack} onClick={() => store.backView(widget.id, "heru")}><WidgetIcon name="back" /></button>
         <div className="wg-tabstrip" ref={tabs}>
@@ -229,7 +292,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
             store.navigate(widget.id, String(new FormData(event.currentTarget).get("address") ?? ""), "heru");
           }}
         >
-          <input name="address" data-browser-address defaultValue={shownUrl ?? ""} aria-label="Address, or words to search" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} onFocus={(event) => event.currentTarget.select()} />
+          <input name="address" data-browser-address defaultValue={phone ? (shownUrl ?? "").replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "") : shownUrl ?? ""} aria-label="Address, or words to search" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} onFocus={(event) => event.currentTarget.select()} />
           <select data-widget-engine aria-label="Browser" value={engine} onChange={(event) => store.setEngine(widget.id, event.target.value as BrowserEngine, "heru")}>
             {(Object.keys(ENGINE_NAMES) as BrowserEngine[]).filter((name) => name !== "frame" || view.kind === "browser").map((name) => <option key={name} value={name}>{ENGINE_NAMES[name]}</option>)}
           </select>
@@ -278,7 +341,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
 
       <div className="wg-body-wrap">
         <div className="wg-body" data-widget-body ref={body} onScroll={checkBody}>
-          {view.kind === "news" ? <NewsBody widget={widget} view={view} /> : view.kind === "browser" ? <PageBody widget={widget} view={view} engine={engine} /> : (
+          {view.kind === "news" ? <NewsBody widget={widget} view={view} /> : view.kind === "browser" ? <PageBody widget={widget} view={view} engine={engine} phone={phone} /> : (
             <>
               {snapshot?.error ? <p className="wg-error">{snapshot.error}</p> : null}
               <ul className="wg-lines" data-widget-lines>
@@ -287,7 +350,7 @@ export default function WidgetCard({ widget, index, total, now, insets, focused 
             </>
           )}
         </div>
-        {moreBelow ? <span className="wg-more" data-widget-more>Scroll for more ▾</span> : null}
+        {more ? <span className="wg-more" data-widget-more style={{ top: more.edge }}>Scroll for more ▾</span> : null}
       </div>
 
       <footer className="wg-foot" data-live-status={status}>
@@ -331,8 +394,66 @@ function NewsBody({ widget, view }: { widget: WidgetInstance; view: WidgetView }
   );
 }
 
+/** A phone card's title row: the symbol is the handle, the name is whole, and the arrows open it. */
+function MiniHead({ widget, status, left, onDrag, onOpen }: { widget: WidgetInstance; status: string; left: number; onDrag: (event: ReactPointerEvent<HTMLElement>) => void; onOpen: () => void }) {
+  return (
+    <header className="wg-head wg-mini-head">
+      <span className="wg-grip" data-widget-drag-handle title="Drag to move" onPointerDown={onDrag}><span className="wg-glyph" aria-hidden>{WidgetStore.definition(widget.kind)?.glyph ?? skinFor(widget.skin).glyph}</span></span>
+      <strong className="wg-mini-title" data-widget-title>{widget.title}</strong>
+      {widget.updatedBy === "lelu" ? <span className="wg-lelu-badge" data-widget-lelu-badge title="LÉLU changed this last">LÉLU</span> : null}
+      <span className="wg-mini-left">{left > 0 ? `+${left} more` : ""}</span>
+      <span className="wg-status-dot" data-live-status={status} aria-hidden />
+      <button type="button" className="wg-iconbtn" data-widget-action="focus" aria-label={`Show ${widget.title} large`} title="Show large" onClick={onOpen}><WidgetIcon name="expand" /></button>
+    </header>
+  );
+}
+
+/** What a phone card says: whole lines only. The rest is one tap away. */
+function MiniLines({ widget, view }: { widget: WidgetInstance; view: WidgetView }) {
+  const snapshot = widget.snapshot;
+  if (snapshot?.error) return <p className="wg-error">{snapshot.error}</p>;
+  if (view.kind === "news") {
+    return (
+      <ul className="wg-mini-lines" data-news-headlines>
+        {snapshot?.headlines?.length ? snapshot.headlines.map((headline) => (
+          <li key={headline.id} data-news-headline><b>{headline.title}</b> <span className="wg-mini-by"><span data-news-source>{headline.source}</span> <span data-news-time>{headline.timeLabel}</span></span></li>
+        )) : <li>Opening the news page…</li>}
+      </ul>
+    );
+  }
+  return (
+    <ul className="wg-mini-lines" data-widget-lines>
+      {(snapshot?.lines ?? [`Reading ${view.label}…`]).map((line, at) => <li key={`${at}-${line.slice(0, 24)}`}>{line}</li>)}
+    </ul>
+  );
+}
+
+/** The whole page, small, beside what it is. */
+function MiniPage({ widget, view, engine }: { widget: WidgetInstance; view: WidgetView; engine: BrowserEngine }) {
+  const snapshot = widget.snapshot;
+  const url = snapshot?.livePage?.ok ? snapshot.livePage.url : view.url;
+  const words = (
+    <div className="wg-mini-page" data-page-miniature>
+      <div className="wg-mini-text">
+        <h3>{snapshot?.livePage?.title ?? view.label}</h3>
+        {(snapshot?.lines ?? [`Opening ${hostOf(view.url)}…`]).slice(0, 12).map((line, at) => <p key={at}>{line}</p>)}
+      </div>
+    </div>
+  );
+  return (
+    <div className="wg-mini-web" data-browser-view={snapshot?.meta?.nekoOk === true ? "neko" : engine === "frame" ? "frame" : snapshot ? "reader" : "loading"} data-browser-url={view.url}>
+      {engine === "neko" && view.url && snapshot?.meta?.nekoOk === true ? <NekoTabView mini tab={nekoTabKey(widget.id, view.id)} url={view.url} onBringForward={() => undefined} instead={words} /> : words}
+      <div className="wg-mini-about">
+        <b>{hostOf(url) || view.label}</b>
+        <span>{widget.views.length} {widget.views.length === 1 ? "tab" : "tabs"}</span>
+        <span className="wg-mini-open">Tap to open</span>
+      </div>
+    </div>
+  );
+}
+
 /** A web page in whichever of the existing browsers this tab uses. */
-function PageBody({ widget, view, engine }: { widget: WidgetInstance; view: WidgetView; engine: BrowserEngine }) {
+function PageBody({ widget, view, engine, phone }: { widget: WidgetInstance; view: WidgetView; engine: BrowserEngine; phone: boolean }) {
   const store = WidgetStore.getInstance();
   const snapshot = widget.snapshot;
   if (!view.url) return <p className="wg-empty">Type an address above to start.</p>;
@@ -341,6 +462,15 @@ function PageBody({ widget, view, engine }: { widget: WidgetInstance; view: Widg
     const own = new URL(view.url).origin === window.location.origin;
     return <iframe className="wg-frame" data-browser-view="frame" src={view.url} title={view.label} sandbox={`allow-scripts allow-forms allow-popups${own ? "" : " allow-same-origin"}`} referrerPolicy="no-referrer" />;
   }
+  if (phone && engine === "neko" && snapshot?.meta?.nekoOk === true) {
+    // A whole page is 374 points wide here: it is shown live, and its words are set large below it.
+    return (
+      <div className="wg-page wg-page-phone" data-browser-view="neko" data-browser-url={view.url}>
+        <NekoTabView tuckTyping tab={nekoTabKey(widget.id, view.id)} url={view.url} onBringForward={() => void store.refresh(widget.id, { force: true, front: true })} />
+        <ReadingView url={snapshot.livePage?.ok ? snapshot.livePage.url : view.url} title={snapshot.livePage?.title} />
+      </div>
+    );
+  }
   if (engine === "neko" && snapshot?.meta?.nekoOk === true) {
     return (
       <div className="wg-page" data-browser-view="neko" data-browser-url={view.url}>
@@ -348,14 +478,5 @@ function PageBody({ widget, view, engine }: { widget: WidgetInstance; view: Widg
       </div>
     );
   }
-  return (
-    <div className="wg-reader" data-browser-view={snapshot ? "reader" : "loading"} data-browser-url={view.url}>
-      {!snapshot ? <p>Opening {hostOf(view.url)}…</p> : (
-        <>
-          <h3>{snapshot.livePage?.title}</h3>
-          {snapshot.error ? <p className="wg-error">{snapshot.error}</p> : snapshot.lines.map((line, at) => <p key={`${at}-${line.slice(0, 24)}`}>{line}</p>)}
-        </>
-      )}
-    </div>
-  );
+  return <ReadingView url={snapshot?.livePage?.ok ? snapshot.livePage.url : view.url} title={snapshot?.livePage?.title} lines={snapshot?.error ? undefined : snapshot?.lines} error={snapshot?.error} />;
 }

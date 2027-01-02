@@ -6,14 +6,21 @@
  * all edit operations (add/remove/move/resize/edit/reorder/transform),
  * multi-browsing views, and the scheduler that updates widgets themselves.
  *
+ * Where a card stands (place, size, depth, folded) is kept by the one workspace
+ * manager the windows use, ModuleLayoutStore, in its "widgets" workspace. This
+ * store keeps what a card IS: its kind, tabs, sources, look and live data.
+ *
  * The same store is written by Heru's hand (the board UI) and by LÉLU through
  * her existing agent tools (WidgetActions / InterfaceTools). A change from
  * either side is live on the next render, with no page reload.
  */
 
 import KvStore from "../storage/KvStore";
+import ModuleLayoutStore from "../../app/scene/genesis/layout/ModuleLayoutStore";
+import { BOARD_WORKSPACE } from "../../app/scene/genesis/layout/moduleLayout";
 import { addressToUrl, definitionFor, isBuiltinKind, registerDefinition, registeredDefinitions, resetDefinitions, sourcesIn } from "./catalog";
 import {
+  PHONE_WIDTH,
   WIDGET_STORAGE_KEY,
   WIDGET_STATE_VERSION,
   addView,
@@ -21,8 +28,10 @@ import {
   backView,
   boardInsets,
   bringToFront,
+  dropOnPhone,
   editView,
   editWidget,
+  isPhone,
   layoutWidgets,
   minimizeWidgets,
   moveWidget,
@@ -84,8 +93,13 @@ function isPageView(widget: WidgetInstance): boolean {
   return view?.kind === "browser" || view?.kind === "news";
 }
 
+/** The name a card goes by in the workspace manager. */
+const surfaceId = (widgetId: string): string => `widget:${widgetId}`;
+
 function currentViewport(): WidgetViewport {
   if (typeof window === "undefined") return { width: 1440, height: 900 };
+  // On a phone the keyboard shrinks the visual viewport; cards must not jump because Heru is typing.
+  if (window.innerWidth < PHONE_WIDTH) return { width: Math.max(320, window.innerWidth), height: Math.max(400, window.innerHeight) };
   return {
     width: Math.max(320, Math.round(window.visualViewport?.width ?? window.innerWidth ?? 1440)),
     height: Math.max(400, Math.round(window.visualViewport?.height ?? window.innerHeight ?? 900)),
@@ -105,6 +119,8 @@ export default class WidgetStore {
   private changedSources = new Set<string>();
   private changeTimer: ReturnType<typeof setTimeout> | null = null;
   private clearFrom: number | null = null;
+  /** The card under Heru's finger. It floats until he lets go, and nothing is saved on the way. */
+  private held: string | null = null;
   /** What each view last showed, so going back to a tab shows it at once. */
   private viewSnapshots = new Map<string, WidgetSnapshot>();
   private inFlight = new Map<string, Promise<WidgetSnapshot>>();
@@ -169,13 +185,34 @@ export default class WidgetStore {
     if (!stored) {
       return { version: WIDGET_STATE_VERSION, open: false, widgets: seedWidgets(), updatedAt: Date.now() };
     }
-    return readWidgetState(stored);
+    const state = readWidgetState(stored);
+    const places = new Map(ModuleLayoutStore.getInstance().entries(BOARD_WORKSPACE).map((entry) => [entry.moduleId, entry]));
+    return {
+      ...state,
+      widgets: state.widgets.map((widget) => {
+        const place = places.get(surfaceId(widget.id));
+        return place ? { ...widget, ...place.rect, z: place.zIndex, manual: place.manual, minimized: place.minimized } : widget;
+      }),
+    };
   }
 
   private persist(): void {
+    if (this.held) return;
     try {
-      // Arrangement only. Live data is read again after a reload, never shown stale as if it were current.
-      KvStore.getInstance().set(WIDGET_STORAGE_KEY, { ...this.state, widgets: this.state.widgets.map((widget) => ({ ...widget, snapshot: null, lastRefreshedAt: 0 })) });
+      // Live data is read again after a reload, never shown stale as if it were current.
+      KvStore.getInstance().set(WIDGET_STORAGE_KEY, {
+        ...this.state,
+        widgets: this.state.widgets.map(({ x: _x, y: _y, width: _width, height: _height, z: _z, manual: _manual, minimized: _minimized, ...card }) => ({ ...card, snapshot: null, lastRefreshedAt: 0 })),
+      });
+      ModuleLayoutStore.getInstance().setBoardEntries(this.state.widgets.map((widget) => ({
+        moduleId: surfaceId(widget.id),
+        rect: { x: widget.x, y: widget.y, width: widget.width, height: widget.height },
+        zIndex: widget.z,
+        manual: widget.manual === true,
+        pinned: false,
+        minimized: widget.minimized === true,
+        workspace: BOARD_WORKSPACE,
+      })));
     } catch {
       // Persistence must never take the board down.
     }
@@ -242,6 +279,32 @@ export default class WidgetStore {
     return this.insets(viewport);
   }
 
+  /** Every card in its place on this screen. */
+  private laidOut(widgets: WidgetInstance[], viewport: WidgetViewport = currentViewport()): WidgetInstance[] {
+    return layoutWidgets(widgets, viewport, this.insets(viewport), this.held);
+  }
+
+  /** On a phone a card that was moved or sized takes a place in the stack, unless it is still under the finger. */
+  private placed(widgets: WidgetInstance[], id: string, screen: WidgetViewport, by: Actor, change: { moved?: boolean; sized?: boolean }): WidgetInstance[] {
+    if (!isPhone(screen) || this.held === id) return widgets;
+    const sized = change.sized ? widgets.map((widget) => (widget.id === id ? { ...widget, phoneHeight: widget.height } : widget)) : widgets;
+    const ordered = change.moved ? dropOnPhone(sized, id, by) : sized.map((widget) => (widget.id === id ? { ...widget, manual: false } : widget));
+    return this.laidOut(ordered, screen);
+  }
+
+  /** A finger or the mouse has taken hold of a card. */
+  hold(id: string): void {
+    this.held = id;
+  }
+
+  /** It let go: the card takes its place and the board is saved. */
+  letGo(change: { moved?: boolean; sized?: boolean }, by: Actor = "heru"): void {
+    const id = this.held;
+    this.held = null;
+    if (!id || !this.find(id)) return;
+    this.commit(change.moved || change.sized ? this.placed(this.state.widgets, id, currentViewport(), by, change) : this.state.widgets);
+  }
+
   /* ------------------------------ board open ---------------------------- */
 
   openBoard(): void {
@@ -283,21 +346,22 @@ export default class WidgetStore {
     if (!before) return false;
     const viewport = currentViewport();
     const next = editWidget(this.state.widgets, id, patch, by, viewport, this.insets(viewport));
-    this.commit(this.withOwnSnapshot(next, id));
+    const placed = this.placed(next, id, viewport, by, { moved: patch.x !== undefined || patch.y !== undefined, sized: patch.height !== undefined });
+    this.commit(this.withOwnSnapshot(placed, id));
     return true;
   }
 
   move(id: string, x: number, y: number, viewport?: WidgetViewport, by: Actor = "heru"): boolean {
     if (!this.find(id)) return false;
     const screen = viewport ?? currentViewport();
-    this.commit(moveWidget(this.state.widgets, id, x, y, screen, by, this.insets(screen)));
+    this.commit(this.placed(moveWidget(this.state.widgets, id, x, y, screen, by, this.insets(screen)), id, screen, by, { moved: true }));
     return true;
   }
 
   resize(id: string, width: number, height: number, viewport?: WidgetViewport, by: Actor = "heru"): boolean {
     if (!this.find(id)) return false;
     const screen = viewport ?? currentViewport();
-    this.commit(resizeWidget(this.state.widgets, id, width, height, screen, by, this.insets(screen)));
+    this.commit(this.placed(resizeWidget(this.state.widgets, id, width, height, screen, by, this.insets(screen)), id, screen, by, { sized: true }));
     return true;
   }
 
@@ -346,7 +410,7 @@ export default class WidgetStore {
   /** Put every widget back in the grid, hand-placed ones too. */
   arrange(by: Actor = "heru"): void {
     const viewport = currentViewport();
-    const free = this.state.widgets.map((widget) => (widget.manual ? { ...widget, manual: false, updatedBy: by, updatedAt: Date.now() } : widget));
+    const free = this.state.widgets.map((widget) => (widget.manual || widget.phoneHeight ? { ...widget, manual: false, phoneHeight: undefined, updatedBy: by, updatedAt: Date.now() } : widget));
     this.commit(layoutWidgets(free, viewport, this.insets(viewport)), { focusedId: null });
   }
 
@@ -509,7 +573,7 @@ export default class WidgetStore {
 
   /** Tile all hand-free widgets inside the safe board area for this viewport. */
   reflow(viewport: WidgetViewport = currentViewport()): void {
-    this.commit(layoutWidgets(this.state.widgets, viewport, this.insets(viewport)));
+    this.commit(this.laidOut(this.state.widgets, viewport));
   }
 
   /* ------------------------------ live data ----------------------------- */

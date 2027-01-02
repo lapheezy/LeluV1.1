@@ -32,6 +32,7 @@
  *     any environment value), so no credential can leak through it.
  */
 
+import { readParagraphs } from "./pageHeadings.ts";
 import { safeFetch, SafeFetchError, type SafeFetchOptions } from "./safeFetch.ts";
 import { createGuard, createRateLimiter, sendRefusal, type Guard, type GuardRequest } from "./requestGuard.ts";
 import { createFirecrawl, FirecrawlError, type FirecrawlClient } from "./firecrawl.ts";
@@ -220,6 +221,8 @@ export function createBrowseApi(options: BrowseApiOptions = {}): {
     const target = requestUrl.searchParams.get("url")?.trim() ?? "";
     // render=1 asks for the rendered page first (a site known to be script-built).
     const renderFirst = requestUrl.searchParams.get("render") === "1";
+    // render=0: only the free direct read. A view that opens with every tap must never spend credits.
+    const neverRender = requestUrl.searchParams.get("render") === "0";
     void (async () => {
       // Who is asking comes first: an anonymous caller learns nothing,
       // not even whether the URL would have been allowed.
@@ -235,7 +238,7 @@ export function createBrowseApi(options: BrowseApiOptions = {}): {
        * characters and browser.read reported them unreadable.
        */
       const tryRendered = async (why: string): Promise<boolean> => {
-        if (!firecrawl.configured()) return false;
+        if (neverRender || !firecrawl.configured()) return false;
         try {
           const page = await rendered(target);
           if (!page || page.text.length === 0) return false;
@@ -249,11 +252,12 @@ export function createBrowseApi(options: BrowseApiOptions = {}): {
       if (renderFirst && (await tryRendered("requested"))) return;
       try {
         const page = await safeFetch(target, options.fetchOptions);
-        const { title, text } = /html|xml/i.test(page.contentType)
+        const isPage = /html|xml/i.test(page.contentType);
+        const { title, text } = isPage
           ? extractReadable(page.body)
           : { title: "", text: page.body.replace(/\s+/g, " ").trim() };
         if (text.length < THIN_PAGE_CHARS && !renderFirst && (await tryRendered("thin page"))) return;
-        sendJson(res, { ok: true, url: page.url, title, text, truncated: page.truncated, redirects: page.redirects.length, via: "direct", embeddable: page.embeddable });
+        sendJson(res, { ok: true, url: page.url, title, text, truncated: page.truncated, redirects: page.redirects.length, via: "direct", embeddable: page.embeddable, ...(requestUrl.searchParams.get("paragraphs") === "1" && isPage ? { paragraphs: readParagraphs(page.body) } : {}) });
       } catch (error) {
         if (error instanceof SafeFetchError) {
           // An internal address or a bad URL is final; a site that refused

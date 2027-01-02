@@ -32,6 +32,7 @@ import StudioArtifactCards from "../../studio/StudioArtifactCards";
 import { currentActivity, subscribeActivity } from "../activityRecorder";
 import GenesisExecutionTimeline from "../../GenesisExecutionTimeline";
 import { dispatchUniverseSend } from "./universeEvents";
+import { useSmartScroll } from "../../useSmartScroll";
 import VoiceMicButton from "../../../../../core/voice/VoiceMicButton";
 import { CircularControl } from "../../../../../core/interaction";
 import { SlidersHorizontal } from "lucide-react";
@@ -151,28 +152,8 @@ export default function UniverseChatWindow({
     [conversation?.title, messageCount, lastText],
   );
 
-  useEffect(() => {
-    threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight, behavior: "smooth" });
-  }, [messageCount, conversation?.processing, stage]);
-
-  /* Room taken from the thread (her words above the composer, a keyboard) must
-     not push the latest message out of sight. */
-  useEffect(() => {
-    const el = threadRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    // Until they scroll up themselves; a scroll still on its way to the end counts as there.
-    let following = true;
-    const byHand = () => requestAnimationFrame(() => { following = el.scrollHeight - el.scrollTop - el.clientHeight < 48; });
-    const observer = new ResizeObserver(() => { if (following) el.scrollTop = el.scrollHeight; });
-    observer.observe(el);
-    el.addEventListener("wheel", byHand, { passive: true });
-    el.addEventListener("touchmove", byHand, { passive: true });
-    return () => {
-      observer.disconnect();
-      el.removeEventListener("wheel", byHand);
-      el.removeEventListener("touchmove", byHand);
-    };
-  }, [stage]);
+  // The newest words stay in view by themselves, until he touches, scrolls, types or speaks.
+  useSmartScroll(threadRef, { mode: "follow", subject: `${conversationId}:${stage}:${conversation ? "open" : ""}` });
 
   /*
    * LÉLU arranges the environment for the work, when a turn finishes:

@@ -161,15 +161,13 @@ test("desktop and phone layouts tile widgets inside the safe area, clear of the 
     const laid = layoutWidgets(widgets, viewport);
     const insets = boardInsets(viewport);
     assert.equal(laid.length, widgets.length);
-    // A phone stacks six cards one under another: the board scrolls below its first cards.
-    const scrolls = laid.some((widget) => widget.y + widget.height > viewport.height - insets.bottom + 1);
-    assert.equal(scrolls, viewport.width < 720, `only the phone stack scrolls at ${viewport.width}`);
     for (const widget of laid) {
       assert.ok(widget.width >= 120 && widget.height >= 80, `${widget.kind} keeps usable size at ${viewport.width}`);
       assert.ok(widget.x >= insets.left - 1, `${widget.kind} starts after the left inset`);
       assert.ok(widget.y >= insets.top - 1, `${widget.kind} starts below the top inset`);
       assert.ok(widget.x + widget.width <= viewport.width - insets.right + 1, `${widget.kind} ends before the right edge`);
-      if (!scrolls || widget.y === insets.top) assert.ok(widget.y + widget.height <= viewport.height - insets.bottom + 1, `${widget.kind} stays above the composer`);
+      // Heru's order of 2027-01-02: the browser and the others are all on the phone screen at once.
+      assert.ok(widget.y + widget.height <= viewport.height - insets.bottom + 1, `${widget.kind} stays above the composer`);
     }
     for (let i = 0; i < laid.length; i += 1) {
       for (let j = i + 1; j < laid.length; j += 1) {

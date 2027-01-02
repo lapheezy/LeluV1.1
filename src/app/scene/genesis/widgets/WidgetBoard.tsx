@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import WidgetStore from "../../../../core/widgets/WidgetStore";
+import { PHONE_WIDTH, phonePageStep } from "../../../../core/widgets/model";
 import { WORKSPACE_OPEN_EVENT } from "../home/CosmosWorkspace";
 import WidgetCard from "./WidgetCard";
 import "./widgets.css";
@@ -33,10 +34,14 @@ export default function WidgetBoard() {
   const [now, setNow] = useState(() => Date.now());
   const areaRef = useRef<HTMLDivElement | null>(null);
   const [boardScrolls, setBoardScrolls] = useState(false);
+  const [page, setPage] = useState(0);
+  const restAt = useRef(0);
   const checkArea = useCallback(() => {
     const node = areaRef.current;
-    if (!node) return;
-    setBoardScrolls(!store.getState().focusedId && node.scrollHeight - node.scrollTop - node.clientHeight > 8);
+    if (!node || store.getState().focusedId) return setBoardScrolls(false);
+    restAt.current = node.scrollTop;
+    setPage(Math.round(node.scrollTop / (node.clientHeight + 6)));
+    setBoardScrolls(node.scrollHeight - node.scrollTop - node.clientHeight > 8);
   }, [store]);
   useEffect(() => {
     if (!state.open) {
@@ -51,6 +56,13 @@ export default function WidgetBoard() {
     return () => observer.disconnect();
   }, [state.open, checkArea]);
   useEffect(() => { checkArea(); });
+  // Back from one large card: the board is where it was left.
+  useLayoutEffect(() => {
+    if (!state.focusedId && areaRef.current) areaRef.current.scrollTop = restAt.current;
+  }, [state.focusedId]);
+  // Something new took the first place, so that is what there is to see.
+  const firstId = state.widgets.reduce<{ id: string; order: number } | null>((first, widget) => (!first || widget.order < first.order ? widget : first), null)?.id;
+  useEffect(() => { areaRef.current?.scrollTo({ top: 0, behavior: "smooth" }); }, [firstId]);
 
   useEffect(() => {
     if (!state.open) {
@@ -100,7 +112,13 @@ export default function WidgetBoard() {
   const focused = ordered.find((widget) => widget.id === state.focusedId) ?? null;
   const liveCount = state.widgets.filter((widget) => widget.snapshot?.status === "live").length;
   const insets = store.boardArea();
-  const canvasHeight = focused ? 0 : ordered.reduce((bottom, widget) => Math.max(bottom, widget.y + widget.height - insets.top), 0);
+  const phone = window.innerWidth < PHONE_WIDTH;
+  const lowest = ordered.reduce((bottom, widget) => Math.max(bottom, widget.y + widget.height - insets.top), 0);
+  // A phone board comes in whole pages, so it never rests with half a card at the edge.
+  const pageStep = phonePageStep({ width: window.innerWidth, height: window.innerHeight }, insets);
+  const pages = phone ? Math.max(1, Math.ceil((lowest + 1) / pageStep)) : 1;
+  const canvasHeight = focused ? 0 : phone ? pages * pageStep - 6 : lowest;
+  const turnPage = () => areaRef.current?.scrollTo({ top: ((page + 1) % pages) * pageStep, behavior: "smooth" });
 
   function addWidget(kind: string) {
     const widget = store.add(kind);
@@ -120,6 +138,7 @@ export default function WidgetBoard() {
       <div className="wg-board-bar" data-widget-board-bar>
         <strong>Widgets</strong>
         <span className="wg-bar-count">{state.widgets.length} on the board, {liveCount} live</span>
+        {phone && pages > 1 && !focused ? <button type="button" className="wg-pages" data-widget-board-more aria-label={`Page ${page + 1} of ${pages}. Show the next page`} onClick={turnPage}>{page + 1}/{pages} ▾</button> : null}
         <button type="button" className="wg-btn" data-widget-action="add" aria-expanded={paletteOpen} onClick={() => setPaletteOpen((value) => !value)}>+ Add</button>
         <button type="button" className="wg-btn" data-widget-action="tidy" title="Put every widget back in the grid" onClick={() => store.arrange("heru")}>Tidy</button>
         <button type="button" className="wg-btn" data-widget-action="refresh-all" onClick={() => void store.refreshMany(undefined, { force: true, reload: true })}>Refresh</button>
@@ -137,14 +156,15 @@ export default function WidgetBoard() {
         </div>
       ) : null}
 
-      <div className="wg-area" data-widget-area ref={areaRef} onScroll={checkArea} data-focused={focused ? "true" : "false"} style={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}>
+      <div className="wg-area" data-widget-area ref={areaRef} onScroll={checkArea} data-focused={focused ? "true" : "false"} data-phone={phone ? "true" : undefined} style={{ top: insets.top, bottom: insets.bottom, left: insets.left, right: insets.right }}>
         <div style={{ height: canvasHeight }} aria-hidden />
+        {phone && !focused ? Array.from({ length: pages }, (_, at) => <div key={`page-${at}`} className="wg-page-stop" aria-hidden style={{ top: at * pageStep }} />) : null}
         {ordered.length === 0 ? <p className="wg-none">No widgets here. Tap Add, or ask LÉLU to show you some.</p> : null}
         {(focused ? [focused] : ordered).map((widget) => (
-          <WidgetCard key={widget.id} widget={widget} index={ordered.indexOf(widget)} total={ordered.length} now={now} insets={insets} focused={widget.id === focused?.id} />
+          <WidgetCard key={widget.id} widget={widget} index={ordered.indexOf(widget)} total={ordered.length} now={now} insets={insets} focused={widget.id === focused?.id} phone={phone} />
         ))}
       </div>
-      {boardScrolls && !focused ? <span className="wg-board-more" data-widget-board-more style={{ bottom: insets.bottom + 8 }}>Scroll for more ▾</span> : null}
+      {boardScrolls && !focused && !phone ? <span className="wg-board-more" data-widget-board-more style={{ bottom: insets.bottom + 8 }}>Scroll for more ▾</span> : null}
     </section>
   );
 }

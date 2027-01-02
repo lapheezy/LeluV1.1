@@ -27,6 +27,7 @@
  * ==========================================================
  */
 
+import { SmartScroll } from "./SmartScroll";
 import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
 import InterfaceOrchestrator, { type ChangeSet, type Proposal } from "./InterfaceOrchestrator";
@@ -108,6 +109,13 @@ export const INTERFACE_TOOLS: ToolDefinition[] = [
     "Remove a Spatial Portal",
     "Remove a portal from LÉLU's spatial ring by its id (the id returned by spatial.portal.create). Built-in destinations are not portals a person created, so removing one is refused; the ring keeps its identity",
     1,
+    ["WRITE"],
+  ),
+  tool(
+    "interface.smart_scroll",
+    "Smart Scroll",
+    "Chat and reading views move down by themselves as new words appear. stop turns that off when Heru asks, start turns it on again",
+    0,
     ["WRITE"],
   ),
   tool(
@@ -505,6 +513,15 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
       return reply.ok
         ? { ok: true, content: `Removed the portal ${id}. The destination itself is untouched.`, data: { id } }
         : { ok: false, content: `The portal was not removed: ${id} is not in the registry.` };
+    },
+  },
+  {
+    id: "interface.smart_scroll",
+    parameters: OBJ({ action: { type: "string", enum: ["start", "stop"] } }, ["action"]),
+    run: async (args) => {
+      const stop = args.action === "stop";
+      SmartScroll.getInstance().setOff(stop);
+      return { ok: true, content: stop ? "I stopped scrolling. Say \"scroll again\" and I carry on." : "I scroll along with you again. Touch the screen or speak and I stop." };
     },
   },
   {

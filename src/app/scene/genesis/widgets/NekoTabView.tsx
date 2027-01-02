@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import NekoLive from "../neko/NekoLive";
 
 /** Neko's screen, and the strip of it that is Chromium's own tab and address bar. */
@@ -10,6 +10,12 @@ interface NekoTabViewProps {
   url: string;
   /** Put this tab on Neko's screen. */
   onBringForward: () => void;
+  /** Only the whole page, small. Taps belong to the card around it. */
+  mini?: boolean;
+  /** Keep the typing field behind a button, where height is short. */
+  tuckTyping?: boolean;
+  /** Shown in the miniature when this Neko publishes no pictures. */
+  instead?: ReactNode;
 }
 
 async function send(payload: Record<string, unknown>): Promise<boolean> {
@@ -25,7 +31,8 @@ async function send(payload: Record<string, unknown>): Promise<boolean> {
  * The others show the last real picture Neko took of them, say so, and come to
  * the front with a tap. Typed text goes straight to Neko and is not kept.
  */
-export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewProps) {
+export default function NekoTabView({ tab, url, onBringForward, mini = false, tuckTyping = false, instead = null }: NekoTabViewProps) {
+  const [typing, setTyping] = useState(false);
   const [picture, setPicture] = useState<string | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "last-picture" | "no-pictures">("waiting");
   const surface = useRef<HTMLDivElement | null>(null);
@@ -51,7 +58,8 @@ export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewPro
           current = blob;
           misses = 0;
           setState(moving ? "live" : "last-picture");
-          wait = moving ? 220 : 2500;
+          // A miniature needs to be current, not fluent: the large view has the full rate.
+          wait = mini ? 1500 : moving ? 220 : 2500;
         } else if ((misses += 1) >= 4 && !current) {
           // This Neko publishes no pictures: use its own streaming client instead.
           setState("no-pictures");
@@ -66,7 +74,7 @@ export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewPro
       window.clearTimeout(timer);
       if (current) URL.revokeObjectURL(current);
     };
-  }, [tab, url]);
+  }, [tab, url, mini]);
 
   const pointOnNeko = (clientX: number, clientY: number): { x: number; y: number } | null => {
     const box = surface.current?.getBoundingClientRect();
@@ -79,7 +87,7 @@ export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewPro
   // React listens to wheel passively; the card must not scroll while the page inside does.
   useEffect(() => {
     const node = surface.current;
-    if (!node || !live) return;
+    if (!node || !live || mini) return;
     const onWheel = (event: WheelEvent) => {
       const at = pointOnNeko(event.clientX, event.clientY);
       if (!at) return;
@@ -88,7 +96,7 @@ export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewPro
     };
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
-  }, [live]);
+  }, [live, mini]);
 
   function down(event: ReactPointerEvent<HTMLDivElement>) {
     if (!live) return;
@@ -124,6 +132,13 @@ export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewPro
     })();
   }
 
+  if (mini) {
+    return state === "no-pictures" ? instead : (
+      <div className="wg-mini-page" data-neko-tab={tab} data-neko-tab-state={state} data-page-miniature>
+        {picture ? <img src={picture} alt={`Neko showing ${url}`} draggable={false} data-neko-tab-picture /> : <p className="wg-neko-wait">Neko is opening the page…</p>}
+      </div>
+    );
+  }
   if (state === "no-pictures") return <NekoLive url={url} height="100%" surface={`widget:${tab}`} fixedSize navigate={false} />;
   return (
     <div className="wg-neko" data-neko-tab={tab} data-neko-tab-state={state}>
@@ -140,7 +155,8 @@ export default function NekoTabView({ tab, url, onBringForward }: NekoTabViewPro
         {picture ? <img src={picture} alt={`Neko showing ${url}`} draggable={false} data-neko-tab-picture /> : <p className="wg-neko-wait">Neko is opening the page…</p>}
         {state === "last-picture" ? <span className="wg-neko-tap">Tap to go live</span> : null}
       </div>
-      {live ? (
+      {live && tuckTyping ? <button type="button" className="wg-neko-keys" aria-expanded={typing} onClick={() => setTyping((open) => !open)}>{typing ? "Hide typing" : "Type"}</button> : null}
+      {live && (typing || !tuckTyping) ? (
         <form className="wg-neko-type" onSubmit={type}>
           <input name="text" aria-label="Type into this page" placeholder="Type into the page" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="send" />
           <button type="submit">Enter</button>

@@ -120,7 +120,7 @@ export default function SpatialNavigator() {
   const [layoutVersion, setLayoutVersion] = useState(0);
   useEffect(() => layoutStore.subscribe(() => setLayoutVersion((value) => value + 1)), [layoutStore]);
   const layout = useMemo(() => layoutStore.getState(), [layoutStore, layoutVersion]);
-  const manualCount = layout.entries.filter((entry) => entry.manual).length;
+  const manualCount = layout.entries.filter((entry) => entry.manual && entry.workspace !== "widgets").length;
   const pinnedCount = layout.entries.filter((entry) => entry.pinned).length;
   const customPortals = portals.filter((portal) => !isBuiltinPortal(portal));
   /* The ring's own destinations, in registry order: real ids, real labels, and

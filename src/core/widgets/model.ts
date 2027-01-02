@@ -156,6 +156,7 @@ export function normalizeWidget(raw: unknown): WidgetInstance | null {
     skin: skinFor(typeof value.skin === "string" ? value.skin : definition.skin).id,
     manual: value.manual === true,
     minimized: value.minimized === true,
+    ...(Number.isFinite(value.phoneHeight) ? { phoneHeight: Number(value.phoneHeight) } : {}),
     views,
     activeViewId,
     history: Array.isArray(value.history) ? value.history.filter((id): id is string => typeof id === "string") : [activeViewId],
@@ -604,6 +605,10 @@ export function setSnapshot(
 /** Height of a card folded to its title bar. */
 export const MINIMIZED_HEIGHT = 44;
 
+/** Below this width the board is a phone board. */
+export const PHONE_WIDTH = 720;
+export const isPhone = (viewport: WidgetViewport): boolean => viewport.width < PHONE_WIDTH;
+
 export interface BoardInsets { top: number; bottom: number; left: number; right: number }
 
 /**
@@ -611,7 +616,7 @@ export interface BoardInsets { top: number; bottom: number; left: number; right:
  * whatever must stay uncovered); without a measurement the known dock heights apply.
  */
 export function boardInsets(viewport: WidgetViewport, clearFrom?: number | null): BoardInsets {
-  const base = viewport.width < 720
+  const base = isPhone(viewport)
     ? { top: 60, bottom: 190, left: 8, right: 8 }
     : { top: 64, bottom: 88, left: 104, right: 16 };
   // Below this there is no room for even one card, so the measurement is not a bottom edge.
@@ -619,81 +624,145 @@ export function boardInsets(viewport: WidgetViewport, clearFrom?: number | null)
   return { ...base, bottom: Math.max(12, Math.round(viewport.height - clearFrom + 12)) };
 }
 
+/** Space between two phone cards. */
+const PHONE_GAP = 6;
+/** What a phone card can be read at, what is comfortable, and what it likes when there is room. */
+const PHONE_CARD = {
+  panel: { least: 58, good: 80, likes: 118 },
+  news: { least: 92, good: 96, likes: 190 },
+  browser: { least: 138, good: 146, likes: 226 },
+} as const;
+
+/** How far one page of the phone board is from the next. */
+export function phonePageStep(viewport: WidgetViewport, insets: BoardInsets): number {
+  return Math.max(120, viewport.height - insets.top - insets.bottom) + PHONE_GAP;
+}
+
+/**
+ * The phone board: full-width cards one under another, in pages exactly as tall
+ * as the room above the chat bar. A page holds as many cards as can be read, and
+ * a card that does not fit starts the next page, so none is ever half hidden.
+ * Folded bars follow the open cards. `held` is the card under Heru's finger.
+ */
+function layoutPhone(widgets: WidgetInstance[], viewport: WidgetViewport, insets: BoardInsets, held?: string | null): WidgetInstance[] {
+  const room = phonePageStep(viewport, insets) - PHONE_GAP;
+  const width = Math.max(120, viewport.width - insets.left - insets.right);
+  const needs = (widget: WidgetInstance) => {
+    if (widget.phoneHeight) {
+      const height = clamp(Math.round(widget.phoneHeight), PHONE_CARD.panel.least, room);
+      return { least: height, good: height, likes: height };
+    }
+    const shown = widget.views.find((view) => view.id === widget.activeViewId)?.kind;
+    const size = PHONE_CARD[shown === "browser" || shown === "news" ? shown : "panel"];
+    return { least: Math.min(size.least, room), good: Math.min(size.good, room), likes: Math.min(size.likes, room) };
+  };
+  const pages: Array<Array<{ id: string; least: number; good: number; likes: number }>> = [[]];
+  let used = 0;
+  for (const widget of ordered(widgets)) {
+    if (widget.minimized) continue;
+    const size = needs(widget);
+    const page = pages[pages.length - 1];
+    if (page.length && used + PHONE_GAP + size.least > room) {
+      pages.push([{ id: widget.id, ...size }]);
+      used = size.least;
+    } else {
+      used += (page.length ? PHONE_GAP : 0) + size.least;
+      page.push({ id: widget.id, ...size });
+    }
+  }
+  const placed = new Map<string, { y: number; height: number }>();
+  let page = 0;
+  let y = 0;
+  pages.forEach((cards, index) => {
+    const spare = room - cards.reduce((sum, card) => sum + card.least, 0) - PHONE_GAP * Math.max(0, cards.length - 1);
+    // Every card becomes comfortable before any card becomes large.
+    const share = (from: "least" | "good", to: "good" | "likes", left: number) => {
+      const wish = cards.reduce((sum, card) => sum + card[to] - card[from], 0);
+      return { part: wish > 0 ? Math.min(1, Math.max(0, left) / wish) : 0, wish };
+    };
+    const first = share("least", "good", spare);
+    const then = share("good", "likes", spare - first.wish);
+    page = index;
+    y = 0;
+    for (const card of cards) {
+      const height = Math.floor(card.least + (card.good - card.least) * first.part + (card.likes - card.good) * then.part);
+      placed.set(card.id, { y: insets.top + page * (room + PHONE_GAP) + y, height });
+      y += height + PHONE_GAP;
+    }
+  });
+  for (const widget of ordered(widgets)) {
+    if (!widget.minimized) continue;
+    if (y + MINIMIZED_HEIGHT > room) {
+      page += 1;
+      y = 0;
+    }
+    placed.set(widget.id, { y: insets.top + page * (room + PHONE_GAP) + y, height: MINIMIZED_HEIGHT });
+    y += MINIMIZED_HEIGHT + PHONE_GAP;
+  }
+  return widgets.map((widget) => (widget.id === held ? widget : { ...widget, ...placed.get(widget.id)!, x: insets.left, width }));
+}
+
+/** A phone card let go somewhere: it takes the place in the order that is nearest to where it was dropped. */
+export function dropOnPhone(widgets: WidgetInstance[], id: string, by: "heru" | "lelu" | "system" = "heru"): WidgetInstance[] {
+  const card = widgets.find((widget) => widget.id === id);
+  if (!card) return widgets;
+  const middle = (widget: WidgetInstance) => widget.y + widget.height / 2;
+  const others = ordered(widgets).filter((widget) => widget.id !== id);
+  const after = others.findIndex((widget) => !widget.minimized && middle(widget) > middle(card));
+  const firstBar = others.findIndex((widget) => widget.minimized);
+  const index = after >= 0 ? after : firstBar >= 0 && !card.minimized ? Math.max(firstBar, others.reduce((last, widget, at) => (widget.minimized ? last : at + 1), 0)) : others.length;
+  return reorderWidget(widgets, id, index, by).map((widget) => (widget.id === id ? { ...widget, manual: false } : widget));
+}
+
 /**
  * Tile every widget that was NOT placed by hand inside the board area.
  * Rows share the height while they stay readable; past that the board scrolls.
- * A phone is too narrow for two readable cards side by side: every card gets
- * the full width, stacked, and folded bars get the full width so titles fit.
  * Hand-placed widgets stay put, pulled back only if this screen would cut them off.
+ * A phone has its own rule (layoutPhone): a card placed by hand there takes a place
+ * in the stack, because on a narrow screen a floating card always covers another.
  */
 export function layoutWidgets(
   widgets: WidgetInstance[],
   viewport: WidgetViewport,
   insets: BoardInsets = boardInsets(viewport),
+  held?: string | null,
 ): WidgetInstance[] {
-  const compact = viewport.width < 720;
-  const gap = compact ? 8 : 12;
-  const columns = compact ? 1 : viewport.width >= 1200 ? 3 : 2;
+  if (isPhone(viewport)) return layoutPhone(widgets, viewport, insets, held);
+  const gap = 12;
+  const columns = viewport.width >= 1200 ? 3 : 2;
   const availableW = Math.max(120, viewport.width - insets.left - insets.right);
   const availableH = Math.max(120, viewport.height - insets.top - insets.bottom);
 
   // Folded cards are bars below the open ones, whatever their place in the order.
   const folded = ordered(widgets).filter((widget) => widget.minimized);
+  const open = ordered(widgets).filter((widget) => !widget.manual && !widget.minimized);
   const bar = MINIMIZED_HEIGHT;
-  const barsGap = compact ? 4 : gap;
-  const barsH = Math.ceil(folded.length / columns) * (bar + barsGap);
-
-  const rows: Array<{ tall: boolean; cells: Array<{ id: string; col: number; span: number }>; used: number }> = [];
-  for (const widget of ordered(widgets)) {
-    if (widget.manual || widget.minimized) continue;
-    const wide = compact && (widget.kind === "news" || widget.kind === "browser");
-    const span = wide ? columns : 1;
-    let row = rows[rows.length - 1];
-    if (!row || row.used + span > columns) {
-      row = { tall: wide, cells: [], used: 0 };
-      rows.push(row);
-    }
-    row.cells.push({ id: widget.id, col: row.used, span });
-    row.used += span;
-  }
-  const weight = (tall: boolean) => (tall ? 1.5 : 1);
-  const smallest = (tall: boolean) => (compact ? (tall ? 168 : 112) : 220);
+  const barsH = Math.ceil(folded.length / columns) * (bar + gap);
+  const rows = Math.ceil(open.length / columns);
+  const unit = (availableH - barsH - gap * Math.max(0, rows - 1)) / Math.max(1, rows);
   // Once the board scrolls anyway, cards take the height that reads well.
-  const scrolling = (tall: boolean) => (compact ? (tall ? 260 : 150) : 300);
-  const unit = (availableH - barsH - gap * Math.max(0, rows.length - 1)) / Math.max(1, rows.reduce((sum, row) => sum + weight(row.tall), 0));
-  const fits = rows.every((row) => unit * weight(row.tall) >= smallest(row.tall));
+  const height = unit >= 220 ? Math.min(380, Math.floor(unit)) : 300;
   const cellW = (availableW - gap * (columns - 1)) / columns;
   const placed = new Map<string, { x: number; y: number; width: number; height: number }>();
-  let y = insets.top;
-  for (const row of rows) {
-    const height = fits ? Math.min(compact ? 240 : 380, Math.floor(unit * weight(row.tall))) : scrolling(row.tall);
-    for (const cell of row.cells) {
-      placed.set(cell.id, {
-        x: Math.round(insets.left + cell.col * (cellW + gap)),
-        y: Math.round(y),
-        width: Math.round(cell.span * cellW + (cell.span - 1) * gap),
-        height,
-      });
-    }
-    y += height + gap;
-  }
-  folded.forEach((widget, index) => placed.set(widget.id, {
+  const put = (widget: WidgetInstance, index: number, top: number, tall: number) => placed.set(widget.id, {
     x: Math.round(insets.left + (index % columns) * (cellW + gap)),
-    y: Math.round(y + Math.floor(index / columns) * (bar + barsGap)),
+    y: Math.round(top + Math.floor(index / columns) * (tall + gap)),
     width: Math.round(cellW),
-    height: bar,
-  }));
+    height: tall,
+  });
+  open.forEach((widget, index) => put(widget, index, insets.top, height));
+  folded.forEach((widget, index) => put(widget, index, insets.top + rows * (height + gap), bar));
   return widgets.map((widget) => {
     const slot = placed.get(widget.id);
     if (slot) return { ...widget, ...slot };
     const width = Math.min(widget.width, availableW);
-    const height = Math.min(widget.height, availableH);
+    const fitted = Math.min(widget.height, availableH);
     return {
       ...widget,
       width,
-      height,
+      height: fitted,
       x: clamp(widget.x, 0, Math.max(0, viewport.width - insets.right - width)),
-      y: clamp(widget.y, 0, Math.max(0, viewport.height - insets.bottom - height)),
+      y: clamp(widget.y, 0, Math.max(0, viewport.height - insets.bottom - fitted)),
     };
   });
 }

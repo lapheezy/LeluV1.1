@@ -27,6 +27,7 @@ import { resolveCreativeReferent } from "../couture/continuity";
 
 import { parseWorkspaceCommand } from "../interface/WorkspaceSteward";
 import { widgetPlan } from "../widgets/commands";
+import { scrollWish } from "../interface/SmartScroll";
 import CosmosObjectStore from "../cosmos/objects/CosmosObjectStore";
 
 /**
@@ -127,6 +128,11 @@ function readingOf(content: string, max = 420): string {
  * window organisation (tile, split, focus…) is never a creative request.
  */
 export function directPlanFor(prompt: string, options: { referentId?: string | null } = {}): DirectPlan | null {
+  const wish = scrollWish(prompt);
+  if (wish) {
+    const label = wish === "stop" ? "Stop scrolling by myself" : "Scroll along again";
+    return { explicit: true, summary: label, steps: [{ tool: "interface.smart_scroll", args: { action: wish }, label }] };
+  }
   const iface = interfacePlan(prompt);
   if (iface) return iface;
   // Her widgets: only a sentence that says "widget" is claimed.

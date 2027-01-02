@@ -22,6 +22,7 @@ import { openChatWorkspace, showNeuralMap } from "./chatWorkspace";
 import { dispatchUniverseSend } from "../chat/universe/universeEvents";
 import { setUniverseOpen } from "../chat/universe/universeOpen";
 import { prepareAttachments, type ChatFile } from "../chat/universe/attachments";
+import { useSmartScroll } from "../useSmartScroll";
 import VoiceMicButton from "../../../../core/voice/VoiceMicButton";
 import { setVariant, variantFor } from "../../../../core/thread/ThreadObjects";
 import { emitUiEvent } from "../../../../core/UiEventLog";
@@ -59,6 +60,11 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
   const last = conversation?.messages ?? [];
   const lastUser = [...last].reverse().find((m) => m.role === "user");
   const lastReply = [...last].reverse().find((m) => m.role === "assistant");
+
+  // Her answer moves past by itself when it is longer than its box.
+  const lastRef = useRef<HTMLDivElement>(null);
+  const talked = Boolean(lastReply || lastUser || conversation?.processing);
+  useSmartScroll(lastRef, { mode: "read", subject: `${id}:${lastReply?.id ?? ""}:${conversation?.processing ? "working" : ""}`, enabled: talked && !hidden });
 
   const attach = async (list: FileList | null) => {
     const r = await prepareAttachments(list);
@@ -110,7 +116,7 @@ export default function CoreChat({ hidden = false }: { hidden?: boolean } = {}) 
       {/* What she says unasked, on the first screen. Under the box it could not be read or tapped. */}
       {hidden ? null : <PresenceVoice place="home" />}
       {lastReply || lastUser || conversation?.processing ? (
-        <div className="ccx-last" aria-live="polite">
+        <div className="ccx-last" aria-live="polite" ref={lastRef}>
           {lastUser ? <p className="ccx-you">{lastUser.text.slice(0, 220)}</p> : null}
           {conversation?.processing ? (
             <p className="ccx-typing" role="status"><span /><span /><span /></p>
