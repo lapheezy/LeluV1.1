@@ -11,7 +11,7 @@
  * stage is warm), and the tier has been steady for three reads. warmMs says how long that took; it is part of the
  * result, not hidden, and firstAverageMs / firstP95Ms / firstFrames give the cold 3 s window right after the build.
  * LELU_UNMARKED=1 measures a build older than round 14, which has no dataset.built mark: the world then counts as built
- * once it has arrived. That way an old build and a new one are timed by the same rule.
+ * once it has arrived. That way an old build and a new one are timed by the same rule. LELU_TRIES limits the attempts.
  *
  * A row is accepted only when host steal over the timed window is 10 % or less (stealPct), the average is under
  * 50 ms, p95 under 150 ms, at least 100 frames were timed, the build finished and the page logged no errors.
@@ -78,13 +78,14 @@ async function measure(id) {
   } finally { await b.close(); }
 }
 let failed = 0;
+const TRIES = Number(process.env.LELU_TRIES ?? 6);
 const okRow = (r) => !!r && r.stealPct !== undefined && r.stealPct <= 10 && r.averageMs !== null && r.averageMs < 50 && r.p95Ms < 150 && r.frames >= 100 && r.built && !r.errors;
 /** Among failed rows prefer a quiet host, then the lowest average. */
 const better = (a, b) => !b || b.stealPct === undefined || (a.stealPct <= 10 && b.stealPct > 10) || (a.stealPct <= 10) === (b.stealPct <= 10) && (a.averageMs ?? 1e9) < (b.averageMs ?? 1e9);
 for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
   const tries = [];
   let best = null, ok = false;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  for (let attempt = 0; attempt < TRIES; attempt++) {
     let r;
     try { r = await measure(id); } catch (e) { r = { world: id, fail: String(e).slice(0, 300) }; }
     tries.push(r.stealPct !== undefined ? { stealPct: r.stealPct, averageMs: r.averageMs, p95Ms: r.p95Ms, frames: r.frames, warmMs: r.warmMs, maxLongMs: r.maxLongMs } : { fail: r.fail });

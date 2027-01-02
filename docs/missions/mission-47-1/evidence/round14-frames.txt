@@ -1,0 +1,45 @@
+Round 14 — phone frame times per world, iPhone 16e profile 390 x 844 at 2x, quality tier medium, cloud Chromium with software graphics (never an iPhone).
+Round 14 build: app code of 63a317bf, clean export, no +dirty. Script: scripts/environment/frame14.mjs, one world per fresh browser context, run with nothing else.
+
+HOW TO READ IT
+- "avg / p95 / frames" are six timed seconds after the world is built and the software driver is warm.
+- "warm-up" is how long that took after the build. "cold 3 s" is the first 3 s window right after the build. They are the rough part, and are shown on purpose.
+- Round 13 reported a middle frame, timed cold. Its column is kept, but it is NOT the same rule as round 14's column.
+  For a fair before/after, round 13's own build (dba97c18) was timed again with the same script, wait and limits ("same rule").
+  That build has no "built" mark, so its cold window starts when the world has arrived.
+- Pass = average under 50 ms, p95 under 150 ms, 100 or more frames, host steal 10 % or less, built, no page errors. ✗ = did not pass.
+- The cold column is "-" for the six worlds timed before the script recorded it.
+
+| World | round 13 as reported (middle / p95 / frames) | round 13 build, same rule (avg / p95 / frames) | **round 14 (avg / p95 / frames)** | worst ms 13 → 14 | steal % | built s | warm-up s 13 → 14 | cold 3 s 13 → 14 (avg / p95 / frames) | tries 13 → 14 |
+|---|---|---|---|---|---:|---:|---|---|---|
+| ocean | 17 / 67 / 220 | - | 16.7 / 17 / 360 | - → 17 | 0.4 | 3.0 | - → 16.1 | - → - | - → 1 |
+| forest | 333 / 1867 / 7 | - | 16.7 / 17 / 359 | - → 33 | 0.7 | 3.9 | - → 20.4 | - → - | - → 1 |
+| flower | 33 / 183 / 109 | - | 38.6 / 100 / 166 | - → 700 | 2.7 | 3.5 | - → 20.2 | - → - | - → 1 |
+| crystal | 17 / 150 / 139 | - | 19.3 / 33 / 311 | - → 150 | 2.8 | 14.7 | - → 15.8 | - → - | - → 1 |
+| circuit | 33 / 167 / 89 | - | 16.7 / 17 / 360 | - → 17 | 1 | 2.3 | - → 14.4 | - → - | - → 1 |
+| doodle | 50 / 200 / 85 | - | 16.8 / 17 / 360 | - → 33 | 1.3 | 4.2 | - → 13.6 | - → - | - → 1 |
+| volcano | 17 / 150 / 119 | - | 19.4 / 33 / 296 | - → 283 | 2 | 6.5 | - → 35.1 | - → 550 / 1117 / 5 | - → 1 |
+| matrix | 50 / 317 / 64 | - | 23.2 / 33 / 259 | - → 367 | 3.8 | 9.0 | - → 15.2 | - → 103.8 / 517 / 48 | - → 1 |
+| graffiti | 17 / 150 / 84 | - | 16.9 / 17 / 356 | - → 33 | 1.9 | 4.6 | - → 16.1 | - → 169.6 / 1067 / 17 | - → 1 |
+| peacock | 17 / 183 / 96 | - | 18 / 33 / 333 | - → 50 | 2.4 | 3.9 | - → 25.4 | - → 163 / 1333 / 18 | - → 1 |
+| chromium | 17 / 33 / 317 | - | 18 / 33 / 334 | - → 67 | 2.5 | 3.4 | - → 13.3 | - → 48.9 / 283 / 61 | - → 1 |
+| boondocks | 150 / 4283 / 5 | - | 21.5 / 50 / 280 | - → 500 | 2 | 14.4 | - → 15.4 | - → 73.7 / 50 / 52 | - → 1 |
+| mirror | 17 / 67 / 221 | - | 23.8 / 33 / 242 | - → 567 | 2.6 | 7.1 | - → 16.5 | - → 65.5 / 50 / 69 | - → 1 |
+
+RAW, round 14 (each row lists every try)
+{"ok":true,"world":"ocean","frames":360,"averageMs":16.7,"middleMs":17,"p95Ms":17,"worstMs":17,"over100ms":0,"longCount":0,"longMs":0,"maxLongMs":0,"stealPct":0.4,"tier":"medium","arriveMs":2976,"builtMs":2978,"built":true,"stallMs":550,"warmMs":16131,"warmFrames":180,"warmAverageMs":16.7,"warmP95Ms":17,"tries":[{"stealPct":0.4,"averageMs":16.7,"p95Ms":17,"frames":360,"warmMs":16131,"maxLongMs":0}]}
+{"ok":true,"world":"forest","frames":359,"averageMs":16.7,"middleMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"longCount":0,"longMs":0,"maxLongMs":0,"stealPct":0.7,"tier":"medium","arriveMs":3907,"builtMs":3908,"built":true,"stallMs":583,"warmMs":20353,"warmFrames":180,"warmAverageMs":16.7,"warmP95Ms":17,"tries":[{"stealPct":0.7,"averageMs":16.7,"p95Ms":17,"frames":359,"warmMs":20353,"maxLongMs":0}]}
+{"ok":true,"world":"flower","frames":166,"averageMs":38.6,"middleMs":17,"p95Ms":100,"worstMs":700,"over100ms":6,"longCount":17,"longMs":1101,"maxLongMs":83,"stealPct":2.7,"tier":"medium","arriveMs":3501,"builtMs":3505,"built":true,"stallMs":517,"warmMs":20200,"warmFrames":112,"warmAverageMs":27.4,"warmP95Ms":50,"tries":[{"stealPct":2.7,"averageMs":38.6,"p95Ms":100,"frames":166,"warmMs":20200,"maxLongMs":83}]}
+{"ok":true,"world":"crystal","frames":311,"averageMs":19.3,"middleMs":17,"p95Ms":33,"worstMs":150,"over100ms":1,"longCount":6,"longMs":379,"maxLongMs":93,"stealPct":2.8,"tier":"medium","arriveMs":7372,"builtMs":14723,"built":true,"stallMs":3400,"warmMs":15812,"warmFrames":176,"warmAverageMs":17.1,"warmP95Ms":17,"tries":[{"stealPct":2.8,"averageMs":19.3,"p95Ms":33,"frames":311,"warmMs":15812,"maxLongMs":93}]}
+{"ok":true,"world":"circuit","frames":360,"averageMs":16.7,"middleMs":17,"p95Ms":17,"worstMs":17,"over100ms":0,"longCount":0,"longMs":0,"maxLongMs":0,"stealPct":1,"tier":"medium","arriveMs":2334,"builtMs":2335,"built":true,"stallMs":400,"warmMs":14386,"warmFrames":180,"warmAverageMs":16.7,"warmP95Ms":17,"tries":[{"stealPct":1,"averageMs":16.7,"p95Ms":17,"frames":360,"warmMs":14386,"maxLongMs":0}]}
+{"ok":true,"world":"doodle","frames":360,"averageMs":16.8,"middleMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"longCount":0,"longMs":0,"maxLongMs":0,"stealPct":1.3,"tier":"medium","arriveMs":4182,"builtMs":4184,"built":true,"stallMs":1817,"warmMs":13563,"warmFrames":176,"warmAverageMs":17,"warmP95Ms":17,"tries":[{"stealPct":1.3,"averageMs":16.8,"p95Ms":17,"frames":360,"warmMs":13563,"maxLongMs":0}]}
+{"ok":true,"world":"boondocks","frames":280,"averageMs":21.5,"middleMs":17,"p95Ms":50,"worstMs":500,"over100ms":1,"longCount":8,"longMs":468,"maxLongMs":70,"stealPct":2,"tier":"medium","arriveMs":3563,"builtMs":14423,"built":true,"stallMs":1167,"warmMs":15408,"warmFrames":141,"warmAverageMs":21.6,"warmP95Ms":33,"firstFrames":52,"firstAverageMs":73.7,"firstP95Ms":50,"tries":[{"stealPct":2,"averageMs":21.5,"p95Ms":50,"frames":280,"warmMs":15408,"maxLongMs":70}]}
+{"ok":true,"world":"volcano","frames":296,"averageMs":19.4,"middleMs":17,"p95Ms":33,"worstMs":283,"over100ms":1,"longCount":2,"longMs":118,"maxLongMs":61,"stealPct":2,"tier":"medium","arriveMs":6475,"builtMs":6487,"built":true,"stallMs":2450,"warmMs":35074,"warmFrames":100,"warmAverageMs":31.2,"warmP95Ms":67,"firstFrames":5,"firstAverageMs":550,"firstP95Ms":1117,"tries":[{"stealPct":2,"averageMs":19.4,"p95Ms":33,"frames":296,"warmMs":35074,"maxLongMs":61}]}
+{"ok":true,"world":"matrix","frames":259,"averageMs":23.2,"middleMs":17,"p95Ms":33,"worstMs":367,"over100ms":5,"longCount":0,"longMs":0,"maxLongMs":0,"stealPct":3.8,"tier":"medium","arriveMs":7822,"builtMs":9029,"built":true,"stallMs":2767,"warmMs":15184,"warmFrames":158,"warmAverageMs":19.5,"warmP95Ms":17,"firstFrames":48,"firstAverageMs":103.8,"firstP95Ms":517,"tries":[{"stealPct":3.8,"averageMs":23.2,"p95Ms":33,"frames":259,"warmMs":15184,"maxLongMs":0}]}
+{"ok":true,"world":"graffiti","frames":356,"averageMs":16.9,"middleMs":17,"p95Ms":17,"worstMs":33,"over100ms":0,"longCount":0,"longMs":0,"maxLongMs":0,"stealPct":1.9,"tier":"medium","arriveMs":4568,"builtMs":4569,"built":true,"stallMs":1217,"warmMs":16093,"warmFrames":180,"warmAverageMs":16.7,"warmP95Ms":17,"firstFrames":17,"firstAverageMs":169.6,"firstP95Ms":1067,"tries":[{"stealPct":1.9,"averageMs":16.9,"p95Ms":17,"frames":356,"warmMs":16093,"maxLongMs":0}]}
+{"ok":true,"world":"peacock","frames":333,"averageMs":18,"middleMs":17,"p95Ms":33,"worstMs":50,"over100ms":0,"longCount":3,"longMs":170,"maxLongMs":67,"stealPct":2.4,"tier":"medium","arriveMs":3911,"builtMs":3919,"built":true,"stallMs":1267,"warmMs":25411,"warmFrames":173,"warmAverageMs":17.3,"warmP95Ms":17,"firstFrames":18,"firstAverageMs":163,"firstP95Ms":1333,"tries":[{"stealPct":2.4,"averageMs":18,"p95Ms":33,"frames":333,"warmMs":25411,"maxLongMs":67}]}
+{"ok":true,"world":"chromium","frames":334,"averageMs":18,"middleMs":17,"p95Ms":33,"worstMs":67,"over100ms":0,"longCount":4,"longMs":232,"maxLongMs":71,"stealPct":2.5,"tier":"medium","arriveMs":3383,"builtMs":3385,"built":true,"stallMs":850,"warmMs":13272,"warmFrames":179,"warmAverageMs":16.8,"warmP95Ms":17,"firstFrames":61,"firstAverageMs":48.9,"firstP95Ms":283,"tries":[{"stealPct":2.5,"averageMs":18,"p95Ms":33,"frames":334,"warmMs":13272,"maxLongMs":71}]}
+{"ok":true,"world":"mirror","frames":242,"averageMs":23.8,"middleMs":17,"p95Ms":33,"worstMs":567,"over100ms":5,"longCount":4,"longMs":217,"maxLongMs":60,"stealPct":2.6,"tier":"medium","arriveMs":6445,"builtMs":7067,"built":true,"stallMs":3383,"warmMs":16502,"warmFrames":101,"warmAverageMs":39.1,"warmP95Ms":50,"firstFrames":69,"firstAverageMs":65.5,"firstP95Ms":50,"tries":[{"stealPct":2.6,"averageMs":23.8,"p95Ms":33,"frames":242,"warmMs":16502,"maxLongMs":60}]}
+
+RAW, round 13 build dba97c18 by the same rule (at most 2 tries a world)
+not measured yet
