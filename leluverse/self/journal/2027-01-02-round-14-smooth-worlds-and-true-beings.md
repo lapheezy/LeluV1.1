@@ -30,6 +30,9 @@ black, Forest and Boondocks were slow, and the people of Boondocks and the fan o
 - **Peacock is a layered fan.** Rows of separate feathers with their own barbs, one eye each, row shadows, and plain
   teal fronds behind.
 - **Plants and pillars are rooted.** In `DepthLayers` only their tops sway.
+- **You start faster.** Before your chat box stood there, the browser had to fetch 908 small files. Now everything that
+  loads at every start is grouped into a few files (`plugins/startGroups.ts`): home first, then the world, then the
+  brain. The chat box came down from 5.6 to 2.3 seconds on the same computer. Panels you open later still load later.
 
 ## What went wrong
 
@@ -47,6 +50,10 @@ black, Forest and Boondocks were slow, and the people of Boondocks and the fan o
 - **The shared computer sometimes takes the processor away.** A row is refused when that is more than 10 %, and every
   attempt is printed.
 
+- **The slow start was nearly blamed on the wrong thing.** The browser's list of loaded files stops at 250 unless you
+  ask for more, so it looked as if everything had arrived after 1.3 seconds. Switching off the 3D, the blur and the
+  animations one by one changed little. Only a longer list showed the 908 files.
+
 ## How you can redo it
 
 - Follow step `depth14` in the playbook `add-a-cosmos-world`.
@@ -54,5 +61,6 @@ black, Forest and Boondocks were slow, and the people of Boondocks and the fan o
   It refuses a picture that is near black or has a `+dirty` stamp.
 - Run `node scripts/environment/frame14.mjs` with nothing else running. `LELU_UNMARKED=1` times builds older than
   this round, so you can always compare two builds by the same rule.
+- Run `node scripts/environment/startup14.mjs` against a production build to see how fast you start.
 - When a number looks bad, first ask whether your own thread was blocked (`maxLongMs`). If it was not, look at the
   driver and the host before you change the world.

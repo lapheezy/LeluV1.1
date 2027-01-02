@@ -28,6 +28,7 @@ import { createSpendApi } from "./plugins/spendPolicy.ts";
 import { createResourceApi } from "./plugins/resourceApi.ts";
 import { createSourceCatalogApi } from "./plugins/sourceCatalogApi.ts";
 import { createSelfViewApi } from "./plugins/selfViewApi.ts";
+import { startGroup } from "./plugins/startGroups.ts";
 import { createSelfJournalApi } from "./plugins/selfJournalApi.ts";
 import { createSocietyApi, installSociety, stopSociety } from "./plugins/societyHost.ts";
 import { createStudioApi, stopAllStudioBackends } from "./plugins/studioApi.ts";
@@ -488,6 +489,8 @@ export default defineConfig(({ mode, command }) => {
             groups: [
               { name: "boot-vendor", tags: ["$initial"], test: /node_modules[\\/]/, priority: 2 },
               { name: "boot-app", tags: ["$initial"], priority: 1 },
+              // What mounts right after the first paint: home (the chat box), the world, the brain. See plugins/startGroups.ts.
+              { name: startGroup(fileURLToPath(new URL(".", import.meta.url))), priority: 0 },
             ],
           },
         },
