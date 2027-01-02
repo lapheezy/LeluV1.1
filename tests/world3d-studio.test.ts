@@ -85,3 +85,12 @@ test("optional backends: absent ones say so, a server is only reached through th
     process.env.LELU_HUNYUAN3D_URL = `http://127.0.0.1:${other}`; process.env.HY3D_API_KEY = "test"; assert.deepEqual((await ask("/status"))[1].generator, { configured: true, up: true }); const [, job] = await ask("/generate", { image }); assert.match(String(job.uid), /^1234/); assert.equal((await ask(`/generate?uid=${job.uid}`))[1].file, "Z2xURg=="); assert.equal((await ask("/generate?uid=../x"))[0], 400);
   } finally { for (const [k, v] of [["LELU_BLENDER", had.b], ["LELU_HUNYUAN3D_URL", had.u], ["HY3D_API_KEY", had.k]] as const) if (v === undefined) delete process.env[k]; else process.env[k] = v; app.close(); stand.close(); }
 });
+
+test("seeing everything frames the things, not the floor under them", () => {
+  const e = EditableWorld.create("a vase on a wide floor");
+  e.apply([{ op: "add", objects: [{ shape: "cylinder", name: "Floor", scale: [20, 0.1, 20], position: [0, -0.05, 0] }] }, { op: "add", objects: [{ shape: "box", name: "Vase", scale: [1, 2, 1], position: [0, 1, 0] }] }]);
+  const c = e.frame(), far = Math.hypot(...c.position.map((n, i) => n - c.target[i]));
+  assert.ok(far < 8, `the camera stands ${far.toFixed(1)} m away from a thing two metres high`); assert.ok(Math.abs(c.target[1] - 1) < 0.3);
+  const only = EditableWorld.create("only a floor"); only.apply([{ op: "add", objects: [{ shape: "cylinder", scale: [20, 0.1, 20], position: [0, 0, 0] }] }]); const d = only.frame();
+  assert.ok(Math.hypot(...d.position.map((n, i) => n - d.target[i])) > 12, "a floor alone is still seen whole");
+});

@@ -463,7 +463,12 @@ export class EditableWorld {
   frame(ids?: string[], direction?: Vec3, aspect = 1): Scene3DProgram["camera"] {
     const m = measure(this.program()), b = new THREE.Box3();
     if (ids?.length) for (const o of this.resolve(ids)) for (const id of [o.id, ...this.below(o.id)]) { const q = m.box.get(id); if (q) b.union(q); }
-    if (b.isEmpty()) b.copy(m.total);
+    if (b.isEmpty()) {
+      // Everything, but not the floor it stands on: a wide flat thing under all the rest would make the rest tiny.
+      const all = this.world.objects.flatMap((o) => { const q = m.box.get(o.id); return q && !q.isEmpty() && !o.hidden && !["terrain", "water", "stars"].includes(o.shape) ? [q] : []; });
+      const floor = (f: THREE.Box3) => { const s = f.getSize(new THREE.Vector3()); return s.y < 0.06 * Math.min(s.x, s.z) && all.every((q) => q === f || (q.min.x >= f.min.x && q.max.x <= f.max.x && q.min.z >= f.min.z && q.max.z <= f.max.z && q.max.y > f.max.y)); };
+      const rest = all.filter((q) => !floor(q)); for (const q of rest) b.union(q); if (b.isEmpty()) b.copy(m.total);
+    }
     m.free();
     return frameBox(b, direction ?? (this.world.camera.position.map((n, i) => n - this.world.camera.target[i]) as Vec3), this.world.camera.fov, aspect);
   }
