@@ -35,10 +35,9 @@ const FOV = 26;
 
 /** Keeps the camera framing her for the current canvas shape. */
 function Framer({ framing, info }: { framing: LeluFraming; info: LeluBodyInfo | null }) {
-  const { camera, size } = useThree();
   const target = useRef(new THREE.Vector3());
   const applied = useRef("");
-  useFrame(() => {
+  useFrame(({ camera, size }) => {
     const cam = camera as THREE.PerspectiveCamera;
     const aspect = size.width / Math.max(1, size.height);
     const headY = info?.headY ?? HEIGHT * 0.9;
@@ -118,9 +117,13 @@ function FrameCap({ fps, paused = false }: { fps: number; paused?: boolean }) {
  * a synchronous GPU readback plus PNG encode measured at ~1.6 s per screen
  * switch on a phone size (M15.3 WP02).
  */
-function RestFrame({ paused, look }: { paused: boolean; look: string }) {
-  const { advance, size } = useThree();
+function RestFrame({ paused, look, light }: { paused: boolean; look: string; light: boolean }) {
+  const { advance, invalidate, size, viewport } = useThree();
   useEffect(() => {
+    if (light) {
+      invalidate(); // SettledFrames answers it
+      return;
+    }
     if (!paused) return;
     // A frame later: after this render's effects (form, framing, size) apply.
     const frame = requestAnimationFrame(() => {
@@ -129,7 +132,74 @@ function RestFrame({ paused, look }: { paused: boolean; look: string }) {
       advance(now + 16);
     });
     return () => cancelAnimationFrame(frame);
-  }, [paused, advance, look, size.width, size.height]);
+  }, [paused, light, advance, invalidate, look, size.width, size.height, viewport.dpr]);
+  return null;
+}
+
+/** How long the page and the user must be still before she is drawn on a light device. */
+const SETTLE_MS = 2500;
+
+/**
+ * On a light device one frame of her blocks the page for 0.6 s (372k triangles
+ * on a software rasteriser). Opening a chat drew her twice, for her look and
+ * for her new size, before the window the user asked for could appear: 1.8 s
+ * instead of 0.6 s (measured 2027-01-02). Here every request for a frame, and
+ * every new size, waits until nothing was asked and nothing was pressed for
+ * SETTLE_MS, and then she is drawn once. Until then she keeps her last frame:
+ * a canvas that is resized is emptied, so the size waits with the frame.
+ */
+function SettledFrames({ light }: { light: boolean }) {
+  const get = useThree((s) => s.get);
+  const set = useThree((s) => s.set);
+  useEffect(() => {
+    if (!light) return;
+    const { invalidate, setSize } = get();
+    let timer = 0;
+    let painted = false;
+    let held: [width: number, height: number, top: number, left: number] | null = null;
+    const applySize = () => {
+      if (held) setSize(...held);
+      held = null;
+    };
+    const paint = () => {
+      timer = 0;
+      if (document.hidden) return;
+      applySize();
+      painted = true;
+      get().advance(performance.now() / 1000);
+    };
+    const ask = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(paint, SETTLE_MS);
+    };
+    const postpone = () => {
+      if (timer) ask();
+    };
+    const onVisible = () => {
+      if (!document.hidden) ask();
+    };
+    set({
+      invalidate: ask,
+      setSize: (width, height, top = 0, left = 0) => {
+        const now = held ? { width: held[0], height: held[1] } : get().size;
+        const resized = now.width !== width || now.height !== height;
+        if (painted && (held || resized)) held = [width, height, top, left];
+        else setSize(width, height, top, left);
+        if (resized) ask();
+      },
+    });
+    const presses = ["pointerdown", "click", "keydown"] as const;
+    for (const press of presses) window.addEventListener(press, postpone, true);
+    document.addEventListener("visibilitychange", onVisible);
+    ask();
+    return () => {
+      window.clearTimeout(timer);
+      for (const press of presses) window.removeEventListener(press, postpone, true);
+      document.removeEventListener("visibilitychange", onVisible);
+      set({ invalidate, setSize });
+      applySize();
+    };
+  }, [light, get, set]);
   return null;
 }
 
@@ -225,6 +295,7 @@ export default function LeluCharacter3D({
   style?: CSSProperties;
   testId: string;
 }) {
+  const light = !paintsContinuousFrames(useRenderProfile());
   const [info, setInfo] = useState<LeluBodyInfo | null>(null);
   const [prepared, setPrepared] = useState(false);
   const onPrepared = useCallback(() => setPrepared(true), []);
@@ -260,7 +331,7 @@ export default function LeluCharacter3D({
       style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none", ...style }}
     >
       <Canvas
-        frameloop={paused ? "never" : "demand"}
+        frameloop={paused || light ? "never" : "demand"}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: false }}
         /* She is an overlay over a live 3D world: at 1.4 the silhouette is
            indistinguishable and the buffer is ~45% smaller than 1.75. */
@@ -278,7 +349,8 @@ export default function LeluCharacter3D({
         <directionalLight position={[-2.5, 1.5, -2]} intensity={0.7} color="#f0abfc" />
         <RenderContextGuard id="lelu-avatar" kind="avatar" />
         <FrameCap fps={fps} paused={paused} />
-        <RestFrame paused={paused} look={`${framing}:${form}`} />
+        <SettledFrames light={light} />
+        <RestFrame paused={paused} light={light} look={`${framing}:${form}`} />
         <Framer framing={framing} info={info} />
         <Arrive ready={info !== null} onPrepared={onPrepared} />
         <group visible={prepared}>
