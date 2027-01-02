@@ -187,6 +187,8 @@ check("LÉLU presents several widgets at once", ["briefings: live", "usage: live
 const openBoxes = await page.locator('[data-widget-minimized="false"][data-widget-manual="false"]').evaluateAll((all) => all.map((item) => { const r = item.getBoundingClientRect(); return { kind: item.dataset.widgetKind, x: r.x, y: r.y, w: r.width, h: r.height }; }));
 const onEachOther = openBoxes.some((a, i) => openBoxes.slice(i + 1).some((b) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1));
 check("open cards do not sit on top of each other", openBoxes.length >= 3 && !onEachOther, openBoxes);
+const openTitles = await page.locator('[data-widget-minimized="false"] [data-widget-title]').evaluateAll((all) => all.map((item) => ({ title: item.textContent, fits: item.scrollWidth <= item.clientWidth + 1 })));
+check("open card titles are not cut with dots", openTitles.length >= 2 && openTitles.every((item) => item.fits), openTitles);
 
 // 7. Old information is one tap away, and folds again.
 await tell("minimize the briefings widget");
