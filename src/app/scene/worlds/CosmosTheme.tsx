@@ -6,7 +6,7 @@
  */
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { useActiveWorld } from "./WorldEditor";
+import { useActiveWorld } from "./useActiveWorld";
 import { getSceneRenderBudget } from "../genesis/SceneRenderBudget";
 import { getPerformance, subscribePerformance } from "../../../core/performance/PerformanceMode";
 import "./world.css";

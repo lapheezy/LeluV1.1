@@ -113,13 +113,21 @@ export function startNotificationRouting(): () => void {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    if (typeof idle.requestIdleCallback === "function") {
-      const id = idle.requestIdleCallback(wire, { timeout: 800 });
-      cancelIdle = () => idle.cancelIdleCallback?.(id);
-    } else {
-      const id = window.setTimeout(wire, 0);
-      cancelIdle = () => window.clearTimeout(id);
-    }
+    let idleId: number | undefined;
+    const timer = window.setTimeout(() => {
+      if (disposed) return;
+      if (typeof idle.requestIdleCallback === "function") {
+        idleId = idle.requestIdleCallback(wire, { timeout: 800 });
+      } else {
+        idleId = window.setTimeout(wire, 0);
+      }
+    }, 3000);
+    cancelIdle = () => {
+      window.clearTimeout(timer);
+      if (idleId === undefined) return;
+      if (typeof idle.cancelIdleCallback === "function") idle.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+    };
   }
 
   disposers.push(

@@ -334,9 +334,24 @@ export function planWorkspace(input: StewardInput): StewardPlan {
     reasons.push(`${shown[0].label} centred at a readable size`);
   } else if (effective === "split") {
     layout = "split";
-    const cols = weightedColumns(shown.slice(0, Math.min(n, 3)), a);
-    shown.slice(0, cols.length).forEach((w, i) => put(w.id, cols[i]));
-    reasons.push(`side by side: ${shown.slice(0, cols.length).map((w) => w.label).join(" | ")}`);
+    const parts = shown.slice(0, Math.min(n, 3));
+    // Side by side only when each keeps its readable width. A docked or split
+    // window can leave a strip narrower than the sum of their minimums; ratio
+    // columns then squeezed them (measured: at 1280 px, a chat dropped to 205 px
+    // and the browser to 387 px). The width cannot be found, so use the height:
+    // one row each across the whole strip, the way capacity() already counted them.
+    const mins = parts.map((w) => Math.min(minWidthOf(w), a.width));
+    const need = mins.reduce((s, m) => s + m, 0) + GAP * Math.max(0, parts.length - 1);
+    const rowHeight = (a.height - GAP * (parts.length - 1)) / Math.max(1, parts.length);
+    if (parts.length > 1 && need > a.width && rowHeight >= MIN_HEIGHT) {
+      layout = "stack";
+      parts.forEach((w, i) => put(w.id, { x: a.x, y: a.y + i * (rowHeight + GAP), width: a.width, height: rowHeight }));
+      reasons.push(`stacked in rows of ${Math.round(a.width)} px: ${parts.map((w) => w.label).join(", ")} — side by side each would be narrower than its content`);
+    } else {
+      const cols = weightedColumns(parts, a);
+      parts.forEach((w, i) => put(w.id, cols[i]));
+      reasons.push(`side by side: ${parts.map((w) => w.label).join(" | ")}`);
+    }
   } else if (effective === "focus") {
     layout = "focus";
     const rects = solved(shown, a, viewport, "focus", focus.id);
@@ -392,6 +407,8 @@ export interface WorkspaceCommand {
   stage?: StageMode;
   /** Make a real artifact from the conversation (Studio), then show it. */
   transform?: TransformTarget;
+  /** One window's new presentation: "dock the browser on the right". */
+  window?: { id: string; form?: "floating" | "docked" | "compact" | "expanded" | "focused" | "fullscreen"; edge?: "left" | "right" | "top" | "bottom"; tabWith?: string };
   /** Module ids to open/raise as part of the command, in focus order. */
   open?: string[];
   summary: string;
@@ -412,16 +429,31 @@ const MODULE_WORDS: Array<[RegExp, string]> = [
   [/\bearth\b/, "earth"],
 ];
 
+/** "Dock the browser on the right", "float memory", "put the browser and memory in tabs". */
+function parseWindowCommand(text: string, opens: string[]): WorkspaceCommand | null {
+  const id = opens[0];
+  if (!id) return null;
+  if (opens.length > 1 && /\btabs?\b/.test(text) && /\b(put|make|group|combine|open|merge)\b/.test(text)) return { window: { id, tabWith: opens[1] }, summary: `Put ${id} and ${opens[1]} in one frame, as tabs` };
+  if (opens.length > 1) return null;
+  const edge = /\b(left|right|top|bottom)\b/.exec(text)?.[1] as "left" | "right" | "top" | "bottom" | undefined;
+  if (/\bdock\b/.test(text) || (edge && /\b(put|move|snap|pin)\b.*\b(on|to|at)\b/.test(text))) return { window: { id, form: "docked", edge: edge ?? "right" }, summary: `Docked ${id} on the ${edge ?? "right"}` };
+  if (/\b(float|undock|pop ?out)\b/.test(text)) return { window: { id, form: "floating" }, summary: `Floated ${id}` };
+  if (/\b(compact|shrink|mini|picture.in.picture)\b/.test(text)) return { window: { id, form: "compact" }, summary: `Made ${id} compact` };
+  return null;
+}
+
 /** Only short, imperative layout requests qualify — a question about layouts still goes to LÉLU's reasoning. */
 export function parseWorkspaceCommand(raw: string): WorkspaceCommand | null {
   const text = raw.toLowerCase().replace(/[“”"'’]/g, "").trim();
   if (!text || text.length > 160 || /\?\s*$/.test(text)) return null;
   if (/^(why|how|what|can you explain|explain|tell me)\b/.test(text)) return null;
-  const verb = /\b(make|turn|switch|change|put|move|show|open|tile|split|organi[sz]e|tidy|arrange|clean ?up|stack|focus|maximi[sz]e|full ?screen|expand|go|present|fix|lay ?out|rearrange|sort out|chart|plot|draw|visuali[sz]e|write|build|create|render|export|save|convert|bring up|take me)\b/;
+  const verb = /\b(float|dock|undock|shrink|snap|pin|group|combine|merge|pop ?out|make|turn|switch|change|put|move|show|open|tile|split|organi[sz]e|tidy|arrange|clean ?up|stack|focus|maximi[sz]e|full ?screen|expand|go|present|fix|lay ?out|rearrange|sort out|chart|plot|draw|visuali[sz]e|write|build|create|render|export|save|convert|bring up|take me)\b/;
   if (!verb.test(text)) return null;
 
   const opens = MODULE_WORDS.filter(([re]) => re.test(text)).map(([, id]) => id);
   const mentionsChat = /\b(chat|conversation)\b/.test(text);
+  const one = mentionsChat ? null : parseWindowCommand(text, opens);
+  if (one) return one;
 
   // Make real work from the conversation: a versioned Studio artifact.
   // A *board* (or a workspace) is a way to lay the conversation out,

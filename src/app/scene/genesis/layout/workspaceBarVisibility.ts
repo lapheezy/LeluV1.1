@@ -18,6 +18,8 @@ export interface WorkspaceBarVisibilityInput {
   layout: string;
   floatingCount: number;
   minimizedCount: number;
+  /** Phone: is any window filling the screen (and so able to carry the bar)? Default: yes. */
+  sheetOnScreen?: boolean;
 }
 
 export interface WorkspaceBarVisibility {
@@ -44,6 +46,12 @@ export function workspaceBarVisibility(input: WorkspaceBarVisibilityInput): Work
     return { ...base, position: "none", render: false, reason: "no open or minimized windows" };
   }
   if (input.compact) {
+    // Only halves, cards or miniatures: no window has the top of the screen.
+    if (floating > 0 && input.sheetOnScreen === false) {
+      return total === 1
+        ? { ...base, position: "none", render: false, reason: "one window that shares the screen has its own title" }
+        : { ...base, position: "compact-fixed", render: true, compactFixed: true, reason: "no window fills the screen — the fixed bar holds their tabs" };
+    }
     // A phone window is a full-screen sheet, so it carries the bar itself.
     if (floating === 1) {
       return { ...base, position: "compact-sheet", render: true, sheetCarried: true, reason: "one window carries the bar as its sheet title bar" };

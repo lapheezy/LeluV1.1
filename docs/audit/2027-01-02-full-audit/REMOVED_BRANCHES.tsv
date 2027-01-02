@@ -1,0 +1,161 @@
+branch	sha	ahead	behind	in_main	in_this_branch	date	verdict	reason
+b2-best-round5	79db4e40	0	885	Y	Y	2026-12-14	REMOVE	merged into main already
+b2-merged-r5-drips-r6-straps	1b84c27b	0	887	Y	Y	2026-12-14	REMOVE	merged into main already
+claude/avatar-3d-world	616f2512	0	2012	Y	Y	2026-11-05	REMOVE	merged into main already
+claude/awesome-archimedes-pajwz8	ef0321d9	2	2	N	N	2026-12-30	REMOVE	unmerged; same two changes already on this branch as fc23d69b and 793d4d88; commit SHA kept here
+claude/beautiful-euler-m3v9i5	fe0cc0d4	0	1586	Y	Y	2026-11-15	REMOVE	merged into main already
+claude/blissful-cray-lqhs6g	ed5777ee	0	1526	Y	Y	2026-11-17	REMOVE	merged into main already
+claude/charming-hamilton-icbyrb	f2907161	0	1549	Y	Y	2026-11-16	REMOVE	merged into main already
+claude/chat-universe-evolution-skidcz	5a02ef8a	0	1600	Y	Y	2026-11-15	REMOVE	merged into main already
+claude/cool-mccarthy-dliwu9	7d37d882	0	1546	Y	Y	2026-11-17	REMOVE	merged into main already
+claude/cosmos-integration-audit-t9ouny	b291a885	0	1547	Y	Y	2026-11-22	REMOVE	merged into main already
+claude/evolution-board-truthful-status	7f912ff5	0	2153	Y	Y	2026-10-28	REMOVE	merged into main already
+claude/evolution-delegation	a985f22f	0	2148	Y	Y	2026-10-29	REMOVE	merged into main already
+claude/evolution-fix-test-portability	98e8e826	0	2154	Y	Y	2026-10-28	REMOVE	merged into main already
+claude/evolution-no-tests-in-bundle	b1b1d22b	0	2149	Y	Y	2026-10-29	REMOVE	merged into main already
+claude/freebuff-lelu-secret-injection-r56t0k	ae5c3f7c	0	1217	Y	Y	2026-11-24	REMOVE	merged into main already
+claude/gallant-ritchie-v7i0fn	ce768e08	0	1812	Y	Y	2026-11-07	REMOVE	merged into main already
+claude/gallant-ritchie-wwievb	b4f64a84	0	1142	Y	Y	2026-11-27	REMOVE	merged into main already
+claude/infinite-cosmos-layout-redesign-5dtcya	94b67165	0	1148	Y	Y	2026-12-26	REMOVE	merged into main already
+claude/intelligent-lovelace-5l7zoz	1590aec6	0	1562	Y	Y	2026-11-16	REMOVE	merged into main already
+claude/jolly-davinci-9w3rle	7f265c2b	0	1472	Y	Y	2026-11-20	REMOVE	merged into main already
+claude/lelu-character-pipeline-gb87lc	38918ce2	0	1477	Y	Y	2026-11-18	REMOVE	merged into main already
+claude/lelu-external-tls-check	4689cb03	0	1194	Y	Y	2026-11-24	REMOVE	merged into main already
+claude/lelu-improvement-3-finish-lexgtc	8db351e1	0	1541	Y	Y	2026-11-17	REMOVE	merged into main already
+claude/lelu-integration-performance-eai80a	7e78a3f4	0	1639	Y	Y	2026-11-14	REMOVE	merged into main already
+claude/lelu-interface-control-d2sfdl	3eccc6d2	0	2196	Y	Y	2026-11-05	REMOVE	merged into main already
+claude/lelu-live-voice-conversation-bepg8m	f354012a	0	1151	Y	Y	2026-11-27	REMOVE	merged into main already
+claude/lelu-open-source-expansion-qz626l	dd624875	0	1640	Y	Y	2026-11-15	REMOVE	merged into main already
+claude/lelu-v1-1-workforce-consolidation-bh0jrc	e4d00bd2	0	1228	Y	Y	2026-11-23	REMOVE	merged into main already
+claude/lelu-voice-finalization-go9hrm	30eb458e	0	1160	Y	Y	2026-11-26	REMOVE	merged into main already
+claude/lelu-voice-https-production-lvv519	8785e73b	0	1162	Y	Y	2026-11-26	REMOVE	merged into main already
+claude/lelu-worker-recovery-4fio20	b00cfefc	0	1708	Y	Y	2026-11-13	REMOVE	merged into main already
+claude/master-integration	fd649b9c	0	1779	Y	Y	2026-11-09	REMOVE	merged into main already
+claude/mission-2-15-1-closure	febc5fac	0	1862	Y	Y	2026-11-08	REMOVE	merged into main already
+claude/mission-2-15-2-mobile-spatial-closure	78815d25	0	1861	Y	Y	2026-11-08	REMOVE	merged into main already
+claude/mission-2-15-3-renderer-mobile-validation	e6189238	0	1860	Y	Y	2026-11-08	REMOVE	merged into main already
+claude/mission-2-15-4-mobile-presenter-integration	0af24d7a	0	1858	Y	Y	2026-11-08	REMOVE	merged into main already
+claude/mission-2-15-5-mobile-placement-closure	6f0ebb69	0	1856	Y	Y	2026-11-08	REMOVE	merged into main already
+claude/mission-2-15-spatial-world	5daaf69a	0	1863	Y	Y	2026-11-08	REMOVE	merged into main already
+claude/mission-44-9-chat-universe	38517ccb	0	1136	Y	Y	2026-11-27	REMOVE	merged into main already
+claude/mission-5-2-acceptance-completion	68fd4f99	0	1864	Y	Y	2026-11-07	REMOVE	merged into main already
+claude/mission-5-2-acceptance-evidence	47785f4e	0	1865	Y	Y	2026-11-07	REMOVE	merged into main already
+claude/mission5-lelu-asre-integration-mm6xau	55c89aae	0	1502	Y	Y	2026-11-18	REMOVE	merged into main already
+claude/modest-lovelace-l44v8b	fafe1cd3	0	10	Y	Y	2026-12-30	REMOVE	merged into main already
+claude/open-session-rbwmdw	f0db1dce	1	2100	N	N	2026-12-13	REMOVE	unmerged; old default branch 2100 behind, adds one PDF upload; superseded; SHA kept here
+claude/open-session-rbwmdw-4210273077145561833	b7c2ea0c	0	2099	Y	Y	2026-11-07	REMOVE	merged into main already
+claude/peaceful-galileo-4442a2	44b1e303	3	1	N	N	2026-12-30	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+claude/relaxed-goldberg-jl9pr6	3971842b	0	1	Y	Y	2026-12-30	REMOVE	merged into main already
+claude/sharp-knuth-l3d7i3	1ff38299	0	1536	Y	Y	2026-11-22	REMOVE	merged into main already
+claude/supabase-security-closure-sly009	6ab0c837	0	1216	Y	Y	2026-11-24	REMOVE	merged into main already
+claude/wp20-chat-universe-visual	a0a7251e	0	1130	Y	Y	2026-11-28	REMOVE	merged into main already
+claude/wp21-multi-theme-graphics-engine	16df324f	12	1054	N	N	2026-12-25	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+codelazr/environment-orchestration-session-02-5152285862774985386	0a2050c6	0	2095	Y	Y	2026-11-08	REMOVE	merged into main already
+codelazr/environment-orchestration-session-02-recovered-8798102482818388694	59df30fc	0	2098	Y	Y	2026-11-08	REMOVE	merged into main already
+experiment/lelu-2-golden-geometry	d4667d78	0	1491	Y	Y	2026-11-19	REMOVE	merged into main already
+experiment/m25-complete-character-fidelity	c1929869	0	1473	Y	Y	2026-11-20	REMOVE	merged into main already
+experiment/m25-visual-fidelity-reconstruction	d88dd00f	0	1490	Y	Y	2026-11-19	REMOVE	merged into main already
+freebuff/08f7aa9a8a179d800e6fbf0d	47e9e2cd	0	1610	Y	Y	2026-11-28	REMOVE	merged into main already
+freebuff/1fb0099bf53a9ab2f6fe75bd	15491948	0	1981	Y	Y	2026-11-06	REMOVE	merged into main already
+freebuff/2d4eb23678b614abecb0a95e	188b0fe0	0	925	Y	Y	2026-12-19	REMOVE	merged into main already
+freebuff/3152c9e69b75a305609bd265	f4a61d1e	0	524	Y	Y	2026-12-25	REMOVE	merged into main already
+freebuff/400773963b8c2504ea15ec77	2068472f	0	1626	Y	Y	2026-11-16	REMOVE	merged into main already
+freebuff/44c122e89826b555c8003299	157d9dfb	0	1737	Y	Y	2026-11-10	REMOVE	merged into main already
+freebuff/485f9f3d02b8ece312ecbba4	e36d578a	0	274	Y	Y	2026-12-26	REMOVE	merged into main already
+freebuff/803c38fafbff07639f706b7b	7aaa8c9d	0	861	Y	Y	2026-12-15	REMOVE	merged into main already
+freebuff/808fbc2d96daf06beef2d77b	7bced36b	0	890	Y	Y	2026-12-14	REMOVE	merged into main already
+freebuff/84d15a2e8d81d60215320db5	be8bab5d	69	894	N	N	2026-12-16	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+freebuff/8994d7c2e03123fc8927b6fc	45823820	0	1623	Y	Y	2026-11-16	REMOVE	merged into main already
+freebuff/a0245b95165046188a5a5333	4ea8ca70	0	622	Y	Y	2026-12-21	REMOVE	merged into main already
+freebuff/b3167ecdb410f579ecd5b3fb	99784cb9	76	0	N	Y	2027-01-02	REMOVE	content in this audit branch (merged by its merge commits); becomes merged into main with this branch PR
+freebuff/capability-expansion	4b272cee	0	1638	Y	Y	2026-11-14	REMOVE	merged into main already
+freebuff/da78e39ad7f178b067362118	2074f0b0	0	667	Y	Y	2026-12-21	REMOVE	merged into main already
+freebuff/e042030e250fc7a6b244e990	1ceb2b51	0	863	Y	Y	2026-12-15	REMOVE	merged into main already
+freebuff/eagle-eye-core	768df064	0	529	Y	Y	2026-12-22	REMOVE	merged into main already
+freebuff/m17-coe-wp03-responsive-canvas	e0126bf6	0	1626	Y	Y	2026-11-16	REMOVE	merged into main already
+freebuff/m17-coe-wp06-projection-integrity	7795eb72	0	1620	Y	Y	2026-11-16	REMOVE	merged into main already
+freebuff/m22-2-global-cognitive-context-elimination	15528aab	0	1611	Y	Y	2026-11-19	REMOVE	merged into main already
+freebuff/m22-3-genesischat-browser-acceptance	92ea2d26	0	1609	Y	Y	2026-11-19	REMOVE	merged into main already
+freebuff/m22-4-memory-deletion-browser-verification	e7521b9a	0	1606	Y	Y	2026-11-20	REMOVE	merged into main already
+freebuff/m22-5-historical-memory-residue	12d24071	0	1604	Y	Y	2026-11-20	REMOVE	merged into main already
+freebuff/main-consolidate	97e420d0	0	332	Y	Y	2026-12-23	REMOVE	merged into main already
+h1-21d4-live	96263d30	0	965	Y	Y	2026-12-14	REMOVE	merged into main already
+h1-21g-lelu-c2	004a16b3	96	894	N	N	2026-12-19	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+integration/lelu-four-workforce-consolidation	d94cb21d	5	285	N	N	2026-12-30	REMOVE	unmerged; superseded by main contabo workflow; 5 commits also kept on local branch audit-prev-d94
+integration/lelu-master-integration	fc0169c2	0	1610	Y	Y	2026-11-15	REMOVE	merged into main already
+integration/m16-3-wp05-reconciliation	a87f0270	0	643	Y	Y	2026-12-20	REMOVE	merged into main already
+jules-246569610287923701-3250dd82	a0458dbc	0	2093	Y	Y	2026-11-09	REMOVE	merged into main already
+jules-3488608177676003568-d30852ca	7fb4f23d	0	2096	Y	Y	2026-11-09	REMOVE	merged into main already
+m16-3/wp04-creative-continuity	9c70cbe7	0	1621	Y	Y	2026-11-16	REMOVE	merged into main already
+m22.5/learning-integrity-candidate	8aa24ce1	0	1612	Y	Y	2026-11-19	REMOVE	merged into main already
+m22.6/memory-integrity-deletion-propagation	21cb99df	0	1602	Y	Y	2026-11-20	REMOVE	merged into main already
+m22.6/voice-runtime-release-qualification	afcfd8c7	0	1609	Y	Y	2026-11-19	REMOVE	merged into main already
+m22.7/live-voice-qualification	8fe50238	0	1607	Y	Y	2026-11-20	REMOVE	merged into main already
+m22.7/universal-memory-erasure	4e9dd24c	0	1600	Y	Y	2026-11-20	REMOVE	merged into main already
+m22.8/real-time-conversational-intelligence	43db0a06	0	1604	Y	Y	2026-11-20	REMOVE	merged into main already
+m22.9/persistent-voice-runtime	448770bd	0	1599	Y	Y	2026-11-22	REMOVE	merged into main already
+m23.0/embodied-conversational-experience	d2131ea7	0	1597	Y	Y	2026-11-20	REMOVE	merged into main already
+mission-14.3/independent-runtime-acceptance	93639664	0	1619	Y	Y	2026-11-16	REMOVE	merged into main already
+mission-14.4/local-first-continuity	b17c1190	0	1614	Y	Y	2026-11-16	REMOVE	merged into main already
+mission-14.5/real-cloud-continuity	ac381643	0	1605	Y	Y	2026-11-16	REMOVE	merged into main already
+mission/44-3-operational-reliability	e2b581e9	0	1045	Y	Y	2026-11-29	REMOVE	merged into main already
+mission/44-4-post-reconciliation-validation	cd9da722	0	1043	Y	Y	2026-11-29	REMOVE	merged into main already
+mission/44-5-conversational-reliability	fd9169d7	0	1608	Y	Y	2026-11-27	REMOVE	merged into main already
+mission/44-6-conversational-resilience	9251a804	0	1606	Y	Y	2026-11-27	REMOVE	merged into main already
+mission/44-6-identity-security-persistence	cbb2a80e	0	1040	Y	Y	2026-11-29	REMOVE	merged into main already
+mission/44-7-claim-integrity	ffc86419	0	1602	Y	Y	2026-11-27	REMOVE	merged into main already
+mission/44-8-memory-governance-continuity	a141c81e	0	1598	Y	Y	2026-11-28	REMOVE	merged into main already
+mission/47.1-generative-environment	63a317bf	126	0	N	N	2027-01-02	KEEP	live mission branch, untouched (Heru)
+mission/47.2-widget-system	4cfd26e9	24	0	N	N	2027-01-02	KEEP	live mission branch, untouched (Heru)
+mission/6.1.6-multi-step-orchestration	2b8eef8b	0	1708	Y	Y	2026-11-13	REMOVE	merged into main already
+mission/chat-universe-reinforcement-1	326e1bd8	0	1724	Y	Y	2026-11-13	REMOVE	merged into main already
+mission/compact-speed	aba12b6f	54	0	N	Y	2026-12-31	REMOVE	content in this audit branch (merged by its merge commits); becomes merged into main with this branch PR
+mission/cosmos-creative-runtime-integration	95a5f4a7	0	1004	Y	Y	2026-12-05	REMOVE	merged into main already
+mission/cosmos-visual-advancement	1279fe14	6	1	N	Y	2026-12-30	REMOVE	content in this audit branch (merged by its merge commits); becomes merged into main with this branch PR
+mission/genesis-crash	bb86bae5	2	554	N	N	2026-12-25	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-1-persistent-workspace-foundation	2b656c36	0	1040	Y	Y	2026-11-29	REMOVE	merged into main already
+mission/h1-10-autonomous-engineering-execution	f3f312bd	0	1017	Y	Y	2026-12-03	REMOVE	merged into main already
+mission/h1-11-autonomous-mutation-convergence	315061e6	0	1016	Y	Y	2026-12-03	REMOVE	merged into main already
+mission/h1-12-autonomous-engineering-completion	41dfe0b9	0	1014	Y	Y	2026-12-03	REMOVE	merged into main already
+mission/h1-13-semantic-edit-competence	4979fc05	0	1013	Y	Y	2026-12-03	REMOVE	merged into main already
+mission/h1-14-grounded-code-retrieval	44339e29	0	1012	Y	Y	2026-12-03	REMOVE	merged into main already
+mission/h1-15-behavioral-semantics	be18fb6b	0	1011	Y	Y	2026-12-03	REMOVE	merged into main already
+mission/h1-16-behavioral-semantics	22ed7321	0	1010	Y	Y	2026-12-04	REMOVE	merged into main already
+mission/h1-17-autonomous-engineering-adaptation	ff2e858a	0	1006	Y	Y	2026-12-04	REMOVE	merged into main already
+mission/h1-18-autonomous-engineering-ownership	03fd9653	3	1004	N	N	2026-12-05	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-18-r-lelu-ownership	84267017	0	1002	Y	Y	2026-12-05	REMOVE	merged into main already
+mission/h1-19-autonomous-runtime-enablement	f50ea778	0	1001	Y	Y	2026-12-05	REMOVE	merged into main already
+mission/h1-19-autonomous-runtime-enablement-freebuff	5489036d	5	1004	N	N	2026-12-05	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-2-durable-continuity-engineering-validation	fe572ca3	0	1038	Y	Y	2026-11-29	REMOVE	merged into main already
+mission/h1-2-runtime-validation	ca8e4554	0	1038	Y	Y	2026-11-30	REMOVE	merged into main already
+mission/h1-20-operational-autonomy	ffc216dc	0	941	Y	Y	2026-12-12	REMOVE	merged into main already
+mission/h1-20-operational-autonomy-acceptance	b2161cbc	6	1004	N	N	2026-12-05	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-21-repository-awareness	d74d5773	8	1004	N	N	2026-12-06	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-22-safe-engineering-nonblocking-auth	2fdd3222	9	1004	N	N	2026-12-06	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-23-chat-reliability	fb5181bf	13	1004	N	N	2026-12-08	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-3-internal-autonomy-persistence	556e44a7	0	1037	Y	Y	2026-11-30	REMOVE	merged into main already
+mission/h1-4-internal-autonomy-access	a92d29b3	0	1036	Y	Y	2026-11-30	REMOVE	merged into main already
+mission/h1-4-internal-autonomy-access-b30da9	b29bd2d0	0	1036	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-5-1-real-autonomous-mutation	9fe83cee	0	1034	Y	Y	2026-11-30	REMOVE	merged into main already
+mission/h1-5-authorized-execution	c921ad35	4	1027	N	N	2026-12-04	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-5-governed-autonomous-execution	da22f3f3	0	1035	Y	Y	2026-11-30	REMOVE	merged into main already
+mission/h1-5-real-execution	14a1f2ad	0	1026	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-59-universal-visual-engineering	68b1e401	2	638	N	N	2026-12-25	REMOVE	unmerged, stale/abandoned mission or experiment not verified; commits not merged; tip SHA kept here for recovery
+mission/h1-6-autonomous-self-development	9a73876d	0	1032	Y	Y	2026-12-01	REMOVE	merged into main already
+mission/h1-6-existing-system-autonomy	640ad844	0	1149	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-6-existing-system-autonomy-real-execution	19a2aada	0	1023	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-7-autonomous-execution-acceptance	dc89a474	0	1147	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-7-independent-engineering-autonomy	fac0aa16	0	1021	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-8-first-principles-autonomous-execution	6aa8f109	0	1143	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-8-persistent-cross-system	27f9dc7c	0	1019	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/h1-9-provider-independent-reasoning	ff41d92c	0	1018	Y	Y	2026-12-02	REMOVE	merged into main already
+mission/live-voice-while-working	0366d69e	25	0	N	N	2027-01-02	KEEP	live mission branch, untouched (Heru)
+mission/neko-new-session	40683092	0	642	Y	Y	2026-12-21	REMOVE	merged into main already
+mission/supabase-recalibration	83bf4f59	0	1042	Y	Y	2026-11-29	REMOVE	merged into main already
+mission/universal-creative-engineering-autonomy	6a12a81e	0	756	Y	Y	2026-12-17	REMOVE	merged into main already
+mission/universal-spatial-workspace	2367c2b2	8	1	N	Y	2026-12-30	REMOVE	content in this audit branch (merged by its merge commits); becomes merged into main with this branch PR
+mission/vest-pendant-looks	a07d30bf	0	559	Y	Y	2026-12-21	REMOVE	merged into main already
+mission/voice-voxcpm2-verify	dbafd9db	0	1136	Y	Y	2026-12-22	REMOVE	merged into main already
+paused/p6-local-runtime	a1b3edf8	0	771	Y	Y	2026-12-16	REMOVE	merged into main already
+temporal-studio/asre-core	13b826d4	0	1620	Y	Y	2026-11-17	REMOVE	merged into main already
+work-main	e61b4d67	0	315	Y	Y	2026-12-25	REMOVE	merged into main already

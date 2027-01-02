@@ -34,7 +34,7 @@ import type {
 } from "./CosmosTypes";
 import { EXECUTIVE_DEFS } from "./CosmosTypes";
 import { executiveOf } from "../../../../core/agents/ExecutiveOwnership";
-import { EXECUTIVES } from "../../../../core/executive/ExecutiveBoard";
+import { executiveCosmosType } from "../../../../core/executive/executiveRoster";
 
 type CosmosListener = (state: CosmosState) => void;
 
@@ -246,7 +246,7 @@ export default class CosmosStore {
       // in a template-keyed table never matched, so every agent landed in
       // the default galaxy.
       const owner = executiveOf(agent);
-      const execType = EXECUTIVES.find((executive) => executive.id === owner)?.cosmosType ?? "forge";
+      const execType = executiveCosmosType(owner);
       const siblings = execMap.get(execType) ?? [];
       const idx = siblings.length;
       const parentGalaxy = galaxies.find((g) => g.runtimeId === execType);
@@ -388,17 +388,39 @@ export default class CosmosStore {
       this.handleAgentEvent(event);
     });
 
-    // Cognitive loop → overall system activity. Loaded on demand so the
-    // store does not statically drag the brain's loop (and the tool graph)
-    // into the interface chunk.
-    void import("../../../../core/cognition/CognitiveLoop")
-      .then(({ default: CognitiveLoop }) => {
-        if (this.destroyed) return;
-        this.unsubCognitiveLoop = CognitiveLoop.getInstance().subscribe((report) => {
-          this.updateCognitiveActivity(report);
-        });
-      })
-      .catch(() => {});
+    // Cognitive loop → overall system activity. Loaded after provider
+    // readiness (or on a late fallback timer), never during boot: its chunk
+    // carries the self-development/tool graph, which the first screen and
+    // PROVIDER_READY do not need.
+    const loadCognitiveLoop = () => {
+      void import("../../../../core/cognition/CognitiveLoop")
+        .then(({ default: CognitiveLoop }) => {
+          if (this.destroyed) return;
+          this.unsubCognitiveLoop = CognitiveLoop.getInstance().subscribe((report) => {
+            this.updateCognitiveActivity(report);
+          });
+        })
+        .catch(() => undefined);
+    };
+    const canWaitForReady =
+      typeof window !== "undefined" &&
+      typeof window.addEventListener === "function" &&
+      typeof window.setTimeout === "function" &&
+      typeof window.clearTimeout === "function" &&
+      typeof window.performance?.getEntriesByName === "function";
+    if (canWaitForReady && !window.performance.getEntriesByName("lelu:PROVIDER_READY").length) {
+      let called = false;
+      const once = () => {
+        if (called) return;
+        called = true;
+        window.clearTimeout(fallback);
+        loadCognitiveLoop();
+      };
+      const fallback = window.setTimeout(once, 9000);
+      window.addEventListener("lelu:provider-ready", once, { once: true });
+    } else {
+      loadCognitiveLoop();
+    }
   }
 
   private handleAgentEvent(event: import("../../../../core/agent/AgentEvents").AgentEvent): void {

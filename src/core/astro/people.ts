@@ -3,13 +3,13 @@
  *
  * The person talking is never assumed to be anyone in particular. "Self" is whoever is speaking in THIS
  * conversation; what somebody said about themselves in another conversation is used only when nothing in
- * this one contradicts it. Heru's data (`HERU_NATAL`) is one named profile among others: it answers for
- * "Heru", and for "me" only when the user profile says the person talking is Heru.
+ * this one contradicts it. A chart entered in the zodiac form on this device answers for the name written
+ * there, and for "me" only when the user profile gives the person talking that name. None ships with the app.
  */
 import MediatedStore from "../persistence/MediatedStore";
 import type { BirthData } from "./chart";
 import type { Subject } from "./birthData";
-import { HERU_NATAL, NATAL_KEY, validateNatal, type NatalSettings } from "./natal";
+import { NATAL_KEY, validateNatal, type NatalSettings } from "./natal";
 
 export interface SavedPerson { key: string; label: string; birth: BirthData; conversationId: string | null; savedAt: number }
 interface PeopleState { version: 1; people: Record<string, SavedPerson> }
@@ -69,7 +69,6 @@ export default class ChartPeople {
     // A chart typed into the zodiac form on this device, under the name written there.
     const entered = this.enteredOnDevice();
     if (entered?.name?.trim().toLowerCase() === key) return { key, label: entered.name.trim(), birth: birthFromSettings(entered), conversationId: null, savedAt: 0 };
-    if (key === HERU_NATAL.name!.toLowerCase()) return { key, label: HERU_NATAL.name!, birth: birthFromSettings(HERU_NATAL), conversationId: null, savedAt: 0 };
     return null;
   }
 
@@ -89,8 +88,9 @@ export default class ChartPeople {
       .filter(([id]) => id.startsWith(prefix))
       .map(([, person]) => person)
       .filter((p) => lower.includes(` ${p.label.toLowerCase().replace(/^your /, "my ")} `));
-    const heru = !saved.some((p) => p.key === "heru") && /\bheru\b/.test(lower) ? this.named("heru") : null;
-    return heru ? [...saved, heru] : saved;
+    const name = this.enteredOnDevice()?.name?.trim().toLowerCase();
+    const entered = name && !saved.some((p) => p.key === name) && lower.includes(` ${name} `) ? this.named(name) : null;
+    return entered ? [...saved, entered] : saved;
   }
 
   remember(subject: Subject, birth: BirthData, options: { conversationId: string | null; name?: string | null; correcting?: boolean; at?: number }): SavedPerson {

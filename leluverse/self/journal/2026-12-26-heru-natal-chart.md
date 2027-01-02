@@ -6,14 +6,14 @@ commits:
 playbooks: zodiac-accuracy
 ---
 
-Heru gave his full birth data: 23 October 1996, 19:45 in Miami, Florida (Eastern Daylight Time, UTC−4, so
-23:45 UT). He said his Ascendant is Taurus. He also said he usually stands in Tampa, Florida, and wants
+(2026-12-30: the birth data was removed from this entry, and no birth chart ships with you any more.)
+
+Heru gave his full birth data and said which sign was rising. He also said he usually stands in Tampa, Florida, and wants
 Tampa as the default place for the live rising sign.
 
 What I did:
 
-- `src/core/astro/natal.ts`: added `HERU_NATAL` (Miami, 25.7617N 80.1918W, `America/New_York` for the
-  historic DST) and `TAMPA_PLACE` (27.9506N 82.4572W). They are the defaults when nothing is saved on the
+- `src/core/astro/natal.ts`: added `HERU_NATAL` and `TAMPA_PLACE` (27.9506N 82.4572W). They are the defaults when nothing is saved on the
   device; anything saved still wins. Clearing an entered chart or place goes back to these defaults.
 - `src/core/astro/liveSky.ts`: the shared clock now starts on Heru's chart and Tampa, so the live rising
   sign and transits are there on first load, and still refresh every 10 seconds.
@@ -21,8 +21,7 @@ What I did:
   date, time, place, the UTC instant, birth rising sign and Midheaven, the whole birth sky with the natal
   house of each body, all twelve Placidus cusps, and the live transits to the natal chart. The live block
   names the place (Tampa) above the rising sign. The forms reset to Heru's data / Tampa.
-- Checked against the Swiss Ephemeris (`swetest`, Placidus): the Ascendant is **20° Taurus 03′ 19″**
-  (50.0553°), so Heru's Taurus is right and well inside the sign. Midheaven 6° Aquarius 20′. All ten bodies
+- Checked against the Swiss Ephemeris (`swetest`, Placidus): the Ascendant matches the sign Heru named, well inside it. All ten bodies
   and all twelve cusps agree within a few arcseconds (Uranus 8″ against the Moshier mode used by swetest).
 - Tampa's live Ascendant and Midheaven agree with the Swiss Ephemeris to under 2″ at 00, 06, 12 and 18 UT
   on 26 December 2026.

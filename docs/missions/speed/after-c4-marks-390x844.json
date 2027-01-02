@@ -1,0 +1,68 @@
+{
+ "bootPerfMs": 2694,
+ "perf": [
+  "[perf] APP_START @ 6735ms",
+  "[perf] PROVIDER_READY @ 8213ms",
+  "[perf] BOOTSTRAP_DONE @ 8227ms"
+ ],
+ "longTasksOver100Ms": [
+  [
+   2235,
+   172
+  ],
+  [
+   2419,
+   178
+  ],
+  [
+   5954,
+   153
+  ],
+  [
+   6591,
+   287
+  ],
+  [
+   7051,
+   511
+  ],
+  [
+   7675,
+   245
+  ],
+  [
+   8077,
+   163
+  ],
+  [
+   8270,
+   226
+  ],
+  [
+   15658,
+   108
+  ]
+ ],
+ "marks": [
+  [
+   "lelu:APP_START",
+   6735
+  ],
+  [
+   "lelu:PROVIDER_READY",
+   8213
+  ],
+  [
+   "lelu:BOOTSTRAP_DONE",
+   8227
+  ]
+ ],
+ "canvases": [
+  "480x270",
+  "300x150"
+ ],
+ "errors": [],
+ "firstUiMs": 2700,
+ "profile": "390x844 cloud Chromium SwiftShader, CPU 4x, 1.6 Mbps/150 ms RTT, cold cache (not a real phone)",
+ "note": "Marks recorded at 14 s after first UI; perf lines are the runtime's own [perf] logs."
+}

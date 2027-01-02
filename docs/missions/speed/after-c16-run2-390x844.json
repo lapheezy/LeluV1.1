@@ -1,0 +1,72 @@
+{
+ "label": "after-c16-run2",
+ "viewport": "390x844",
+ "url": "http://localhost:3025/",
+ "cold": {
+  "name": "cold",
+  "wallToFirstUiMs": 2562,
+  "lastLongTaskEndMs": 6316,
+  "networkRequests": 641,
+  "transferKB": 376,
+  "paint": {
+   "first-paint": 500,
+   "first-contentful-paint": 500
+  },
+  "lcp": 2588,
+  "bootUiMs": 2559,
+  "domContentLoaded": 2398,
+  "loadEvent": 2399,
+  "jsRequests": 240,
+  "jsDecodedKB": 1825,
+  "longTasks": 10,
+  "tbtMs": 424,
+  "errors": [],
+  "biggest": [
+   "index-BBvgov5D.js:265KB",
+   "boot-vendor-CN0fDqaZ.js:73KB",
+   "AIService-C8bpOezH.js:35KB",
+   "GenesisInterface-D0UzfnKj.js:27KB",
+   "SpatialIntentBus-D-N1HKQn.js:19KB",
+   "GenesisDock-D9WB5_fq.js:17KB"
+  ]
+ },
+ "warm": {
+  "name": "warm",
+  "wallToFirstUiMs": 223,
+  "lastLongTaskEndMs": 8512,
+  "networkRequests": 732,
+  "transferKB": 1,
+  "paint": {
+   "first-paint": 76,
+   "first-contentful-paint": 76
+  },
+  "lcp": 220,
+  "bootUiMs": 197,
+  "domContentLoaded": 130,
+  "loadEvent": 131,
+  "jsRequests": 237,
+  "jsDecodedKB": 1768,
+  "longTasks": 9,
+  "tbtMs": 389,
+  "errors": [],
+  "biggest": [
+   "index-BBvgov5D.js:786KB",
+   "boot-vendor-CN0fDqaZ.js:228KB",
+   "AIService-C8bpOezH.js:35KB",
+   "cosmosLanguage-DbZqDnul.css:30KB",
+   "GenesisInterface-D0UzfnKj.js:27KB",
+   "index-BV0ix1zG.css:25KB"
+  ]
+ },
+ "runtime": {
+  "heapAfterBootMB": 24,
+  "fps": 59.4,
+  "worstFrameMs": 33,
+  "heapAfterRunMB": 30,
+  "canvases": [
+   "480x270",
+   "300x150"
+  ],
+  "devicePixelRatio": 3
+ }
+}

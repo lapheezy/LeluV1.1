@@ -28,7 +28,9 @@ import { CircularControl, type RadialMenuDefinition } from "../../../core/intera
 // three.js and the spatial workspaces load only when the mode is opened.
 const GenesisSpatialStudio = lazy(() => import("./spatial/GenesisSpatialStudio"));
 
-export type StudioMode = "sketch" | "render" | "avatar" | "spatial";
+export type { StudioMode } from "./visualStudioMode";
+export { openStudioMode } from "./visualStudioMode";
+import { takeRequestedStudioMode, type StudioMode } from "./visualStudioMode";
 
 interface Props {
   onClose: () => void;
@@ -40,12 +42,6 @@ interface Props {
  * avatar are modes inside it. Commands request a mode here and open the
  * studio; no separate process or parallel studio is created.
  */
-let requestedMode: StudioMode | null = null;
-
-export function openStudioMode(mode: StudioMode): void {
-  requestedMode = mode;
-}
-
 const MODES: Array<{ key: StudioMode; glyph: string; label: string; hint: string }> = [
   { key: "render", glyph: "◍", label: "Render", hint: "Finished visuals and 3D" },
   { key: "sketch", glyph: "✎", label: "Sketch", hint: "Draw, layer and export" },
@@ -55,11 +51,7 @@ const MODES: Array<{ key: StudioMode; glyph: string; label: string; hint: string
 
 export default function GenesisVisualStudio({ onClose, initialMode = "render" }: Props) {
   const genesis = useGenesis();
-  const [mode, setMode] = useState<StudioMode>(() => {
-    const requested = requestedMode;
-    requestedMode = null;
-    return requested ?? initialMode;
-  });
+  const [mode, setMode] = useState<StudioMode>(() => takeRequestedStudioMode() ?? initialMode);
 
   const active = MODES.find((item) => item.key === mode) ?? MODES[0];
 

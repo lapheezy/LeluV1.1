@@ -10,7 +10,6 @@
  */
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import AgentObjectives from "../../../../core/cognition/AgentObjectives";
 import PresenceCore from "../../../../core/presence/PresenceCore";
 import { usePresence } from "./usePresence";
@@ -52,7 +51,6 @@ export default function PresenceVoice({ place, windowId }: { place: Place; windo
   const speaker = useIsSpeaker(place, windowId);
   const utterance = usePresence((c) => c.utterance);
   const arranged = usePresence(() => PresenceCore.getInstance().arrangementNote());
-  const still = useReducedMotion();
   const [busy, setBusy] = useState(false);
   const core = PresenceCore.getInstance();
 
@@ -79,15 +77,10 @@ export default function PresenceVoice({ place, windowId }: { place: Place; windo
     AgentObjectives.getInstance().decideApproval(shown.decide, granted, "user");
   };
 
-  const motionProps = still
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.12 } }
-    : { initial: { opacity: 0, y: 10, scale: 0.985 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -6, scale: 0.99 }, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const } };
-
   return (
     <div className="lpv-slot" data-place={place} data-empty={shown || offerUndo ? "false" : "true"}>
-      <AnimatePresence mode="wait" initial>
         {shown ? (
-          <motion.section key={shown.id} className="lpv" data-lelu-voice={place} data-tier={shown.tier} role="status" aria-live={shown.tier === "important" ? "assertive" : "polite"} {...motionProps}>
+          <section key={shown.id} className="lpv" data-lelu-voice={place} data-tier={shown.tier} role="status" aria-live={shown.tier === "important" ? "assertive" : "polite"}>
             <p className="lpv-text">{shown.text}</p>
             <div className="lpv-actions">
               {shown.decide ? (
@@ -99,16 +92,15 @@ export default function PresenceVoice({ place, windowId }: { place: Place; windo
               {shown.action ? <button type="button" className="lpv-go" onClick={() => core.accept(shown.action!.subjectKey)}>{shown.action.label}</button> : null}
               {shown.decide ? null : <button type="button" className="lpv-later" onClick={() => core.dismiss()}>Not now</button>}
             </div>
-          </motion.section>
+          </section>
         ) : offerUndo ? (
-          <motion.section key={`arranged:${offerUndo}`} className="lpv lpv-note" data-lelu-arranged role="status" {...motionProps}>
+          <section key={`arranged:${offerUndo}`} className="lpv lpv-note" data-lelu-arranged role="status">
             <p className="lpv-text">{offerUndo}</p>
             <div className="lpv-actions">
               <button type="button" className="lpv-later" onClick={() => core.undoArrangement()}>Put it back</button>
             </div>
-          </motion.section>
+          </section>
         ) : null}
-      </AnimatePresence>
     </div>
   );
 }

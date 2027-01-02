@@ -26,6 +26,7 @@ import {
   type EarthState,
   type SpatialEntity,
 } from "../../../core/earth/EarthTypes";
+import EarthImageryPanel from "./eagleEye/EarthImageryPanel";
 import { setBodyMode } from "./body/bodyState";
 
 /* ------------------------------------------------------------------
@@ -46,6 +47,7 @@ function EagleEyeControls({
   onSearch: () => void;
 }) {
   const [layersOpen, setLayersOpen] = useState(false);
+  const [resultsOpen, setResultsOpen] = useState(false);
 
   const layerOrder = [
     "aircraft", "vessels", "satellites", "earthquakes",
@@ -53,25 +55,19 @@ function EagleEyeControls({
   ];
 
   const toggleLayer = (id: string) => void earth.execute({ op: "toggle", layer: id });
-  const goHome = () => void earth.execute({ op: "navigate_to_location", lat: 0, lon: 10, zoom: 0.5 });
 
-  const zoomLabel =
-    state.cameraZoom < 1 ? "GLOBAL" :
-    state.cameraZoom < 2.5 ? "CONTINENTAL" :
-    state.cameraZoom < 4 ? "COUNTRY" :
-    state.cameraZoom < 6.5 ? "CITY" : "LOCAL";
+  // Where the camera really is: a pinch moves it without telling EarthCore.
+  const zoom = state.view?.zoom ?? state.cameraZoom;
+  const at = state.view?.focus ?? state.camera ?? { lat: 0, lon: 10 };
+  const goHome = () => void earth.execute({ op: "set_camera", lat: at.lat, lon: at.lon, zoom: 0.5 });
 
   return (
     <div style={{
-      position: "absolute",
-      top: 12,
-      left: 12,
-      right: 12,
       display: "flex",
-      flexDirection: "column",
-      gap: 8,
+      // The search row stands on the card; layers and results open upward.
+      flexDirection: "column-reverse",
+      gap: 6,
       pointerEvents: "none",
-      zIndex: 20,
       fontFamily: "inherit",
     }}>
       {/* Top row: search + quick actions */}
@@ -83,7 +79,7 @@ function EagleEyeControls({
       }}>
         {/* Search input */}
         <form
-          onSubmit={(e) => { e.preventDefault(); onSearch(); }}
+          onSubmit={(e) => { e.preventDefault(); setResultsOpen(true); onSearch(); }}
           style={{
             display: "flex",
             gap: 0,
@@ -108,7 +104,8 @@ function EagleEyeControls({
               border: "none",
               outline: "none",
               color: "#e0f2fe",
-              fontSize: 11,
+              fontSize: 16,
+              minWidth: 0,
               padding: "7px 12px",
               fontFamily: "inherit",
             }}
@@ -139,13 +136,13 @@ function EagleEyeControls({
         }}>
           <button
             type="button"
-            onClick={() => void earth.execute({ op: "set_camera", lat: state.camera?.lat ?? 0, lon: state.camera?.lon ?? 10, zoom: Math.min(7, state.cameraZoom + 1) })}
+            onClick={() => void earth.execute({ op: "set_camera", lat: at.lat, lon: at.lon, zoom: Math.min(7, zoom + 1) })}
             style={zoomBtn}
           >+</button>
           <div style={{ width: 1, background: "rgba(255,255,255,0.1)" }} />
           <button
             type="button"
-            onClick={() => void earth.execute({ op: "set_camera", lat: state.camera?.lat ?? 0, lon: state.camera?.lon ?? 10, zoom: Math.max(0.5, state.cameraZoom - 1) })}
+            onClick={() => void earth.execute({ op: "set_camera", lat: at.lat, lon: at.lon, zoom: Math.max(0.5, zoom - 1) })}
             style={zoomBtn}
           >−</button>
         </div>
@@ -164,20 +161,6 @@ function EagleEyeControls({
           ◧ LAYERS
         </button>
 
-        {/* Zoom level indicator */}
-        <span style={{
-          fontSize: 9,
-          letterSpacing: "0.08em",
-          color: "#a5f3fc",
-          background: "rgba(2, 8, 23, 0.78)",
-          border: "1px solid rgba(103,232,249,0.2)",
-          borderRadius: 999,
-          padding: "5px 10px",
-          pointerEvents: "none",
-          whiteSpace: "nowrap",
-        }}>
-          {zoomLabel} · zoom {state.cameraZoom.toFixed(1)}
-        </span>
       </div>
 
       {/* Layers panel — collapsible strip below search */}
@@ -224,7 +207,7 @@ function EagleEyeControls({
       ) : null}
 
       {/* Search results — compact dropdown */}
-      {state.searchResults.length > 0 && state.searchQuery ? (
+      {resultsOpen && state.searchResults.length > 0 && state.searchQuery ? (
         <div style={{
           display: "flex",
           flexDirection: "column",
@@ -238,11 +221,14 @@ function EagleEyeControls({
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
         }}>
-          {state.searchResults.slice(0, 5).map((r) => (
+          {state.searchResults.slice(0, 4).map((r) => (
             <button
               key={r.id}
               type="button"
-              onClick={() => void earth.execute({ op: "navigate_to_location", lat: r.lat, lon: r.lon, zoom: 5 })}
+              onClick={() => {
+                setResultsOpen(false);
+                void earth.execute({ op: "navigate_to_location", lat: r.lat, lon: r.lon, zoom: 5 });
+              }}
               style={{
                 width: "100%",
                 textAlign: "left",
@@ -333,10 +319,10 @@ function EntityInfoPanel({
   return (
     <div style={{
       position: "absolute",
-      bottom: 16,
-      right: 16,
+      bottom: 56,
+      right: 12,
       width: 280,
-      maxHeight: "calc(100svh - 120px)",
+      maxHeight: "44svh",
       overflowY: "auto",
       background: "rgba(2, 8, 23, 0.92)",
       border: `1px solid ${color}44`,
@@ -445,60 +431,19 @@ function EntityInfoPanel({
 }
 
 /* ------------------------------------------------------------------
- * Place / location badge — bottom-left, compact
+ * Place, picture and evidence — bottom-left
  * ------------------------------------------------------------------ */
 
-function PlaceBadge({ state }: { state: EarthState }) {
-  const place = state.placeContext;
-  const camera = state.camera;
-  if (!place && !camera) return null;
-
-  const text = place
-    ? `◈ ${place.name}${place.admin1 ? `, ${place.admin1}` : ""}${place.country ? `, ${place.country}` : ""}`
-    : `◎ ${camera!.lat.toFixed(3)}°, ${camera!.lon.toFixed(3)}°`;
-
-  const tracked = state.trackedEntityId
-    ? state.entities.find((e) => e.id === state.trackedEntityId)
-    : null;
-
+function PlaceBadge({ state, earth }: { state: EarthState; earth: EarthCore }) {
+  const tracked = state.trackedEntityId ? state.entities.find((e) => e.id === state.trackedEntityId) : null;
   return (
-    <div style={{
-      position: "absolute",
-      bottom: 16,
-      left: 16,
-      display: "flex",
-      flexDirection: "column",
-      gap: 4,
-      pointerEvents: "none",
-      zIndex: 15,
-      fontFamily: "inherit",
-    }}>
-      <span style={{
-        fontSize: 10.5,
-        color: "#cfeefc",
-        background: "rgba(2, 8, 23, 0.78)",
-        border: "1px solid rgba(255,255,255,0.08)",
-        borderRadius: 999,
-        padding: "5px 10px",
-        whiteSpace: "nowrap",
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
-      }}>
-        {text}
-      </span>
+    <div style={{ display: "flex", flexDirection: "column", gap: 6, pointerEvents: "none", fontFamily: "inherit" }}>
       {tracked ? (
-        <span style={{
-          fontSize: 9.5,
-          color: "#a5f3fc",
-          background: "rgba(2, 8, 23, 0.78)",
-          border: "1px solid rgba(103,232,249,0.2)",
-          borderRadius: 999,
-          padding: "3px 8px",
-          whiteSpace: "nowrap",
-        }}>
-          ◉ Tracking {tracked.name}{tracked.estimated ? " (est.)" : ""}
+        <span style={{ alignSelf: "flex-start", fontSize: 12, color: "#a5f3fc", background: "rgba(4,9,20,0.86)", border: "1px solid rgba(103,232,249,0.2)", borderRadius: 10, padding: "4px 10px" }}>
+          Tracking {tracked.name}{tracked.estimated ? " (calculated position, not observed)" : ""}
         </span>
       ) : null}
+      <EarthImageryPanel state={state} earth={earth} />
     </div>
   );
 }
@@ -542,7 +487,8 @@ export default function GenesisEarthCore({ onClose: _onClose }: { onClose: () =>
         inset: 0,
         width: "100%",
         height: "100%",
-        overflow: "hidden",
+        // The host's strip is lower than these controls are tall.
+        overflow: "visible",
         background: "transparent",
         // The 3D Earth underneath keeps every drag and pinch; only the
         // controls below take pointer events.
@@ -550,17 +496,17 @@ export default function GenesisEarthCore({ onClose: _onClose }: { onClose: () =>
       }}
     >
 
-      {/* Floating controls — above the map, never blocking gestures */}
-      <EagleEyeControls
-        state={state}
-        earth={earth}
-        search={search}
-        setSearch={setSearch}
-        onSearch={onSearch}
-      />
-
-      {/* Place / location badge — bottom-left */}
-      <PlaceBadge state={state} />
+      {/* One stack standing on the strip's lower edge and growing upward. */}
+      <div style={{ position: "absolute", left: 12, right: 12, bottom: 4, maxWidth: 440, display: "flex", flexDirection: "column", gap: 6, pointerEvents: "none" }}>
+        <EagleEyeControls
+          state={state}
+          earth={earth}
+          search={search}
+          setSearch={setSearch}
+          onSearch={onSearch}
+        />
+        {selected ? null : <PlaceBadge state={state} earth={earth} />}
+      </div>
 
       {/* Entity info panel — ONE panel for selected entity */}
       {selected ? (
@@ -585,6 +531,7 @@ const pillBtn = (active: boolean): React.CSSProperties => ({
   fontWeight: 700,
   letterSpacing: "0.06em",
   padding: "6px 10px",
+  minHeight: 36,
   borderRadius: 999,
   border: active
     ? "1px solid rgba(103,232,249,0.6)"
@@ -601,8 +548,8 @@ const pillBtn = (active: boolean): React.CSSProperties => ({
 });
 
 const zoomBtn: React.CSSProperties = {
-  width: 30,
-  height: 30,
+  width: 36,
+  height: 36,
   border: "none",
   background: "transparent",
   color: "#e0f2fe",

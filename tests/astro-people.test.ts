@@ -11,7 +11,7 @@ import { angleDiff } from "../src/core/astro/ephemeris";
 import { computeChart, meanNorthNode, placementOf, type BirthPlace } from "../src/core/astro/chart";
 import { parseBirth, birthSubject } from "../src/core/astro/birthData";
 import ChartPeople, { type PeopleStore } from "../src/core/astro/people";
-import { HERU_NATAL } from "../src/core/astro/natal";
+import { NATAL_KEY, loadNatal } from "../src/core/astro/natal";
 import { readChart } from "../src/core/astro/reading";
 
 interface Reference {
@@ -53,15 +53,31 @@ test("no birth time: no rising sign, no houses, and a Moon that may have changed
   assert.ok(!readChart(chart).some((i) => i.points.includes("ascendant") || /house/.test(i.because.join(" "))), "nothing is read from what is not known");
 });
 
-test("two people get two different charts, and nobody gets Heru's", () => {
+test("two people get two different charts, and the app ships nobody's", () => {
   const people = new ChartPeople("owner", memoryStore());
   assert.equal(people.self("c1", null), null, "an unknown person has no chart");
   assert.equal(people.self("c1", "Amara"), null, "a name that is not saved has no chart");
   people.remember({ kind: "self" }, charts[2].birth, { conversationId: "c1", name: "Amara" });
   assert.equal(people.self("c1", null)!.birth.date, "1990-01-15");
-  assert.notEqual(people.self("c1", null)!.birth.date, HERU_NATAL.date);
   assert.equal(new ChartPeople("another user", people["store" as never]).self("c1", null), null, "one user's data is not another's");
-  assert.equal(people.named("Heru")!.birth.date, HERU_NATAL.date, "Heru is one named person, reachable by name");
+  assert.equal(people.named("Heru"), null, "no name is known until somebody gives it");
+  assert.equal(loadNatal(null), null, "no default chart");
+});
+
+test("a chart entered on this device answers for the name written there", () => {
+  const { birth } = charts[2];
+  const entered = JSON.stringify({ name: "Amara", date: birth.date, time: birth.time, place: birth.place.label, latitude: birth.place.latitude, longitude: birth.place.longitude, timeZone: birth.place.timeZone });
+  const before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => (k === NATAL_KEY ? entered : null) } });
+  try {
+    const people = new ChartPeople(null, memoryStore());
+    assert.equal(people.self("c1", "Amara")!.birth.date, birth.date);
+    assert.equal(people.self("c1", "Kofi"), null);
+    assert.deepEqual(people.mentioned("How do Amara and I get on?").map((p) => p.label), ["Amara"]);
+    assert.deepEqual(people.mentioned("How do I get on?"), []);
+  } finally {
+    if (before) Object.defineProperty(globalThis, "localStorage", before); else delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
 });
 
 test("a second person on the same device does not replace the first", () => {

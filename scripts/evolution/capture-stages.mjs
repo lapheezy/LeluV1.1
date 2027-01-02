@@ -32,7 +32,7 @@ for (const [label, mk] of [["desktop", () => desktop(browser)], ["iphone", () =>
   await shot(page, `stage-${label}-0-conversation`);
   for (const s of ["cinematic", "gallery", "present", "board", "spatial"]) {
     for (let k = 0; k < 3 && (await stageOf(page)) !== s; k += 1) {
-      await page.locator(`[data-lelu-stage="${s}"]`).first().click({ timeout: 4000 }).catch((e) => console.log("click", s, String(e).slice(0, 120)));
+      await page.locator('[data-lelu-stage-menu]').first().click().catch(() => {}); await page.locator(`[data-lelu-stage="${s}"]`).first().click({ timeout: 4000 }).catch((e) => console.log("click", s, String(e).slice(0, 120)));
       await page.waitForTimeout(700);
     }
     const ready = { cinematic: ".lst-cine-chapter", gallery: ".lst-tile img", present: ".lst-slide", board: ".lbd-card", spatial: ".lsp-card" }[s];
@@ -47,7 +47,7 @@ for (const [label, mk] of [["desktop", () => desktop(browser)], ["iphone", () =>
     await page.waitForTimeout(400);
   }
   // Back to chat, then LÉLU is TOLD in words, through the real send path.
-  await page.locator('[data-lelu-stage="conversation"]').first().click().catch(() => {});
+  await page.locator('[data-lelu-stage-menu]').first().click().catch(() => {}); await page.locator('[data-lelu-stage="conversation"]').first().click().catch(() => {});
   await page.waitForTimeout(600);
   const r1 = await say(page, "Turn this into a visual research board");
   results[`${label}-board`] = { ...r1, stage: await stageOf(page) };

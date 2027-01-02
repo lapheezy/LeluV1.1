@@ -1,0 +1,316 @@
+{
+ "wallToFirstUiMs": 2545,
+ "bootUiMs": 2542,
+ "long": [
+  [
+   2207,
+   146
+  ],
+  [
+   2357,
+   114
+  ],
+  [
+   3911,
+   126
+  ],
+  [
+   4088,
+   59
+  ],
+  [
+   4372,
+   54
+  ],
+  [
+   4844,
+   51
+  ],
+  [
+   4987,
+   166
+  ],
+  [
+   5639,
+   52
+  ],
+  [
+   6483,
+   120
+  ],
+  [
+   10497,
+   51
+  ],
+  [
+   11116,
+   54
+  ]
+ ],
+ "near": [
+  {
+   "task": [
+    2207,
+    146
+   ],
+   "chunks": [
+    "index-BBvgov5D.js(786KB 176-1655)",
+    "rolldown-runtime-DAXXjFlN.js(1KB 1683-1843)",
+    "boot-vendor-CN0fDqaZ.js(228KB 1683-2199)"
+   ],
+   "img": []
+  },
+  {
+   "task": [
+    2357,
+    114
+   ],
+   "chunks": [
+    "rolldown-runtime-DAXXjFlN.js(1KB 1683-1843)",
+    "boot-vendor-CN0fDqaZ.js(228KB 1683-2199)"
+   ],
+   "img": []
+  },
+  {
+   "task": [
+    3911,
+    126
+   ],
+   "chunks": [
+    "CompanionToggle-D-Kp8ys-.js(2KB 3119-3211)",
+    "StudioStore-50DseT3Q.js(7KB 3123-3221)",
+    "useStudio-sW1nx6jg.js(1KB 3125-3221)",
+    "ConceptMemory-DDt_B50s.js(8KB 3135-3223)",
+    "OpeningComposer-CuIepHqd.js(7KB 3135-3223)",
+    "SpatialSummon-nuUjTV0p.js(2KB 3135-3224)",
+    "createLucideIcon-CKuxnHO3.js(3KB 3138-3225)",
+    "square-D3tG2Yjf.js(1KB 3138-3240)",
+    "mic-mfVuGsTJ.js(0KB 3138-3241)",
+    "voiceMic-ldFs-cUH.js(0KB 3138-3243)",
+    "AgentObjectives-RqehDf_p.js(4KB 3142-3243)",
+    "presence-DzjVcMia.js(0KB 3145-3245)",
+    "mediaProcessor-D2zQ-U-1.js(2KB 3148-3246)",
+    "WorldSchema-VI_AY66u.js(4KB 3191-3261)",
+    "ThemeFamilies-D_Hx8CSY.js(15KB 3193-3268)",
+    "tokens-BQggSnUL.js(1KB 3227-3270)",
+    "GestureController-BBTEmtCn.js(1KB 3229-3270)",
+    "geometry-DqglWY9M.js(4KB 3229-3260)",
+    "RadialMenu-BMYfZuXX.js(4KB 3229-3274)",
+    "interaction-BbIvP5K6.js(0KB 3229-3284)",
+    "RadialMenuItem-TOfweXfL.js(1KB 3236-3285)",
+    "ContextMenu-BR6R4yF9.js(3KB 3238-3298)",
+    "wand-sparkles-Bs1tfbPd.js(14KB 3250-3309)",
+    "save-Dy4TkEZ2.js(1KB 3250-3309)",
+    "box-CvF6qx47.js(0KB 3253-3310)",
+    "lightbulb-B3CLwHda.js(1KB 3253-3310)",
+    "check-rGYt9y4T.js(0KB 3253-3311)",
+    "chevron-down-DIK6666_.js(0KB 3253-3314)",
+    "copy-i0Rig3Sg.js(0KB 3253-3318)",
+    "eye-Drudf-Im.js(1KB 3253-3335)",
+    "file-text-C2n3gDDo.js(0KB 3253-3337)",
+    "film-Cln0MLUc.js(0KB 3253-3344)",
+    "panel-bottom-ZdvHa1Ng.js(1KB 3253-3344)",
+    "lock-dUFHOIoR.js(0KB 3253-3348)",
+    "minimize-2-B7A_ctyb.js(0KB 3253-3351)",
+    "message-circle-Cd-pvWHS.js(0KB 3253-3351)",
+    "minus-DherKEQo.js(0KB 3253-3353)",
+    "orbit-DwwGiZkL.js(0KB 3253-3354)",
+    "pencil-DHrVa5kd.js(0KB 3256-3358)",
+    "pin-B2Ubzzmw.js(0KB 3257-3360)",
+    "plus-B7gzkT-9.js(0KB 3258-3378)",
+    "rotate-ccw-clock-hAk9kUkw.js(0KB 3258-3378)",
+    "rotate-ccw-4dtzTQ0Y.js(0KB 3258-3379)",
+    "scroll-text-SfUC1FUe.js(0KB 3258-3382)",
+    "search-WTeHpgNr.js(0KB 3259-3384)",
+    "settings-DfIqARmv.js(1KB 3259-3385)",
+    "sparkles-RZiWfZqR.js(1KB 3259-3391)",
+    "sun-_CjlrSij.js(1KB 3259-3394)",
+    "trash-CebIvWYK.js(0KB 3259-3396)",
+    "workflow-D7GPDCp3.js(0KB 3259-3396)",
+    "x-b0ZCNPzl.js(0KB 3259-3397)",
+    "spatialNavVisibility-BPMWEyMI.js(1KB 3263-3397)",
+    "LibraryInterfaces-CS_rT09i.js(3KB 3265-3399)",
+    "destinations-Co8oJ_FU.js(2KB 3266-3407)",
+    "SpatialTypes-CPt4lr7L.js(1KB 3287-3408)",
+    "SpatialObjectRegistry-BvyFm-2w.js(2KB 3289-3409)",
+    "SpatialValidation-5pSLrPHS.js(3KB 3289-3410)",
+    "SpatialSceneGraph-CDajRse6.js(7KB 3289-3411)",
+    "SpatialPresence-DFygwaA5.js(1KB 3292-3412)",
+    "SpatialLiveScene-BQVAQpd2.js(1KB 3294-3413)",
+    "SpatialCameraApplier-D9EfLE66.js(5KB 3295-3413)",
+    "SpatialTierGuard-MZ6QlrIW.js(6KB 3296-3414)",
+    "SpatialVerification-BH-q1cSn.js(5KB 3302-3415)",
+    "SpatialComposition-trSpCoq9.js(10KB 3303-3420)",
+    "SpatialMutationBridge-CC7oHBoA.js(3KB 3304-3432)",
+    "topic-C5zK7cWw.js(4KB 3355-3436)",
+    "AIProviderRegistry-CsHzHDID.js(6KB 3356-3443)",
+    "OpenRouterProvider-CnWMDNrm.js(5KB 3356-3443)",
+    "GroqProvider-DQZ4PQCu.js(4KB 3356-3443)",
+    "GitHubModelsProvider-CSod0MJd.js(3KB 3356-3444)",
+    "CerebrasProvider-Bva5C4_J.js(3KB 3356-3444)",
+    "MistralProvider-BC8VzrSc.js(3KB 3356-3442)",
+    "FireworksProvider-DpCqHOQW.js(3KB 3356-3462)",
+    "AnthropicProvider-DsWxLya8.js(9KB 3356-3463)",
+    "GeminiProvider-BfV3dXIu.js(4KB 3356-3464)",
+    "LocalInferenceProvider-CfFfqXIC.js(2KB 3356-3465)",
+    "PatternMemory-DzfYypkp.js(4KB 3358-3465)",
+    "MemoryEngine-BeaUr5Om.js(4KB 3358-3466)",
+    "MemorySynthesizer-DsVqG1V_.js(6KB 3358-3476)",
+    "OfflineComposer-DgXjnGfF.js(2KB 3358-3478)",
+    "ConfidenceEngine-DDQtsjam.js(0KB 3358-3478)",
+    "ReflectionEngine-C-6Pyqtm.js(1KB 3358-3478)",
+    "CognitiveCore-lbtgm2H2.js(2KB 3358-3478)",
+    "CognitionRuntime-c_2vdBf9.js(1KB 3358-3479)",
+    "LocalLLMAdapter-C-siMXPc.js(5KB 3359-3491)",
+    "SystemEnvironment-C2Xpm8HK.js(2KB 3359-3493)",
+    "LocalHardwareDetector-DIhNlMIM.js(2KB 3359-3493)",
+    "LocalBlenderAdapter-CxEiD424.js(5KB 3359-3494)",
+    "LocalJobQueue-C22g91ZV.js(3KB 3359-3494)",
+    "ForgeClient-DdOqx_sh.js(5KB 3465-3494)",
+    "StudioReader-DbShQV5_.js(14KB 3482-3517)",
+    "bytes-Bv3YjWug.js(1KB 3483-3516)",
+    "StudioExport-DoufHzRz.js(6KB 3483-3516)",
+    "StudioModel-CxjmV-Md.js(6KB 3483-3517)",
+    "StudioOps-BWeg7uY4.js(16KB 3483-3516)",
+    "StudioTypes-CThVMLY-.js(1KB 3483-3517)",
+    "Prioritization-9jSdlMe9.js(1KB 3497-3520)",
+    "SpatialSeal-CuxC918l.js(0KB 3761-3772)",
+    "SpatialAdapter-vSnsa3dh.js(4KB 3770-3783)",
+    "contextMessages-BuYNbCzK.js(1KB 3794-3820)",
+    "openaiTools-jV-8goYC.js(4KB 3794-3822)",
+    "LeluSystemPrompt-mSOC0RgV.js(9KB 3794-3826)"
+   ],
+   "img": []
+  },
+  {
+   "task": [
+    4088,
+    59
+   ],
+   "chunks": [
+    "sparkles-RZiWfZqR.js(1KB 3259-3391)",
+    "sun-_CjlrSij.js(1KB 3259-3394)",
+    "trash-CebIvWYK.js(0KB 3259-3396)",
+    "workflow-D7GPDCp3.js(0KB 3259-3396)",
+    "x-b0ZCNPzl.js(0KB 3259-3397)",
+    "spatialNavVisibility-BPMWEyMI.js(1KB 3263-3397)",
+    "LibraryInterfaces-CS_rT09i.js(3KB 3265-3399)",
+    "destinations-Co8oJ_FU.js(2KB 3266-3407)",
+    "SpatialTypes-CPt4lr7L.js(1KB 3287-3408)",
+    "SpatialObjectRegistry-BvyFm-2w.js(2KB 3289-3409)",
+    "SpatialValidation-5pSLrPHS.js(3KB 3289-3410)",
+    "SpatialSceneGraph-CDajRse6.js(7KB 3289-3411)",
+    "SpatialPresence-DFygwaA5.js(1KB 3292-3412)",
+    "SpatialLiveScene-BQVAQpd2.js(1KB 3294-3413)",
+    "SpatialCameraApplier-D9EfLE66.js(5KB 3295-3413)",
+    "SpatialTierGuard-MZ6QlrIW.js(6KB 3296-3414)",
+    "SpatialVerification-BH-q1cSn.js(5KB 3302-3415)",
+    "SpatialComposition-trSpCoq9.js(10KB 3303-3420)",
+    "SpatialMutationBridge-CC7oHBoA.js(3KB 3304-3432)",
+    "topic-C5zK7cWw.js(4KB 3355-3436)",
+    "AIProviderRegistry-CsHzHDID.js(6KB 3356-3443)",
+    "OpenRouterProvider-CnWMDNrm.js(5KB 3356-3443)",
+    "GroqProvider-DQZ4PQCu.js(4KB 3356-3443)",
+    "GitHubModelsProvider-CSod0MJd.js(3KB 3356-3444)",
+    "CerebrasProvider-Bva5C4_J.js(3KB 3356-3444)",
+    "MistralProvider-BC8VzrSc.js(3KB 3356-3442)",
+    "FireworksProvider-DpCqHOQW.js(3KB 3356-3462)",
+    "AnthropicProvider-DsWxLya8.js(9KB 3356-3463)",
+    "GeminiProvider-BfV3dXIu.js(4KB 3356-3464)",
+    "LocalInferenceProvider-CfFfqXIC.js(2KB 3356-3465)",
+    "PatternMemory-DzfYypkp.js(4KB 3358-3465)",
+    "MemoryEngine-BeaUr5Om.js(4KB 3358-3466)",
+    "MemorySynthesizer-DsVqG1V_.js(6KB 3358-3476)",
+    "OfflineComposer-DgXjnGfF.js(2KB 3358-3478)",
+    "ConfidenceEngine-DDQtsjam.js(0KB 3358-3478)",
+    "ReflectionEngine-C-6Pyqtm.js(1KB 3358-3478)",
+    "CognitiveCore-lbtgm2H2.js(2KB 3358-3478)",
+    "CognitionRuntime-c_2vdBf9.js(1KB 3358-3479)",
+    "LocalLLMAdapter-C-siMXPc.js(5KB 3359-3491)",
+    "SystemEnvironment-C2Xpm8HK.js(2KB 3359-3493)",
+    "LocalHardwareDetector-DIhNlMIM.js(2KB 3359-3493)",
+    "LocalBlenderAdapter-CxEiD424.js(5KB 3359-3494)",
+    "LocalJobQueue-C22g91ZV.js(3KB 3359-3494)",
+    "ForgeClient-DdOqx_sh.js(5KB 3465-3494)",
+    "StudioReader-DbShQV5_.js(14KB 3482-3517)",
+    "bytes-Bv3YjWug.js(1KB 3483-3516)",
+    "StudioExport-DoufHzRz.js(6KB 3483-3516)",
+    "StudioModel-CxjmV-Md.js(6KB 3483-3517)",
+    "StudioOps-BWeg7uY4.js(16KB 3483-3516)",
+    "StudioTypes-CThVMLY-.js(1KB 3483-3517)",
+    "Prioritization-9jSdlMe9.js(1KB 3497-3520)",
+    "SpatialSeal-CuxC918l.js(0KB 3761-3772)",
+    "SpatialAdapter-vSnsa3dh.js(4KB 3770-3783)",
+    "contextMessages-BuYNbCzK.js(1KB 3794-3820)",
+    "openaiTools-jV-8goYC.js(4KB 3794-3822)",
+    "LeluSystemPrompt-mSOC0RgV.js(9KB 3794-3826)"
+   ],
+   "img": []
+  },
+  {
+   "task": [
+    4372,
+    54
+   ],
+   "chunks": [
+    "SpatialSeal-CuxC918l.js(0KB 3761-3772)",
+    "SpatialAdapter-vSnsa3dh.js(4KB 3770-3783)",
+    "contextMessages-BuYNbCzK.js(1KB 3794-3820)",
+    "openaiTools-jV-8goYC.js(4KB 3794-3822)",
+    "LeluSystemPrompt-mSOC0RgV.js(9KB 3794-3826)"
+   ],
+   "img": []
+  },
+  {
+   "task": [
+    4844,
+    51
+   ],
+   "chunks": [],
+   "img": []
+  },
+  {
+   "task": [
+    4987,
+    166
+   ],
+   "chunks": [],
+   "img": []
+  },
+  {
+   "task": [
+    5639,
+    52
+   ],
+   "chunks": [],
+   "img": []
+  },
+  {
+   "task": [
+    6483,
+    120
+   ],
+   "chunks": [],
+   "img": []
+  },
+  {
+   "task": [
+    10497,
+    51
+   ],
+   "chunks": [],
+   "img": []
+  },
+  {
+   "task": [
+    11116,
+    54
+   ],
+   "chunks": [],
+   "img": []
+  }
+ ],
+ "tbtMs": 443,
+ "lastLongTaskEndMs": 11170,
+ "errors": []
+}

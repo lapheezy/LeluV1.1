@@ -1,0 +1,778 @@
+{
+ "at": "2027-01-02T04:09:15.709Z",
+ "entries": 80,
+ "rows": [
+  {
+   "label": "Open chat",
+   "opened": true,
+   "controls": 34,
+   "pressed": 5,
+   "pressedLabels": [
+    "Open Eagle Eye Core arch",
+    "Filter activity",
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 9
+  },
+  {
+   "label": "Interface history — versions, restore, permissions",
+   "opened": true,
+   "controls": 37,
+   "pressed": 5,
+   "pressedLabels": [
+    "Open Eagle Eye Core arch",
+    "Filter activity",
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.57
+  },
+  {
+   "label": "Undo last interface change",
+   "opened": true,
+   "controls": 37,
+   "pressed": 5,
+   "pressedLabels": [
+    "Open Eagle Eye Core arch",
+    "Filter activity",
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.59
+  },
+  {
+   "label": "Open Genesis v2 · Transformation Lab",
+   "opened": true,
+   "controls": 36,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Environments — touch for",
+    "Open navigation"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 3.16
+  },
+  {
+   "label": "Open conversation history",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 5.85
+  },
+  {
+   "label": "Open Projects",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 4.02
+  },
+  {
+   "label": "Open reasoning & planning",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 3.54
+  },
+  {
+   "label": "Open Cognition — self, knowledge, queue",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 3.06
+  },
+  {
+   "label": "Open Engineering sandbox",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.56
+  },
+  {
+   "label": "Open Engineering Command — acquisitions, workforce, capabilities",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.56
+  },
+  {
+   "label": "Open Software Studio — builds and approvals",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.56
+  },
+  {
+   "label": "Open Evolution — self-development engine",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.61
+  },
+  {
+   "label": "Open Evolution Observatory — agent society, regions, history",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.57
+  },
+  {
+   "label": "Move the Cosmos: Core, solar system, zodiac",
+   "opened": true,
+   "controls": 13,
+   "pressed": 5,
+   "pressedLabels": [
+    "Minimize Genesis",
+    "⌘K Command Palette",
+    "Enter fullscreen",
+    "Attach an image, video o",
+    "Share your screen with L"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 2.58
+  },
+  {
+   "label": "Open Self Engineering — run the loop, review, approve",
+   "opened": true,
+   "controls": 1,
+   "pressed": 1,
+   "pressedLabels": [
+    "Run the loop"
+   ],
+   "failures": [],
+   "errors": [],
+   "sec": 1.79
+  },
+  {
+   "label": "Open Genesis Studios",
+   "opened": false,
+   "controls": 0,
+   "pressed": 0,
+   "pressedLabels": [],
+   "failures": [],
+   "errors": [],
+   "sec": 6.62
+  },
+  {
+   "label": "Open Earth Core — live spatial intelligence",
+   "opened": true,
+   "controls": 21,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 10.78
+  },
+  {
+   "label": "Show aircraft on Earth",
+   "opened": true,
+   "controls": 21,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.86
+  },
+  {
+   "label": "Show earthquakes on Earth",
+   "opened": true,
+   "controls": 21,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.56
+  },
+  {
+   "label": "Show satellites on Earth",
+   "opened": true,
+   "controls": 21,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.53
+  },
+  {
+   "label": "Open knowledge & agents",
+   "opened": true,
+   "controls": 40,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.62
+  },
+  {
+   "label": "Open memory",
+   "opened": true,
+   "controls": 21,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.59
+  },
+  {
+   "label": "Open API status",
+   "opened": true,
+   "controls": 12,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.57
+  },
+  {
+   "label": "Open device capabilities",
+   "opened": true,
+   "controls": 20,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.6
+  },
+  {
+   "label": "Open engine diagnostics",
+   "opened": true,
+   "controls": 15,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.59
+  },
+  {
+   "label": "Open execution logs",
+   "opened": true,
+   "controls": 11,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.55
+  },
+  {
+   "label": "Open Genesis Studios — Sketch",
+   "opened": true,
+   "controls": 11,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.51
+  },
+  {
+   "label": "Open Genesis Studios — Render",
+   "opened": true,
+   "controls": 12,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.55
+  },
+  {
+   "label": "Open Genesis Studios — Avatar",
+   "opened": true,
+   "controls": 19,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.51
+  },
+  {
+   "label": "Open Genesis Studios — Spatial (3D reconstruction & characters)",
+   "opened": true,
+   "controls": 25,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.7
+  },
+  {
+   "label": "Open Video workspace",
+   "opened": true,
+   "controls": 14,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.86
+  },
+  {
+   "label": "Open Settings",
+   "opened": true,
+   "controls": 11,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.56
+  },
+  {
+   "label": "Open Browser",
+   "opened": true,
+   "controls": 26,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.72
+  },
+  {
+   "label": "Open Neural Map",
+   "opened": true,
+   "controls": 173,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 5.47
+  },
+  {
+   "label": "Open Knowledge providers",
+   "opened": true,
+   "controls": 158,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 5.29
+  },
+  {
+   "label": "Go to Genesis Core",
+   "opened": true,
+   "controls": 158,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 5.64
+  },
+  {
+   "label": "Go to Research Lab",
+   "opened": true,
+   "controls": 174,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 3.86
+  },
+  {
+   "label": "Go to Creation Studio",
+   "opened": true,
+   "controls": 175,
+   "pressed": 5,
+   "failures": [],
+   "errors": [],
+   "sec": 2.56
+  },
+  {
+   "label": "Layout: LÉLU Central",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 8.73
+  },
+  {
+   "label": "Layout: Bento Universe",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 3.74
+  },
+  {
+   "label": "Layout: Cosmos Orbit",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 2.47
+  },
+  {
+   "label": "Layout: Spatial Home",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.73
+  },
+  {
+   "label": "Layout: Executive Command Center",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.78
+  },
+  {
+   "label": "Layout: Organic Asymmetry",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.74
+  },
+  {
+   "label": "Layout: Creative Gallery",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.77
+  },
+  {
+   "label": "Layout: Project Hub",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.78
+  },
+  {
+   "label": "Layout: Minimal Focus",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.77
+  },
+  {
+   "label": "Layout: Adaptive Intelligence",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.78
+  },
+  {
+   "label": "Layout: Workspace Deck",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.78
+  },
+  {
+   "label": "Layout: Living Home Ecosystem",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.81
+  },
+  {
+   "label": "Layout: Retro Terminal",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.78
+  },
+  {
+   "label": "Layout: Swiss International",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.8
+  },
+  {
+   "label": "Layout: Bauhaus Workshop",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 2.61
+  },
+  {
+   "label": "Layout: Editorial Magazine",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 3.25
+  },
+  {
+   "label": "Layout: Art Deco Salon",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 2.78
+  },
+  {
+   "label": "Layout: Exhibition Hall",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 9.88
+  },
+  {
+   "label": "Layout: Neo-Brutalist",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 3.38
+  },
+  {
+   "label": "Layout: Constructivist Poster",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 2.23
+  },
+  {
+   "label": "Layout: Memphis Milano",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.81
+  },
+  {
+   "label": "Layout: Japanese Ma",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.83
+  },
+  {
+   "label": "Layout: Y2K Aqua",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.83
+  },
+  {
+   "label": "Layout: Organic Biome",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.8
+  },
+  {
+   "label": "Layout: Futurist HUD",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.77
+  },
+  {
+   "label": "Layout: Observatory",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.8
+  },
+  {
+   "label": "Layout: Industrial Control",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.81
+  },
+  {
+   "label": "Layout: Infinite Scroll",
+   "opened": true,
+   "controls": 9,
+   "changed": true,
+   "errors": [],
+   "sec": 1.81
+  },
+  {
+   "label": "Layout: Infinite Chat",
+   "opened": true,
+   "controls": 38,
+   "changed": true,
+   "errors": [],
+   "sec": 1.7
+  },
+  {
+   "label": "Close active panel",
+   "opened": true,
+   "controls": 38,
+   "changed": true,
+   "errors": [],
+   "sec": 1.6
+  },
+  {
+   "label": "Open Eagle Eye Core architecture",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Filter activity",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Minimize Genesis",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Command Palette",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "readyMs": 11867,
+   "errors": []
+  },
+  {
+   "label": "Enter fullscreen",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Cosmos controls — hold for camera actions",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "desktop 1440x900 home",
+   "buttons": 8,
+   "errors": []
+  },
+  {
+   "label": "Environments — touch for every place in LÉLU",
+   "clicked": true,
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Chat controls",
+   "clicked": "clicked",
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Talk to LÉLU (cosmos-core)",
+   "clicked": "clicked",
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Send to LÉLU",
+   "clicked": "disabled",
+   "changed": true,
+   "alive": true,
+   "errors": []
+  },
+  {
+   "label": "Open Genesis Studios (bare)",
+   "opened": true,
+   "texts": [
+    "Open Genesis Studios",
+    "Open Genesis Studios — Sketch",
+    "Open Genesis Studios — Render",
+    "Open Genesis Studios — Avatar",
+    "Open Genesis Studios — Spatial (3D reconstruction & characters)"
+   ],
+   "errors": []
+  }
+ ]
+}

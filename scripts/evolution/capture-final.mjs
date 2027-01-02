@@ -35,7 +35,7 @@ if (process.argv[2] !== "fit-only") for (const [label, mk] of [["desktop", () =>
   await page.waitForTimeout(1000);
   // Into Chat Universe, open the chat, put it on the board stage, then flip the backdrop.
   await openUniverse(page); await openSeededChat(page); await page.waitForTimeout(800);
-  await page.locator('[data-lelu-stage="board"]').first().click().catch(() => {});
+  await page.locator('[data-lelu-stage-menu]').first().click().catch(() => {}); await page.locator('[data-lelu-stage="board"]').first().click().catch(() => {});
   await page.waitForTimeout(2500);
   const mode0 = await page.evaluate(async () => (await import("/src/app/scene/genesis/home/homeStore.ts")).default.get().cosmosMode);
   await page.evaluate(async () => (await import("/src/app/scene/genesis/home/homeStore.ts")).default.setCosmosMode("floating"));

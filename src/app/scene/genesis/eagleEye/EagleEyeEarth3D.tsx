@@ -63,6 +63,7 @@ import {
 } from "./earthRoutes";
 import { setEarthViewState, setEarthWorld } from "./earthView";
 import { getBodyViewState, getEarthMix } from "../body/bodyState";
+import EarthCore from "../../../../core/earth/EarthCore";
 import EarthEntityLayer3D from "./EarthEntityLayer3D";
 
 const MAX_MARKERS = 32;
@@ -435,8 +436,15 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
     // mix so the EARTH and MERGED looks carry the same Eagle Eye layer.
     const body = getBodyViewState();
     const earthMix = getEarthMix();
-    const showEarthLayer = earthMix > 0.02;
+    // At rest the globe carries nothing but itself. Eagle Eye's layers appear
+    // when Eagle Eye is open, and the example routes only when asked for:
+    // invented movement must never be mistaken for something observed.
+    const eagleEye = EarthCore.getInstance().getState();
+    const showEarthLayer = earthMix > 0.02 && eagleEye.active;
+    const showRoutes = showEarthLayer && Boolean(eagleEye.illustrative);
     node.visible = showEarthLayer;
+    for (const part of [planesRef.current, shipsRef.current, trailRef.current]) if (part) part.visible = showRoutes;
+    for (const part of [aboveRef.current, surfaceRef.current, linksRef.current]) if (part) part.visible = showEarthLayer && altitude > 1.5;
     if (showEarthLayer) {
       const fade = Math.min(1, Math.max(0.3, earthMix));
       markerAboveMaterial.opacity = 0.95 * fade;
@@ -463,8 +471,8 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
       kind: "air" | "sea",
       baseColor: Color,
     ) => {
-      if (!mesh || !showEarthLayer) return;
-      const sizeWorld = dist * (kind === "air" ? 0.022 : 0.018);
+      if (!mesh || !showRoutes) return;
+      const sizeWorld = Math.max(0.002, dist - worldRadius) * 1.15 * (kind === "air" ? 0.022 : 0.018);
       const sizeLocal = sizeWorld / worldScale;
       const lift = kind === "air" ? 1.045 : 1.004;
       const moverRadius = radius * lift;
@@ -508,7 +516,7 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
 
     placeMovers(planeMesh, airPlans, "air", PLANE_COLOR);
     placeMovers(shipMesh, seaPlans, "sea", SHIP_COLOR);
-    if (trail && showEarthLayer) {
+    if (trail && showRoutes) {
       trailPos.needsUpdate = true;
       trailCol.needsUpdate = true;
     }
@@ -564,8 +572,8 @@ export default function EagleEyeEarth3D({ radius }: { radius: number }) {
         zoomT: Math.round(zoomT * 100) / 100,
         altitude: Math.round(altitude * 10) / 10,
         markerCount: showEarthLayer ? runtime.current.lastClusters : 0,
-        planeCount: showEarthLayer ? AIR_ROUTES.length : 0,
-        shipCount: showEarthLayer ? SEA_ROUTES.length : 0,
+        planeCount: showRoutes ? AIR_ROUTES.length : 0,
+        shipCount: showRoutes ? SEA_ROUTES.length : 0,
         bodyMode: body.mode,
         bodyMix: Math.round(earthMix * 100) / 100,
         bodyMeshes: body.bodyMeshes,

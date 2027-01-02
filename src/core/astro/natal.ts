@@ -32,21 +32,7 @@ export interface ObserverPlace {
 export const NATAL_KEY = "lelu.natal.v1";
 export const OBSERVER_KEY = "lelu.observer.v1";
 
-/**
- * Heru's birth data, given on 2026-12-26. 19:45 in Miami on 23 Oct 1996 is Eastern Daylight Time
- * (UTC−4), so the birth instant is 23:45 UT. It is the default chart until another is entered.
- */
-export const HERU_NATAL: NatalSettings = {
-  name: "Heru",
-  date: "1996-10-23",
-  time: "19:45",
-  place: "Miami, Florida, United States",
-  latitude: 25.7617,
-  longitude: -80.1918,
-  timeZone: "America/New_York",
-};
-
-/** Tampa, Florida: where Heru usually is, the default place for the live rising sign. */
+/** The place the live rising sign is worked out for until another is chosen. */
 export const TAMPA_PLACE: ObserverPlace = {
   label: "Tampa, Florida, United States",
   latitude: 27.9506,
@@ -97,13 +83,14 @@ export function validateNatal(n: Partial<NatalSettings>): string | null {
   return null;
 }
 
+/** The birth chart entered on this device, or null. The app ships nobody's: it is public. */
 export function loadNatal(kv: KV | null = store()): NatalSettings | null {
   try {
     const raw = kv?.getItem(NATAL_KEY);
-    if (!raw) return { ...HERU_NATAL };
+    if (!raw) return null;
     const n = JSON.parse(raw) as NatalSettings;
-    return validateNatal(n) ? { ...HERU_NATAL } : n;
-  } catch { return { ...HERU_NATAL }; }
+    return validateNatal(n) ? null : n;
+  } catch { return null; }
 }
 export function saveNatal(n: NatalSettings, kv: KV | null = store()): void {
   const err = validateNatal(n);

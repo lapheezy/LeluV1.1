@@ -67,6 +67,7 @@ import {
   scaleFromDistance,
 } from "./cosmos/CosmosScales";
 
+import { getEarthMix } from "./body/bodyState";
 import { getEarthWorld }
   from "./eagleEye/earthView";
 
@@ -355,11 +356,16 @@ export default function GenesisCameraController({
     // While the viewer is looking at the secondary Eagle Eye Earth, the core
     // planet-following drift must not pull the target back to the core.
     const earth = getEarthWorld();
+    const earthDx = controls.target.x - earth.center.x;
+    const earthDy = controls.target.y - earth.center.y;
+    const earthDz = controls.target.z - earth.center.z;
     const viewingSecondaryEarth =
       earth.radius > 0 &&
-      controls.target.distanceTo(earth.center) < controls.target.distanceTo(PLANET_CENTER);
+      Math.hypot(earthDx, earthDy, earthDz) < controls.target.distanceTo(PLANET_CENTER);
     if (
       !viewingSecondaryEarth &&
+      // As the Earth, the globe has its own navigation (EarthNavigator).
+      getEarthMix() < 0.5 &&
       !cameraHeld.current &&
       // M22.12 one flight at a time: a flight owns the target until it lands.
       !cameraFlightActive() &&

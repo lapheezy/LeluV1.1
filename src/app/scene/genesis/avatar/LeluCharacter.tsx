@@ -24,6 +24,7 @@ import LeluRigRenderer from "../../../../core/avatar/LeluRigRenderer";
 import { getWebglCapability, subscribeWebglCapability } from "../../../../core/runtime/webglCapability";
 import { usePhoneBudget } from "../phoneBudget";
 import { loadLook, lookUrl, viewFor, type LeluForm, type LeluFraming, type LeluLookId, type LoadedLook } from "../../../../core/avatar/LeluRig";
+import { whenIdle } from "../../../../core/runtime/idleWork";
 import { useLeluActivity } from "./leluActivity";
 import { useLeluCharacter } from "./useLeluCharacter";
 
@@ -202,73 +203,92 @@ export function LeluCharacter2D({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !loaded) return;
-    let renderer: LeluRigRenderer;
-    if (rendererRef.current?.canvas === canvas) {
-      renderer = rendererRef.current.renderer;
-    } else {
-      rendererRef.current?.renderer.dispose();
-      rendererRef.current = null;
-      try {
-        renderer = new LeluRigRenderer(canvas);
-      } catch (reason) {
-        console.warn("[LeluCharacter] showing her still image:", reason);
-        setFallback(true);
-        return;
-      }
-      rendererRef.current = { canvas, renderer };
-    }
-    renderer.setLook(loaded);
-    const animation = LeluAnimation.getInstance();
-    const detach = animation.attach();
-    const gaze = { x: 0, y: 0 };
-    let holo = settings.current.formId === "hologram" ? 1 : 0;
+    let cancelled = false;
+    let activeRenderer: LeluRigRenderer | null = null;
+    let detach = () => {};
     let frame = 0;
-    let last = 0;
-    let lastReport = 0;
-    const tick = (now: number) => {
+
+    const setup = async () => {
+      // Her WebGL shader compile, texture upload and first draw took one
+      // 292-482 ms task when they ran together. Each step gets its own idle
+      // slice on the shared queue so a tap is never held behind her setup.
+      await whenIdle(150);
+      if (cancelled) return;
+      if (rendererRef.current?.canvas === canvas) {
+        activeRenderer = rendererRef.current.renderer;
+      } else {
+        rendererRef.current?.renderer.dispose();
+        rendererRef.current = null;
+        try {
+          activeRenderer = new LeluRigRenderer(canvas);
+        } catch (reason) {
+          console.warn("[LeluCharacter] showing her still image:", reason);
+          if (!cancelled) setFallback(true);
+          return;
+        }
+        rendererRef.current = { canvas, renderer: activeRenderer };
+      }
+
+      await whenIdle(150);
+      if (cancelled || !activeRenderer) return;
+      activeRenderer.setLook(loaded);
+      const renderer = activeRenderer;
+
+      await whenIdle(150);
+      if (cancelled) return;
+      const animation = LeluAnimation.getInstance();
+      detach = animation.attach();
+      const gaze = { x: 0, y: 0 };
+      let holo = settings.current.formId === "hologram" ? 1 : 0;
+      let last = 0;
+      let lastReport = 0;
+      const tick = (now: number) => {
+        frame = requestAnimationFrame(tick);
+        if (paused) return;
+        const { fps: cap, framing: currentFraming, formId: currentForm } = settings.current;
+        if (document.hidden || paused || now - last < 1000 / cap - 2) return;
+        const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / cap;
+        last = now;
+        if (canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
+        const params = animation.frame(now);
+
+        // She looks at you: toward the pointer, from where her face is on screen.
+        const pointer = animation.getPointer(now);
+        let gx = params.gazeX;
+        let gy = params.gazeY;
+        if (pointer && ATTENTIVE.has(animation.getActivity())) {
+          const box = canvas.getBoundingClientRect();
+          const view = viewFor(loaded.rig, currentFraming, box.width / Math.max(1, box.height));
+          const faceX = box.left + ((loaded.rig.face[0] - view[0]) / (view[2] - view[0])) * box.width;
+          const faceY = box.top + ((loaded.rig.face[1] - view[1]) / (view[3] - view[1])) * box.height;
+          gx = Math.max(-1, Math.min(1, (pointer.x - faceX) / 260));
+          gy = Math.max(-1, Math.min(1, (pointer.y - faceY) / 360));
+        }
+        const k = 1 - Math.exp(-14 * dt);
+        gaze.x += (gx - gaze.x) * k;
+        gaze.y += (gy - gaze.y) * k;
+        // Embodied ↔ hologram: a short dissolve, not a cut.
+        holo += ((currentForm === "hologram" ? 1 : 0) - holo) * (1 - Math.exp(-6 * dt));
+
+        renderer.draw(
+          { ...params, gazeX: gaze.x, gazeY: gaze.y, yaw: params.yaw * 0.5 + gaze.x * 0.25 },
+          { framing: currentFraming, holo, time: now / 1000 },
+        );
+        // What she is doing, readable from outside (tests, assistive tech): 4×/s.
+        if (now - lastReport > 250) {
+          lastReport = now;
+          canvas.dataset.mouth = params.open.toFixed(2);
+          canvas.dataset.blink = params.blinkL.toFixed(2);
+          canvas.dataset.speaking = params.speaking ? "true" : "false";
+          canvas.dataset.holo = holo.toFixed(2);
+          canvas.dataset.frames = String(Number(canvas.dataset.frames ?? 0) + 1);
+        }
+      };
       frame = requestAnimationFrame(tick);
-      if (paused) return;
-      const { fps: cap, framing: currentFraming, formId: currentForm } = settings.current;
-      if (document.hidden || paused || now - last < 1000 / cap - 2) return;
-      const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / cap;
-      last = now;
-      if (canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
-      const params = animation.frame(now);
-
-      // She looks at you: toward the pointer, from where her face is on screen.
-      const pointer = animation.getPointer(now);
-      let gx = params.gazeX;
-      let gy = params.gazeY;
-      if (pointer && ATTENTIVE.has(animation.getActivity())) {
-        const box = canvas.getBoundingClientRect();
-        const view = viewFor(loaded.rig, currentFraming, box.width / Math.max(1, box.height));
-        const faceX = box.left + ((loaded.rig.face[0] - view[0]) / (view[2] - view[0])) * box.width;
-        const faceY = box.top + ((loaded.rig.face[1] - view[1]) / (view[3] - view[1])) * box.height;
-        gx = Math.max(-1, Math.min(1, (pointer.x - faceX) / 260));
-        gy = Math.max(-1, Math.min(1, (pointer.y - faceY) / 360));
-      }
-      const k = 1 - Math.exp(-14 * dt);
-      gaze.x += (gx - gaze.x) * k;
-      gaze.y += (gy - gaze.y) * k;
-      // Embodied ↔ hologram: a short dissolve, not a cut.
-      holo += ((currentForm === "hologram" ? 1 : 0) - holo) * (1 - Math.exp(-6 * dt));
-
-      renderer.draw(
-        { ...params, gazeX: gaze.x, gazeY: gaze.y, yaw: params.yaw * 0.5 + gaze.x * 0.25 },
-        { framing: currentFraming, holo, time: now / 1000 },
-      );
-      // What she is doing, readable from outside (tests, assistive tech): 4×/s.
-      if (now - lastReport > 250) {
-        lastReport = now;
-        canvas.dataset.mouth = params.open.toFixed(2);
-        canvas.dataset.blink = params.blinkL.toFixed(2);
-        canvas.dataset.speaking = params.speaking ? "true" : "false";
-        canvas.dataset.holo = holo.toFixed(2);
-        canvas.dataset.frames = String(Number(canvas.dataset.frames ?? 0) + 1);
-      }
     };
-    frame = requestAnimationFrame(tick);
+    void setup();
     return () => {
+      cancelled = true;
       cancelAnimationFrame(frame);
       detach();
     };

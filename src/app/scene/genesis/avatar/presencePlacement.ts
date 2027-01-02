@@ -88,8 +88,13 @@ export function visiblePart(r: Rect, frame: Rect): Rect | null {
 function windowControls(doc: Document): Rect[] {
   const out: Rect[] = [];
   for (const frame of Array.from(doc.querySelectorAll("[data-lelu-module-window]"))) {
-    if (/^chat(:|$)/.test(frame.getAttribute("data-lelu-module-window") ?? "") || frame.closest("[data-lelu-chat-window]") || frame.querySelector("[data-lelu-chat-window]")) continue;
     const bounds = rectOf(frame);
+    if (/^chat(:|$)/.test(frame.getAttribute("data-lelu-module-window") ?? "") || frame.closest("[data-lelu-chat-window]") || frame.querySelector("[data-lelu-chat-window]")) {
+      // Two conversations side by side are both being read: "beside the front one" may not mean on top of the other.
+      const second = !frame.hasAttribute("data-front") && frame.hasAttribute("data-form") && bounds;
+      if (second) out.push(bounds);
+      continue;
+    }
     if (!bounds) continue;
     for (const element of Array.from(frame.querySelectorAll(WINDOW_CONTROLS))) {
       const r = rectOf(element);
@@ -149,6 +154,12 @@ export function edgeRest(space: SpaceLayout, compact: boolean, current: Box | nu
       candidates.push({ left: vw - space.safe.right - size.width - 2, top: y, ...size });
       candidates.push({ left: space.safe.left + 2, top: y, ...size });
     }
+  }
+  // Windows sharing the whole width leave no strip at the sides, but the row under them (where the
+  // workspace bar and the dial are) still has room: better there than on the words being read.
+  if (!compact) {
+    const under = vh - space.safe.bottom - 128 - 6;
+    for (const left of [space.safe.left + 2, space.safe.left + 200, vw * 0.3, vw * 0.6]) candidates.push({ left: Math.round(left), top: under, width: 90, height: 128 });
   }
   // How much of her would lie on it, so a gutter beside the windows beats standing in one.
   const share = (b: Box, r: Rect) =>

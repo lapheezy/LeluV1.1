@@ -30,6 +30,7 @@ import CreativeObjects3D from "../cosmos/CreativeObjects3D";
 import SpatialPortals from "../../spatial/SpatialPortals";
 import { phoneBudgetActive } from "../phoneBudget";
 import { useRenderProfile } from "../SceneRenderManager";
+import { AwayFromEarth } from "../earthHome";
 import MotionBody from "../cosmos/MotionBody";
 
 const GREAT_CORE_HOME = { x: 0, y: 1.15, z: 0 };
@@ -82,8 +83,10 @@ export default function GenesisRenderer() {
         {/* The cosmic ring/nodes field and the memory lattice are part of the
             ENVIRONMENT — distributed through the star field with depth —
             never a shell wrapped around the Core. */}
-        <CosmicField />
-        <CoreMemoryVeins />
+        <AwayFromEarth>
+          <CosmicField />
+          <CoreMemoryVeins />
+        </AwayFromEarth>
       </group>
 
       {/* There is ONE body: the LÉLU core mesh above carries both looks (core
@@ -108,14 +111,18 @@ export default function GenesisRenderer() {
           {/* Internal life motes: 24 small meshes, kept off the lower scene
               budget (phone / measured-slow desktop) so the core stays the
               hero inside the triangle and draw-call budget. */}
-          {!low && <LifeEvolutionVisualizer />}
+          {!low && <AwayFromEarth><LifeEvolutionVisualizer /></AwayFromEarth>}
         </GenesisCore>
-        <CoreOrbitalRings />
-        <CoreEmission />
+        <AwayFromEarth>
+          <CoreOrbitalRings />
+          <CoreEmission />
+        </AwayFromEarth>
         <CoreAtmosphere />
         {/* Eagle Eye: layered 3D architecture around the existing core.
             Same canvas, same camera, light geometry only. */}
-        <EagleEyeArchitecture3D />
+        <AwayFromEarth>
+          <EagleEyeArchitecture3D />
+        </AwayFromEarth>
         <CosmosPhaseLight />
       </group>
     </MotionBody>

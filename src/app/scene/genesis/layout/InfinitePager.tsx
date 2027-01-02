@@ -71,6 +71,8 @@ export interface InfinitePagerProps {
   /** The bar (WorkspaceBar compact) — the strip's one header. */
   bar: ReactNode;
   zIndex: number;
+  /** Screen held by windows lifted out of the strip (px from the top / the bottom). */
+  room?: { top: number; bottom: number };
   onActivate: (id: string) => void;
   /** Reopen a window she had in the strip before a reload. */
   reopen: (id: string) => void;
@@ -78,7 +80,7 @@ export interface InfinitePagerProps {
   labelOf: (id: string) => string;
 }
 
-export default function InfinitePager({ windows, open, pinned, top, bar, zIndex, onActivate, reopen, canOpen, labelOf }: InfinitePagerProps) {
+export default function InfinitePager({ windows, open, pinned, top, bar, zIndex, room, onActivate, reopen, canOpen, labelOf }: InfinitePagerProps) {
   const saved = useSyncExternalStore(InfinitePagerStore.subscribe, InfinitePagerStore.get, InfinitePagerStore.get);
   const zoom = useWindowOverviewOpen();
   const order = useMemo(() => stripOrder(saved.order, open, pinned), [saved.order, open, pinned]);
@@ -239,25 +241,36 @@ export default function InfinitePager({ windows, open, pinned, top, bar, zIndex,
     if (next.pairs.length < before.pairs.length && next.current) window.setTimeout(() => goTo(next.current!, "auto"), 0);
   };
 
+  /* A press in a pane makes it the current one. Listened for on the element
+     itself: a window's content is carried in from outside this tree. */
+  const activate = useRef(onActivate);
+  activate.current = onActivate;
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const onPress = (e: PointerEvent) => {
+      const id = (e.target as Element | null)?.closest<HTMLElement>("[data-lip-pane]")?.dataset.lipPane;
+      if (!id || InfinitePagerStore.get().current === id) return;
+      InfinitePagerStore.update((s) => ({ ...s, current: id }));
+      activate.current(id);
+    };
+    strip.addEventListener("pointerdown", onPress, true);
+    return () => strip.removeEventListener("pointerdown", onPress, true);
+  }, []);
+
   const pane = (id: string) => (
     <div
       key={id}
       className="lip-pane"
       data-lip-pane={id}
       data-active={InfinitePagerStore.get().current === id ? "true" : "false"}
-      onPointerDownCapture={() => {
-        if (InfinitePagerStore.get().current !== id) {
-          InfinitePagerStore.update((s) => ({ ...s, current: id }));
-          onActivate(id);
-        }
-      }}
     >
       {windows[id] ?? null}
     </div>
   );
 
   return (
-    <div className="lip" data-lelu-infinite-strip data-zoom={zoom ? "true" : undefined} data-pages={pages.length} style={{ zIndex }}>
+    <div className="lip" data-lelu-infinite-strip data-zoom={zoom ? "true" : undefined} data-pages={pages.length} style={{ zIndex, ...(room?.top ? { top: room.top, paddingTop: 0 } : {}), ...(room?.bottom ? { bottom: room.bottom, paddingBottom: 0 } : {}) }}>
       <div className="lip-bar">
         {zoom ? (
           <div className="lip-zoom-head">

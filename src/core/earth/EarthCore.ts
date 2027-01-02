@@ -41,6 +41,8 @@ import {
   type SpatialSearchResult,
 } from "./EarthTypes";
 
+import { DEFAULT_IMAGERY, explainEarth, type EarthImageryStatus, type EarthView } from "./EarthImagery";
+
 const MAX_ENTITIES = 320;
 const MAX_TRAIL = 60;
 const MAX_ACTIVITY = 24;
@@ -130,7 +132,9 @@ export function sunDirectionEcef(now: number): { x: number; y: number; z: number
     0.00148 * Math.sin(3 * gamma);
   const hourAngle = ((12 - utcHours) * 15 * Math.PI) / 180;
   const sunLat = (decl * 180) / Math.PI;
-  const sunLon = ((-hourAngle * 180) / Math.PI + 540) % 360 - 180;
+  // At 18:00 UTC the Sun stands over 90° WEST: its longitude is the hour angle
+  // itself. It was negated, which lit the wrong side of the world.
+  const sunLon = ((hourAngle * 180) / Math.PI + 540) % 360 - 180;
   // Same lat/lon → unit-vector mapping the Earth globe uses.
   const phi = ((90 - sunLat) * Math.PI) / 180;
   const theta = ((sunLon + 180) * Math.PI) / 180;
@@ -169,6 +173,8 @@ export default class EarthCore {
       activity: [],
       active: false,
       sunDirection: sunDirectionEcef(Date.now()),
+      imagery: DEFAULT_IMAGERY,
+      illustrative: false,
     };
   }
 
@@ -207,6 +213,23 @@ export default class EarthCore {
   private patch(patch: Partial<EarthState>): void {
     this.state = { ...this.state, ...patch };
     this.notify();
+  }
+
+  /** The globe reports what its camera sees. An observation, never a command. */
+  reportView(view: EarthView): void {
+    const v = this.state.view;
+    if (
+      v && v.scale === view.scale &&
+      Math.abs(v.spanKm - view.spanKm) < v.spanKm * 0.02 &&
+      Math.abs(v.focus.lat - view.focus.lat) * 111 < view.spanKm * 0.01 &&
+      Math.abs(v.focus.lon - view.focus.lon) * 111 < view.spanKm * 0.01
+    ) return;
+    this.patch({ view });
+  }
+
+  /** The globe reports which pictures it is really drawing. */
+  reportImagery(patch: Partial<EarthImageryStatus>): void {
+    this.patch({ imagery: { ...(this.state.imagery ?? DEFAULT_IMAGERY), ...patch } });
   }
 
   private updateLayer(layerId: string, fn: (layer: SpatialLayer) => SpatialLayer): void {
@@ -511,6 +534,17 @@ export default class EarthCore {
         const result = await this.refreshLayer(command.layer);
         return { ok: result.ok, message: result.message };
       }
+      case "set_imagery": {
+        this.reportImagery({ mode: command.mode, problem: null });
+        this.pushActivity("imagery", command.mode === "observed" ? "Showing the latest dated satellite pass" : "Showing the reference map", "both");
+        return { ok: true, message: command.mode === "observed" ? "Latest dated satellite pass requested" : "Reference map shown" };
+      }
+      case "set_illustrative": {
+        this.patch({ illustrative: command.enabled });
+        return { ok: true, message: command.enabled ? "Example routes shown (illustrative, not observed)" : "Example routes hidden" };
+      }
+      case "explain":
+        return { ok: true, message: explainEarth(this.state) };
       case "set_camera": {
         if (typeof command.lat === "number" && typeof command.lon === "number") {
           this.patch({
@@ -630,6 +664,8 @@ export default class EarthCore {
       const tracked = this.trackedEntity();
       if (tracked) lines.push(`Tracking: ${tracked.name}${tracked.estimated ? " (position estimated)" : ""}`);
     }
+
+    if (s.view) lines.push(`On the globe now:\n${explainEarth(s)}`);
 
     const statuses = Object.values(s.providerStatus)
       .filter((src) => src.status !== "idle")

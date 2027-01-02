@@ -1211,6 +1211,15 @@ export default class MultiChatStore {
     this.persist(conversations);
   }
 
+  /** A reply landed where nobody could see it (its window was put away): say so until it is looked at. */
+  public markUnread(id: string): void {
+    const conversations = this.ensureSeeded();
+    const conversation = conversations.find((item) => item.id === id);
+    if (!conversation || conversation.unread > 0) return;
+    conversation.unread = 1;
+    this.persist(conversations);
+  }
+
   /* -------------------------------- search --------------------------------- */
 
   public search(query: string, scope: ConversationSearchScope = "all"): ConversationSearchHit[] {

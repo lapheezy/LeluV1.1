@@ -117,7 +117,11 @@ export default function SpatialNav({
     /* More than one surface can hold a slot; the TOP one is the screen. */
     const topSlot = () => {
       const slots = Array.from(document.querySelectorAll<HTMLElement>("[data-lelu-nav-slot]"))
-        .filter((element) => element.getBoundingClientRect().width > 0);
+        // On screen, not merely laid out: the next page of an infinite strip is as real as this one, one screen away.
+        .filter((element) => {
+          const r = element.getBoundingClientRect();
+          return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth + 1;
+        });
       if (slots.length === 0) return null;
       const depth = (element: HTMLElement) => {
         const owner = element.closest("[data-lelu-module-window]") ?? element;
@@ -135,7 +139,8 @@ export default function SpatialNav({
     const tick = () => {
       if (document.querySelector('[data-lelu-radial-menu="environment-radial"]')) return;
       const element = topSlot();
-      if (!element) return;
+      // The window that kept a seat is gone or swiped away: back to the corner, not into a hidden bar.
+      if (!element) { setSlotHasRoom(false); return; }
       setSlotHasRoom(element.getBoundingClientRect().width > 0);
       setSlotElement((current) => (current === element ? current : element));
     };

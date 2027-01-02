@@ -2,10 +2,13 @@
 import { useEffect, useState } from "react";
 import WorkspaceStewardStore from "../../../../core/interface/WorkspaceStewardStore";
 
-export function useStewardViewport(): { width: number; height: number } {
+export function useStewardViewport(): { width: number; height: number; offsetTop: number } {
   const read = () => ({
     width: Math.round(typeof window === "undefined" ? 1440 : window.visualViewport?.width ?? window.innerWidth),
     height: Math.round(typeof window === "undefined" ? 900 : window.visualViewport?.height ?? window.innerHeight),
+    // iOS scrolls the visual viewport when the keyboard opens: a window must
+    // follow it or its composer slides under the keys.
+    offsetTop: Math.round(typeof window === "undefined" ? 0 : window.visualViewport?.offsetTop ?? 0),
   });
   const [vp, setVp] = useState(read);
   useEffect(() => {
@@ -13,7 +16,7 @@ export function useStewardViewport(): { width: number; height: number } {
     let settle: ReturnType<typeof setTimeout> | null = null;
     const apply = () => setVp((prev) => {
       const next = read();
-      return prev.width === next.width && prev.height === next.height ? prev : next;
+      return prev.width === next.width && prev.height === next.height && prev.offsetTop === next.offsetTop ? prev : next;
     });
     const update = () => {
       cancelAnimationFrame(frame);
@@ -26,15 +29,55 @@ export function useStewardViewport(): { width: number; height: number } {
     window.addEventListener("resize", update);
     window.addEventListener("orientationchange", update);
     window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", update);
     return () => {
       cancelAnimationFrame(frame);
       if (settle) clearTimeout(settle);
       window.removeEventListener("resize", update);
       window.removeEventListener("orientationchange", update);
       window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", update);
     };
   }, []);
   return vp;
+}
+
+/** The device's own insets (the notch, the home indicator), in pixels. */
+export function useSafeInsets(key: string): { top: number; bottom: number } {
+  const [safe, setSafe] = useState({ top: 0, bottom: 0 });
+  useEffect(() => {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)";
+    document.body.appendChild(probe);
+    const style = getComputedStyle(probe);
+    const top = Math.round(parseFloat(style.paddingTop) || 0);
+    const bottom = Math.round(parseFloat(style.paddingBottom) || 0);
+    probe.remove();
+    setSafe((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+  }, [key]);
+  return safe;
+}
+
+/** The window whose text field the on-screen keyboard is typing into, if any. */
+export function useTypingWindow(compact: boolean, height: number): string | null {
+  const [focused, setFocused] = useState<string | null>(null);
+  useEffect(() => {
+    if (!compact) return setFocused(null);
+    const read = () => {
+      const el = document.activeElement as HTMLElement | null;
+      const typing = el && (el.tagName === "TEXTAREA" || el.isContentEditable || (el.tagName === "INPUT" && !/^(checkbox|radio|range|button|color|file)$/.test((el as HTMLInputElement).type)));
+      setFocused(typing ? el!.closest<HTMLElement>("[data-lelu-module-window]")?.dataset.leluModuleWindow ?? null : null);
+    };
+    const later = () => window.setTimeout(read, 0);
+    document.addEventListener("focusin", read);
+    document.addEventListener("focusout", later);
+    return () => {
+      document.removeEventListener("focusin", read);
+      document.removeEventListener("focusout", later);
+    };
+  }, [compact]);
+  // The keyboard is up when it took a real part of the screen.
+  return focused && typeof window !== "undefined" && window.innerHeight - height > 120 ? focused : null;
 }
 
 /**

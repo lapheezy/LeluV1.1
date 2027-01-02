@@ -63,6 +63,7 @@ import { createProductPipelineApi } from "./plugins/productPipelineApi.ts";
 import { createAsreApi } from "./plugins/asreApi.ts";
 import { createFoundryApi } from "./plugins/foundryApi.ts";
 import { createAccessGate } from "./plugins/accessGate.ts";
+import { installCrashGuard } from "./plugins/crashGuard.ts";
 import { createIntegrationApi } from "./plugins/integrationApi.ts";
 import { createBrowseApi } from "./plugins/browseApi.ts";
 import { createYouTubeApi } from "./plugins/youtubeApi.ts";
@@ -177,11 +178,28 @@ function runMiddleware(req: IncomingMessage, res: ServerResponse, index: number)
     return;
   }
   let called = false;
-  entry.handler(req, res, () => {
-    if (called) return;
-    called = true;
-    runMiddleware(req, res, index + 1);
-  });
+  // One route that throws answers 500 for that request; it must not leave the caller
+  // waiting, and must not take the process (her voice, every agent) down with it.
+  const failed = (error: unknown) => {
+    crashGuard.fault(`route ${entry.path}`, error);
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ ok: false, error: "This part of LÉLU failed and was contained. The rest keeps running." }));
+  };
+  try {
+    const running: unknown = entry.handler(req, res, () => {
+      if (called) return;
+      called = true;
+      runMiddleware(req, res, index + 1);
+    });
+    if (running instanceof Promise) running.catch(failed);
+  } catch (error) {
+    failed(error);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -669,6 +687,18 @@ function handleNekoSessionRoutes(req: IncomingMessage, res: ServerResponse): boo
 
 const accessGate = createAccessGate((key) => process.env[key], console.log, { runtime: "node-server" });
 const STARTED_AT = Date.now();
+
+/*
+ * Crash guard: an error nobody caught is contained and counted, memory and a
+ * blocked event loop are watched, and only a process that keeps failing closes
+ * (in order, agents saved first) for the supervisor to start a fresh one.
+ */
+const crashGuard = installCrashGuard((reason) => {
+  console.error(`[LÉLU runtime] closing for a fresh start: ${reason}`);
+  stopSociety();
+  server.close(() => process.exit(1));
+  setTimeout(() => process.exit(1), 5_000).unref();
+});
 const VERSION = (() => {
   try {
     return execSync("git rev-parse --short HEAD", { cwd: WORKSPACE_ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
@@ -692,6 +722,7 @@ function healthz(res: ServerResponse): void {
       heapMb: Math.round(mem.heapUsed / 1048576),
       dist: existsSync(INDEX_HTML),
       accessGate: accessGate.enabled,
+      crashSense: crashGuard.state(),
     }),
   );
 }
