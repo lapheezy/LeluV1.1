@@ -3,6 +3,7 @@ import WidgetStore from "../../../../core/widgets/WidgetStore";
 import { PHONE_WIDTH, phonePageStep } from "../../../../core/widgets/model";
 import { WORKSPACE_OPEN_EVENT } from "../home/CosmosWorkspace";
 import WidgetCard from "./WidgetCard";
+import WidgetIcon from "./WidgetIcon";
 import "./widgets.css";
 
 /** Top of the chat box on screen, with her last reply and attachments when they sit above it. */
@@ -141,7 +142,7 @@ export default function WidgetBoard() {
         {phone && pages > 1 && !focused ? <button type="button" className="wg-pages" data-widget-board-more aria-label={`Page ${page + 1} of ${pages}. Show the next page`} onClick={turnPage}>{page + 1}/{pages} ▾</button> : null}
         <button type="button" className="wg-btn" data-widget-action="add" aria-expanded={paletteOpen} onClick={() => setPaletteOpen((value) => !value)}>+ Add</button>
         <button type="button" className="wg-btn" data-widget-action="tidy" title="Put every widget back in the grid" onClick={() => store.arrange("heru")}>Tidy</button>
-        <button type="button" className="wg-btn" data-widget-action="refresh-all" onClick={() => void store.refreshMany(undefined, { force: true, reload: true })}>Refresh</button>
+        <button type="button" className="wg-btn" data-widget-action="refresh-all" aria-label="Refresh every widget" onClick={() => void store.refreshMany(undefined, { force: true, reload: true })}>{phone ? <WidgetIcon name="reload" /> : "Refresh"}</button>
         <button type="button" className="wg-btn" data-lelu-widgets-toggle data-widget-board-close aria-label="Close widget board" onClick={() => store.closeBoard()}>Close</button>
       </div>
 

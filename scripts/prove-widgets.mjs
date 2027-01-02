@@ -2,7 +2,7 @@
 //   node scripts/prove-widgets.mjs <desktop|phone> [base-url] [output-dir]
 // Writes numbered pictures and <device>.json with what was measured at each step.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { chromium, devices } from "playwright";
+import { chromium, devices, webkit } from "playwright";
 
 const DEVICE = process.argv[2] === "phone" ? "phone" : "desktop";
 const BASE = process.argv[3] ?? "http://127.0.0.1:3002/";
@@ -10,12 +10,12 @@ const OUT = process.argv[4] ?? "docs/missions/mission-47.2-widgets";
 const phone = DEVICE === "phone";
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const context = await browser.newContext(phone ? { ...devices["iPhone 13"], viewport: { width: 390, height: 760 } } : { viewport: { width: 1440, height: 900 } });
+// The phone is an iPhone 16e in WebKit, Safari's own engine. The desktop is Chromium.
+const browser = phone ? await webkit.launch() : await chromium.launch({ args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const context = await browser.newContext(phone ? { ...devices["iPhone 16e"], viewport: devices["iPhone 16e"].screen } : { viewport: { width: 1440, height: 900 } });
 const page = await context.newPage();
 const pageErrors = [];
 page.on("pageerror", (error) => pageErrors.push(String(error).slice(0, 240)));
-const cdp = await context.newCDPSession(page);
 const checks = [];
 const check = (name, ok, seen) => { checks.push({ name, ok: Boolean(ok), seen }); console.log(ok ? "PASS" : "FAIL", name, JSON.stringify(seen)); };
 
@@ -38,9 +38,14 @@ const shot = async (name) => {
 async function drag(from, dx, dy) {
   const at = (n) => ({ x: from.x + (dx * n) / 8, y: from.y + (dy * n) / 8 });
   if (phone) {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at(0)] });
-    for (let n = 1; n <= 8; n += 1) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [at(n)] });
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    // WebKit has no raw touch input here, so the page gets the pointer events a finger sends.
+    const send = (type, point) => page.evaluate(([name, p]) => {
+      const target = name === "pointerdown" ? document.elementFromPoint(p.x, p.y) : window;
+      target.dispatchEvent(new PointerEvent(name, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch", isPrimary: true, button: name === "pointermove" ? -1 : 0, clientX: p.x, clientY: p.y }));
+    }, [type, point]);
+    await send("pointerdown", at(0));
+    for (let n = 1; n <= 8; n += 1) await send("pointermove", at(n));
+    await send("pointerup", at(8));
   } else {
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
@@ -91,11 +96,11 @@ check("the edited card has its new title, look and sources", edited.title === "H
 await showAll();
 await mine.scrollIntoViewIfNeeded();
 const before = await boxOf(mine);
-const title = await boxOf(mine.locator("[data-widget-title]"));
-await drag({ x: title.x + 20, y: title.y + 8 }, phone ? 60 : -210, phone ? -90 : -120);
+const title = await boxOf(mine.locator(phone ? "[data-widget-drag-handle]" : "[data-widget-title]"));
+await drag({ x: title.x + (phone ? 16 : 20), y: title.y + (phone ? 16 : 8) }, phone ? 20 : -210, phone ? -110 : -120);
 const moved = await boxOf(mine);
 const handle = await boxOf(mine.locator("[data-widget-resize]"));
-await drag({ x: handle.x + handle.w - 10, y: handle.y + handle.h - 10 }, phone ? 70 : 150, 90);
+await drag({ x: handle.x + handle.w - 10, y: handle.y + handle.h - 10 }, phone ? 0 : 150, phone ? 60 : 90);
 const resized = await boxOf(mine);
 await shot("03-moved-and-resized");
 check("dragging a card does not open the workspace over the board", (await page.locator("[data-cosmos-workspace]").count()) === 0, null);
@@ -152,6 +157,7 @@ await inNeko("browser");
 await page.waitForTimeout(700);
 await noteTab();
 await web.locator("[data-widget-engine]").selectOption("reader");
+await until(() => !document.querySelector('[data-widget-kind="browser"] [data-neko-tab]'));
 await until(() => document.querySelector('[data-widget-kind="browser"] [data-browser-view="reader"] h3')?.textContent);
 await shot("09-same-page-in-the-reader");
 check("the widget went to a new tab, came back, and changed browser", /wikipedia/.test(seenTabs[0].address) && /nasa/.test(seenTabs[1].address) && /wikipedia/.test(seenTabs[2].address), { seenTabs, reader: (await web.locator('[data-browser-view="reader"]').innerText()).slice(0, 120) });
@@ -170,10 +176,12 @@ check("LÉLU made a kind of widget that did not exist, once", made && copies ===
 await tell("switch the news widget to the BBC headlines tab");
 const switched = await until(() => /bbc\.com/.test(document.querySelector('[data-widget-kind="news"] [data-news-source]')?.textContent ?? ""), null, 60000);
 await card("news").scrollIntoViewIfNeeded();
+if (phone) await press(card("news").locator('[data-widget-action="focus"]'));
 await inNeko("news");
 await page.waitForTimeout(1500);
 await shot("11-lelu-switched-the-news-tab");
 check("LÉLU switched the News widget to another page", switched, { by: await card("news").getAttribute("data-widget-updated-by"), tab: await card("news").locator('.wg-tab[data-active="true"]').innerText(), first: await card("news").locator("[data-news-headline]").first().innerText().catch(() => "") });
+await showAll();
 await tell("show me the briefings, usage and voice widgets");
 await until(() => ["briefings", "usage", "voice"].every((kind) => document.querySelector(`[data-widget-kind="${kind}"]`)?.dataset.widgetLiveStatus === "live"));
 await page.locator("[data-widget-area]").evaluate((area) => area.scrollTo(0, 0));

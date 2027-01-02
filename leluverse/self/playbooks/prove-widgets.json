@@ -1,24 +1,36 @@
 {
   "id": "prove-widgets",
   "title": "Use your widget board the way Heru does, and photograph it",
-  "why": "Your widgets are only real if they can be added, moved, changed, removed and read on a computer and on a phone. This drives the running app, does each of those things, lets you change widgets yourself through your own tools, opens live news through Neko, switches one widget between tabs and browsers, and writes a picture and a check for every step. It needs the built app on port 3002 and Neko running with its frame and input kit. Run the two devices one after the other: they share Neko's one screen.",
+  "why": "Your widgets are only real if they can be added, moved, changed, removed and read on the phone Heru holds. This drives the running app on an iPhone 16e in WebKit, Safari's engine: the browser beside several others, one tap large and small, and your own scrolling that stops for him. Then it does every other thing by touch, and last the same on a computer. It writes a picture and a check for every step. It needs the built app on port 3002, Neko running with its frame and input kit, and Playwright's WebKit and Chromium. Run the steps one after the other: they share Neko's one screen.",
   "spendsCredits": 0,
   "steps": [
     {
-      "id": "desktop",
-      "title": "The board on a computer",
+      "id": "iphone16e",
+      "title": "The board Heru sees, on an iPhone 16e",
       "kind": "tsx",
-      "script": "scripts/prove-widgets.mjs",
-      "args": ["desktop"],
-      "why": "Run after any change under src/core/widgets/, src/app/scene/genesis/widgets/ or plugins/neko*.ts. Look at every picture, not only the checks."
+      "script": "scripts/prove-phone-board.mjs",
+      "args": [],
+      "why": "First and most important. The browser and several others must be whole on one screen, both taps must answer at once, and you must stop scrolling when he touches or types."
     },
     {
       "id": "phone",
-      "title": "The same on a phone, by touch",
+      "title": "Everything else by touch, on the same phone",
       "kind": "tsx",
       "script": "scripts/prove-widgets.mjs",
-      "args": ["phone"],
+      "args": [
+        "phone"
+      ],
       "why": "The phone has less room. The board must end above the chat box and every button must be reachable with a thumb."
+    },
+    {
+      "id": "desktop",
+      "title": "The board on a computer, second",
+      "kind": "tsx",
+      "script": "scripts/prove-widgets.mjs",
+      "args": [
+        "desktop"
+      ],
+      "why": "Run after any change under src/core/widgets/, src/app/scene/genesis/widgets/ or plugins/neko*.ts. Look at every picture, not only the checks."
     }
   ]
 }

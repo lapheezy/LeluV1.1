@@ -75,7 +75,7 @@ test("following reaches the newest line without overshooting; reading keeps a st
   }
   assert.ok(frames < 70, `it arrives in about a second: ${frames} frames`);
   assert.equal(readStep(0, 1000, 50, 40), 2);
-  assert.equal(readStep(0, 1000, 5000, 40), 4, "coming back to the page after a pause is not a jump");
+  assert.equal(readStep(0, 1000, 5000, 40), 10, "coming back to the page after a pause is not a jump");
   assert.equal(readStep(999.5, 1000, 100, 40), 1000);
 });
 

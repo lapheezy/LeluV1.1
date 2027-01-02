@@ -135,7 +135,7 @@ export function glideStep(from: number, to: number, elapsedMs: number): number {
 
 /** Where a view read aloud by the eye should be next: a steady pace down, to the end. */
 export function readStep(from: number, to: number, elapsedMs: number, pace = READING_PACE): number {
-  return Math.min(to, from + (pace * Math.min(elapsedMs, 100)) / 1000);
+  return Math.min(to, from + (pace * Math.min(elapsedMs, 250)) / 1000);
 }
 
 /** "stop scrolling", "don't scroll", "scroll again": what he says about it, or null. */
