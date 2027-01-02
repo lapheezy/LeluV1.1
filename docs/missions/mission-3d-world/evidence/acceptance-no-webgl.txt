@@ -1,0 +1,3 @@
+built app at http://127.0.0.1:3000/
+PASS 15. without WebGL and without backends everything still works — drawn by the software renderer, 10 parts chosen by a tap; the list names what is missing and what is used instead (6.2 s)
+page errors: 0
