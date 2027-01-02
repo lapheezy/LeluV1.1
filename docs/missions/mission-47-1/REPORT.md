@@ -1919,3 +1919,163 @@ and a real slowdown is not ruled out.
 | Bubble and Cycle/Random evidence, this section, journal, playbook | `f7341ea4` |
 | Second pass: direct box measurement, stalled drags, evidence | the commit that adds this row; the branch tip on origin |
 | Push status | ordinary pushes only; no merge, no pull request, no deploy |
+---
+
+## R. Round 13 — every world alive, and Distort and Invert beside the modes
+
+Heru asked for every cosmos world and browser theme to be alive, conscious, evolving and transforming on its own,
+and for Distort and Invert as modes beside Fixed, Cycle and Random.
+
+### 1. What changed
+
+- **Life for every form** (`src/core/environment/aliveTheme.ts`, new). Each of the thirteen forms has its own `LIFE`
+  entry (span, size, height, flow, roam, spin, fertility, cap, breathing, season, piece, reaction) and its own `ALTER`
+  entry (Distort words, warp mix `[ripple, bend, stretch, shear]`, pace, hold, Invert words, hue turn, chroma).
+  `FormLife` keeps a real population: beings are born (children near a parent with small inherited differences, plus
+  strangers so a world never dies out), grow, drift, turn, breathe, fade and die; the season wanders and selects, so
+  the population and its colours keep changing for good instead of replaying a loop. `livingPalette` and
+  `turnedPalette` repair contrast so text stays readable while colours live and turn.
+- **One alive clock** (`src/core/environment/AliveEngine.ts`, new). One clock for the cosmos slot and the browser
+  slot: it reads LÉLU's own state (`PresenceCore` activity mapped by `STIR`), writes a small report
+  (`world, form, does, age, growth, era, alive, born, died, generation, meanHue, meanShape, season, energy, warp,
+  invert`), saves its state in localStorage `lelu.alive.v1`, and offers `still` for reduced motion.
+- **Each world its own life.** Ocean's fluid bells drift and split, Forest's branching sprigs sprout and drop leaves,
+  Flower's petals open and scatter, Crystal's faceted beings grow and cleave, Circuit's chips spawn along traces,
+  Doodle's hand-drawn marks wobble and redraw, Volcano's molten clots rise and cool, Matrix's glyphs copy themselves
+  with errors, Graffiti's fresh paint lands and runs, Peacock's loose eyes moult and hatch, Chromium's droplets
+  bead and run, Boondocks' leaves fall and grow back, Mirror's reflections pair and split. The eleven pixel worlds
+  share the forms through their geometry (`fluid, branching, petal, crystalline, circuit, handdrawn, molten, code,
+  sprayed, plumed, chromed, inked, mirrored`), and each report names its own behaviour (`does`).
+- **Drawn and styled in the real stage.** `EnvironmentRuntime.tsx` runs the throttled clock (90 ms paint, 180 ms
+  palette, only when not in a transition), writes `--alive-*` variables, living `--env-*` palette colours, the
+  `--alive-cosmos-filter` / `--alive-br-filter` rules and the two SVG warp filters `#alive-warp` / `#alive-warp-b`.
+  `AliveLayer.tsx` draws the real beings on a 2D canvas inside `CosmosTheme` with one `case` per form, throttled to
+  90 ms. `environment.css` gives `.cosmos-theme` breathing/scale/skew plus the Distort/Invert filter, and
+  `[data-browser-scope] > *` the same treatment for browser themes; `BrowserThemeScope.tsx` advances the browser
+  slot's own palette and life.
+- **Distort and Invert as switches beside the modes.** Four booleans on `ThemeShow` (`cosmosDistort`,
+  `browsersDistort`, `cosmosInvert`, `browsersInvert`) sit beside the unchanged `SHOW_MODES` (fixed/cycle/random),
+  so `ThemeShowRunner` does not treat them as themes to cycle. `ThemeControls.tsx` renders `[data-show-distort="1"]`
+  and `[data-show-invert="1"]` in the Mode row; `ThemeShowTools` accepts and describes them; `describeShow` names
+  them. Distort warps each form with its own ripple/bend/stretch/shear mix and pace; Invert turns each form's own
+  colours and light dark-to-light and back, with its own hue turn, chroma and hold.
+- **Transitions and reduced motion.** The living palette is not written while a transition is running; `still`
+  makes warp and breath zero and snaps Invert on/off. No paid API, no Anthropic, no LangGraph/LangChain; all of it
+  runs from the app's own theme system.
+- **Browser themes** use the same `AliveEngine` with the `browsers` slot, their own form, palette and filters.
+
+### 2. Thirteen characters at a glance
+
+| World | alive (what lives and changes) | Distort | Invert |
+|---|---|---|---|
+| Ocean | plankton bells drift, split and trail threads | two swells cross and the sea leans | deep to bright shallow |
+| Forest | sprigs sprout, leaves drop and grow back | wind bends from the ground up | night forest to pale rose morning |
+| Flower | blossoms open, scatter petals and return | folds in five like a flower closing | light garden to night garden |
+| Crystal | facets grow, cleave and catch new light | facets slip against each other | ice to dark glass with a warm core |
+| Circuit | chips spawn, walk traces and retire | rows jump sideways in steps | white board, traces burnt in |
+| Doodle | drawn marks wobble and redraw | each frame redrawn with a wobble | paper to blackboard |
+| Volcano | molten clots rise, cool and sink | hot air shakes and rock sags | fire to cold blue ash light |
+| Matrix | glyphs copy with errors and fade | columns slide against each other | printed page, dark on light |
+| Graffiti | fresh paint lands and runs | wet paint runs and the wall tilts | colours jump to opposites |
+| Peacock | loose eyes moult and hatch | opens and closes like a fan | jewels to mother-of-pearl |
+| Chromium | droplets bead, slide and merge | wandering lens swells under the surface | silver to black steel |
+| Boondocks | leaves let go, drift and regrow | cartoon squash and stretch | sunset to moonlit negative |
+| Mirror | reflections pair, split and drift | strips disagree about where you are | corridor from the other side of glass |
+
+### 3. One clean build and the pictures
+
+All 33 pictures carry the same clean build, `dba97c18d9daef46fa17191269a850e9db9fedbe` (stamp
+`LÉLU dba97c1 · mission/47.1-generative-environment · development · built 2027-01-01 22:23Z`, no `+dirty`):
+`r13-<world>-phone.png` and `r13-<world>-desktop.png` for all thirteen worlds, `r13-boondocks-name-phone.png`,
+`r13-peacock-name-phone.png`, `r13-graffiti-name-phone.png` (the controls sheet naming the chosen world),
+`r13-distort-phone.png`, `r13-distort-desktop.png`, `r13-invert-phone.png`, `r13-invert-desktop.png`.
+Everything after `dba97c18` changes scripts, pictures, evidence and documents only, not the app.
+Text is readable and the notification bubble stays at the right edge, clear of the composer and chat bar.
+
+### 4. Phone frame times (390 x 844, tier medium, cloud browser software graphics — not an iPhone)
+
+From `evidence/round13-frames.txt`, measured one world at a time in a fresh context by the real "+" control:
+
+| World | frame ms | p95 ms | worst ms | over 100 ms | frames |
+|---|---:|---:|---:|---:|---:|
+| ocean | 17 | 67 | 833 | 3 | 220 |
+| forest | 333 | 1867 | 1867 | 5 | 7 |
+| flower | 33 | 183 | 450 | 18 | 109 |
+| crystal | 17 | 150 | 417 | 10 | 139 |
+| circuit | 33 | 167 | 883 | 13 | 89 |
+| doodle | 50 | 200 | 367 | 22 | 85 |
+| volcano | 17 | 150 | 1050 | 12 | 119 |
+| matrix | 50 | 317 | 633 | 14 | 64 |
+| graffiti | 17 | 150 | 2900 | 9 | 84 |
+| peacock | 17 | 183 | 950 | 8 | 96 |
+| chromium | 17 | 33 | 67 | 0 | 317 |
+| boondocks | 150 | 4283 | 4283 | 4 | 5 |
+| mirror | 17 | 67 | 767 | 4 | 221 |
+
+Ocean, Crystal, Chromium, Mirror, Peacock and Graffiti hold a 17 ms median. Forest (333 ms, 7 frames) and
+Boondocks (150 ms, 5 frames) are much worse than their neighbours; round 12 measured 17 ms in both before the
+living layer and breathing transform existed. A real slowdown on software graphics is likely; real iPhone
+smoothness is not measured.
+
+### 5. Distort and Invert, phone and desktop
+
+From `evidence/round13-distort-invert.txt` (same clean build):
+- **Distort** on Matrix: switch on in the Mode row, `cosmosDistort: true`, controls name Distort and Invert beside
+  Fixed/Cycle/Random; filter `url(#alive-warp)`, root `data-alive-cosmos="on"`, warp mix moved between reads
+  (phone `[0.792, 0, -0.04, -0.289]` to `[0.933, 0, -0.066, -0.237]`; desktop `[0.973, 0, 0.106, 0.074]` to
+  `[0.79, 0, -0.447, 0.039]`), creatures alive and breathing, bubble clear of the composer.
+- **Invert** on Graffiti: paper `#14101c` turned to `#dadfcd` (luminance 0.006 to 0.7209), ink `#0b121c` stays
+  readable on paper, filter `invert(1.000) hue-rotate(180.0deg) saturate(1.20)`, then turned back on its own to
+  `#14101c` (invert 0); alive (6 beings) throughout; bubble clear. Passed on phone and desktop.
+- Capture-script fixes only: the switch-open step now waits for the sheet to close and clicks through the DOM under
+  the slow software renderer. No app code changed after `dba97c18`.
+
+### 6. Cycle and Random with all thirteen worlds, Distort and Invert on
+
+From `evidence/round13-cycle.txt`, phone profile 390 x 844, same clean build, alone after the captures:
+- **Cycle with Distort and Invert on**: switches on in the Mode row, `cycle/fixed` at every 10 s, transition Quick 1.2 s
+  by taps; visits all thirteen worlds in order (forest → flower → crystal → circuit → doodle → volcano → matrix →
+  graffiti → peacock → chromium → boondocks → mirror → ocean) and returns to Ocean; each change was set to the chosen
+  Quick 1.2 s, Distort warp up to 0.983, Invert max 1, every world showed its own living
+  form (13 worlds, 0 wrong), beings kept dying and being born across the changes (died 11, gen 2); `cycle_rc=0`.
+- **Random with Distort and Invert on**: `random/fixed`, every 5 min with Natural 2.4 s by taps; 14 changes made by
+  "Next theme now", all settled, never the same world twice in a row, 8 distinct worlds (mirror, crystal, circuit,
+  doodle, chromium, matrix, flower, graffiti), each ran at the chosen 2.4 s, Distort warp up to 0.995, Invert max 1,
+  nine living forms seen across the jumps, beings died and generations advanced (died 34, gen 6); `random_rc=0`.
+- Wall-clock times per change were long (5 s to 62 s in Random) because of software rendering with the warp filter on.
+
+### 7. Checks
+
+- `./node_modules/.bin/tsc -b --force` exits 0.
+- The same 18 test files as round 12 plus the new `tests/cosmos-round13.test.ts` (8 tests): 119 tests, 118 pass,
+  0 fail, 1 skipped (round 12: 111 / 110 / 0 / 1). No existing test was edited.
+- The five extra files run in round 12 were not run again here. The older Flower galaxy contrast check
+  (`tests/visual-author.test.ts`, Flower contrast 0.25 needs 0.28) is outside this set and still fails; it is not
+  caused by round 13 and was left untouched, as Heru asked.
+
+### 8. What is still weak
+
+- **No real iPhone.** Every picture, frame time and touch check comes from a cloud browser with software graphics.
+- **Software frame times are uneven.** Forest and Boondocks are much slower in the dedicated frame pass than in
+  round 12; Matrix and Graffiti still have long worst-frame spikes. The living canvas, breathing transform and
+  warp filter all cost something on a software rasteriser; the numbers here are not a speedup claim.
+- **Capture flakiness.** On the shared software renderer taps sometimes landed before the sheet listed the world,
+  or a galaxy read returned null; each failed world was rerun alone on the same build. Cycle and Random runs are
+  slow (transitions with the warp filter can take tens of seconds).
+- **Living beings are a simple 2D overlay.** They are real, inherited and evolving, but drawn with a handful of
+  canvas shapes per form; a demanding eye may find them plain beside the 3D worlds.
+- **The older Flower galaxy test** (`tests/visual-author.test.ts`, Flower contrast 0.25 needs 0.28) is outside this
+  set and still fails; it is not caused by round 13 and was not touched.
+- **No production deploy or merge to main**; ordinary pushes only.
+
+### 9. Git delivery of round 13
+
+| Item | Value |
+|---|---|
+| Branch | `mission/47.1-generative-environment`, continued from round 12's tip `823f83c5`; `main` untouched, nothing merged |
+| Round 13 alive core, Distort/Invert switches and rendering, round 13 test, capture/cycle scripts, browser-libs helper | `9e029ec1` |
+| Throttle alive clock/creature canvas (90 ms) and fix the capture script device name | `dba97c18d9daef46fa17191269a850e9db9fedbe` |
+| Pictures, evidence, frame13, script robustness fixes | the commit that adds this section's pictures/evidence; see its SHA in the log |
+| Journal and playbook (`alive13`) | `21aafef4` |
+| Report section R and the completed Cycle/Random evidence | the commit that adds this section; its SHA is the branch tip on origin after the final report-table update |
+| Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
