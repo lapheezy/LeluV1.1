@@ -45,14 +45,19 @@ export default class NativeCapabilityRegistry {
   }
 
   public register(capability: NativeCapability): void {
-    this.capabilities.set(capability.id, capability);
-    this.notify();
+    this.registerMany([capability]);
   }
 
   public registerMany(capabilities: NativeCapability[]): void {
-    for (const capability of capabilities) {
-      this.capabilities.set(capability.id, capability);
-    }
+    /*
+     * Registering what is already here is not a change. Every status read
+     * registers the full set first, and the device panel reads again on every
+     * change: notifying each time made that a loop without end, which froze
+     * the page in WebKit as soon as the panel opened.
+     */
+    const changed = capabilities.filter((capability) => this.capabilities.get(capability.id) !== capability);
+    if (!changed.length) return;
+    for (const capability of changed) this.capabilities.set(capability.id, capability);
     this.notify();
   }
 
