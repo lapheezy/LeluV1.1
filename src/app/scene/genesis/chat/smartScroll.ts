@@ -35,7 +35,9 @@ export interface SmartScrollOptions {
   onUnseen?: () => void;
 }
 
-const live = new Map<HTMLElement, () => { at: number; target: number; gliding: boolean; held: boolean; following: boolean }>();
+/** Two chats can look alike (same class); the number tells them apart. */
+let attached = 0;
+const live = new Map<HTMLElement, () => { id: number; at: number; target: number; gliding: boolean; held: boolean; following: boolean }>();
 if (typeof window !== "undefined") {
   // Read-only, like `__leluVoice`: what each following view is really doing.
   Object.defineProperty(window, "__leluScroll", { configurable: true, get: () => [...live].map(([el, read]) => ({ view: el.className, ...read() })) });
@@ -113,7 +115,8 @@ export function attachSmartScroll(el: HTMLElement, { target, onFollowing, onUnse
   el.addEventListener("pointerdown", press);
   el.addEventListener("scroll", scrolled, { passive: true });
   const offFloor = onPersonFloor((held) => (held ? stop() : go()));
-  live.set(el, () => ({ at: Math.round(el.scrollTop), target: Math.round(goal()), gliding: frame !== 0, held: personHasFloor(), following }));
+  const id = ++attached;
+  live.set(el, () => ({ id, at: Math.round(el.scrollTop), target: Math.round(goal()), gliding: frame !== 0, held: personHasFloor(), following }));
   // Opened: the newest is simply there.
   el.scrollTop = goal();
 

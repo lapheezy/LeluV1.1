@@ -260,9 +260,9 @@ export function planWorkspace(input: StewardInput): StewardPlan {
      * divider ratio (phoneRatio) is changed with a finger and kept.
      */
     if ((mode === "split" || mode === "tile" || mode === "stack") && ordered.length >= 2) {
-      // Leave the bottom 96px to the dial and window bar (the host clamps windows above them: measured overlap).
+      // Down to the last pixel: the dial sits in a window's title bar on a phone, the window bar on top.
       const top2 = top + 52; // the window bar floats above them
-      const H = viewport.height - top2 - 96, W = viewport.width, g = 4;
+      const H = viewport.height - top2, W = viewport.width, g = 4;
       const r = phoneRatio();
       const set = mode === "split" ? lead.slice(0, 2) : mode === "stack" ? lead.slice(0, 3) : lead.slice(0, 4);
       const rects: Rect[] = [];

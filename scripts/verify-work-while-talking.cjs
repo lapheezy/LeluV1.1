@@ -50,10 +50,10 @@ function observe() {
   const was = new Map();
   setInterval(() => {
     for (const view of window.__leluScroll ?? []) {
-      const before = was.get(view.view);
+      const before = was.get(view.id);
       if (before && before.at === view.at && before.held === view.held && before.target === view.target) continue;
-      was.set(view.view, view);
-      if (acc.moves.length < 20000) acc.moves.push({ t: Date.now(), ...view, view: view.view.split(" ")[0] });
+      was.set(view.id, view);
+      if (acc.moves.length < 20000) acc.moves.push({ t: Date.now(), ...view, view: `${view.view.split(" ")[0]}#${view.id}` });
     }
   }, 50);
   let mic = null;

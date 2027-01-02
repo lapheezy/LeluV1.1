@@ -704,7 +704,10 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
       }}
     >
       {actionsHandle}
-      <strong data-lelu-text="title" style={{ ...genesisTheme.text.label, fontSize: 11.5, letterSpacing: "0.1em", opacity: 1, color: "var(--lelu-color-text, #dbeafe)", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      <strong data-lelu-text="title" style={{ ...genesisTheme.text.label, fontSize: 11.5, letterSpacing: "0.1em", opacity: 1, color: "var(--lelu-color-text, #dbeafe)", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", ...(compactScreen
+        // Two short lines instead of "BEST EL…": on a phone the name is how you tell two chats apart.
+        ? { fontSize: 12.5, letterSpacing: "0.01em", lineHeight: 1.15, textTransform: "none" as const, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const }
+        : { whiteSpace: "nowrap" as const }) }}>
         {label}
       </strong>
       <span
@@ -740,9 +743,9 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
             minimizeModule(id);
             openPanel("chat");
           }}
-          style={{ ...controlButton, width: "auto", padding: "0 10px", gap: 5, color: "#e9d5ff", borderColor: "rgba(216,180,254,0.45)" }}
+          style={{ ...controlButton, ...(stewardSheet ? { width: "auto", padding: "0 10px", gap: 5 } : {}), color: "#e9d5ff", borderColor: "rgba(216,180,254,0.45)" }}
         >
-          <span aria-hidden>◎</span> Chat
+          <span aria-hidden>◎</span>{stewardSheet ? " Chat" : null}
         </button>
       ) : null}
       {/* Pin, minimize and expand are desk affordances: a phone sheet is the
@@ -912,8 +915,12 @@ function FloatingModuleWindow({ id, mod, render, label, glyph, cascadeIndex, pla
           ? Math.max(0, Math.min(position.x, viewportWidth - Math.min(size.width, viewportWidth)))
           : Math.max(0, Math.min(position.x, viewportWidth - 96)),
         top: isMobile
-          ? Math.max(MOBILE_TOP_RESERVE, Math.min(position.y, viewportHeight - MOBILE_BOTTOM_RESERVE - size.height))
+          // The steward's own place may reach the bottom edge; a loose sheet stays above the floating menu.
+          ? Math.max(MOBILE_TOP_RESERVE, Math.min(position.y, viewportHeight - (placement ? 0 : MOBILE_BOTTOM_RESERVE) - size.height))
           : Math.max(0, Math.min(position.y, viewportHeight - CHROME_HEIGHT - 16)),
+        ...(isMobile && placement && position.y + size.height >= viewportHeight - 1
+          ? { paddingBottom: "env(safe-area-inset-bottom, 0px)", boxSizing: "border-box" as const }
+          : {}),
         width: Math.min(size.width, viewportWidth),
         height: size.height,
         ...(phoneSheet

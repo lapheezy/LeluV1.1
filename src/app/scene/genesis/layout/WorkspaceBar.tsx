@@ -226,7 +226,8 @@ function PhoneDivider({ onRatio }: { onRatio: () => void }) {
       onPointerDown={(e) => (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}
       onPointerMove={(e) => {
         if (!(e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) return;
-        setPhoneRatio(e.clientY / window.innerHeight);
+        // The stack starts 52px down, under the window bar: the line stays under the finger.
+        setPhoneRatio((e.clientY - 52) / (window.innerHeight - 52));
         onRatio();
       }}
     >
