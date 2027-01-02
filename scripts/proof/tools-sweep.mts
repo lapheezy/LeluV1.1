@@ -29,9 +29,24 @@ const { default: Bootstrap } = await import("../../src/core/Bootstrap.ts");
 await Bootstrap.getInstance().start();
 // Tool packs register one by one after the first screen; her own report says when they are all in.
 const bootT0 = Date.now();
-const step = () => [...(Bootstrap.getInstance().getReport()?.steps ?? [])].reverse().find((x) => x.step === "services");
-while (!["DONE", "FAILED"].includes(step()?.status ?? "") && Date.now() - bootT0 < 60_000) await new Promise((r) => setTimeout(r, 200));
-console.log(`services: ${step()?.status} after ${Date.now() - bootT0} ms`);
+const stepOf = (name: string) => (Bootstrap.getInstance().lastReport?.steps ?? []).find((x) => x.step === name);
+while (!["DONE", "FAILED"].includes(stepOf("services")?.status ?? "") && Date.now() - bootT0 < 60_000) await new Promise((r) => setTimeout(r, 100));
+let services = stepOf("services")?.status ?? "TIMEOUT";
+let servicesDetail = stepOf("services")?.detail ?? "";
+if (services === "FAILED") {
+  // In Node there is no `window`: the browser-only service core stops before the tool registrars run.
+  // The real browser run of the same commit registers 287 tools / 254 executors (proved with Preview).
+  // Load the same registrars, in the same order, so every pack is represented here too.
+  const S = await import("../../src/core/StartupDeferred.ts");
+  let failed = 0;
+  for (const key of S.REGISTRAR_KEYS) {
+    try { const fn = await S.loadRegistrar(key); await fn(); }
+    catch (e) { failed += 1; console.error(`registrar ${key} failed: ${(e as Error)?.message ?? e}`); }
+  }
+  services = failed ? "REGISTRARS FAILED" : "REGISTRARS LOADED";
+  servicesDetail = `Node has no window; deferred service core said: ${servicesDetail}. Loaded ${S.REGISTRAR_KEYS.length - failed}/${S.REGISTRAR_KEYS.length} registrars directly.`;
+}
+console.log(`services: ${services} after ${Date.now() - bootT0} ms — ${servicesDetail.slice(0, 200)}`);
 console.log(`${Registry.getInstance().all().length} tools registered, ${D.executableToolIds().length} with an executor`);
 
 type Schema = { type?: string | string[]; enum?: unknown[]; properties?: Record<string, Schema>; required?: string[]; items?: Schema; minimum?: number; default?: unknown };
