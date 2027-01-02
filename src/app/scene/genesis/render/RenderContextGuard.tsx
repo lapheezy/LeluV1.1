@@ -28,6 +28,7 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import { noteContextLost } from "../graphicsQuality";
+import { markGraphicsContextLost, markGraphicsContextRestored } from "../../../../core/sentinel/graphicsContextSignal";
 import {
   getSceneRenderManager,
   type RenderSurfaceKind,
@@ -73,9 +74,11 @@ export default function RenderContextGuard({
       event.preventDefault();
       manager.reportContextLost(id);
       noteContextLost();
+      markGraphicsContextLost();
     };
     const onRestored = () => {
       manager.reportContextRestored(id);
+      markGraphicsContextRestored();
       /*
        * Report what came BACK, not just that something did. A context that
        * returns on a different renderer (a GPU process falling back to

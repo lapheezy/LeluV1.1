@@ -8,6 +8,25 @@ import { spawn } from "node:child_process";
 import { CALM_MS, CrashSense, LIMITS, START_GRACE_MS, TICK_MS, judge, type CrashReading, type CrashSenseHost, type CrashSessionMarker } from "../src/core/sentinel/CrashSense.ts";
 import { CrashGuard, FAULT_LIMIT } from "../plugins/crashGuard.ts";
 import { getPerformance, holdLight, releaseLight, setPerformanceMode } from "../src/core/performance/PerformanceMode.ts";
+import { isGraphicsContextLost, markGraphicsContextLost, markGraphicsContextRestored, resetGraphicsContextSignal } from "../src/core/sentinel/graphicsContextSignal.ts";
+import { readFileSync } from "node:fs";
+
+test("a lost graphics context is sensed even after the render loop stops publishing stats", () => {
+  resetGraphicsContextSignal();
+  assert.equal(isGraphicsContextLost(), false);
+  markGraphicsContextLost();
+  assert.equal(isGraphicsContextLost(), true);
+  markGraphicsContextLost();
+  markGraphicsContextRestored();
+  assert.equal(isGraphicsContextLost(), true, "one of two lost surfaces is still lost");
+  markGraphicsContextRestored();
+  assert.equal(isGraphicsContextLost(), false);
+  const guard = readFileSync(new URL("../src/app/scene/genesis/render/RenderContextGuard.tsx", import.meta.url), "utf8");
+  const host = readFileSync(new URL("../src/core/sentinel/crashSenseBrowser.ts", import.meta.url), "utf8");
+  assert.match(guard, /markGraphicsContextLost\(\)/);
+  assert.match(guard, /markGraphicsContextRestored\(\)/);
+  assert.match(host, /isGraphicsContextLost\(\)/);
+});
 
 const GB = 1024 ** 3;
 const quiet = { heapUsed: 0.2 * GB, heapLimit: 2 * GB, gpuObjects: 200, domNodes: 2000, fps: 58, calls: 4, failedCalls: 0, errors: 0, contextLost: false };

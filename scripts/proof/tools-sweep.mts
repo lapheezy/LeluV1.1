@@ -29,7 +29,9 @@ const { default: Bootstrap } = await import("../../src/core/Bootstrap.ts");
 await Bootstrap.getInstance().start();
 // Tool packs register one by one after the first screen; her own report says when they are all in.
 const bootT0 = Date.now();
-const stepOf = (name: string) => (Bootstrap.getInstance().lastReport?.steps ?? []).find((x) => x.step === name);
+// Bootstrap keeps the first PENDING placeholder and appends each real status
+// after it, so the current state is the LAST step with that name, not the first.
+const stepOf = (name: string) => (Bootstrap.getInstance().lastReport?.steps ?? []).filter((x) => x.step === name).at(-1);
 while (!["DONE", "FAILED"].includes(stepOf("services")?.status ?? "") && Date.now() - bootT0 < 60_000) await new Promise((r) => setTimeout(r, 100));
 let services = stepOf("services")?.status ?? "TIMEOUT";
 let servicesDetail = stepOf("services")?.detail ?? "";

@@ -7,6 +7,7 @@ import { BASE_URL } from "../env/buildEnv";
 import { getPerformance, holdLight, releaseLight } from "../performance/PerformanceMode";
 import MediatedStore from "../persistence/MediatedStore";
 import Sentinel from "./Sentinel";
+import { isGraphicsContextLost } from "./graphicsContextSignal";
 import { CALL_WINDOW_MS, CrashSense, TICK_MS, type CrashSessionMarker, type CrashSenseHost } from "./CrashSense";
 
 const MARKER_KEY = "lelu.crash-sense.v1";
@@ -94,7 +95,9 @@ export function startCrashSense(): CrashSense | null {
         calls: recent.length,
         failedCalls: recent.filter((c) => c.failed).length,
         errors: errors.filter((at) => at >= since).length,
-        contextLost: Boolean(stats?.contextLost),
+        // A lost context stops the render loop that writes __leluRenderStats,
+        // so its last value is stale. The render guard marks the loss directly.
+        contextLost: Boolean(stats?.contextLost) || isGraphicsContextLost(),
       };
     },
     loadMarker: () => MediatedStore.getInstance().get<CrashSessionMarker>(MARKER_KEY),
