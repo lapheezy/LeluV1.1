@@ -1,0 +1,45 @@
+Round 14 — start time of the production build, phone 390 x 844 at 2x, cloud Chromium with software graphics (never an iPhone).
+
+1. Before and after, run in turns (old, new, new, old …), a fresh browser each time: [ms until the chat box is there, files fetched by then]
+   old = 63a317bf, new = the same plus the start groups of da375bac
+old median ms 5563 files 908 [[5557,907],[6122,908],[5675,907],[5489,907],[5115,908],[5563,926]]
+new median ms 2259 files 67 [[2259,69],[1941,25],[2416,24],[1875,68],[2275,63],[1818,67]]
+
+2. Limit check, clean export of da375bac: node scripts/environment/startup14.mjs 5 ocean
+no world {"paintMs":224,"chatMs":2241,"worldMs":null,"stealPct":1,"idlePct":3}
+ocean remembered {"paintMs":376,"chatMs":3919,"worldMs":5457,"stealPct":0,"idlePct":2}
+no world {"paintMs":156,"chatMs":2366,"worldMs":null,"stealPct":3,"idlePct":18}
+ocean remembered {"paintMs":192,"chatMs":2313,"worldMs":2940,"stealPct":4,"idlePct":20}
+no world {"paintMs":136,"chatMs":3144,"worldMs":null,"stealPct":1,"idlePct":15}
+ocean remembered {"paintMs":180,"chatMs":2633,"worldMs":3259,"stealPct":2,"idlePct":19}
+no world {"paintMs":128,"chatMs":1774,"worldMs":null,"stealPct":1,"idlePct":22}
+ocean remembered {"paintMs":136,"chatMs":2042,"worldMs":2885,"stealPct":2,"idlePct":19}
+no world {"paintMs":120,"chatMs":1926,"worldMs":null,"stealPct":9,"idlePct":23}
+ocean remembered {"paintMs":132,"chatMs":2612,"worldMs":2997,"stealPct":3,"idlePct":19}
+PASS the chat box is there in under 4 s without a world median 2241 ms, first paint 136 ms
+PASS the chat box is there in under 4 s with ocean remembered median 2612 ms, first paint 180 ms, world drawn 2997 ms
+
+3. The same check before the change (63a317bf), two runs. The first printed no host figures.
+   run 1: no world median 3072 ms, ocean remembered median 3371 ms (PASS, but single starts of 5.5 to 12.8 s)
+   run 2:
+no world {"paintMs":216,"chatMs":7212,"worldMs":null,"stealPct":4,"idlePct":2}
+ocean remembered {"paintMs":556,"chatMs":11444,"worldMs":17543,"stealPct":5,"idlePct":1}
+no world {"paintMs":204,"chatMs":3738,"worldMs":null,"stealPct":2,"idlePct":4}
+ocean remembered {"paintMs":104,"chatMs":4473,"worldMs":5349,"stealPct":3,"idlePct":5}
+no world {"paintMs":228,"chatMs":5173,"worldMs":null,"stealPct":3,"idlePct":4}
+ocean remembered {"paintMs":184,"chatMs":4957,"worldMs":7274,"stealPct":3,"idlePct":3}
+no world {"paintMs":120,"chatMs":3770,"worldMs":null,"stealPct":3,"idlePct":6}
+ocean remembered {"paintMs":84,"chatMs":4116,"worldMs":4806,"stealPct":5,"idlePct":6}
+no world {"paintMs":104,"chatMs":3215,"worldMs":null,"stealPct":6,"idlePct":7}
+ocean remembered {"paintMs":88,"chatMs":3387,"worldMs":3963,"stealPct":4,"idlePct":8}
+PASS the chat box is there in under 4 s without a world median 3770 ms, first paint 204 ms
+FAIL the chat box is there in under 4 s with ocean remembered median 4473 ms, first paint 104 ms, world drawn 5349 ms
+
+4. The older check, mobile.mjs startup, on 63a317bf (pages one after another in one browser)
+PASS the choice is stored for the next start 
+no environment : first paint 108 ms, chat box there 7465 ms, world drawn - ms, 191 KB by then, 191 KB in all, environment null
+Ocean remembered: first paint 64 ms, chat box there 8535 ms, world drawn 9055 ms, 308 KB by then, 317 KB in all, environment ocean
+PASS the remembered world comes back by itself 
+PASS the chat box does not wait for the world 
+FAIL a remembered world delays the chat box by less than half a second 1070 ms
+startup_rc=1

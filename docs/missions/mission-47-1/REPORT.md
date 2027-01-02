@@ -2079,3 +2079,134 @@ From `evidence/round13-cycle.txt`, phone profile 390 x 844, same clean build, al
 | Journal and playbook (`alive13`) | `21aafef4` |
 | Report section R and the completed Cycle/Random evidence | the commit that adds this section; its SHA is the branch tip on origin after the final report-table update |
 | Push status | ordinary pushes only; no force push, no push to `main`, no merge, pull request or deploy; other mission branches untouched |
+
+## S. Round 14 — smooth worlds, no black pictures, and beings with depth
+
+Heru asked for three things: no near-black capture in any world, Forest and Boondocks under 50 ms average and 150 ms
+p95 with 100 or more frames, and real depth for the flat Boondocks beings and the flat Peacock.
+
+### 1. What changed in the app (`63a317bf`)
+
+| Part | Change |
+|---|---|
+| Covered scene | `SceneFrameGovernor` / `SceneRenderBudget`: the scene behind a theme world rests, and does not prepare shaders nobody sees |
+| World build | `WorldStage` builds one layer at a time and marks itself `dataset.built`; each world compiles only its own sky (`SKY_TEX` in `World3D`) |
+| Painted textures | `paintedTexture.ts` (new): Boondocks and Graffiti canvases are painted once, just before they show, kept, and half as wide on a phone |
+| Living beings | `beingSprites.ts` (new): one painter per form with light, edge and volume; `AliveLayer` only places the pictures. Beings keep their own world's colours; those that stand get a ground position and a contact shadow |
+| Breath, warp, palette | Written on `.cosmos-theme`, not on the whole page; the palette moves in small steps every 2.5 s (faster only while Invert turns) |
+| Boondocks figures | A relief map read from each figure drives shading, warm rim light and breathing; a long evening shadow falls over the street; the ragged black cut-out edge is gone and the street lamps no longer cover two faces |
+| Peacock | Rows of separate layered feathers, one eye each, row shadows, plain teal fronds behind |
+| Depth props | Pillars, crystals, ferns, flowers and coral are rooted; only their tops sway |
+
+Three.js and React Three Fiber stay. No LangGraph, no LangChain, no paid API.
+
+### 2. Phone frame times
+
+iPhone 16e profile, 390 x 844 at 2x, tier medium, one world at a time in a fresh context with nothing else running.
+A cloud browser with software graphics, **never an iPhone**. Full rows and every try: `evidence/round14-frames.txt`.
+✗ = did not meet the limits.
+
+| World | Round 13 as reported, cold (middle / p95 / frames) | Round 13 build, warm (avg / p95 / frames) | **Round 14, warm (avg / p95 / frames)** | Round 14, second run | Worst frame ms 13 → 14 | Seconds from tap to even running 13 → 14 | First 3 s after arrival: avg ms 13 → 14 | Steal % |
+|---|---|---|---|---|---|---|---|---:|
+| ocean | 17 / 67 / 220 | 26 / 67 / 235 | 16.7 / 17 / 360 | 27.1 / 50 / 237 | 150 → 17 | 36 → 19 | 2049.9 → 158.7 | 0.4 |
+| forest | 333 / 1867 / 7 | 27.2 / 67 / 221 | 16.7 / 17 / 359 | 20 / 33 / 302 | 150 → 33 | 50 → 24 | 598.3 → 155.2 | 0.7 |
+| flower | 33 / 183 / 109 | 18.8 / 33 / 320 | 38.6 / 100 / 166 | 18.6 / 33 / 322 | 67 → 700 | 24 → 24 | 175 → 519.4 | 2.7 |
+| crystal | 17 / 150 / 139 | 20 / 33 / 301 | 19.3 / 33 / 311 | 28.6 / 50 / 212 | 100 → 150 | 31 → 31 | 1233.3 → 216.7 | 2.8 |
+| circuit | 33 / 167 / 89 | 31 / 67 / 194 | 16.7 / 17 / 360 | 27.1 / 50 / 221 | 717 → 17 | 26 → 17 | 527.1 → 78.3 | 1 |
+| doodle | 50 / 200 / 85 | 28.5 / 67 / 212 | 16.8 / 17 / 360 | 19 / 33 / 316 | 117 → 33 | 28 → 18 | 60.1 → 39 | 1.3 |
+| volcano | 17 / 150 / 119 | 25.8 / 67 / 233 | 19.4 / 33 / 296 | - | 167 → 283 | 36 → 42 | 823.3 → 550 | 2 |
+| matrix | 50 / 317 / 64 | 42.1 / 200 / 133 ✗ | 23.2 / 33 / 259 | - | 350 → 367 | 96 → 24 | 371.2 → 103.8 | 3.8 |
+| graffiti | 17 / 150 / 84 | 28.9 / 67 / 210 | 16.9 / 17 / 356 | - | 167 → 33 | 44 → 21 | 694.4 → 169.6 | 1.9 |
+| peacock | 17 / 183 / 96 | 30.9 / 83 / 195 | 18 / 33 / 333 | - | 183 → 50 | 31 → 29 | 1716.7 → 163 | 2.4 |
+| chromium | 17 / 33 / 317 | 28.1 / 83 / 214 | 18 / 33 / 334 | - | 167 → 67 | 38 → 17 | 787.5 → 48.9 | 2.5 |
+| boondocks | 150 / 4283 / 5 | 23.8 / 50 / 253 | 21.5 / 50 / 280 | - | 100 → 500 | 81 → 30 | 1376.6 → 73.7 | 2 |
+| mirror | 17 / 67 / 221 | 23.9 / 50 / 254 | 23.8 / 33 / 242 | - | 83 → 567 | 32 → 24 | 298.5 → 65.5 | 2.6 |
+
+**How to read it fairly.**
+- Round 13's reported numbers were a middle frame timed cold. Round 14 times a true average once the software driver is
+  warm. Those two columns follow different rules, so they must not be compared directly.
+- For that reason round 13's own build (`dba97c18`) was timed again with the same script, wait and limits.
+- Timed warm, round 13 was already at 27 ms in Forest and 24 ms in Boondocks. Its reported 333 and 150 ms were the cold
+  start. **Forest did not go from 333 to 17 ms.** Steady speed improved a little in most worlds.
+- **The clear gain is the rough start**: from tap to even running, Boondocks went from 81 to 30 s, Forest from 50 to 24 s,
+  Matrix from 96 to 24 s. Flower and Crystal did not change; Volcano took longer (36 to 42 s).
+- These are single six-second windows on a shared computer. The second run of six worlds differs from the first by up to
+  20 ms (Flower 38.6, then 18.6), so a difference of a few ms is noise.
+- In both runs every round 14 world passed on its first try.
+
+### 3. Startup
+
+The limit is 4 s until the chat box is there, on a production build.
+
+| | Before (`63a317bf`) | After (`da375bac`) |
+|---|---:|---:|
+| Chat box there, run in turns, median of 6 | 5.56 s | **2.26 s** |
+| Files fetched by then | 908 | **67** |
+| Limit check, no world, median of 5 | 3.77 s | **2.24 s** |
+| Limit check, Ocean remembered, median of 5 | 4.47 s (fails) | **2.61 s** |
+
+The first paint was already there after 0.1 to 0.4 s. The chat box came late because the interface, the world and the brain,
+which all mount at every start, were fetched as 908 small files in waves. `plugins/startGroups.ts` (new) groups them, read
+from the bundler's own module graph: home first, then the world, then the brain. Panels that open later stay separate.
+The styles of every element found on the home, controls and workspace screens were compared between both builds on phone and
+desktop; the only differences were moving content (sky, status words, live modes). Evidence: `evidence/round14-startup.txt`.
+
+`mobile.mjs startup`, the older check, was run only on the build before this change. There it gave 7.5 and 8.5 s and failed one of
+its checks (Ocean delayed the chat box by 1.07 s, limit 0.5 s). It starts pages one after another in one browser.
+
+### 4. Pictures
+
+34 pictures, all from one clean build of `63a317bf` (stamp `LÉLU 63a317b`, no `+dirty`). Nothing in `src` changed after it;
+the later start change touches only the production build.
+- Phone first, 390 x 844: `r14-<world>-phone.png` for all thirteen worlds, among them Forest, Boondocks and Peacock.
+- Desktop as the second example, 1280 x 800: `r14-<world>-desktop.png` for all thirteen.
+- `r14-distort-…`, `r14-distort-later-…`, `r14-invert-…`, `r14-invert-back-…` for phone and desktop.
+
+`round14.mjs` refuses a picture when 25 % or more of it is near black, or half of any third. None was refused; the darkest
+is the phone Distort picture of Matrix at 12 %. Measured shares: `evidence/round14-worlds.txt`, `evidence/round14-distort-invert.txt`.
+
+### 5. Cycle and Random, with Distort and Invert on
+
+Both passed on the phone profile (`evidence/round14-cycle.txt`). Cycle showed all thirteen worlds in order, each with its own
+living form. Random made 14 changes over 9 different worlds. The transition is set to 1.2 s or 2.4 s, but on software
+graphics a change took from about 2 s to 29 s of real time, because the new world is still being compiled.
+
+### 6. Checks
+
+- `./node_modules/.bin/tsc -b --force` exits 0.
+- 23 test files, 136 tests: 135 pass, 0 fail, 1 skipped. Round 13 ran 18 older files plus its own. New this round:
+  `tests/cosmos-round14.test.ts` (7 tests) and `tests/start-groups.test.ts` (4 tests). No existing test was edited.
+- The whole `npm test` suite (over 500 files) was not run.
+
+### 7. What is still open
+
+- **No real iPhone** was measured. Every number here is from software graphics.
+- **The first seconds of a world are rough here.** After a world is built, this software driver needs a further 13 to 35 s
+  before it runs evenly (the warm-up and cold columns). The likely cause is that it compiles its pipelines late and has no
+  parallel shader compile; that is inferred from the timings, not proven. Whether an iPhone shows any of this is not known.
+- **Earlier tries failed.** Before the check waited for the warm-up, Forest failed all six tries of one run (best 296 ms
+  average), and so did Boondocks at 168 ms. Only the warmed-up rows pass the limits.
+- **Single long frames still happen**: up to 700 ms in Flower, 567 ms in Mirror and 500 ms in Boondocks.
+- **Ocean still delays the chat box a little** (about 0.4 s in the limit check).
+- **Boondocks figures are shaded drawings with relief**, not full 3D models. Faces are shaded more softly than bodies.
+- **The older Flower contrast check** in `tests/visual-author.test.ts` is outside this set and was not touched.
+- No merge to `main`, no deploy.
+
+### 8. Git delivery of round 14
+
+| Item | Commit |
+|---|---|
+| App code, test and first scripts | `63a317bf` |
+| iPhone 16e profile, first three phone pictures | `58c4c6bf` |
+| Thirteen phone pictures | `50484b7e` |
+| Thirteen desktop pictures | `7aaf84bd` |
+| Distort and Invert pictures | `ab7c96af` |
+| Cycle and Random, capture evidence | `22b67257` |
+| Playbook step `depth14`, frame check after the build | `cff1c62a` |
+| Frame check after the warm-up | `025404fe` |
+| Frame table, thirteen worlds | `06901f5f` |
+| Round 13 build by the same rule, journal entry | `3b8b8389` |
+| Faster start, its test and check | `da375bac` |
+| This section, startup evidence, second frame run | the commit that adds this section |
+
+Branch `mission/47.1-generative-environment`; ordinary pushes only.
