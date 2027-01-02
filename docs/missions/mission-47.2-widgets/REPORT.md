@@ -87,7 +87,7 @@ The other pictures exist for the phone (`phone-*`) and the desktop (`desktop-*`)
 ## Tests
 
 - **Type check:** `npx tsc -b` is clean.
-- **Full suite on `7b0eeb3`:** running when this was written; see the next commit. The tests in `tests/`, in three parallel parts, without `autonomy-end-to-end`, which has its own line below.
+- **Full suite on `7b0eeb3`: 5,127 tests, 5,093 pass, 1 fail, 33 skipped.** The tests in `tests/`, in three parallel parts, without `autonomy-end-to-end`, which has its own line below.
 - **One assertion was replaced, not kept.** `tests/widget-system.test.ts` demanded that six cards overflow the phone screen ("only the phone stack scrolls"). That is the opposite of Heru's order, so it now demands that all six fit above the chat box.
 - New: `tests/phone-board.test.ts` (7), `tests/smart-scroll.test.ts` (6).
 - **The one failure is on main too.** `p7-product-workflow` ("one vest workflow runs all 11 stages") reads `docs/missions/h1-59/evidence/step8d58/vest-body-d58.stl`, which main's latest commit `ce96ba8b` deleted. The test was not edited.
