@@ -57,7 +57,7 @@ interface SkyState {
 }
 
 /**
- * Mix the current atmosphere phase into a bright, unmistakable sky.
+ * Mix the current atmosphere phase into the sky.
  *
  * Exported because it is the whole per-paint cost of this layer, and the
  * only part of the render policy that can be measured without a browser
@@ -106,8 +106,18 @@ export function buildSky(timeSeconds: number): SkyState {
   const pulse = Math.pow(Math.max(0, Math.sin(timeSeconds * 13.0)), 8);
   const flash = atmosphere.lightning * (0.35 + 0.65 * pulse);
 
+  /*
+   * GRADE. The phases are light in a dark sky, not the colour of the page:
+   * at full strength they turned space bright blue or orange and no star,
+   * globe or label in front of them had contrast. The phase still decides
+   * the hue; the sky stays dark enough to be space.
+   */
+  r = 3 + r * 0.08;
+  g = 4 + g * 0.08;
+  b = 9 + b * 0.1;
+
   return {
-    top: rgb(r * 0.95 + 30 * flash, g * 0.95 + 40 * flash, b * 0.95 + 60 * flash),
+    top: rgb(r * 0.95 + 14 * flash, g * 0.95 + 18 * flash, b * 0.95 + 28 * flash),
     mid: rgb(r * 0.8, g * 0.8, b * 0.95),
     bottom: rgb(r * 0.5, g * 0.5, b * 0.65),
     sunset: atmosphere.sunset,
@@ -229,7 +239,7 @@ export default function CosmosSkyBackdrop() {
         }
       }
       if (sunsetRef.current) {
-        sunsetRef.current.style.opacity = String(sky.sunset);
+        sunsetRef.current.style.opacity = String(sky.sunset * 0.12);
       }
 
       // TV static snow — redraw at ~30fps (real snow is coarse and flickery).
@@ -241,17 +251,17 @@ export default function CosmosSkyBackdrop() {
         ctx.putImageData(image, 0, 0);
       }
       if (staticWrapRef.current) {
-        staticWrapRef.current.style.opacity = String(sky.static * 0.92);
+        staticWrapRef.current.style.opacity = String(sky.static * 0.015);
       }
 
       if (hurricaneRef.current) {
-        hurricaneRef.current.style.opacity = String(sky.hurricane * 0.75);
+        hurricaneRef.current.style.opacity = String(sky.hurricane * 0.12);
       }
       if (lightningRef.current) {
-        lightningRef.current.style.opacity = String(Math.min(1, sky.lightning));
+        lightningRef.current.style.opacity = String(Math.min(0.35, sky.lightning * 0.35));
       }
       if (rainbowRef.current) {
-        rainbowRef.current.style.opacity = String(sky.rainbow);
+        rainbowRef.current.style.opacity = String(sky.rainbow * 0.04);
       }
 
       raf = requestAnimationFrame(tick);
@@ -271,7 +281,7 @@ export default function CosmosSkyBackdrop() {
         zIndex: 0,
         pointerEvents: "none",
         overflow: "hidden",
-        background: "#080a1e",
+        background: "#04050c",
       }}
     >
       {/* Sunset — warm horizon band rising from below */}

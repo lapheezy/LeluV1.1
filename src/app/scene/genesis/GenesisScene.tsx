@@ -100,8 +100,8 @@ import {
 } from "./SceneRenderManager";
 
 
-import { DPR_START, mobile }
-  from "./qualityLimits";
+import { assessGraphics, getGraphics } from "./graphicsQuality";
+import { mobile } from "./qualityLimits";
 
 import { sceneTestDisabled }
   from "./sceneTestMode";
@@ -823,7 +823,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   // Adaptive resolution: the ratio starts device-appropriate and follows
   // the MEASURED frame rate (Appearance follows measured fps, never the
   // display), publishing window.__leluRenderStats for the demo harness.
-  const [dpr, setDpr] = useState(DPR_START);
+  const [dpr, setDpr] = useState(() => getGraphics().dpr);
 
   return (
     <div
@@ -867,6 +867,11 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
               onCreated={({ gl }) => {
                 suppressForceContextLoss(gl);
                 registerWebglContext(gl.getContext(), gl.domElement);
+                // What this GPU is, from the context that will draw.
+                assessGraphics({
+                  renderer: getWebglCapability()?.renderer ?? "",
+                  maxTexture: gl.capabilities.maxTextureSize,
+                });
               }}
               style={{ width: "100%", height: "100%" }}
             >

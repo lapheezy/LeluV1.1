@@ -19,6 +19,7 @@ import { Group } from "three";
 
 import { useGenesisScene } from "../useGenesisScene";
 import AuroraCosmos from "./AuroraCosmos";
+import { AwayFromEarth } from "../earthHome";
 import AroundCamera from "./AroundCamera";
 import CosmicBackdrop from "./CosmicBackdrop";
 
@@ -54,7 +55,9 @@ export default function Cosmos() {
         <CosmicBackdrop />
       </AroundCamera>
 
-      <AuroraCosmos />
+      <AwayFromEarth>
+        <AuroraCosmos />
+      </AwayFromEarth>
     </group>
   );
 }

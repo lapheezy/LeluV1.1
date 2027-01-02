@@ -64,7 +64,8 @@ export default function EarthEntityLayer3D({ radius }: { radius: number }) {
     m.getWorldPosition(world);
     m.parent?.getWorldScale(scale);
     const ws = Math.max(0.0001, scale.x);
-    const size = (camera.position.distanceTo(world) * 0.006) / ws;
+    // Sized by height above the ground, so a point stays a point up close.
+    const size = (Math.max(0.004, camera.position.distanceTo(world) - radius * ws) * 0.0072) / ws;
     const list = entities.current;
     // Re-place every frame: the size follows the camera distance. 400 sphere
     // matrices is trivial.
@@ -73,7 +74,10 @@ export default function EarthEntityLayer3D({ radius }: { radius: number }) {
       if (i < n) {
         const e = list[i];
         const u = latLonToUnit(e.location.lat, e.location.lon);
-        const lift = e.type === "satellite" ? 1.12 : e.type === "aircraft" ? 1.03 : 1.008;
+        // Lifted no more than the viewer: a fixed lift would put an aircraft
+        // behind the camera at city height.
+        const room = Math.max(0.0006, (size * ws) / radius);
+        const lift = 1 + Math.min(e.type === "satellite" ? 0.12 : e.type === "aircraft" ? 0.03 : 0.008, room * 1.4);
         dummy.position.set(u[0] * radius * lift, u[1] * radius * lift, u[2] * radius * lift);
         dummy.scale.setScalar(size);
         if (dirty.current) m.setColorAt(i, color.set(TYPE_COLOR[e.type] ?? "#fef08a"));

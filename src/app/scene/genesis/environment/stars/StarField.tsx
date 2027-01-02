@@ -35,13 +35,13 @@ import { useGenesisScene } from "../../useGenesisScene";
 import { mobile } from "../../qualityLimits";
 
 /*
- * The field is one draw call either way; what a weaker device cannot afford
- * is fill rate. A phone gets a thinner sky at the same density (the shells
- * keep their proportions), not a different one — no side goes dark.
+ * One draw call either way, and a star is two or three pixels, so a count costs
+ * almost nothing. A phone gets more of them, not fewer: its view is narrow and
+ * would otherwise hold only a few dozen.
  */
-const STAR_COUNT = mobile ? 1400 : 2400;
+const STAR_COUNT = mobile ? 4200 : 2400;
 const NEAR_COUNT = mobile ? 200 : 320;
-const MID_COUNT = mobile ? 650 : 1100;
+const MID_COUNT = mobile ? 1500 : 1100;
 
 const vertexShader = `
   attribute float aSize;
@@ -50,34 +50,34 @@ const vertexShader = `
   attribute vec3 aColor;
 
   uniform float uTime;
+  uniform float uPixels;
 
   varying vec3 vColor;
-  varying float vTwinkle;
+  varying float vLight;
 
   void main() {
     vColor = aColor;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    float twinkle = 0.72 + 0.5 * sin(uTime * aSpeed + aPhase);
-    vTwinkle = twinkle;
-    gl_PointSize = aSize * (380.0 / -mvPosition.z) * twinkle;
+    // A star is a point: it differs by brightness, hardly by size. Below one
+    // and a half pixels it is dimmed instead of shrunk, so it cannot flicker.
+    float want = aSize * 900.0 / max(1.0, -mvPosition.z);
+    float size = clamp(want, 1.5, 3.4);
+    float twinkle = 0.9 + 0.1 * sin(uTime * aSpeed + aPhase);
+    vLight = twinkle * min(1.0, want / size) * mix(0.22, 1.0, smoothstep(0.035, 0.13, aSize));
+    gl_PointSize = size * uPixels;
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
 
 const fragmentShader = `
   varying vec3 vColor;
-  varying float vTwinkle;
+  varying float vLight;
 
   void main() {
-    vec2 center = gl_PointCoord - 0.5;
-    float dist = length(center);
-    float alpha = smoothstep(0.5, 0.06, dist);
-    // Soft cross flare for the brightest stars
-    float flare = 0.0;
-    vec2 absC = abs(center);
-    flare = smoothstep(0.5, 0.02, max(absC.x, absC.y)) * 0.22;
-    vec3 color = vColor * (0.7 + vTwinkle * 0.45);
-    gl_FragColor = vec4(color, alpha * (0.35 + vTwinkle * 0.65));
+    vec2 q = gl_PointCoord - 0.5;
+    float light = exp(-dot(q, q) * 18.0) - 0.011;
+    if (light <= 0.0) discard;
+    gl_FragColor = vec4(vColor, light * vLight);
   }
 `;
 
@@ -211,6 +211,7 @@ export default function StarField() {
       toneMapped: false,
       uniforms: {
         uTime: { value: 0 },
+        uPixels: { value: 1 },
       },
       vertexShader,
       fragmentShader,
@@ -224,7 +225,7 @@ export default function StarField() {
     material.dispose();
   }, [geometry, material]);
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, gl }, delta) => {
     if (!group.current) return;
 
     const liveUniverse = getLiveUniverse();
@@ -232,8 +233,9 @@ export default function StarField() {
     const stars = liveUniverse.celestial?.stars ?? 0;
 
     material.uniforms.uTime.value = clock.elapsedTime;
+    material.uniforms.uPixels.value = gl.getPixelRatio();
 
-    group.current.rotation.y += delta * (0.004 + cosmicEnergy * 0.012 + stars * 0.01);
+    group.current.rotation.y += delta * (0.0008 + cosmicEnergy * 0.0024 + stars * 0.002);
     group.current.rotation.x = Math.sin(clock.elapsedTime * 0.05) * 0.012;
 
     const scale = 1 + cosmicEnergy * 0.05 + stars * 0.04;

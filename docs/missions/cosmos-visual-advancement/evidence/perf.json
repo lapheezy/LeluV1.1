@@ -1,0 +1,115 @@
+{
+ "before": {
+  "label": "before 3971842",
+  "port": 4391,
+  "wallMs": 14953,
+  "reqs": 914,
+  "mb": 8.4,
+  "fcp": 368,
+  "domContentLoaded": 1030,
+  "load": 1030,
+  "long": 47,
+  "longMs": 6961,
+  "longMax": 590,
+  "heap": 50,
+  "heapTotal": 68,
+  "earth": [],
+  "stats": {
+   "fps": 9,
+   "dpr": 0.75,
+   "buffer": [
+    292,
+    633
+   ],
+   "calls": 39,
+   "triangles": 19140,
+   "textures": 3,
+   "geometries": 37,
+   "profile": "balanced",
+   "profileReason": "capability:narrow",
+   "frames": 87
+  },
+  "graphics": {},
+  "frame": {
+   "n": 30,
+   "meanMs": 100.6,
+   "p95Ms": 116.7,
+   "maxMs": 116.8,
+   "fps": 9.9
+  }
+ },
+ "after": {
+  "label": "after 5fbcb87",
+  "port": 4392,
+  "wallMs": 21099,
+  "reqs": 924,
+  "mb": 10,
+  "fcp": 200,
+  "domContentLoaded": 679,
+  "load": 680,
+  "long": 122,
+  "longMs": 10879,
+  "longMax": 634,
+  "heap": 66,
+  "heapTotal": 86,
+  "earth": [
+   {
+    "kind": "day",
+    "size": 1024,
+    "ms": 1439
+   },
+   {
+    "kind": "data",
+    "size": 1024,
+    "ms": 1740
+   },
+   {
+    "kind": "day",
+    "size": 2048,
+    "ms": 3457
+   },
+   {
+    "kind": "data",
+    "size": 2048,
+    "ms": 3662
+   },
+   {
+    "kind": "day",
+    "size": 4096,
+    "ms": 5234
+   }
+  ],
+  "stats": {
+   "fps": 19,
+   "dpr": 0.75,
+   "buffer": [
+    292,
+    633
+   ],
+   "calls": 6,
+   "triangles": 14436,
+   "textures": 5,
+   "geometries": 13,
+   "profile": "balanced",
+   "profileReason": "capability:narrow",
+   "graphics": 0,
+   "graphicsReason": "at the minimum",
+   "frames": 185
+  },
+  "graphics": {
+   "level": 0,
+   "dpr": 0.75,
+   "dprMin": 0.75,
+   "dprMax": 2.75,
+   "textureSize": 4096,
+   "reason": "at the minimum"
+  },
+  "frame": {
+   "n": 57,
+   "meanMs": 53.2,
+   "p95Ms": 66.7,
+   "maxMs": 66.7,
+   "fps": 18.8
+  }
+ }
+}
