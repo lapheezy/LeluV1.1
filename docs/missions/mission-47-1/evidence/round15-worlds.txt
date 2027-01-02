@@ -1,0 +1,323 @@
+Round 15: every world, chosen by hand in the running app, in its opening view and after being moved (scripts/environment/round15.mjs).
+Phone: iPhone 16e profile, 390 x 844, touch. Desktop: 1280 x 800, mouse. Cloud browser with software graphics, never an iPhone.
+Circuit on the phone failed its first attempt: page.waitForFunction: Timeout 45000ms exceeded (cold start). The rows below are its second.
+An earlier desktop run on e581ed60 failed “moved” in Ocean and Forest: the drag began on the light above the chat box. 5e085252 mends that.
+
+== PHONE ==
+-- ocean
+PASS chosen by hand {"shown":"ocean@1","form":"fluid"}
+PASS ocean is alive {"alive":17,"born":17,"generation":1}
+PASS ocean bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS ocean explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-ocean-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-ocean-phone LÉLU 5e08525
+PASS ocean moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.1,-3.0","look":"-0.4,10.9,-16.0"}}
+PASS ocean move does not open the workspace 
+PASS picture r15-ocean-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-ocean-moved-phone LÉLU 5e08525
+PASS ocean no page errors 
+-- forest
+PASS chosen by hand {"shown":"forest@1","form":"branching"}
+PASS forest is alive {"alive":16,"born":16,"generation":1}
+PASS forest bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS forest explorer mounted at its opening pose {"cam":"0.0,5.0,30.0","look":"0.0,11.0,-15.6"}
+PASS picture r15-forest-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU d051a71"}
+PASS clean stamp r15-forest-phone LÉLU d051a71
+PASS forest moved {"before":{"cam":"0.0,5.0,30.0","look":"0.0,11.0,-15.6"},"after":{"cam":"-13.4,10.1,-3.0","look":"-0.4,9.9,-16.0"}}
+PASS forest move does not open the workspace 
+PASS picture r15-forest-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU d051a71"}
+PASS clean stamp r15-forest-moved-phone LÉLU d051a71
+PASS forest no page errors 
+-- flower
+PASS chosen by hand {"shown":"flower@1","form":"petal"}
+PASS flower is alive {"alive":16,"born":16,"generation":1}
+PASS flower bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS flower explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-flower-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU d051a71"}
+PASS clean stamp r15-flower-phone LÉLU d051a71
+PASS flower moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.1,-3.0","look":"-0.4,10.8,-16.0"}}
+PASS flower move does not open the workspace 
+PASS picture r15-flower-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU d051a71"}
+PASS clean stamp r15-flower-moved-phone LÉLU d051a71
+PASS flower no page errors 
+-- crystal
+PASS chosen by hand {"shown":"crystal@1","form":"crystalline"}
+PASS crystal is alive {"alive":15,"born":15,"generation":1}
+PASS crystal bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS crystal explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-crystal-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU d051a71"}
+PASS clean stamp r15-crystal-phone LÉLU d051a71
+PASS crystal moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.1,-3.0","look":"-0.4,10.8,-16.0"}}
+PASS crystal move does not open the workspace 
+PASS picture r15-crystal-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU d051a71"}
+PASS clean stamp r15-crystal-moved-phone LÉLU d051a71
+PASS crystal no page errors 
+-- circuit
+PASS chosen by hand {"shown":"circuit@1","form":"circuit"}
+PASS circuit is alive {"alive":16,"born":16,"generation":1}
+PASS circuit bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS circuit explorer mounted at its opening pose {"cam":"0.0,7.0,30.0","look":"0.0,13.0,-15.6"}
+PASS picture r15-circuit-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-circuit-phone LÉLU 5e08525
+PASS circuit moved {"before":{"cam":"0.0,7.0,30.0","look":"0.0,13.0,-15.6"},"after":{"cam":"-13.4,12.0,-3.0","look":"-0.4,11.7,-16.0"}}
+PASS circuit move does not open the workspace 
+PASS picture r15-circuit-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-circuit-moved-phone LÉLU 5e08525
+PASS circuit no page errors 
+-- doodle
+PASS chosen by hand {"shown":"doodle@1","form":"handdrawn"}
+PASS doodle is alive {"alive":14,"born":14,"generation":0}
+PASS doodle bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS doodle explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-doodle-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-doodle-phone LÉLU e581ed6
+PASS doodle moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.0,-3.0","look":"-0.4,10.8,-16.0"}}
+PASS doodle move does not open the workspace 
+PASS picture r15-doodle-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-doodle-moved-phone LÉLU e581ed6
+PASS doodle no page errors 
+-- volcano
+PASS chosen by hand {"shown":"volcano@1","form":"molten"}
+PASS volcano is alive {"alive":16,"born":16,"generation":1}
+PASS volcano bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS volcano explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-volcano-phone {"size":"390x844","black":0.003,"thirds":[0,0,0.01],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-volcano-phone LÉLU e581ed6
+PASS volcano moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.3,11.1,-3.0","look":"-0.4,10.8,-16.0"}}
+PASS volcano move does not open the workspace 
+PASS picture r15-volcano-moved-phone {"size":"390x844","black":0.001,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-volcano-moved-phone LÉLU e581ed6
+PASS volcano no page errors 
+-- matrix
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS matrix is alive {"alive":17,"born":19,"generation":1}
+PASS matrix bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS matrix explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-matrix-phone {"size":"390x844","black":0.112,"thirds":[0.24,0,0.09],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-matrix-phone LÉLU e581ed6
+PASS matrix moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.3,11.1,-3.0","look":"-0.4,10.9,-16.0"}}
+PASS matrix move does not open the workspace 
+PASS picture r15-matrix-moved-phone {"size":"390x844","black":0.099,"thirds":[0.19,0,0.11],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-matrix-moved-phone LÉLU e581ed6
+PASS matrix no page errors 
+-- graffiti
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+PASS graffiti is alive {"alive":15,"born":15,"generation":1}
+PASS graffiti bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS graffiti explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-graffiti-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-graffiti-phone LÉLU e581ed6
+PASS graffiti moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,10.9,-3.0","look":"-0.5,10.7,-16.0"}}
+PASS graffiti move does not open the workspace 
+PASS picture r15-graffiti-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-graffiti-moved-phone LÉLU e581ed6
+PASS graffiti no page errors 
+-- peacock
+PASS chosen by hand {"shown":"peacock@1","form":"plumed"}
+PASS peacock is alive {"alive":15,"born":15,"generation":1}
+PASS peacock bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS peacock explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-peacock-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-peacock-phone LÉLU e581ed6
+PASS peacock moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.1,-3.0","look":"-0.4,10.9,-16.0"}}
+PASS peacock move does not open the workspace 
+PASS picture r15-peacock-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-peacock-moved-phone LÉLU e581ed6
+PASS peacock no page errors 
+-- chromium
+PASS chosen by hand {"shown":"chromium@1","form":"chromed"}
+PASS chromium is alive {"alive":15,"born":15,"generation":1}
+PASS chromium bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS chromium explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-chromium-phone {"size":"390x844","black":0.01,"thirds":[0,0,0.03],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-chromium-phone LÉLU e581ed6
+PASS chromium moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.1,-3.0","look":"-0.4,10.8,-16.0"}}
+PASS chromium move does not open the workspace 
+PASS picture r15-chromium-moved-phone {"size":"390x844","black":0,"thirds":[0,0,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-chromium-moved-phone LÉLU e581ed6
+PASS chromium no page errors 
+-- boondocks
+PASS chosen by hand {"shown":"boondocks@1","form":"inked"}
+PASS boondocks is alive {"alive":10,"born":17,"generation":1}
+PASS boondocks bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS boondocks explorer mounted at its opening pose {"cam":"0.0,4.4,30.0","look":"0.0,8.5,-15.8"}
+PASS picture r15-boondocks-phone {"size":"390x844","black":0.005,"thirds":[0.01,0,0.01],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-boondocks-phone LÉLU e581ed6
+PASS boondocks moved {"before":{"cam":"0.0,4.4,30.0","look":"0.0,8.5,-15.8"},"after":{"cam":"-13.4,8.4,-3.2","look":"-0.5,7.4,-16.2"}}
+PASS boondocks move does not open the workspace 
+PASS picture r15-boondocks-moved-phone {"size":"390x844","black":0.01,"thirds":[0.01,0.02,0],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-boondocks-moved-phone LÉLU e581ed6
+PASS boondocks no page errors 
+-- mirror
+PASS chosen by hand {"shown":"mirror@1","form":"mirrored"}
+PASS mirror is alive {"alive":14,"born":14,"generation":0}
+PASS mirror bubble clear of the composer {"r":{"x":342,"y":490,"w":40,"h":40},"text":"","bar":{"x":12,"y":664,"w":366,"h":56}}
+PASS mirror explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-mirror-phone {"size":"390x844","black":0.104,"thirds":[0.29,0,0.02],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-mirror-phone LÉLU e581ed6
+PASS mirror moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-13.4,11.0,-3.0","look":"-0.4,10.8,-16.0"}}
+PASS mirror move does not open the workspace 
+PASS picture r15-mirror-moved-phone {"size":"390x844","black":0.009,"thirds":[0.01,0,0.02],"stamp":"LÉLU e581ed6"}
+PASS clean stamp r15-mirror-moved-phone LÉLU e581ed6
+PASS mirror no page errors 
+== DESKTOP ==
+-- ocean
+PASS chosen by hand {"shown":"ocean@1","form":"fluid"}
+FAIL ocean is alive {"alive":18,"born":18,"generation":1}
+PASS ocean bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS ocean explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-ocean-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-ocean-desktop LÉLU 5e08525
+PASS ocean moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-43.1,14.9,-10.1","look":"0.5,10.5,-13.2"}}
+PASS ocean move does not open the workspace 
+PASS picture r15-ocean-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-ocean-moved-desktop LÉLU 5e08525
+PASS ocean no page errors 
+-- forest
+PASS chosen by hand {"shown":"forest@1","form":"branching"}
+FAIL forest is alive {"alive":14,"born":14,"generation":0}
+PASS forest bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS forest explorer mounted at its opening pose {"cam":"0.0,5.0,30.0","look":"0.0,11.0,-15.6"}
+PASS picture r15-forest-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-forest-desktop LÉLU 5e08525
+PASS forest moved {"before":{"cam":"0.0,5.0,30.0","look":"0.0,11.0,-15.6"},"after":{"cam":"-43.1,14.0,-9.8","look":"0.5,9.7,-13.5"}}
+PASS forest move does not open the workspace 
+PASS picture r15-forest-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-forest-moved-desktop LÉLU 5e08525
+PASS forest no page errors 
+-- flower
+PASS chosen by hand {"shown":"flower@1","form":"petal"}
+FAIL flower is alive {"alive":15,"born":15,"generation":1}
+PASS flower bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS flower explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-flower-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-flower-desktop LÉLU 5e08525
+PASS flower moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-42.9,14.8,-9.4","look":"0.7,10.5,-13.2"}}
+PASS flower move does not open the workspace 
+PASS picture r15-flower-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-flower-moved-desktop LÉLU 5e08525
+PASS flower no page errors 
+-- crystal
+PASS chosen by hand {"shown":"crystal@1","form":"crystalline"}
+FAIL crystal is alive {"alive":14,"born":14,"generation":0}
+PASS crystal bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS crystal explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-crystal-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-crystal-desktop LÉLU 5e08525
+PASS crystal moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-42.9,14.8,-9.1","look":"0.6,10.6,-13.4"}}
+PASS crystal move does not open the workspace 
+PASS picture r15-crystal-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-crystal-moved-desktop LÉLU 5e08525
+PASS crystal no page errors 
+-- circuit
+PASS chosen by hand {"shown":"circuit@1","form":"circuit"}
+PASS circuit is alive {"alive":16,"born":16,"generation":1}
+PASS circuit bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS circuit explorer mounted at its opening pose {"cam":"0.0,7.0,30.0","look":"0.0,13.0,-15.6"}
+PASS picture r15-circuit-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-circuit-desktop LÉLU 5e08525
+PASS circuit moved {"before":{"cam":"0.0,7.0,30.0","look":"0.0,13.0,-15.6"},"after":{"cam":"-42.9,15.7,-9.9","look":"0.7,11.3,-13.0"}}
+PASS circuit move does not open the workspace 
+PASS picture r15-circuit-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-circuit-moved-desktop LÉLU 5e08525
+PASS circuit no page errors 
+-- doodle
+PASS chosen by hand {"shown":"doodle@1","form":"handdrawn"}
+PASS doodle is alive {"alive":14,"born":14,"generation":0}
+PASS doodle bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS doodle explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-doodle-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-doodle-desktop LÉLU 5e08525
+PASS doodle moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-43.0,14.9,-10.3","look":"0.6,10.4,-13.1"}}
+PASS doodle move does not open the workspace 
+PASS picture r15-doodle-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-doodle-moved-desktop LÉLU 5e08525
+PASS doodle no page errors 
+-- volcano
+PASS chosen by hand {"shown":"volcano@1","form":"molten"}
+PASS volcano is alive {"alive":19,"born":19,"generation":2}
+PASS volcano bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS volcano explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-volcano-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-volcano-desktop LÉLU 5e08525
+PASS volcano moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-42.9,14.7,-9.5","look":"0.7,10.4,-13.1"}}
+PASS volcano move does not open the workspace 
+PASS picture r15-volcano-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-volcano-moved-desktop LÉLU 5e08525
+PASS volcano no page errors 
+-- matrix
+PASS chosen by hand {"shown":"matrix@1","form":"code"}
+PASS matrix is alive {"alive":16,"born":22,"generation":2}
+PASS matrix bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS matrix explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-matrix-desktop {"size":"1280x800","black":0.05,"thirds":[0.14,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-matrix-desktop LÉLU 5e08525
+PASS matrix moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-43.0,14.8,-10.3","look":"0.7,10.3,-12.8"}}
+PASS matrix move does not open the workspace 
+PASS picture r15-matrix-moved-desktop {"size":"1280x800","black":0.037,"thirds":[0.07,0.03,0.01],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-matrix-moved-desktop LÉLU 5e08525
+PASS matrix no page errors 
+-- graffiti
+PASS chosen by hand {"shown":"graffiti@1","form":"sprayed"}
+FAIL graffiti is alive {"alive":14,"born":14,"generation":0}
+PASS graffiti bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS graffiti explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-graffiti-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-graffiti-desktop LÉLU 5e08525
+PASS graffiti moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-43.2,15.0,-11.0","look":"0.4,10.4,-13.0"}}
+PASS graffiti move does not open the workspace 
+PASS picture r15-graffiti-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-graffiti-moved-desktop LÉLU 5e08525
+PASS graffiti no page errors 
+-- peacock
+PASS chosen by hand {"shown":"peacock@1","form":"plumed"}
+PASS peacock is alive {"alive":15,"born":15,"generation":1}
+PASS peacock bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS peacock explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-peacock-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-peacock-desktop LÉLU 5e08525
+PASS peacock moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-43.2,15.0,-10.7","look":"0.5,10.5,-13.2"}}
+PASS peacock move does not open the workspace 
+PASS picture r15-peacock-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-peacock-moved-desktop LÉLU 5e08525
+PASS peacock no page errors 
+-- chromium
+PASS chosen by hand {"shown":"chromium@1","form":"chromed"}
+PASS chromium is alive {"alive":15,"born":15,"generation":1}
+PASS chromium bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS chromium explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-chromium-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-chromium-desktop LÉLU 5e08525
+PASS chromium moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-42.9,14.8,-9.5","look":"0.6,10.5,-13.2"}}
+PASS chromium move does not open the workspace 
+PASS picture r15-chromium-moved-desktop {"size":"1280x800","black":0,"thirds":[0,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-chromium-moved-desktop LÉLU 5e08525
+PASS chromium no page errors 
+-- boondocks
+PASS chosen by hand {"shown":"boondocks@1","form":"inked"}
+PASS boondocks is alive {"alive":7,"born":21,"generation":2}
+PASS boondocks bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"2","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS boondocks explorer mounted at its opening pose {"cam":"0.0,4.4,30.0","look":"0.0,8.5,-15.8"}
+PASS picture r15-boondocks-desktop {"size":"1280x800","black":0.003,"thirds":[0,0,0.01],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-boondocks-desktop LÉLU 5e08525
+PASS boondocks moved {"before":{"cam":"0.0,4.4,30.0","look":"0.0,8.5,-15.8"},"after":{"cam":"-42.6,13.0,-9.1","look":"0.7,7.1,-13.4"}}
+PASS boondocks move does not open the workspace 
+PASS picture r15-boondocks-moved-desktop {"size":"1280x800","black":0.004,"thirds":[0.01,0.01,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-boondocks-moved-desktop LÉLU 5e08525
+PASS boondocks no page errors 
+-- mirror
+PASS chosen by hand {"shown":"mirror@1","form":"mirrored"}
+PASS mirror is alive {"alive":14,"born":14,"generation":0}
+PASS mirror bubble clear of the composer {"r":{"x":1232,"y":464,"w":40,"h":40},"text":"1","bar":{"x":340,"y":458,"w":600,"h":56}}
+PASS mirror explorer mounted at its opening pose {"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"}
+PASS picture r15-mirror-desktop {"size":"1280x800","black":0.015,"thirds":[0.04,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-mirror-desktop LÉLU 5e08525
+PASS mirror moved {"before":{"cam":"0.0,6.0,30.0","look":"0.0,12.0,-15.6"},"after":{"cam":"-43.0,14.8,-10.2","look":"0.6,10.4,-13.1"}}
+PASS mirror move does not open the workspace 
+PASS picture r15-mirror-moved-desktop {"size":"1280x800","black":0.005,"thirds":[0.01,0,0],"stamp":"LÉLU 5e08525"}
+PASS clean stamp r15-mirror-moved-desktop LÉLU 5e08525
+PASS mirror no page errors 
+
+== DESKTOP, LOOKED AT AGAIN AFTER THE WARM-UP (the other three were not) ==
+PASS ocean desktop lives on, 34 to 40 s after it was chosen {"before":{"age":20.849,"born":16,"alive":13,"world":"ocean"},"after":{"age":22.882,"born":18,"alive":15,"world":"ocean"},"longestStallMs":17362,"atSecond":35,"lastSixSeconds":{"frames":84,"averageMs":235}}
+FAIL forest desktop lives on, 34 to 40 s after it was chosen {"before":{"age":11.28,"born":15,"alive":15,"world":"forest"},"after":{"age":11.28,"born":15,"alive":15,"world":"forest"},"longestStallMs":13848,"atSecond":20,"lastSixSeconds":{"frames":40,"averageMs":420.4}}

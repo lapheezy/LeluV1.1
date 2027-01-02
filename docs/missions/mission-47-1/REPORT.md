@@ -2210,3 +2210,82 @@ graphics a change took from about 2 s to 29 s of real time, because the new worl
 | This section, startup evidence, second frame run | the commit that adds this section |
 
 Branch `mission/47.1-generative-environment`; ordinary pushes only.
+
+## T. Round 15 — every world is explorable, and every world is real 3D
+
+Heru asked that the world behind the chat can be moved through, and that all thirteen worlds, Boondocks and Peacock
+included, are true 3D with depth that holds while you move.
+
+### 1. What changed in the app
+
+| Part | Change |
+|---|---|
+| Exploring | The stage behind the chat takes touches: one finger (or the mouse) turns, pinch (or the wheel) zooms, two fingers (or a right-drag) move across. The opening view is exactly the old one. Chat, composer, windows and dial keep their own touches |
+| Solid depth | `Depth3D.tsx`: each world has its own shaped solids near and far (rocks and coral, trunks, buds, cut crystals, relay blocks, ink stars, lava stone, monoliths, spray cans, plume drops, chrome balls, leaf clumps, mirror panes) |
+| Boondocks | The three figures have real thickness: front and back surfaces are shaped from a height field read from each picture, closed by an ink edge |
+| Peacock | Every feather is its own curved vane with a raised shaft and a domed eye; bird and stems are one solid body |
+| A catch on desktop | The thin light above the chat box stands in the middle of a desktop screen. A drag that began on it selected text. It lets the drag through now (`5e085252`) |
+
+### 2. Phone frame times
+
+Same script, wait and limits as round 14: 50 ms average, 150 ms p95, 100 frames in six seconds, after the warm-up.
+iPhone 16e profile in a cloud browser with software graphics, **never an iPhone**. Rows: `evidence/round15-frames.txt`.
+
+| World | Round 14 (avg / p95 / frames) | **Round 15 (avg / p95 / frames)** | Longest single frame |
+|---|---|---|---:|
+| ocean | 16.7 / 17 / 360 | 23.9 / 50 / 251 | 433 ms |
+| forest | 16.7 / 17 / 359 | 27.3 / 50 / 220 | 600 ms |
+| flower | 38.6 / 100 / 166 | 28.8 / 50 / 219 | 850 ms |
+| crystal | 19.3 / 33 / 311 | 26.3 / 50 / 237 | 633 ms |
+| circuit | 16.7 / 17 / 360 | 29.8 / 67 / 194 | 867 ms |
+| doodle | 16.8 / 17 / 360 | 28.9 / 67 / 208 | 433 ms |
+| volcano | 19.4 / 33 / 296 | 34.5 / 67 / 174 | 483 ms |
+| matrix | 23.2 / 33 / 259 | 46.8 / 83 / 127 | 1233 ms |
+| graffiti | 16.9 / 17 / 356 | 34.3 / 67 / 187 | 750 ms |
+| peacock | 18 / 33 / 333 | 26.2 / 50 / 230 | 433 ms |
+| chromium | 18 / 33 / 334 | 29.1 / 67 / 207 | 517 ms |
+| boondocks | 21.5 / 50 / 280 | 28 / 50 / 214 | 667 ms |
+| mirror | 23.8 / 33 / 242 | 26.3 / 50 / 217 | 817 ms |
+
+**All thirteen meet the limits, and all but Flower are slower than in round 14.** The added geometry costs about 3 to 24 ms
+a frame here. Matrix is closest to the limit (46.8 of 50 ms). Flower needed a second try: a neighbour on the computer
+took 13 % of its time in the first.
+
+### 3. Pictures
+
+52 pictures: each world in its opening view and after being moved, phone (390 x 844) first, then desktop (1280 x 800):
+`r15-<world>-phone.png`, `r15-<world>-moved-phone.png`, and the same with `-desktop`. Every stamp is clean. They come from
+three builds of this round (`d051a718`, `e581ed60`, `5e085252`); between them only the capture script and the one style line
+above changed.
+
+### 4. What the capture run found
+
+Every line: `evidence/round15-worlds.txt`.
+- Phone: every check passed in all thirteen worlds. Circuit's first attempt ran into the page's cold-start limit of 45 s;
+  its second attempt passed.
+- Desktop: turning, zooming and moving worked in all thirteen. **The check “is alive” failed in five of them: Ocean, Forest,
+  Flower, Crystal and Graffiti.** It watches six seconds, and in those six seconds the page drew nothing. Measured in
+  Ocean: the page froze once for 9.2 s and once for 4.5 s while the world was being set up (most likely the software driver
+  compiling its shaders), then ran at 15 to 40 frames a second. In round 14 the same check passed on desktop, so **a world's
+  first half minute is rougher on desktop software graphics than before.**
+- Two were looked at again 34 to 40 s after they were chosen: Ocean lived on, **Forest still stood still** in that window,
+  after a freeze of 13.8 s. Flower, Crystal and Graffiti were not looked at again.
+- The check was not changed. Whether a real graphics card shows any of this is not known.
+
+### 5. What is still open
+
+- No real iPhone and no real graphics card was measured.
+- **The long freezes in a world's first half minute on desktop software graphics** (above). They should be found and removed next.
+- Matrix has little room left under its limit.
+- The Boondocks backs are inferred: each picture shows only the front.
+- No merge to `main`, no deploy.
+
+### 6. Git delivery of round 15
+
+| Item | Commit |
+|---|---|
+| Exploring the world behind the chat | `9a3f9aa1` |
+| Solid 3D for all thirteen worlds | `6a82485d` |
+| Frame check, capture script, playbook step | `5a0211cf`, `d051a718`, `e581ed60` |
+| Drag passes the light above the chat box | `5e085252` |
+| Pictures, evidence and this section | the commit that adds this section |

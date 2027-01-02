@@ -50,3 +50,13 @@ you drag, zoom and fly.
   about `.cosmos-theme`. Any new full-screen gesture surface must be added to those exclusion selectors.
 - **The old still-Earth tap layer covered the world.** Hidden with the `:has()` rule above; screenshots confirmed
   the world is visible and drags reach it.
+
+## Closing the round: what the pictures taught
+
+- **A drag in the middle of a desktop screen did nothing.** It began on the thin light above the chat box, a decoration
+  two pixels wide, and selected text. Decoration takes no pointer now (`coreChat.css`). Anything drawn over the world for
+  beauty only must have `pointer-events: none`.
+- **On a desktop with software graphics a new world freezes for several seconds** while its shaders are compiled, longer
+  than in round 14. The check “is alive” failed there in five worlds and was not softened to pass. Find what compiles in
+  one piece, and split it, before adding more to a world.
+- The evidence: `docs/missions/mission-47-1/evidence/round15-worlds.txt`, `round15-frames.txt`, 52 pictures `r15-*`.
