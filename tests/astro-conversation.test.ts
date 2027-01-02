@@ -63,7 +63,7 @@ test("a stranger gives their birth data over several messages and the reply gets
   const chat = chats.create("a stranger").id;
   const first = await say(chat, "What's my chart like?", "When were you born, at what time, and in which city?");
   assert.match(first, /do not have this person's birth data/);
-  assert.doesNotMatch(first, /1996-10-23|Miami/, "nobody else's chart is offered");
+  assert.doesNotMatch(first, /computed for/, "nobody else's chart is offered");
 
   const context = await say(chat, "14 May 1988, 23:40, São Paulo");
   assert.match(context, /computed for 1988-05-14 23:40 local time, São Paulo.*1988-05-15 02:40 UTC/);

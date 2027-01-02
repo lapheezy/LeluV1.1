@@ -23,6 +23,7 @@
  * ==========================================================
  */
 
+import ModuleLayoutStore from "../layout/ModuleLayoutStore";
 import { browserInstanceIdOf } from "../../../../core/workspace/BrowserInstances";
 import { useEffect, useRef } from "react";
 import { conversationIdOf, useGenesis, type GenesisPanel, type ModuleLayoutTarget } from "../GenesisCore";
@@ -134,8 +135,13 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
 
       applyWindows: (layout: Record<string, WindowLayout>) => {
         const modules: Record<string, ModuleLayoutTarget> = {};
+        const store = ModuleLayoutStore.getInstance();
         for (const [id, l] of Object.entries(layout)) {
           if (id === "chat") continue;
+          // Approved geometry belongs to the one layout store, or the steward
+          // would put the window straight back where it was.
+          if (l.presentation === "inline") store.present(id, { rect: { x: l.x, y: l.y, width: l.width, height: l.height }, manual: true, form: "floating" });
+          else if (l.presentation === "expanded") store.present(id, { form: "expanded" });
           const existing = stateRef.current.modules[id];
           // Leave untouched windows alone (closed and still closed).
           if (!existing && l.presentation === "closed") continue;
@@ -210,6 +216,10 @@ export default function InterfaceRuntime({ windowIds, labelOf }: { windowIds: st
       const plan = planWindows(descriptors, [], currentViewport());
       const modules: Record<string, ModuleLayoutTarget> = {};
       for (const [id, l] of Object.entries(plan.layout)) {
+        // The phone plan keeps one window and folds the rest; the steward lays
+        // out any number, so what was open comes back open.
+        const was = observed[id]?.presentation;
+        if (was === "inline" || was === "expanded") l.presentation = "inline";
         modules[id] = { presentation: l.presentation, position: { x: l.x, y: l.y }, size: { width: l.width, height: l.height }, zIndex: l.zIndex, rotation: l.rotation, ...(l.group ? { group: l.group } : {}) };
       }
       actionsRef.current.applyModuleLayout(modules);

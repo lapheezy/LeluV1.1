@@ -41,6 +41,13 @@ import CoreHoldGesture from "./CoreHoldGesture";
 import { suppressForceContextLoss } from "./suppressForceContextLoss";
 
 import { useEffect, useRef, useState } from "react";
+
+/*
+ * When the world canvas is skipped (software renderer / no WebGL), the home
+ * shows the still Earth + Core instead of an empty sky. The picture is also
+ * the tap target: same centre, same Chat Universe toggle, no WebGL.
+ */
+import StillEarthCore from "./home/StillEarthCore";
 import { useSceneMountLog }
   from "./useSceneMountLog";
 import { sampleCosmosAtmosphere } from "./cosmos/CosmosAtmosphere";
@@ -93,8 +100,8 @@ import {
 } from "./SceneRenderManager";
 
 
-import { DPR_START, mobile }
-  from "./qualityLimits";
+import { assessGraphics, getGraphics } from "./graphicsQuality";
+import { mobile } from "./qualityLimits";
 
 import { sceneTestDisabled }
   from "./sceneTestMode";
@@ -104,6 +111,7 @@ import { useLeluRuntime }
 
 import {
   getWebglCapability,
+  probeWebglCapability,
   registerWebglContext,
   subscribeWebglCapability,
 } from "../../../core/runtime/webglCapability";
@@ -114,6 +122,8 @@ import { IS_DEV }
 import { useCompositionCoversWorld, useCompositionOpen }
   from "./interfaces/useInterfaceCompositions";
 import { warmBrainWhenIdle } from "./chat/brainLoader";
+import { scheduleIdle } from "../../../core/runtime/idleWork";
+import { onProviderReady } from "../../../core/runtime/providerReady";
 
 /**
  * True once the browser has had an idle slice after first paint.
@@ -126,31 +136,37 @@ import { warmBrainWhenIdle } from "./chat/brainLoader";
  * than the ceiling. A send before then waits for the brain (brainLoader) and
  * still runs; the first-screen controls render immediately.
  */
-function useIdleReady(timeoutMs = 800): boolean {
-  const [ready, setReady] = useState(false);
+function useBridgeStage(total = 8, timeoutMs = 800): number {
+  const [stage, setStage] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    const finish = () => {
-      if (!cancelled) setReady(true);
+    let count = 0;
+
+    const scheduleNext = () => {
+      if (cancelled || count >= total) return;
+      scheduleIdle(() => {
+        if (cancelled || count >= total) return;
+        count += 1;
+        setStage(count);
+        scheduleNext();
+      }, 250);
     };
-    const idle = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof idle.requestIdleCallback === "function") {
-      const id = idle.requestIdleCallback(finish, { timeout: timeoutMs });
-      return () => {
-        cancelled = true;
-        idle.cancelIdleCallback?.(id);
-      };
-    }
-    const id = window.setTimeout(finish, 0);
+
+    /*
+     * Bridges statically import AIService and their event wiring is not needed
+     * for the first paint or provider init. Mount them one per idle slice when
+     * the brain reports PROVIDER_READY (or the fallback ceiling) so they do not
+     * pull brain code into the boot-critical CPU window. A send before that
+     * still loads the brain through brainLoader and works.
+     */
+    // One bridge per idle callback: no burst after readiness.
+    const cancelWait = onProviderReady(scheduleNext, timeoutMs + 6000);
     return () => {
       cancelled = true;
-      window.clearTimeout(id);
+      cancelWait();
     };
-  }, [timeoutMs]);
-  return ready;
+  }, [total, timeoutMs]);
+  return stage;
 }
 
 
@@ -512,6 +528,9 @@ function readCapabilityView(): { narrow: boolean; mobile: boolean; saveData: boo
 
 const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   useSceneMountLog("GenesisV1Workspace");
+  // The Eagle Eye overlay (architecture map, aspects, activity) is not part of
+  // the first frame. Mount it one idle slice after provider-ready.
+  const overlayReady = useBridgeStage(1, 400);
   // The budget's own decision, before anything may override it. Kept in its
   // own binding so the <Canvas> prop stays derived from the budget hook
   // (see tests/cosmos-chat-experience.test.tsx) instead of a literal.
@@ -578,7 +597,17 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
     typeof window !== "undefined" &&
     window.location.search.includes("perf-world");
 
-  const [softwareGL, setSoftwareGL] = useState(false);
+  const [softwareGL, setSoftwareGL] = useState(() => {
+    /*
+     * Ask once, with a 1x1 context that is released immediately, BEFORE the
+     * full-size world canvas can exist. Without this the scene only learned
+     * its renderer from the live canvas it had already sized: on SwiftShader
+     * that dead canvas cost seconds of main-thread time before the profile
+     * could refuse to paint it (measured 2026-12-31: ~5 s at 390x844).
+     */
+    const capability = getWebglCapability() ?? probeWebglCapability();
+    return !capability.webgl || Boolean(capability.renderer && SOFTWARE_GL_RENDERER.test(capability.renderer));
+  });
   /*
    * A software rasteriser gets no continuous frames — but when the person
    * places real H1-59 objects (pendant, vest) in the Cosmos, that cosmos must
@@ -757,6 +786,15 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   const forceWorld = Boolean(perfWorld);
   const showAssets = assetObjects > 0;
   const canPaintAtAll = !softwareGL || Boolean(perfWorld);
+  /*
+   * A capability-light device (software rasteriser, no WebGL, Save-Data) has
+   * nothing to draw this world with, so the DOM sky carries it and the R3F
+   * canvas is not created at all — creating and sizing it was the single
+   * largest long task on the software renderer. A measured-slow device keeps
+   * its canvas (staticWorld), real H1-59 objects get one on demand
+   * (showAssets), and ?perf-world still opens it for the harness.
+   */
+  const mountWorldCanvas = canPaintAtAll || showAssets;
   const paintWorld = canPaintAtAll && (forceWorld || profile !== "light");
   // `demand` only where the BUDGET would let it paint at all: a covered or
   // hidden world stays "never", because the budget remains the one authority
@@ -774,7 +812,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
   // Adaptive resolution: the ratio starts device-appropriate and follows
   // the MEASURED frame rate (Appearance follows measured fps, never the
   // display), publishing window.__leluRenderStats for the demo harness.
-  const [dpr, setDpr] = useState(DPR_START);
+  const [dpr, setDpr] = useState(() => getGraphics().dpr);
 
   return (
     <div
@@ -809,6 +847,7 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
       >
         <CoreHoldGesture>
           <ReactSuspense fallback={null}>
+            {mountWorldCanvas ? (
             <Canvas
               camera={{ position: [0, 0, 5], fov: 50 }}
               gl={{ alpha: true, antialias: true }}
@@ -817,6 +856,11 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
               onCreated={({ gl }) => {
                 suppressForceContextLoss(gl);
                 registerWebglContext(gl.getContext(), gl.domElement);
+                // What this GPU is, from the context that will draw.
+                assessGraphics({
+                  renderer: getWebglCapability()?.renderer ?? "",
+                  maxTexture: gl.capabilities.maxTextureSize,
+                });
               }}
               style={{ width: "100%", height: "100%" }}
             >
@@ -837,15 +881,20 @@ const GenesisV1Workspace = memo(function GenesisV1Workspace() {
                 <GenesisController />
               </Suspense>
             </Canvas>
+            ) : (
+              <StillEarthCore />
+            )}
           </ReactSuspense>
         </CoreHoldGesture>
       </div>
 
       {/* Eagle Eye over the OG core: activity markers, now readout and
           filter. A DOM layer only — the camera path is untouched. */}
-      <Suspense fallback={null}>
-        <EagleEyeOverlay />
-      </Suspense>
+      {overlayReady ? (
+        <Suspense fallback={null}>
+          <EagleEyeOverlay />
+        </Suspense>
+      ) : null}
 
       {/* Phase indicator so the user can see lifecycle transitions */}
       <CosmosPhaseHUD />
@@ -910,9 +959,9 @@ function GenesisWorkspaceRouter() {
      through it. */
   const compositionCoversWorld = useCompositionCoversWorld();
   const compositionOpen = useCompositionOpen();
-  // Brain and app-level bridges mount on idle after first paint (see
-  // useIdleReady). Sends before that wait for the brain and still run.
-  const bridgesReady = useIdleReady();
+  // Brain and app-level bridges mount one per idle slice after readiness
+  // (see useBridgeStage). Sends before that wait for the brain and still run.
+  const bridgeStage = useBridgeStage();
   // Warm the brain itself on the same idle (shared promise in brainLoader).
   useEffect(() => warmBrainWhenIdle(), []);
 
@@ -927,11 +976,23 @@ function GenesisWorkspaceRouter() {
         * They belong to the app, not to a scene. Mounted on idle so they
         * do not load the brain during the first paint.
         */}
-      {bridgesReady ? (
+      {bridgeStage >= 1 ? (
         <Suspense fallback={null}>
           <GenesisBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 2 ? (
+        <Suspense fallback={null}>
           <ProactiveBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 3 ? (
+        <Suspense fallback={null}>
           <VoiceBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 4 ? (
+        <Suspense fallback={null}>
           <LivekitVoiceDock />
         </Suspense>
       ) : null}
@@ -988,10 +1049,18 @@ function GenesisWorkspaceRouter() {
         * the workspace scene above is the only visible layer. Loaded on
         * idle after first paint (they start the AI brain).
         */}
-      {bridgesReady ? (
+      {bridgeStage >= 5 ? (
         <Suspense fallback={null}>
           <WorkspaceBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 6 ? (
+        <Suspense fallback={null}>
           <VisualBridge />
+        </Suspense>
+      ) : null}
+      {bridgeStage >= 7 ? (
+        <Suspense fallback={null}>
           <DeepLinkIntake />
         </Suspense>
       ) : null}
@@ -1007,14 +1076,16 @@ function GenesisWorkspaceRouter() {
 
       {/* The spatial navigation rail: the Cosmos itself is the way around
           the app — environments are destinations, chat is one of them. */}
-      <Suspense fallback={null}>
-        <SpatialExperience />
-      </Suspense>
+      {bridgeStage >= 1 ? (
+        <Suspense fallback={null}>
+          <SpatialExperience />
+        </Suspense>
+      ) : null}
 
       {/* The ONE simulation heartbeat — runs while ANY workspace owns
           the viewport, so the Core keeps morphing and evolving in
           Genesis v2 (the v1 canvas only renders, it never ticks). */}
-      {bridgesReady ? (
+      {bridgeStage >= 8 ? (
         <Suspense fallback={null}>
           <EngineTick />
         </Suspense>
@@ -1041,7 +1112,7 @@ function GenesisWorkspaceRouter() {
         * They must never float over the immersive Genesis v2 scene, so
         * while v2 owns the viewport they unmount entirely.
         */}
-      {v2Active ? null : (
+      {v2Active || bridgeStage < 2 ? null : (
         <Suspense fallback={null}>
           <GenesisNotificationCenter />
         </Suspense>

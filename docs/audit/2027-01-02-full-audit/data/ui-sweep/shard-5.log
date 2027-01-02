@@ -1,0 +1,17 @@
+70 screens in the app, 14 in this shard (chromium iPhone 16e)
+PASS Open Genesis v2 · Transformation Lab — 17 pressed, 17 changed something, 0 quiet, 4 covered, 0 failed 24s
+PASS Open Engineering sandbox — 18 pressed, 16 changed something, 2 quiet, 18 covered, 0 failed 55s
+PASS Move the Cosmos: Core, solar system, zodiac — 16 pressed, 14 changed something, 2 quiet, 30 covered, 0 failed 68s
+FAIL Show earthquakes on Earth — 0 pressed, 0 changed something, 0 quiet, 0 covered, 1 failed 32s
+   ✗ (screen): page.waitForFunction: Timeout 30000ms exceeded.
+PASS Open device capabilities — 17 pressed, 16 changed something, 1 quiet, 30 covered, 0 failed 87s
+PASS Open Genesis Studios — Avatar — 18 pressed, 17 changed something, 1 quiet, 28 covered, 0 failed 62s
+PASS Open Neural Map — 31 pressed, 24 changed something, 7 quiet, 12 covered, 0 failed 38s
+PASS Layout: Executive Command Center — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Layout: Adaptive Intelligence — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Layout: Bauhaus Workshop — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Layout: Constructivist Poster — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Layout: Futurist HUD — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Open Knowledge providers — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Go to Creation Studio — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+EXIT=1

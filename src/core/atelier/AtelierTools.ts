@@ -52,7 +52,8 @@ export interface AtelierExecutor {
   run: (args: Record<string, unknown>, context: RouterContext | undefined) => Promise<ToolExecutionResult>;
 }
 
-export const ATELIER_OPEN_EVENT = "lelu-atelier-open";
+import { ATELIER_OPEN_EVENT } from "./atelierEvents";
+export { ATELIER_OPEN_EVENT };
 
 const tool = (id: string, name: string, description: string, riskLevel: number, permissions: string[]): ToolDefinition =>
   ({ id, name, description, category: "Atelier", permissions, riskLevel, available: true, executionRoute: "front-end:AtelierStore", verificationMethod: "atelier.assess" }) as ToolDefinition;

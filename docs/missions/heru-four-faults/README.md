@@ -37,8 +37,7 @@ Pictures at 390x844 and 360x780:
   (markers, 8 planes, 6 ships, no iframe, one page). 390: drag turns camera azimuth 0 -> -32.0 -> -57.6 deg, distance 8.73 constant.
   360: drag turns azimuth 126.9 -> 161.5 deg, distance 6.40 constant; pinch brings distance 6.40 -> 3.94 and Earth radius px 132 -> 225.
 - `item5-zodiac-in-cosmos-*` and `item5-zodiac-natal-tampa-*`: one zodiac wheel and one `ZODIAC · LIVE` dock;
-  live sky Tampa, Florida, United States (rising Virgo 21 deg 15' at 390x844); natal chart HERU 1996-10-23 19:45 Miami,
-  Florida, United States (birth rising Taurus 20 deg 03' 19").
+  live sky Tampa, Florida, United States (rising Virgo 21 deg 15' at 390x844); natal chart shown (birth data, and the pictures of it, removed 2026-12-30).
 
 Sub-option sweep at 390x844 and 360x780 (click each option, reload between): Intelligence (5), Neural Map (3),
 Library (6), Windows (5), Search (4), Scene (5), Settings (5 including Settings > Settings), and the immersion

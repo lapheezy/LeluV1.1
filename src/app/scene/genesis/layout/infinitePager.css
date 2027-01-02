@@ -10,11 +10,13 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   box-sizing: border-box;
 }
-.lip-bar { position: relative; flex: 0 0 auto; display: flex; align-items: center; background: linear-gradient(180deg, rgba(22, 14, 54, 0.96), rgba(12, 10, 34, 0.94)); border-bottom: 1px solid rgba(196, 170, 255, 0.18); }
+.lip-bar { position: relative; flex: 0 0 auto; display: flex; align-items: center; background: var(--lsw-surface, #0e0c1a); border-bottom: 1px solid var(--lsw-line, rgba(255, 255, 255, 0.08)); }
+/* The strip adds "new" and "two at once" to the bar; putting a page away stays in its menu, so its name can be read. */
+.lip-bar [data-lelu-sheet-minimize] { display: none; }
 .lip-bar > .lws-compact { flex: 1 1 auto; min-width: 0; border-bottom: none; background: transparent; }
 .lip-bar > .lip-split { margin-right: 4px; flex-shrink: 0; width: 40px; height: 40px; }
 .lip-bar > .lip-split:disabled { opacity: 0.35; }
-.lip-bar > .lip-split[aria-pressed="true"] { background: rgba(168, 85, 247, 0.45); }
+.lip-bar > .lip-split[aria-pressed="true"] { background: var(--lsw-accent-soft, rgba(167, 139, 250, 0.18)); }
 
 .lip-strip {
   flex: 1 1 auto;
@@ -74,6 +76,8 @@
   z-index: 2;
   pointer-events: none;
 }
+/* The dots have their own line under the composer. */
+.lip:has(.lip-dots) .lip-page .lst-composer { margin-bottom: 20px; }
 .lip-dots { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); display: flex; justify-content: center; gap: 5px; pointer-events: none; }
 .lip-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(236, 230, 255, 0.35); }
 .lip-dots i[data-on="true"] { background: #fff; width: 16px; }

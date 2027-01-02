@@ -11,6 +11,8 @@ import "./index.css";
 import "./app/scene/genesis/performance.css";
 import Sentinel from "./core/sentinel/Sentinel";
 import { initUiEventLog } from "./core/UiEventLog";
+import { startCrashSense } from "./core/sentinel/crashSenseBrowser";
+import GenesisErrorBoundary from "./app/scene/genesis/GenesisErrorBoundary";
 
 // Real runtime error observation — Sentinel already existed as the
 // system's error/event log (feeding CapabilityManifest and, from here
@@ -38,11 +40,15 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 initUiEventLog();
+// Feels a crash coming (memory, slow frames, a frozen screen, failing calls) and makes room before it happens.
+startCrashSense();
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <React.StrictMode>
-    <App />
+    <GenesisErrorBoundary>
+      <App />
+    </GenesisErrorBoundary>
   </React.StrictMode>,
 );
 // Let the boot screen's inline watcher clear its timer and remove itself.

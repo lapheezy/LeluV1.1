@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import EnvironmentEngine from "../../../core/environment/EnvironmentEngine";
 import { chosenWorld } from "../../../core/worlds/WorldStore";
 import useEnvironment from "../genesis/environment/useEnvironment";
-import { useActiveWorld } from "./WorldEditor";
+import { useActiveWorld } from "./useActiveWorld";
 import AliveLayer from "../genesis/environment/AliveLayer";
 import { getSceneRenderBudget } from "../genesis/SceneRenderBudget";
 import { getPerformance, subscribePerformance } from "../../../core/performance/PerformanceMode";

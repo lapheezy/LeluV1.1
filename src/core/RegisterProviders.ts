@@ -93,11 +93,9 @@ import {
 } from "../providers/ReferenceProviders";
 
 
-export default function registerProviders():
-  ProviderRegistry {
-
-  const registry =
-    new ProviderRegistry();
+export default function registerProviders(
+  registry: ProviderRegistry = new ProviderRegistry(),
+): ProviderRegistry {
 
   registry.register(
     new ArxivProvider(),

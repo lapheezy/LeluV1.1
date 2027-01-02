@@ -62,7 +62,7 @@ import { CHAT_WINDOW_Z, useGenesis } from "../GenesisCore";
 import { useSurface } from "../surface/useSurface";
 import { ACTIVITY_ACCENT, useLeluActivity, type LeluActivity } from "./leluActivity";
 import LeluCharacter from "./LeluCharacter";
-import { FULL_BODY_COMMANDS } from "./LeluBody";
+import { FULL_BODY_COMMANDS } from "./bodyCommands";
 import AvatarCommandBus from "../../../../core/avatar/AvatarCommandBus";
 import { useLeluCharacter } from "./useLeluCharacter";
 import { choosePresentation, contextOf, restsOnStill } from "./presentationProfile";

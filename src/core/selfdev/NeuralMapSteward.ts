@@ -39,7 +39,8 @@ import { v2Graph, v3Graph, type ExecutiveLike } from "../neural/multiverse/Aspec
 import type { LeluAgent } from "../agents/AgentTypes";
 import type { ConversationRecord } from "../observability/ConversationRegistry";
 import type { ToolDefinition } from "../tools/ToolRegistry";
-import { registerExecutor, type ToolExecutor } from "../tools/ToolDispatcher";
+import { registerExecutor } from "../tools/ToolExecutorTable";
+import type { ToolExecutor } from "../tools/ToolDispatcher";
 
 /* ---------------------------------------------------------- what she sees */
 

@@ -1271,6 +1271,8 @@ html[data-lelu-previewing]::after {
    sit on the composer's edge (it is diagnostics, not part of the chat). */
 /* Only where a composer is on screen: tool windows (API Status, Settings) keep the stamp readable. */
 body:has([data-lelu-fullscreen] [data-lelu-composer]) [data-lelu-build] { display: none; }
+/* The same rule when windows share a phone screen: the lower one has its composer in that corner. */
+@media (max-width: 767px), (max-height: 499px) { body:has([data-lelu-module-window]:not([aria-hidden="true"]) [data-lelu-composer]) [data-lelu-build] { display: none; } }
 
 /*
  * ---------------- immersive input routing ----------------
@@ -1295,6 +1297,11 @@ body:has([data-lelu-fullscreen] [data-lelu-composer]) [data-lelu-build] { displa
    left-hand tiles. */
 body:has(.lsh-backdrop) [data-spatial-nav-tab] {
   display: none !important; /* the tab's own display is an inline style */
+}
+/* On a phone a window is the screen: the tab would lie on the words at its left
+   edge. The dial stays, and the tab is back as soon as the window is put away. */
+@media (max-width: 767px), (max-height: 499px) {
+  body:has([data-lelu-module-window]:not([aria-hidden="true"])) [data-spatial-nav-tab] { display: none !important; }
 }
 [data-spatial-nav] button,
 [data-spatial-nav] a,
@@ -1345,19 +1352,19 @@ body:has(.lsh-backdrop) [data-spatial-nav-tab] {
 }
 /* While a module window is open, the Chat Universe behind it is hidden and
    takes no taps: one surface at a time. */
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-main,
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-head,
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail,
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail-scrim,
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-timeline,
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-filters,
-html:has([data-lelu-module-window]:not([aria-hidden])) .cosmos-workspace,
-html:has([data-lelu-module-window]:not([aria-hidden])) .cw {
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-main,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-head,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-rail,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-rail-scrim,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-timeline,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-filters,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .cosmos-workspace,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .cw {
   visibility: hidden !important;
   pointer-events: none !important;
 }
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-main *,
-html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail * {
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-main *,
+html:has([data-lelu-module-window]:not([aria-hidden]):not([data-lelu-partial])) .lcu-rail * {
   pointer-events: none !important;
 }
 
@@ -1365,7 +1372,7 @@ html:has([data-lelu-module-window]:not([aria-hidden])) .lcu-rail * {
 /* Phone layout on top of the opaque workspace window (390 wide, 2026-12-21). */
 @media (max-width: 520px) {
   /* Keep the Live link badge clear of the module title row. */
-  [data-lelu-module-window] [data-lelu-module-chrome] { padding-left: 102px !important; }
+  [data-lelu-module-window] [data-lelu-module-chrome]:not(.lsw-chrome) { padding-left: 102px !important; }
   /* Thread header sits below the badge row with a clear gap. */
   .ts .tx-head { padding-top: 52px !important; }
   [data-testid="lelu-companion"] { display: none !important; }

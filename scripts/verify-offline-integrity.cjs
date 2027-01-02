@@ -73,7 +73,7 @@ async function say(page, text) {
   await ctx.setOffline(true);
   await say(page, "/sketch offline evening gown");
   await page.screenshot({ path: path.join(SHOTS, "offline-1-sketch-made-offline.png") });
-  const crashOffline = await page.evaluate(() => /GENESIS CRASH/.test(document.body.innerText));
+  const crashOffline = await page.evaluate(() => (/GENESIS CRASH/.test(document.body.innerText) || Boolean(document.querySelector("[data-lelu-recovery]"))));
   check("offline: no crash screen after making the sketch", !crashOffline);
   const during = await snapshot(page);
   check("offline: a direct command still works and stores its artifact", during.studio.valid && during.artifacts > online.artifacts, `${online.artifacts} → ${during.artifacts} artifacts`);
@@ -84,7 +84,7 @@ async function say(page, text) {
   try {
     await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
     await page.waitForTimeout(8000);
-    offlineBoot = await page.evaluate(() => ({ navigated: true, title: document.title, root: !!document.querySelector("#root")?.children.length, crash: /GENESIS CRASH/.test(document.body.innerText), unavailableCards: document.querySelectorAll("[data-lelu-embed-unavailable]").length, entry: [...document.querySelectorAll("button")].some((b) => /Continue without an account/.test(b.textContent)) }));
+    offlineBoot = await page.evaluate(() => ({ navigated: true, title: document.title, root: !!document.querySelector("#root")?.children.length, crash: (/GENESIS CRASH/.test(document.body.innerText) || Boolean(document.querySelector("[data-lelu-recovery]"))), unavailableCards: document.querySelectorAll("[data-lelu-embed-unavailable]").length, entry: [...document.querySelectorAll("button")].some((b) => /Continue without an account/.test(b.textContent)) }));
   } catch (e) { offlineBoot = { navigated: false, error: String(e).slice(0, 160) }; }
   await page.screenshot({ path: path.join(SHOTS, "offline-2-reload-offline.png") }).catch(() => {});
   // A non-empty root is not enough: run 1 passed while the page showed "GENESIS CRASH".

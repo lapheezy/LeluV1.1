@@ -1,0 +1,17 @@
+Full test suite on final commit 1af3839b6 (npm test, concurrency 1):
+ℹ tests 5063
+ℹ suites 59
+ℹ pass 5026
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 33
+ℹ todo 0
+ℹ duration_ms 858953.144272
+
+Failing tests (4) — all need .lelu-engineering/shared/venv/bin/python, which does not exist in this cloud workspace:
+✖ HTTP: the POST answers before the work is done, and the job is readable while it runs (29.896396ms)
+✖ capability: no key means the procedural lane, and the reason says why (6.727963ms)
+✖ one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation (1562.173344ms)
+✖ pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files (82.657835ms)
+
+The two AIService guard failures and the CosmosStore window-stub failure from the previous run are fixed; cancellation-concurrency.test.ts 22/22 and shaman-routing.test.ts 14/14 pass.

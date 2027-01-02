@@ -19,7 +19,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas, useThree, useFrame, type RootState } from "@react-three/fiber";
 import { REDUCED_FRAME_MS, useSceneRenderMode } from "../SceneRenderBudget";
 import { paintsContinuousFrames, useRenderProfile } from "../SceneRenderManager";
 import RenderContextGuard from "../render/RenderContextGuard";
@@ -35,10 +35,9 @@ const FOV = 26;
 
 /** Keeps the camera framing her for the current canvas shape. */
 function Framer({ framing, info }: { framing: LeluFraming; info: LeluBodyInfo | null }) {
-  const { camera, size } = useThree();
   const target = useRef(new THREE.Vector3());
   const applied = useRef("");
-  useFrame(() => {
+  useFrame(({ camera, size }) => {
     const cam = camera as THREE.PerspectiveCamera;
     const aspect = size.width / Math.max(1, size.height);
     const headY = info?.headY ?? HEIGHT * 0.9;
@@ -118,9 +117,13 @@ function FrameCap({ fps, paused = false }: { fps: number; paused?: boolean }) {
  * a synchronous GPU readback plus PNG encode measured at ~1.6 s per screen
  * switch on a phone size (M15.3 WP02).
  */
-function RestFrame({ paused, look }: { paused: boolean; look: string }) {
-  const { advance, size } = useThree();
+function RestFrame({ paused, look, light }: { paused: boolean; look: string; light: boolean }) {
+  const { advance, invalidate, size, viewport } = useThree();
   useEffect(() => {
+    if (light) {
+      invalidate(); // SettledFrames answers it
+      return;
+    }
     if (!paused) return;
     // A frame later: after this render's effects (form, framing, size) apply.
     const frame = requestAnimationFrame(() => {
@@ -129,8 +132,144 @@ function RestFrame({ paused, look }: { paused: boolean; look: string }) {
       advance(now + 16);
     });
     return () => cancelAnimationFrame(frame);
-  }, [paused, advance, look, size.width, size.height]);
+  }, [paused, light, advance, invalidate, look, size.width, size.height, viewport.dpr]);
   return null;
+}
+
+/** How long the page and the user must be still before she is drawn on a light device. */
+const SETTLE_MS = 2500;
+
+/**
+ * On a light device one frame of her blocks the page for 0.6 s (372k triangles
+ * on a software rasteriser). Opening a chat drew her twice, for her look and
+ * for her new size, before the window the user asked for could appear: 1.8 s
+ * instead of 0.6 s (measured 2027-01-02). Here every request for a frame, and
+ * every new size, waits until nothing was asked and nothing was pressed for
+ * SETTLE_MS, and then she is drawn once. Until then she keeps her last frame:
+ * a canvas that is resized is emptied, so the size waits with the frame.
+ */
+function SettledFrames({ light }: { light: boolean }) {
+  const get = useThree((s) => s.get);
+  const set = useThree((s) => s.set);
+  useEffect(() => {
+    if (!light) return;
+    const { invalidate, setSize } = get();
+    let timer = 0;
+    let painted = false;
+    let held: [width: number, height: number, top: number, left: number] | null = null;
+    const applySize = () => {
+      if (held) setSize(...held);
+      held = null;
+    };
+    const paint = () => {
+      timer = 0;
+      if (document.hidden) return;
+      applySize();
+      painted = true;
+      get().advance(performance.now() / 1000);
+    };
+    const ask = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(paint, SETTLE_MS);
+    };
+    const postpone = () => {
+      if (timer) ask();
+    };
+    const onVisible = () => {
+      if (!document.hidden) ask();
+    };
+    set({
+      invalidate: ask,
+      setSize: (width, height, top = 0, left = 0) => {
+        const now = held ? { width: held[0], height: held[1] } : get().size;
+        const resized = now.width !== width || now.height !== height;
+        if (painted && (held || resized)) held = [width, height, top, left];
+        else setSize(width, height, top, left);
+        if (resized) ask();
+      },
+    });
+    const presses = ["pointerdown", "click", "keydown"] as const;
+    for (const press of presses) window.addEventListener(press, postpone, true);
+    document.addEventListener("visibilitychange", onVisible);
+    ask();
+    return () => {
+      window.clearTimeout(timer);
+      for (const press of presses) window.removeEventListener(press, postpone, true);
+      document.removeEventListener("visibilitychange", onVisible);
+      set({ invalidate, setSize });
+      applySize();
+    };
+  }, [light, get, set]);
+  return null;
+}
+
+/** One piece of GPU work, then the main thread gets a turn. */
+const slice = () => new Promise<void>((resolve) => setTimeout(resolve, 16));
+
+/**
+ * Her first frame used to link every shader program, upload every texture and
+ * draw in one task: 1.4 s without a graphics card, in which no tap was
+ * answered (measured 2027-01-02, SwiftShader). She stays invisible while each
+ * program and each texture is prepared in its own slice, then she is drawn.
+ */
+function Arrive({ ready, onPrepared }: { ready: boolean; onPrepared: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        gl.compile(scene, camera);
+        gl.getContext().flush();
+        for (const program of [...(gl.info.programs ?? [])] as unknown as { getUniforms(): unknown; getAttributes(): unknown }[]) {
+          await slice();
+          if (cancelled) return;
+          // First use is where the driver finishes linking and the page waits for it.
+          program.getUniforms();
+          program.getAttributes();
+        }
+        const textures = new Set<THREE.Texture>();
+        scene.traverse((object) => {
+          const material = (object as THREE.Mesh).material;
+          for (const m of Array.isArray(material) ? material : material ? [material] : [])
+            for (const value of Object.values(m)) if (value instanceof THREE.Texture && value.image) textures.add(value);
+        });
+        for (const texture of textures) {
+          await slice();
+          if (cancelled) return;
+          gl.initTexture(texture);
+          gl.getContext().flush();
+        }
+      } catch {
+        /* what could not be prepared is prepared by her first frame, as before */
+      }
+      if (!cancelled) onPrepared();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, gl, scene, camera, onPrepared]);
+  return null;
+}
+
+/**
+ * <Canvas> re-renders with every React context above it (each app state tick),
+ * and each time compares the measured rect (8 fields) with its stored size (4),
+ * never finds them equal, and calls setSize, which paints. That drew her in
+ * full 2-3 times a second past FrameCap, on the software renderers FrameCap
+ * protects: 400 ms a frame, the whole page at 5 fps (measured 2027-01-02,
+ * SwiftShader, 1440x900). A size that did not change is not a resize.
+ */
+function ignoreUnchangedSize(get: RootState["get"], set: RootState["set"], setSize: RootState["setSize"]): void {
+  set({
+    setSize: (width, height, top = 0, left = 0) => {
+      const now = get().size;
+      if (now.width === width && now.height === height && now.top === top && now.left === left) return;
+      setSize(width, height, top, left);
+    },
+  });
 }
 
 export default function LeluCharacter3D({
@@ -156,7 +295,10 @@ export default function LeluCharacter3D({
   style?: CSSProperties;
   testId: string;
 }) {
+  const light = !paintsContinuousFrames(useRenderProfile());
   const [info, setInfo] = useState<LeluBodyInfo | null>(null);
+  const [prepared, setPrepared] = useState(false);
+  const onPrepared = useCallback(() => setPrepared(true), []);
   const holder = useRef<HTMLDivElement | null>(null);
   const frames = useRef(0);
   const lastReport = useRef(0);
@@ -189,16 +331,17 @@ export default function LeluCharacter3D({
       style={{ display: "block", width: "100%", height: "100%", pointerEvents: "none", ...style }}
     >
       <Canvas
-        frameloop={paused ? "never" : "demand"}
+        frameloop={paused || light ? "never" : "demand"}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: false }}
         /* She is an overlay over a live 3D world: at 1.4 the silhouette is
            indistinguishable and the buffer is ~45% smaller than 1.75. */
         dpr={[1, 1.4]}
         camera={{ fov: FOV, position: [0, 1, 6] }}
         style={{ width: "100%", height: "100%", pointerEvents: "none", background: "transparent" }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, get, set, setSize }) => {
           gl.setClearColor(0x000000, 0);
           registerWebglContext(gl.getContext(), gl.domElement);
+          ignoreUnchangedSize(get, set, setSize);
         }}
       >
         <hemisphereLight args={["#fff1f8", "#2a1840", 0.9]} />
@@ -206,9 +349,13 @@ export default function LeluCharacter3D({
         <directionalLight position={[-2.5, 1.5, -2]} intensity={0.7} color="#f0abfc" />
         <RenderContextGuard id="lelu-avatar" kind="avatar" />
         <FrameCap fps={fps} paused={paused} />
-        <RestFrame paused={paused} look={`${framing}:${form}`} />
+        <SettledFrames light={light} />
+        <RestFrame paused={paused} light={light} look={`${framing}:${form}`} />
         <Framer framing={framing} info={info} />
-        <LeluBody glb={model.glb} clips={model.clips} activity={activity} height={HEIGHT} onReady={setInfo} onFrame={onFrame} life={framing === "full"} faceOnly={framing === "face"} holo={form === "hologram" ? 1 : 0} listening={!paused} holoInstant={paused} />
+        <Arrive ready={info !== null} onPrepared={onPrepared} />
+        <group visible={prepared}>
+          <LeluBody glb={model.glb} clips={model.clips} activity={activity} height={HEIGHT} onReady={setInfo} onFrame={onFrame} life={framing === "full"} faceOnly={framing === "face"} holo={form === "hologram" ? 1 : 0} listening={!paused} holoInstant={paused} />
+        </group>
       </Canvas>
     </div>
   );

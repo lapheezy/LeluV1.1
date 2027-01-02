@@ -33,6 +33,7 @@ import {
 
 import { useGenesisState } from "./GenesisCore";
 import type GenesisNavigator from "./GenesisNavigator";
+import { AwayFromEarth } from "./earthHome";
 import { phoneBudgetActive } from "./phoneBudget";
 
 /** Palette for the world-nodes, keyed by workspace index. */
@@ -278,6 +279,7 @@ export default function GenesisWorkspace({ navigator }: GenesisWorkspaceProps) {
 
   return (
     <>
+      <AwayFromEarth>
       {workspaces.map((workspace: any, index: number) => (
         <WorkspaceNode
           key={workspace.id ?? index}
@@ -288,6 +290,7 @@ export default function GenesisWorkspace({ navigator }: GenesisWorkspaceProps) {
           navigator={navigator}
         />
       ))}
+      </AwayFromEarth>
     </>
   );
 }

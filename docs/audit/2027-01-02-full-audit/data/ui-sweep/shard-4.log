@@ -1,0 +1,16 @@
+70 screens in the app, 14 in this shard (chromium iPhone 16e)
+PASS Undo last interface change — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Open Cognition — self, knowledge, queue — 5 pressed, 5 changed something, 0 quiet, 94 covered, 0 failed (capped) 151s
+PASS Open Evolution Observatory — agent society, regions, history — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Show aircraft on Earth — 3 pressed, 3 changed something, 0 quiet, 90 covered, 0 failed 149s
+PASS Open API status — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 58s
+PASS Open Genesis Studios — Render — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 58s
+PASS Open Browser — 5 pressed, 5 changed something, 0 quiet, 91 covered, 0 failed (capped) 152s
+PASS Layout: Spatial Home — 2 pressed, 2 changed something, 0 quiet, 33 covered, 0 failed 62s
+PASS Layout: Minimal Focus — 2 pressed, 2 changed something, 0 quiet, 33 covered, 0 failed 66s
+FAIL Layout: Swiss International — 0 pressed, 0 changed something, 0 quiet, 0 covered, 0 failed 25s
+PASS Layout: Neo-Brutalist — 3 pressed, 3 changed something, 0 quiet, 83 covered, 0 failed (capped) 150s
+PASS Layout: Organic Biome — 2 pressed, 2 changed something, 0 quiet, 33 covered, 0 failed 62s
+PASS Layout: Infinite Chat — 9 pressed, 9 changed something, 0 quiet, 35 covered, 0 failed 65s
+PASS Go to Research Lab — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+EXIT=1

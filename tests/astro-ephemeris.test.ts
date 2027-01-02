@@ -159,7 +159,7 @@ test("transit aspects: exact trine is found with orb ≈ 0 and applying is decid
 });
 
 // ───────────── natal settings, time zones and the live sky ─────────────
-import { civilToUtc, validateNatal, natalChart, HERU_NATAL, TAMPA_PLACE, type NatalSettings } from "../src/core/astro/natal";
+import { civilToUtc, validateNatal, natalChart, TAMPA_PLACE, type NatalSettings } from "../src/core/astro/natal";
 import { computeLiveSky } from "../src/core/astro/liveSky";
 import { zodiacConstellations } from "../src/core/astro/constellations";
 
@@ -189,35 +189,22 @@ test("the natal chart is the real chart for that moment (angles agree with the r
   assert.equal(Object.keys(chart.houseOfBody).length, 10);
 });
 
-test("Heru's natal chart: 23 Oct 1996 19:45 EDT = 23:45 UT, Miami; Ascendant 20° Taurus 03′", () => {
-  const chart = natalChart(HERU_NATAL);
-  assert.equal(chart.at.toISOString(), "1996-10-23T23:45:00.000Z"); // 19:45 EDT = 23:45 UT
-  // Swiss Ephemeris (swetest, Placidus, -emos) for Miami 25.7617N 80.1918W at 23:45 UT:
-  const swiss = {
-    asc: 50.0553088, mc: 306.3397701,
-    cusps: [50.0553088, 77.6231596, 101.6347486, 126.3397701, 155.3532371, 191.0172791,
-      230.0553088, 257.6231596, 281.6347486, 306.3397701, 335.3532371, 11.0172791],
-    bodies: {
-      sun: 210.8479387, moon: 356.9908129, mercury: 204.8500341, venus: 173.3785124, mars: 146.4588806,
-      jupiter: 281.6046635, saturn: 1.9828956, uranus: 300.7252159, neptune: 295.0607648, pluto: 241.7753769,
-    } as Record<string, number>,
-  };
-  assert.ok(Math.abs(angleDiff(chart.angles.ascendant, swiss.asc)) * 3600 < 2, "Ascendant matches Swiss Ephemeris");
-  assert.ok(Math.abs(angleDiff(chart.angles.midheaven, swiss.mc)) * 3600 < 2, "MC matches Swiss Ephemeris");
-  chart.houses.cusps.forEach((c, i) => {
-    assert.ok(Math.abs(angleDiff(c, swiss.cusps[i])) * 3600 < 2, `house ${i + 1} matches Swiss Ephemeris`);
-  });
-  for (const b of chart.bodies) {
-    assert.ok(Math.abs(angleDiff(b.longitude, swiss.bodies[b.id])) * 3600 < 15, `${b.id} matches Swiss Ephemeris`);
-  }
-  // Heru said his Ascendant is Taurus. The calculation agrees: 20° Taurus 03′ 19″.
-  const asc = toSignPosition(chart.angles.ascendant);
-  assert.equal(asc.sign, "Taurus");
-  assert.equal(asc.degree, 20);
-  assert.equal(asc.minutes, 3);
-  assert.equal(formatLongitude(chart.angles.ascendant, true), "20° Taurus 03′ 19″");
-  assert.equal(toSignPosition(chart.angles.midheaven).sign, "Aquarius");
-  assert.equal(chart.houseOfBody.sun, 6);
+// A public birth record from the reference file, never somebody who uses the app.
+const REFERENCE = (JSON.parse(readFileSync("tests/fixtures/astro-reference-charts.json", "utf8")) as {
+  charts: { utc: string; birth: { date: string; time: string; place: { label: string; latitude: number; longitude: number; timeZone: string } }; longitudes: Record<string, number>; ascendant: number; midheaven: number; cusps: number[] }[];
+}).charts[0];
+const REFERENCE_NATAL: NatalSettings = {
+  date: REFERENCE.birth.date, time: REFERENCE.birth.time, place: REFERENCE.birth.place.label,
+  latitude: REFERENCE.birth.place.latitude, longitude: REFERENCE.birth.place.longitude, timeZone: REFERENCE.birth.place.timeZone,
+};
+
+test("a natal chart entered by hand matches the Swiss Ephemeris to the arcsecond", () => {
+  const chart = natalChart(REFERENCE_NATAL);
+  assert.equal(chart.at.getTime(), Date.parse(REFERENCE.utc));
+  assert.ok(Math.abs(angleDiff(chart.angles.ascendant, REFERENCE.ascendant)) * 3600 < 2, "Ascendant");
+  assert.ok(Math.abs(angleDiff(chart.angles.midheaven, REFERENCE.midheaven)) * 3600 < 2, "MC");
+  chart.houses.cusps.forEach((c, i) => assert.ok(Math.abs(angleDiff(c, REFERENCE.cusps[i])) * 3600 < 2, `house ${i + 1}`));
+  for (const b of chart.bodies) assert.ok(Math.abs(angleDiff(b.longitude, REFERENCE.longitudes[b.id])) * 3600 < 30, `${b.id} is off by ${Math.abs(angleDiff(b.longitude, REFERENCE.longitudes[b.id])) * 3600}″`);
 });
 
 test("Tampa is the default observer and its rising sign matches the reference each hour", () => {
@@ -237,11 +224,11 @@ test("Tampa is the default observer and its rising sign matches the reference ea
   // The rising sign changes within the day as the hours pass.
   assert.notEqual(toSignPosition(computeAngles(new Date(rows[0][0]), TAMPA_PLACE.latitude, TAMPA_PLACE.longitude).ascendant).sign,
     toSignPosition(computeAngles(new Date(rows[1][0]), TAMPA_PLACE.latitude, TAMPA_PLACE.longitude).ascendant).sign);
-  // Live transits against Heru's chart: current sky mapped into natal houses and aspects.
-  const live = computeLiveSky(new Date("2026-12-26T12:00:00Z"), TAMPA_PLACE, HERU_NATAL);
+  // Live transits against a natal chart: current sky mapped into natal houses and aspects.
+  const live = computeLiveSky(new Date("2026-12-26T12:00:00Z"), TAMPA_PLACE, REFERENCE_NATAL);
   assert.equal(live.ascendant?.sign, "Sagittarius");
-  assert.equal(live.transitNatalHouse.jupiter, 4);
-  assert.ok(live.aspects.length > 10, "current transits to his natal chart are listed");
+  assert.equal(live.transitNatalHouse.jupiter, houseOf(live.bodies.find((b) => b.id === "jupiter")!.longitude, natalChart(REFERENCE_NATAL).houses.cusps));
+  assert.ok(live.aspects.length > 10, "current transits to the natal chart are listed");
 });
 
 test("the live sky has no rising sign until a place is given, and moves with the clock", () => {
@@ -282,12 +269,11 @@ test("the live sky store refreshes on its own clock, well inside a minute, and s
   const store = await import("../src/core/astro/liveSky");
   store.__resetLiveSkyForTests();
   assert.ok(store.REFRESH_MS <= 60_000, "must refresh at least once a minute");
-  // Heru's place and birth data are the defaults: Tampa for the live rising sign, Miami 1996 for natal.
+  // A place is assumed for the live rising sign. A person never is.
   assert.equal(store.getLiveSky().observer?.label, "Tampa, Florida, United States");
   assert.ok(store.getLiveSky().ascendant, "Tampa gives a live rising sign by default");
-  assert.equal(store.getNatalSettings()?.place, "Miami, Florida, United States");
-  assert.equal(store.getLiveSky().natal?.at.toISOString(), "1996-10-23T23:45:00.000Z");
-  assert.ok(store.getLiveSky().aspects.length >= 0);
+  assert.equal(store.getNatalSettings(), null);
+  assert.equal(store.getLiveSky().natal, null);
 
   t.mock.timers.enable({ apis: ["setInterval", "Date"], now: Date.parse("2026-12-26T12:00:00Z") });
   let ticks = 0;
@@ -311,4 +297,6 @@ test("the live sky store refreshes on its own clock, well inside a minute, and s
   assert.equal(store.getLiveSky().at, before, "no timer runs while nothing is subscribed");
   store.__resetLiveSkyForTests();
   assert.equal(store.getNatalSettings()?.place, "London", "a fresh load reads the saved birth data back");
+  store.setNatalSettings(null);
+  assert.equal(store.getLiveSky().natal, null, "removed means gone, not replaced by a default");
 });

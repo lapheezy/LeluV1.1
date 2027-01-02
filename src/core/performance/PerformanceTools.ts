@@ -3,6 +3,7 @@
  */
 import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
+import { describeCrashSense } from "../sentinel/crashSenseBrowser";
 import { describePerformance, getPerformance, setPerformanceMode, type PerformanceModeId } from "./PerformanceMode";
 
 export const PERFORMANCE_TOOLS: ToolDefinition[] = [
@@ -24,7 +25,7 @@ export const PERFORMANCE_EXECUTORS: Array<{ id: string; parameters: Record<strin
     parameters: { type: "object", properties: { mode: { type: "string", enum: ["auto", "light", "full"] }, reason: { type: "string" } }, required: [] },
     run: async (args) => {
       const mode = String(args.mode ?? "");
-      if (!["auto", "light", "full"].includes(mode)) return { ok: true, content: describePerformance(), data: getPerformance() };
+      if (!["auto", "light", "full"].includes(mode)) return { ok: true, content: `${describePerformance()}${describeCrashSense()}`, data: getPerformance() };
       setPerformanceMode(mode as PerformanceModeId, "lelu", String(args.reason ?? "asked in the chat"));
       // Let the app apply it and publish what the renderer did.
       await new Promise((r) => setTimeout(r, 600));

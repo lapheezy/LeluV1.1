@@ -115,7 +115,8 @@ export interface StudioExecutor {
 }
 
 /** Window events the Cosmos interface listens for (see GenesisInterface). */
-export const STUDIO_OPEN_EVENT = "lelu-studio-open";
+import { STUDIO_OPEN_EVENT } from "./studioEvents";
+export { STUDIO_OPEN_EVENT };
 
 const tool = (id: string, name: string, description: string, riskLevel: number, permissions: string[]): ToolDefinition =>
   ({ id, name, description, category: "Creation Studio", permissions, riskLevel, available: true, executionRoute: "front-end:StudioStore", verificationMethod: "studio.read" }) as ToolDefinition;

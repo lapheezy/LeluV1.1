@@ -124,6 +124,8 @@ export default class Brain {
   private readonly memory:
     PatternMemory;
 
+  private memoryWarmup: Promise<void> | null = null;
+
 
 
   private readonly memoryEngine:
@@ -258,28 +260,34 @@ export default class Brain {
     // the Brain still boots and providers still work — memory
     // operations inside a chat are individually guarded by the
     // caller's error handling.
-    try {
-
-      await this.memory.initialize();
-
-      // LÉLU's foundational identity is a persistent local memory
-      // record, seeded once and retrievable offline through the
-      // normal recall path. It must never depend on an AI API.
-      await seedLeluIdentity(this.memory);
-
-    } catch (error) {
-
-      console.error(
-        "[Brain] Memory initialization failed; continuing without persistent memory.",
-        error,
-      );
-
-    }
-
-
-
     this.cognition.initialize();
+    return this.warmMemory();
+  }
 
+  /**
+   * Hydrate persistent memory and seed LÉLU's identity once. Boot no longer
+   * awaits this; the first memory operation awaits the same promise, so nothing
+   * is lost and provider readiness does not wait on IndexedDB.
+   */
+  private warmMemory(): Promise<void> {
+    if (!this.memoryWarmup) {
+      this.memoryWarmup = (async () => {
+        try {
+          await this.memory.initialize();
+
+          // LÉLU's foundational identity is a persistent local memory
+          // record, seeded once and retrievable offline through the
+          // normal recall path. It must never depend on an AI API.
+          await seedLeluIdentity(this.memory);
+        } catch (error) {
+          console.error(
+            "[Brain] Memory initialization failed; continuing without persistent memory.",
+            error,
+          );
+        }
+      })();
+    }
+    return this.memoryWarmup;
   }
 
 
@@ -314,7 +322,7 @@ export default class Brain {
 
   ):
     Promise<ResponsePattern | undefined> {
-
+    await this.warmMemory();
 
     // Provenance is not decoration: MemoryBridge, agent delegation and
     // knowledge ingestion each compute where a memory came from and whether
@@ -400,6 +408,7 @@ export default class Brain {
     /** False when the deletion happened but could not be recorded. */
     ledgerRecorded: boolean;
   }> {
+    await this.warmMemory();
     // Read the record first: after removal there is nothing left to find the
     // derived representations by. A project checkpoint can quote the same
     // statement (Orchestrator persisted the turn's request as work state),
@@ -469,6 +478,7 @@ export default class Brain {
     conversationId: string,
     options: { keepPersistent?: boolean } = {},
   ): Promise<{ memories: number; nodes: number; ledgerRecorded: number; memoryIds: string[] }> {
+    await this.warmMemory();
     // Deleting a conversation removes session memories. Before M22.6 it left no
     // trace of what those memories said, so a checkpoint that quoted one could
     // never be proven to quote a deletion — the same blind spot M22.5 closed
@@ -516,6 +526,7 @@ export default class Brain {
    */
   /** Merge persisted cloud memories into the existing PatternMemory engine. */
   public async mergeMemories(patterns: ResponsePattern[]): Promise<void> {
+    await this.warmMemory();
     if (patterns.length === 0) {
       return;
     }
@@ -548,7 +559,7 @@ export default class Brain {
 
   ):
     Promise<ResponsePattern[]> {
-
+    await this.warmMemory();
 
     const memories = await this.memoryEngine.recall(
 
@@ -587,11 +598,9 @@ export default class Brain {
    * ==========================================================
    */
   public async recallAll():
-
     Promise<ResponsePattern[]> {
 
-
-    await this.memory.initialize();
+    await this.warmMemory();
 
 
 
@@ -739,6 +748,7 @@ export default class Brain {
     keywords: string[],
     provenance: Record<string, unknown> = {},
   ): Promise<void> {
+    await this.warmMemory();
 
     await this.persistLayer(
       summary,
@@ -766,6 +776,7 @@ export default class Brain {
     keywords: string[],
     provenance: Record<string, unknown> = {},
   ): Promise<void> {
+    await this.warmMemory();
 
     await this.persistLayer(
       summary,
@@ -964,7 +975,7 @@ export default class Brain {
 
   ):
     Promise<ResponsePattern | undefined> {
-
+    await this.warmMemory();
 
     const patterns =
 
@@ -1000,7 +1011,7 @@ export default class Brain {
 
   ):
     Promise<boolean> {
-
+    await this.warmMemory();
 
     const memories =
 
@@ -1175,6 +1186,7 @@ export default class Brain {
   public async reset():
 
     Promise<void> {
+    await this.warmMemory();
 
     // A reset removes every record; before M22.6 it recorded nothing, so every
     // project checkpoint quoting a reset memory became unprovable residue. The

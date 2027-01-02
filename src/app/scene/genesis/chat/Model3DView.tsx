@@ -12,22 +12,10 @@ import { Canvas } from "@react-three/fiber";
 import { Bounds, OrbitControls } from "@react-three/drei";
 import { Download, Maximize2, Minimize2, TriangleAlert } from "lucide-react";
 import { Mesh, MeshStandardMaterial, type Object3D } from "three";
+import type { ModelAttachment } from "./modelAttachment";
+export { modelFormatOf } from "./modelAttachment";
+export type { ModelAttachment, ModelFormat } from "./modelAttachment";
 
-export type ModelFormat = "glb" | "gltf" | "stl" | "obj";
-
-/** An uploaded 3D file, kept as its own bytes (the original is never rewritten). */
-export interface ModelAttachment {
-  name: string;
-  format: ModelFormat;
-  /** data: URL of the file exactly as uploaded. */
-  src: string;
-  size: number;
-}
-
-export function modelFormatOf(name: string): ModelFormat | null {
-  const match = /\.(glb|gltf|stl|obj)$/i.exec(name);
-  return match ? (match[1].toLowerCase() as ModelFormat) : null;
-}
 
 function formatBytes(n: number): string {
   return n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;

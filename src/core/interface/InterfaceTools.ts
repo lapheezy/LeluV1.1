@@ -27,6 +27,7 @@
  * ==========================================================
  */
 
+import { WINDOW_EDGES, WINDOW_FORMS, WINDOW_LOOKS, readWindowChange } from "./WindowForms";
 import ToolRegistry, { type ToolDefinition } from "../tools/ToolRegistry";
 import type { ToolExecutionResult } from "../tools/ToolDispatcher";
 import InterfaceOrchestrator, { type ChangeSet, type Proposal } from "./InterfaceOrchestrator";
@@ -68,6 +69,13 @@ export const INTERFACE_TOOLS: ToolDefinition[] = [
     "workspace.arrange",
     "Organise My Windows",
     "Rearrange LÉLU's open windows right now, locally (no model, no approval needed: it only moves/resizes, never closes). layout: auto (fit everything readably, resolve overlaps/overflow), tile, split (side by side), focus (one main + others beside), stack, fullscreen. modules: windows to open and bring into focus first, e.g. [\"browser\"] for 'put the browser beside the chat'. Windows that cannot fit readably become tabs and keep running. On a phone one window is the screen and the rest are tabs. Use for any request to tidy, tile, split, focus, maximise or organise the workspace",
+    0,
+    ["READ"],
+  ),
+  tool(
+    "workspace.window",
+    "Change One Window",
+    "Change how ONE open window is presented, right now, locally (no model, no approval: its content keeps running and is never lost). window: its id (browser, chat:<conversation id>, projects …). form: auto (back in the arrangement), floating, docked (holds one edge), split (half the workspace), expanded (the whole work area), focused (reading column, the rest dimmed), compact (small, always in front; a live miniature on a phone), fullscreen. edge: left, right, top, bottom for docked/split. share: 0.2-0.8 of the workspace for docked/split. look: solid (default), glass, clear, ink. tabWith: another window's id to share one frame as tabs, or null to leave it. state: open, raised, minimized, closed. x, y, width, height place it freely. Use for 'dock the browser on the right', 'make the chat compact', 'put memory and the browser in tabs'. To arrange ALL windows use workspace.arrange",
     0,
     ["READ"],
   ),
@@ -232,6 +240,28 @@ export const INTERFACE_EXECUTORS: InterfaceExecutor[] = [
       const modules = Array.isArray(args.modules) ? args.modules.filter((m): m is string => typeof m === "string") : [];
       const result = (await uiBus()).dispatch({ type: "arrange_workspace", target: layout, modules, reason: "workspace.arrange", initiatedBy: "lelu" });
       return { ok: result.ok, content: result.detail, data: { layout, modules, modelCalls: 0 } };
+    },
+  },
+  {
+    id: "workspace.window",
+    parameters: OBJ({
+      window: { type: "string", description: "window id, e.g. browser, memory, chat:<conversation id>" },
+      form: { type: "string", enum: WINDOW_FORMS },
+      edge: { type: "string", enum: WINDOW_EDGES },
+      share: { type: "number", description: "0.2-0.8, for docked and split" },
+      look: { type: "string", enum: WINDOW_LOOKS },
+      tabWith: { type: ["string", "null"], description: "share a frame with this window; null leaves the frame" },
+      pinned: { type: "boolean" },
+      state: { type: "string", enum: ["open", "raised", "minimized", "closed"] },
+      x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" },
+    }, ["window"]),
+    run: async (args) => {
+      const target = str(args, "window");
+      if (!target) return { ok: false, content: "Name the window to change." };
+      const { change, problem } = readWindowChange(args);
+      if (problem) return { ok: false, content: problem };
+      const result = (await uiBus()).dispatch({ type: "set_window", target, window: change, reason: "workspace.window", initiatedBy: "lelu" });
+      return { ok: result.ok, content: result.detail, data: { window: target, change, modelCalls: 0 } };
     },
   },
   {

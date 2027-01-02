@@ -1,0 +1,19 @@
+LÉLU disk cleanup result — 2027-01-02 (measured with df -m /workspace and du -sm)
+
+Before cleanup: 17246 MB used / 31950 MB total / 14688 MB free
+After cleanup:  16101 MB used / 31950 MB total / 15833 MB free
+FREED: 1145 MB (about 1.12 GiB; free space 14688 -> 15833 MB)
+
+Items removed (size measured at removal):
+- node_modules/                       993 MB
+- $HOME/.bun (bun package cache)       28 MB  (showed 983 MB during install; bun dropped hard links)
+- dist/ (build output)                 76 MB
+- $HOME/.npm                           48 MB
+- .lelu-runtime/                        2 MB
+- /tmp logs, sweep JSON, old tools output  ~13 MB (only files this pass made)
+Servers stopped: two `bun run server.ts` processes (ports 3000 and 4173).
+
+Kept: all source files, reference photos, proof pictures (79 new screenshots, 34 MB),
+journal, playbooks, duplicate-image candidates (369.6 MB, not deleted), git history.
+Git status after cleanup: only the two runtime-made character files (events.ndjson modified,
+manifests/live-state.json untracked) remain, untouched.

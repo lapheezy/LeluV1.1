@@ -1,0 +1,24 @@
+{
+  "id": "operational-ux",
+  "title": "Check that your interface holds together, and how fast you open",
+  "why": "Walks your interface the way a person does, on four phone shapes and a desktop: zodiac, Core, lowered chat, unfinished work, several conversations, a reload, and a start where every service hangs. After each step it measures that the message box can be reached and nothing covers it. Then it times a cold start. Model requests are answered by the check itself. Start the built app first (npm run build, then the server on port 4502).",
+  "spendsCredits": 0,
+  "steps": [
+    {
+      "id": "walk",
+      "title": "Walk the interface on five screens",
+      "kind": "tsx",
+      "script": "scripts/verify-operational-ux.mjs",
+      "args": ["http://localhost:4502/"],
+      "why": "Run after any change to a panel, the Core, the chat or presence. Every line must be complete. Add --out <folder> for pictures. Under two minutes."
+    },
+    {
+      "id": "cold-start",
+      "title": "Time three cold starts on an emulated iPhone",
+      "kind": "tsx",
+      "script": "scripts/measure-cold-start.mjs",
+      "args": ["http://localhost:4502/", "--runs", "3", "--net", "lte", "--cpu", "4"],
+      "why": "Run after any change to what loads at the start. About 3 seconds to a usable message box is what Mission 45 left."
+    }
+  ]
+}

@@ -171,6 +171,27 @@ const EARTH_TOOLS: ToolDefinition[] = [
     executionRoute: "EarthCore.execute(select_entity)",
   },
   {
+    id: "earth.explain",
+    name: "Explain the Globe",
+    description: "Explain what the Earth globe is showing right now: place, scale, which satellite pictures, their dates, sources and confidence, and what is only illustrative",
+    category: "Earth",
+    permissions: ["READ"],
+    riskLevel: 0,
+    available: true,
+    executionRoute: "EarthCore.execute(explain)",
+  },
+  {
+    id: "earth.set_imagery",
+    name: "Choose Earth Imagery",
+    description: "Show the cloud-free reference map ('reference') or the latest dated satellite pass ('observed')",
+    category: "Earth",
+    permissions: ["WRITE"],
+    riskLevel: 1,
+    available: true,
+    inputSchema: { mode: "string" },
+    executionRoute: "EarthCore.execute(set_imagery)",
+  },
+  {
     id: "earth.context",
     name: "Earth Context",
     description: "Get the current Earth Core spatial context (focus, layers, selected/tracked entity, providers)",
@@ -307,6 +328,13 @@ export async function executeEarthTool(
       return earth.execute({ op: "track_entity", id: args.id ? String(args.id) : undefined });
     case "earth.inspect":
       return earth.execute({ op: "select_entity", id: String(args.id ?? "") });
+    case "earth.explain":
+      return earth.execute({ op: "explain" });
+    case "earth.set_imagery": {
+      const mode = String(args.mode ?? "");
+      if (mode !== "reference" && mode !== "observed") return { ok: false, message: "mode must be 'reference' or 'observed'" };
+      return earth.execute({ op: "set_imagery", mode });
+    }
     case "earth.context": {
       const context = earth.buildSpatialContext();
       return {

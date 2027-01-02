@@ -35,7 +35,7 @@ import ExecutionTelemetry from "./ExecutionTelemetry";
 import ExecutionLedger, { isSideEffecting } from "./ExecutionLedger";
 import { currentMissionScope, newExecutionId, withReason, type ExecutionPath, type ExecutionRecord } from "./ExecutionEvidence";
 import AutonomyGate from "../cognition/AutonomyGate";
-import ToolRegistry, { type RiskLevel, type ToolDefinition } from "./ToolRegistry";
+import ToolRegistry, { type RiskLevel } from "./ToolRegistry";
 import { studioToolExecutors } from "../studio/StudioToolExecutors";
 import { FORGE_EXECUTORS } from "../forge/ForgeTools";
 import { REFERENCE_EXECUTORS } from "../references/ReferenceTools";
@@ -86,6 +86,8 @@ import { CHAT_SCOPED } from "../multichat/ContextProvenance";
 // conversation can inspect the repository, read the exact diff, run a declared
 // check and report findings without a second chat or store.
 import { LAB_EXECUTORS } from "../selfdev/lab/LabTools";
+import { executorTable, seedExecutor, sealBuiltIns } from "./ToolExecutorTable";
+export { registerExecutor, unregisterExecutor } from "./ToolExecutorTable";
 
 export interface ToolExecutionResult {
   ok: boolean;
@@ -2690,46 +2692,17 @@ const EXECUTORS: ToolExecutor[] = [
   ...LAB_EXECUTORS,
 ];
 
-const BY_ID = new Map<string, ToolExecutor>(
-  [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...BODY_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...WORKSHOP_EXECUTORS, ...FLAGSHIP_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...VISUAL_EXECUTORS, ...THEME_SHOW_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS].map((executor) => [executor.id, executor]),
-);
+const BY_ID = executorTable();
+for (const executor of [...EXECUTORS, ...FORGE_EXECUTORS, ...SELF_EXECUTORS, ...ASRE_EXECUTORS, ...FOUNDRY_EXECUTORS, ...WORLD_EXECUTORS, ...BODY_EXECUTORS, ...AGENTIC_EXECUTORS, ...INTERFACE_EXECUTORS, ...ENVIRONMENT_EXECUTORS, ...STUDIO_EXECUTORS, ...ATELIER_EXECUTORS, ...WORKSHOP_EXECUTORS, ...FLAGSHIP_EXECUTORS, ...ACQUISITION_EXECUTORS, ...CREATIVE_KIT_EXECUTORS, ...COSMOS_OBJECT_EXECUTORS, ...REFERENCE_EXECUTORS, ...DIAGNOSTICS_EXECUTORS, ...NEURAL_EXECUTORS, ...PERFORMANCE_EXECUTORS, ...THEME_EXECUTORS, ...VISUAL_EXECUTORS, ...THEME_SHOW_EXECUTORS, ...WORKSPACE_FORMAT_EXECUTORS, ...LAB_EXECUTORS]) {
+  seedExecutor(executor);
+}
 
 // Mission 8's executors are additive: an id Claude already owns keeps its
 // canonical executor, so the newer repository tools are never shadowed.
 for (const executor of COMMAND_CENTER_EXECUTORS) {
-  if (!BY_ID.has(executor.id)) BY_ID.set(executor.id, executor);
+  seedExecutor(executor, false);
 }
-
-/**
- * Add a tool at runtime: a new integration, a provider-backed capability,
- * a tool LÉLU wrote and the user approved. The executor joins the same
- * table the static tools live in and the definition joins the registry,
- * so it is offered, gated, approved, recorded and dispatched exactly like
- * a built-in — nothing in cognition is rebuilt or special-cased.
- *
- * Refuses to replace an existing id: silently swapping the executor behind
- * a name the model already trusts is how a tool would change under it.
- */
-export function registerExecutor(executor: ToolExecutor, definition: ToolDefinition): { ok: boolean; reason?: string } {
-  if (executor.id !== definition.id) return { ok: false, reason: "executor and definition ids differ" };
-  if (!/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/i.test(executor.id)) {
-    return { ok: false, reason: `"${executor.id}" is not a dotted tool id (e.g. "service.action")` };
-  }
-  if (BY_ID.has(executor.id)) return { ok: false, reason: `a tool named "${executor.id}" already exists` };
-  BY_ID.set(executor.id, executor);
-  ToolRegistry.getInstance().register(definition);
-  return { ok: true };
-}
-
-/** Remove a tool added with registerExecutor. Built-ins cannot be removed. */
-export function unregisterExecutor(id: string): boolean {
-  if (BUILT_IN_IDS.has(id) || !BY_ID.has(id)) return false;
-  BY_ID.delete(id);
-  ToolRegistry.getInstance().unregister(id);
-  return true;
-}
-
-const BUILT_IN_IDS = new Set(BY_ID.keys());
+sealBuiltIns();
 
 /** Registry ids that have a real executor behind them. */
 export function executableToolIds(): string[] {

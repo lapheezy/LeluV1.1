@@ -28,6 +28,7 @@
  */
 
 import { layoutWindowRects, rectsOverlap, type WindowRect } from "../windowLayout";
+import { WINDOW_EDGES, WINDOW_FORMS, WINDOW_LOOKS, clampShare, type WindowEdge, type WindowForm, type WindowLook } from "../../../../core/interface/WindowForms";
 
 export interface LayoutViewport {
   width: number;
@@ -47,6 +48,30 @@ export interface ModuleLayoutEntry {
   minimized: boolean;
   /** Which workspace configuration this entry belongs to. */
   workspace: string;
+  /** How the window is presented (core/interface/WindowForms); absent = arranged with the others. */
+  form?: WindowForm;
+  edge?: WindowEdge;
+  share?: number;
+  look?: WindowLook;
+  /** Windows with the same group are tabs of one frame. */
+  group?: string;
+  /** What it was before it took the whole workspace, so Restore means that. */
+  back?: Omit<WindowPosture, "viewport" | "rect">;
+  /**
+   * What this window was on the OTHER class of screen. A desktop arrangement
+   * and a phone one are both the person's: visiting one must not overwrite
+   * the other.
+   */
+  elsewhere?: WindowPosture;
+}
+
+/** Where a window is and what it is, on one class of screen. */
+export interface WindowPosture {
+  rect: LayoutRect;
+  manual: boolean;
+  form?: WindowForm;
+  edge?: WindowEdge;
+  share?: number;
 }
 
 export interface WorkspaceLayout {
@@ -54,6 +79,46 @@ export interface WorkspaceLayout {
   workspace: string;
   entries: ModuleLayoutEntry[];
   updatedAt: number;
+  /** The screen these rects were made on. */
+  viewport?: LayoutViewport;
+}
+
+/** The presentation fields, read defensively: an unknown value is left out, never guessed. */
+function readPresentation(raw: Partial<ModuleLayoutEntry>): Partial<ModuleLayoutEntry> {
+  const out: Partial<ModuleLayoutEntry> = {};
+  if (raw.form && WINDOW_FORMS.includes(raw.form)) out.form = raw.form;
+  if (raw.edge && WINDOW_EDGES.includes(raw.edge)) out.edge = raw.edge;
+  if (raw.look && WINDOW_LOOKS.includes(raw.look)) out.look = raw.look;
+  if (typeof raw.share === "number") out.share = clampShare(raw.share, 0.5);
+  if (typeof raw.group === "string" && raw.group) out.group = raw.group;
+  if (raw.back && typeof raw.back === "object") {
+    const { form, edge, share } = readPresentation(raw.back as Partial<ModuleLayoutEntry>);
+    out.back = { manual: raw.back.manual === true, form, edge, share };
+  }
+  const e = raw.elsewhere;
+  if (e?.rect && [e.rect.x, e.rect.y, e.rect.width, e.rect.height].every(Number.isFinite)) {
+    const { form, edge, share } = readPresentation(e as Partial<ModuleLayoutEntry>);
+    out.elsewhere = { rect: e.rect, manual: e.manual === true, form, edge, share };
+  }
+  return out;
+}
+
+/** Leave this class of screen and take up what each window was on the other one. */
+export function swapPosture(entries: ModuleLayoutEntry[]): ModuleLayoutEntry[] {
+  return entries.map(({ form, edge, share, elsewhere, ...entry }) => {
+    const here: WindowPosture = { rect: entry.rect, manual: entry.manual, form, edge, share };
+    // First visit: nothing was arranged here yet, so the steward places it.
+    return elsewhere ? { ...entry, ...elsewhere, elsewhere: here } : { ...entry, manual: false, elsewhere: here };
+  });
+}
+
+/** Everything about one window except where it is stacked. Group members share their frame. */
+export function patchEntry(entries: ModuleLayoutEntry[], moduleId: string, patch: Partial<Omit<ModuleLayoutEntry, "moduleId">>): ModuleLayoutEntry[] {
+  const group = entries.find((entry) => entry.moduleId === moduleId)?.group;
+  const { pinned: _pinned, minimized: _minimized, group: _group, look: _look, zIndex: _z, ...frame } = patch;
+  return entries.map((entry) =>
+    entry.moduleId === moduleId ? { ...entry, ...patch } : group && entry.group === group ? { ...entry, ...frame } : entry,
+  );
 }
 
 export const LAYOUT_VERSION = 2 as const;
@@ -93,6 +158,12 @@ function saneRect(rect: LayoutRect, viewport: LayoutViewport): LayoutRect {
     },
     viewport,
   );
+}
+
+/** A miniature is smaller than any other window may be; the planner keeps it on screen. */
+function fitEntry(entry: Pick<ModuleLayoutEntry, "form">, rect: LayoutRect, viewport: LayoutViewport): LayoutRect {
+  if (entry.form !== "compact") return saneRect(rect, viewport);
+  return { x: Math.round(rect.x), y: Math.round(rect.y), width: Math.max(1, rect.width || 1), height: Math.max(1, rect.height || 1) };
 }
 
 /** Auto entries first, in dock order; manual ones keep their own slot. */
@@ -286,7 +357,7 @@ export function reflowForViewport(
   insets: Parameters<typeof layoutWindowRects>[2] = {},
 ): ModuleLayoutEntry[] {
   const clamped = entries.map((entry) =>
-    entry.manual ? { ...entry, rect: saneRect(entry.rect, viewport) } : entry,
+    entry.manual ? { ...entry, rect: fitEntry(entry, entry.rect, viewport) } : entry,
   );
   return landscapeReflow(autoArrange(clamped, viewport, insets), viewport);
 }
@@ -313,7 +384,8 @@ export function scaleToViewport(
     entry.manual
       ? {
           ...entry,
-          rect: saneRect(
+          rect: fitEntry(
+            entry,
             {
               x: Math.round(entry.rect.x * fx),
               y: Math.round(entry.rect.y * fy),
@@ -531,20 +603,23 @@ export function readLayout(
     }
     entries.push({
       moduleId: entry.moduleId,
-      rect: saneRect(entry.rect as LayoutRect, viewport),
+      rect: fitEntry(readPresentation(entry), entry.rect as LayoutRect, viewport),
       zIndex: Number.isFinite(entry.zIndex) ? Number(entry.zIndex) : DOCK_Z_BASE + entries.length,
       manual: entry.manual === true,
       pinned: entry.pinned !== false,
       minimized: entry.minimized === true,
       workspace: typeof entry.workspace === "string" ? entry.workspace : DEFAULT_WORKSPACE,
+      ...readPresentation(entry),
     });
   }
+  const made = stored.viewport;
   return {
     layout: {
       version: LAYOUT_VERSION,
       workspace: typeof stored.workspace === "string" ? stored.workspace : DEFAULT_WORKSPACE,
       entries,
       updatedAt: Number.isFinite(stored.updatedAt) ? Number(stored.updatedAt) : 0,
+      ...(made && made.width > 0 && made.height > 0 ? { viewport: { width: Number(made.width), height: Number(made.height) } } : {}),
     },
     skipped,
   };

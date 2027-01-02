@@ -46,6 +46,7 @@ import CosmosObjectsLayer from "./CosmosObjectsLayer";
 import ZodiacSky from "./ZodiacSky";
 import { ZODIAC_CENTER } from "./zodiacView";
 import LivingRegions from "../society/LivingRegions";
+import { AwayFromEarth } from "../earthHome";
 import AroundCamera from "../environment/AroundCamera";
 import Expanse from "./Expanse";
 import RegionTracker from "./RegionTracker";
@@ -732,12 +733,12 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
         </AroundCamera>
         {/* ─── SOLAR SYSTEM ─── */}
         <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
-          <SolarSystem />
+          <AwayFromEarth><SolarSystem /></AwayFromEarth>
         </MotionBody>
         {/* ─── CORE ─── */}
         {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
           <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
-            <LeluCore entity={entity} />
+            <AwayFromEarth><LeluCore entity={entity} /></AwayFromEarth>
           </MotionBody>
         ))}
         {/* The zodiac is part of what LÉLU shows even on a phone: a lean build of it
@@ -745,7 +746,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
             constellations and true positions are never dropped by the phone budget.
             At rest the offset is zero: the wheel stands exactly at ZODIAC_CENTER. */}
         <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
-          <ZodiacSky lean />
+          <AwayFromEarth><ZodiacSky lean /></AwayFromEarth>
         </MotionBody>
         <MotionFollow />
         <CosmosObjectsLayer />
@@ -765,6 +766,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <ambientLight intensity={0.08} color="#a5b4fc" />
       <pointLight position={[0, 0, -25]} intensity={0.6} color="#67e8f9" distance={40} />
 
+      <AwayFromEarth>
       {/* ─── INFINITE COSMOS LAYER ─── */}
       <InfiniteStarField />
       <InfiniteGalaxies />
@@ -779,17 +781,18 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       <CottonCandyClouds />
       <CosmicEntities />
       <FloatingCitiesVisual />
+      </AwayFromEarth>
 
       {/* ─── ZODIAC OBSERVATORY ─── */}
       <MotionBody id="zodiac" home={ZODIAC_HOME} offset>
-        <ZodiacObservatoryVisual />
+        <AwayFromEarth><ZodiacObservatoryVisual /></AwayFromEarth>
       </MotionBody>
 
       {/* ─── SOLAR SYSTEM ─── */}
       <MotionBody id="solar-system" home={SOLAR_HOME} radius={4}>
-        <SolarSystem />
+        <AwayFromEarth><SolarSystem /></AwayFromEarth>
       </MotionBody>
-      <NeighbourSystems />
+      <AwayFromEarth><NeighbourSystems /></AwayFromEarth>
 
       {/* ─── MOTION TRAILS ─── */}
       <MotionTrail id="core" />
@@ -817,9 +820,10 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       {/* ─── EXISTING ENTITY LAYER ─── */}
       {state.entities.filter((e) => e.level === "lelu-core").map((entity) => (
         <MotionBody key={entity.id} id="core" home={CORE_HOME} offset radius={2}>
-          <LeluCore entity={entity} />
+          <AwayFromEarth><LeluCore entity={entity} /></AwayFromEarth>
         </MotionBody>
       ))}
+      <AwayFromEarth>
       {state.entities.filter((e) => e.level === "shaman").map((entity) => (
         <ShamanCore key={entity.id} entity={entity} />
       ))}
@@ -832,6 +836,7 @@ export default function CosmosLayer({ lean = false }: { lean?: boolean } = {}) {
       {state.auroraPathways.map((pathway) => (
         <AuroraPathwayMesh key={pathway.id} pathway={pathway} entities={state.entities} />
       ))}
+      </AwayFromEarth>
     </group>
   );
 }

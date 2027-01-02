@@ -14,19 +14,16 @@
  * ==========================================================
  */
 
-import UsageSync, { type UsageChannel } from "./observability/UsageSync";
+import type { UsageChannel } from "./observability/UsageSync";
 import AIRuntime from "./AIRuntime";
-import MemoryBridge from "./MemoryBridge";
+import { whenIdle } from "./runtime/idleWork";
+import type MemoryBridge from "./MemoryBridge";
 import { bindMessage, bindTask } from "./multichat/TurnOwnership";
 import MultiChatStore from "./multichat/MultiChatStore";
 import UserManager from "./user/UserManager";
 import AgentEventBus from "./agent/AgentEvents";
-import {
-  registerAllNativeCapabilities,
-  NativeCapabilityRegistry,
-  type CapabilityStatus,
-  type CapabilityResult,
-} from "./native";
+import NativeCapabilityRegistry from "./native/NativeCapabilityRegistry";
+import type { CapabilityStatus, CapabilityResult } from "./native/NativeCapability";
 import type { AIRequest, AIResponse, MediaAttachment, ToolLifecycleEvent } from "../providers/AIProvider";
 
 export interface ReplyCheckRecord {
@@ -47,31 +44,22 @@ import type { AIIntent } from "./router/AIIntent";
 import type { ReasoningResult } from "./reasoning/ReasoningEngine";
 import type { Plan } from "./planning/PlanningEngine";
 import type { LeluAgent, AgentTaskScope } from "./agents/AgentTypes";
-import { currentSessionId } from "./memory/MemorySovereignty";
-import { composeVoice, NEW_THREAD_MOVES } from "./identity/voice/VoiceComposer";
 import { constraintBlock } from "./identity/voice/ConstraintLedger";
 import { answerWithCheck, bannedOpener, isOtherLanguageRequest, limitFromConstraintBlock, limitHeld, movesToAvoid, stripReplyMarkdown, voiceCorrection, voiceHeld, type ReplyVerdict } from "./identity/voice/ReplyChecks";
 import { appraise } from "./identity/voice/EmotionAppraisal";
-import { classifyStance } from "./identity/voice/ConversationStance";
-import { computeFamiliarity } from "./identity/voice/FamiliarityModel";
-import LinguisticProfile from "./identity/voice/LinguisticProfile";
 import { resolveTurnHistory } from "./memory/SharedWindowAdapter";
-import ResidueMigration, { type ResidueReport } from "./memory/ResidueMigration";
+import type { ResidueReport } from "./memory/ResidueMigration";
 import MemoryHealing, { type HealingStatus } from "./memory/MemoryHealing";
 import DeletionGuard, { type GuardStats } from "./memory/DeletionGuard";
 import DeletionLedger from "./memory/DeletionLedger";
 import { agentSystemPrompt, capabilityScopeForTools } from "./agents/AgentTypes";
 import AgentStore from "./agents/AgentStore";
-import Shaman from "./agents/Shaman";
-import ProactiveCore from "./proactive/ProactiveCore";
-import CuriosityEngine from "./curiosity/CuriosityEngine";
 import PromptInjectionGuard from "./security/PromptInjectionGuard";
-import ExecutiveBoard, { type BoardConsultation } from "./executive/ExecutiveBoard";
+import type { BoardConsultation } from "./executive/ExecutiveBoard";
 import HealthIntelligence from "./caretaker/HealthIntelligence";
 import PresenceCore from "./presence/PresenceCore";
-import { buildCognitiveContext, formatCognitiveContext } from "./cognition/CognitiveContext";
 import CognitiveTrace from "./cognition/CognitiveTrace";
-import TurnBridge from "./conversation/TurnBridge";
+import type TurnBridge from "./conversation/TurnBridge";
 import type { Surface } from "./conversation/types";
 import ConversationRegistry from "./observability/ConversationRegistry";
 import ResourcePolicy from "./observability/ResourcePolicy";
@@ -165,7 +153,11 @@ export default class AIService {
 
   private readonly runtime: AIRuntime;
   private readonly user: UserManager;
-  private readonly memory: MemoryBridge;
+  /** Built on first memory use: MemoryBridge pulls the memory/voice graph,
+   *  which boot and provider readiness do not need. */
+  private memory: MemoryBridge | null = null;
+  private memoryBridgePromise: Promise<MemoryBridge> | null = null;
+  private turnBridgePromise: Promise<typeof TurnBridge> | null = null;
 
   private readonly actionListeners = new Set<(event: AIActionEvent) => void>();
   private readonly cognitionListeners = new Set<(state: CognitionEvent) => void>();
@@ -229,7 +221,33 @@ export default class AIService {
   private constructor() {
     this.runtime = new AIRuntime();
     this.user = new UserManager();
-    this.memory = new MemoryBridge(this.runtime.brain, this.user);
+  }
+
+  private getTurnBridge(): Promise<typeof TurnBridge> {
+    if (!this.turnBridgePromise) {
+      this.turnBridgePromise = import("./conversation/TurnBridge")
+        .then((module) => module.default)
+        .catch((error) => {
+          this.turnBridgePromise = null;
+          throw error;
+        });
+    }
+    return this.turnBridgePromise;
+  }
+
+  private getMemory(): Promise<MemoryBridge> {
+    if (this.memory) return Promise.resolve(this.memory);
+    if (!this.memoryBridgePromise) {
+      this.memoryBridgePromise = import("./MemoryBridge")
+        .then(({ default: MemoryBridge }) => {
+          this.memory = new MemoryBridge(this.runtime.brain, this.user);
+          return this.memory;
+        })
+        .finally(() => {
+          this.memoryBridgePromise = null;
+        });
+    }
+    return this.memoryBridgePromise;
   }
 
   public static getInstance(): AIService {
@@ -422,6 +440,10 @@ export default class AIService {
     let voice: string | undefined;
     let openingMoves: string[] = [];
     try {
+      const [{ default: LinguisticProfile }, { composeVoice, NEW_THREAD_MOVES }] = await Promise.all([
+        import("./identity/voice/LinguisticProfile"),
+        import("./identity/voice/VoiceComposer"),
+      ]);
       const profile = LinguisticProfile.getInstance().getState();
       openingMoves = profile.expressions
         .filter(
@@ -601,6 +623,11 @@ export default class AIService {
     let playful = false;
     const otherLanguage = isOtherLanguageRequest(input.message);
     try {
+      const [{ default: LinguisticProfile }, { computeFamiliarity }, { classifyStance }] = await Promise.all([
+        import("./identity/voice/LinguisticProfile"),
+        import("./identity/voice/FamiliarityModel"),
+        import("./identity/voice/ConversationStance"),
+      ]);
       const profile = LinguisticProfile.getInstance().getState();
       const familiarity = computeFamiliarity(profile.familiarity, Date.now());
       const stance = classifyStance({
@@ -814,19 +841,17 @@ export default class AIService {
     // another's result — so first-message latency drops to the slowest,
     // not the sum. Failures report through the notification channel
     // instead of throwing; chat degrades gracefully per-request.
-    const [runtimeResult, userResult] = await Promise.allSettled([
-      // AIRuntime owns Brain initialization. Keeping that ownership here
-      // prevents the service and runtime from racing the same lifecycle.
-      this.runtime.initialize(),
-      this.user.initialize(),
-      // Measure whether a real development runtime is serving
-      // /api/engineer, and mark the project.* tools available only if it
-      // is. Contained and parallel: an unreachable runtime simply means
-      // those tools are not offered this session.
-      import("./engineering/EngineeringWorkspace")
-        .then((module) => module.default.getInstance().syncToolAvailability())
-        .catch(() => false),
-    ]);
+    // Runtime owns Brain initialization. The user profile is optional
+    // personalization: hydrate it in the background so provider readiness
+    // does not wait on IndexedDB. First chat awaits `user.ready()` before
+    // memory enrichment reads the profile.
+    const runtimeResult = (await Promise.allSettled([this.runtime.initialize()]))[0];
+    void this.user.ready().catch((reason) => {
+      this.emitNotification({
+        title: "Lélu profile warning",
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+    });
 
     if (runtimeResult.status === "rejected") {
       this.emitNotification({
@@ -837,24 +862,17 @@ export default class AIService {
             : String(runtimeResult.reason),
       });
     }
-    if (userResult.status === "rejected") {
-      this.emitNotification({
-        title: "Lélu profile warning",
-        description:
-          userResult.reason instanceof Error
-            ? userResult.reason.message
-            : String(userResult.reason),
-      });
-    }
     // Supabase is an OPTIONAL persistence/realtime layer beneath the
     // existing local-first stores. It must never delay chat readiness:
     // auth, hydration, and sync run in the BACKGROUND, failures are
     // contained, and cognition remains fully usable offline.
     void (async () => {
       try {
+        await whenIdle(150);
         const persistence = SupabasePersistence.getInstance();
         // Usage accounting follows the signed-in user: events are tagged and
         // synced per user, and the account budget gate is wired (UsageSync).
+        const { default: UsageSync } = await import("./observability/UsageSync");
         UsageSync.getInstance().start(
           () => persistence.usageChannel() as UsageChannel | null,
           (listener) => void persistence.subscribeAuth(() => listener()),
@@ -874,22 +892,32 @@ export default class AIService {
       }
     })();
 
-    // Device capability registry: registers every web-real capability
-    // (microphone, camera, share, clipboard, storage, …). Never throws —
-    // the runtime must boot even if a capability fails to register.
-    try {
-      registerAllNativeCapabilities();
-    } catch (error) {
-      this.emitNotification({
-        title: "Lélu device capabilities warning",
-        description: error instanceof Error ? error.message : String(error),
-      });
-    }
-
     this.initialized = true;
 
     // Real measurement: chat's cognition/provider/memory stack is usable.
     markPerf("PROVIDER_READY");
+
+    // Non-critical registration warms AFTER readiness, one small task per
+    // idle slice. These modules import voice/device code and engineering
+    // workspace inspection, none of which is needed to answer the first
+    // message or paint the screen.
+    void whenIdle(150)
+      .then(() => import("./native"))
+      .then((module) => {
+        try {
+          module.registerAllNativeCapabilities();
+        } catch (error) {
+          this.emitNotification({
+            title: "Lélu device capabilities warning",
+            description: error instanceof Error ? error.message : String(error),
+          });
+        }
+      })
+      .catch(() => undefined);
+    void whenIdle(150)
+      .then(() => import("./engineering/EngineeringWorkspace"))
+      .then((module) => module.default.getInstance().syncToolAvailability())
+      .catch(() => false);
   }
 
   /**
@@ -1005,6 +1033,7 @@ export default class AIService {
     // Feed the proactive layer on every genuine user message: session
     // continuity, pattern learning, and interruption detection. This is
     // the ONE interaction path — no second brain or memory is involved.
+    const { default: ProactiveCore } = await import("./proactive/ProactiveCore");
     const proactive = ProactiveCore.getInstance();
     try {
       proactive.recordInteraction(message);
@@ -1023,6 +1052,8 @@ export default class AIService {
     // to a question is not a new request, so it is never observed as one.
     if (!answersPendingQuestion) {
       try {
+        // Loaded on the first real message: curiosity is not needed to boot.
+        const { default: CuriosityEngine } = await import("./curiosity/CuriosityEngine");
         CuriosityEngine.getInstance().observeConversation(message, options?.conversationId);
       } catch (error) {
         console.error("[AIService] Curiosity observation failed (contained)", error);
@@ -1036,7 +1067,8 @@ export default class AIService {
       }
       if (pendingQuestion.rememberAnswer) {
         try {
-          await this.memory.learn(
+          const memory = await this.getMemory();
+          await memory.learn(
             `Proactive question: ${pendingQuestion.question}`,
             `User answer: ${message}`,
             taskId,
@@ -1071,6 +1103,8 @@ export default class AIService {
       try {
         // LÉLU CORE delegates through SHAMAN: the user named the agent, so
         // the route is that assignment, recorded with its owning executive.
+        const { default: Shaman } = await import("./agents/Shaman");
+        const memory = await this.getMemory();
         const result = await Shaman.getInstance().dispatch({
           objective: delegation.task,
           agentId: delegation.agent.id,
@@ -1080,9 +1114,9 @@ export default class AIService {
           // …and to THIS conversation. Without it the agent read memory with
           // no identity and could be handed the legacy shared window.
           scope: {
-            userId: this.memory.scopeFor(options?.conversationId, delegation.task).userId,
+            userId: memory.scopeFor(options?.conversationId, delegation.task).userId,
             conversationId: options?.conversationId ?? null,
-            sessionId: currentSessionId(),
+            sessionId: (await import("./memory/MemorySovereignty")).currentSessionId(),
           },
         });
         const response: AIResponse =
@@ -1095,7 +1129,7 @@ export default class AIService {
                 processingTime: 0,
                 metadata: { intent: "delegation", success: false },
               };
-        await this.memory.learn(message, response.text, taskId);
+        await memory.learn(message, response.text, taskId);
         // Delegated turns are still turns: both sides join the
         // conversation, or the next message loses the thread.
         await this.runtime.brain.getConversation().update(message);
@@ -1131,7 +1165,7 @@ export default class AIService {
       // Executive consultation: when the user addresses one of the five
       // executives (M.S. Ma'at / Architect / Engineering / Agent Forge),
       // fold that executive's real guidance into the request context.
-      const boardContext = this.resolveExecutiveConsult(message);
+      const boardContext = await this.resolveExecutiveConsult(message);
       const caretakerContext = this.resolveCaretakerConsult(message);
 
       // Inject the live cognitive context so LÉLU's model actually
@@ -1139,9 +1173,13 @@ export default class AIService {
       // capabilities, UI) as part of the conversation context.
       let cognitiveContextText = "";
       try {
+        // Loaded on the first real turn: the context builder imports the
+        // tool registry and engineering workspace, which boot does not need.
+        const { buildCognitiveContext, formatCognitiveContext } = await import("./cognition/CognitiveContext");
+        const memory = await this.getMemory();
         // Identity, not just an id: project authorization needs the owner,
         // and the snapshot must not be assembled globally (M22.2).
-        const snapshot = buildCognitiveContext(this.memory.scopeFor(options?.conversationId, message));
+        const snapshot = buildCognitiveContext(memory.scopeFor(options?.conversationId, message));
         // The same moment her words and windows were chosen from, so the reply
         // knows what she just said on screen and what they asked to return to.
         cognitiveContextText = [PresenceCore.getInstance().describeFor(options?.conversationId ?? null), formatCognitiveContext(snapshot)]
@@ -1257,6 +1295,7 @@ export default class AIService {
       // calls no model; a failure here must never block the turn.
       let turnPreparation: ReturnType<TurnBridge["prepareTurn"]> | null = null;
       try {
+        const TurnBridge = await this.getTurnBridge();
         turnPreparation = TurnBridge.getInstance().prepareTurn({
           message,
           ...(options?.conversationId ? { conversationId: options.conversationId } : {}),
@@ -1336,6 +1375,9 @@ export default class AIService {
       void import("./tools/ToolRegistry")
         .then(({ default: ToolRegistry }) => ToolRegistry.getInstance().ensureAvailability())
         .catch(() => undefined);
+      await this.user.ready();
+      const memory = await this.getMemory();
+      this.memory = memory;
       const { request: enriched, memories: recalledForTurn } = await this.memory.enrich(request);
       // T2: provider request is about to begin.
       latencyMark("T2");
@@ -1453,6 +1495,7 @@ export default class AIService {
       }
 
       try {
+        const TurnBridge = await this.getTurnBridge();
         const bridge = TurnBridge.getInstance();
         const decision = turnPreparation?.questioning;
         if (
@@ -1520,12 +1563,10 @@ export default class AIService {
       void (async () => {
         try {
           // Memory consolidation ALWAYS runs — online or offline.
-          await this.memory.learn(
-            message,
-            replyText,
-            taskId,
-            options?.conversationId,
-            {
+          const memory = await this.getMemory();
+          this.memory = memory;
+          if (this.memory) {
+            await this.memory.learn(message, replyText, taskId, options?.conversationId, {
               provenance: options?.transcript
                 ? {
                     transcriptSource: options.transcript.source,
@@ -1536,8 +1577,8 @@ export default class AIService {
                       : {}),
                   }
                 : undefined,
-            },
-          );
+            });
+          }
           // Refresh active memories now that this turn is recorded.
           await conversation.refresh(message);
 
@@ -1550,7 +1591,7 @@ export default class AIService {
           const memories = await this.runtime.brain.recall(
             message,
             "post-write-profile-sync",
-            this.memory.scopeFor(options?.conversationId, message),
+            memory.scopeFor(options?.conversationId, message),
           );
           for (const memory of memories) {
             await this.user.learn(memory.category, memory.response);
@@ -1827,6 +1868,7 @@ export default class AIService {
     if (!this.initialized) {
       await this.initialize();
     }
+    const { default: ResidueMigration } = await import("./memory/ResidueMigration");
     return ResidueMigration.getInstance().run(options);
   }
 
@@ -1835,6 +1877,7 @@ export default class AIService {
     if (!this.initialized) {
       await this.initialize();
     }
+    const { default: ResidueMigration } = await import("./memory/ResidueMigration");
     return ResidueMigration.getInstance().review(projectId, action);
   }
 
@@ -1887,6 +1930,21 @@ export default class AIService {
     });
 
     const systemContent = agentSystemPrompt(agent, development);
+    let agentContext = projectContext?.trim() ?? "";
+    try {
+      // The agent snapshot is built for THIS invocation, or not at all.
+      // An agent with no conversation gets operational state only; it no
+      // longer receives every project and checkpoint on the install.
+      const { buildCognitiveContext, formatCognitiveContext } = await import("./cognition/CognitiveContext");
+      const contextText = formatCognitiveContext(
+        buildCognitiveContext(
+          scope
+            ? { userId: scope.userId, conversationId: scope.conversationId, sessionId: scope.sessionId }
+            : undefined,
+        ),
+      );
+      agentContext = [agentContext, contextText].filter(Boolean).join("\n\n");
+    } catch { /* contained */ }
     const request: AIRequest = {
       messages: [
         { role: "system", content: systemContent },
@@ -1902,25 +1960,7 @@ export default class AIService {
       capabilityScope: agent.capabilityScope ?? capabilityScopeForTools(agent.tools),
       ...(usageConversationId ? { usageConversationId } : {}),
       ...(conversationOnly ? { conversationOnly: true, forceIntent: "chat" as const } : {}),
-      ...(() => {
-        const parts: string[] = [];
-        if (projectContext?.trim()) parts.push(projectContext.trim());
-        try {
-          // The agent snapshot is built for THIS invocation, or not at all.
-          // An agent with no conversation gets operational state only; it no
-          // longer receives every project and checkpoint on the install.
-          parts.push(
-            formatCognitiveContext(
-              buildCognitiveContext(
-                scope
-                  ? { userId: scope.userId, conversationId: scope.conversationId, sessionId: scope.sessionId }
-                  : undefined,
-              ),
-            ),
-          );
-        } catch { /* contained */ }
-        return parts.length > 0 ? { context: parts.join("\n\n") } : {};
-      })(),
+      ...(agentContext ? { context: agentContext } : {}),
       ...(options.allowTools !== undefined ? { allowTools: options.allowTools } : {}),
       ...(options.allowTools === true ? { toolSchemasRequired: true } : {}),
       ...(options.taskIdOverride ? { taskIdOverride: options.taskIdOverride } : {}),
@@ -1947,7 +1987,9 @@ export default class AIService {
       // a second retrieval route, and the agent's own system prompt is
       // preserved because enrich() appends rather than replaces.
       const canReadMemory = agent.memoryAccess === "read" || agent.memoryAccess === "read-write";
-      const enrichedForAgent = canReadMemory ? await this.memory.enrich(request) : null;
+      if (canReadMemory) await this.user.ready();
+      const memory = canReadMemory ? await this.getMemory() : null;
+      const enrichedForAgent = memory ? await memory.enrich(request) : null;
 
       const response = await this.runtime.process(
         enrichedForAgent?.request ?? request,
@@ -1960,7 +2002,8 @@ export default class AIService {
       if (agent.permissions.canWriteMemory && agent.memoryAccess === "read-write") {
         // An agent's report is DERIVED material about its own work, never the
         // user's words; it is stored with that provenance and the run's scope.
-        await this.memory.learn(message, response.text, taskId, request.conversationId, {
+        const writeMemory = await this.getMemory();
+        await writeMemory.learn(message, response.text, taskId, request.conversationId, {
           sourceType: "agent-reported",
         });
       }
@@ -2000,8 +2043,12 @@ export default class AIService {
    * an empty string for ordinary conversation. No second brain — the
    * board maps directly to the existing runtime systems.
    */
-  private resolveExecutiveConsult(message: string): string {
+  private async resolveExecutiveConsult(message: string): Promise<string> {
     const lower = message.toLowerCase();
+    if (!/\b(ma.?at|sentinel|security|protect|vulnerab|permission|architect|architecture|dependency|coherence|engineering|engineer|build|implement|integration|deploy|agent forge|forge|create an? agent|new agent|specialist|swarm)\b/.test(lower)) {
+      return "";
+    }
+    const { default: ExecutiveBoard } = await import("./executive/ExecutiveBoard");
     const board = ExecutiveBoard.getInstance();
 
     if (/\b(ma.?at|sentinel|security|protect|vulnerab|permission)\b/.test(lower)) {
@@ -2107,6 +2154,9 @@ export default class AIService {
     }
 
     try {
+      // A turn answers before its memory is written. Asked right after it, this
+      // must include what was just taught; a write that hangs must not hold it.
+      await Promise.race([this.waitForPendingConsolidations(), new Promise((resolve) => setTimeout(resolve, 2000))]);
       const patterns = await this.runtime.brain.recallAll();
       return patterns
         .slice()
@@ -2460,6 +2510,7 @@ export default class AIService {
    */
   public async nativeCapabilities(): Promise<CapabilityStatus[]> {
     try {
+      const { registerAllNativeCapabilities } = await import("./native");
       registerAllNativeCapabilities();
     } catch {
       // registration already happened or is failing — snapshot below
@@ -2484,6 +2535,7 @@ export default class AIService {
     payload: Record<string, unknown> = {},
   ): Promise<CapabilityResult> {
     try {
+      const { registerAllNativeCapabilities } = await import("./native");
       registerAllNativeCapabilities();
     } catch {
       // ignore — invoke below reports unknown capability honestly

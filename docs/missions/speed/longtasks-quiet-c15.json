@@ -1,0 +1,238 @@
+{
+ "url": "http://localhost:3024/",
+ "wallFirstUi": 3197,
+ "bootUiMs": 3102,
+ "perf": [],
+ "marks": [],
+ "longTasks": [
+  [
+   682,
+   77
+  ],
+  [
+   2585,
+   54
+  ],
+  [
+   2649,
+   399
+  ],
+  [
+   3106,
+   77
+  ]
+ ],
+ "tbtMs": 407,
+ "errors": [],
+ "tasks": [
+  {
+   "idx": 1,
+   "start": 682,
+   "duration": 77,
+   "samples": 54,
+   "self": [
+    [
+     "(program)@(native)",
+     79
+    ]
+   ],
+   "scripts": [],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     79
+    ]
+   ],
+   "res": [
+    "index-BYViOdgm.js(786KB 299-1861)"
+   ]
+  },
+  {
+   "idx": 2,
+   "start": 2585,
+   "duration": 54,
+   "samples": 90,
+   "self": [
+    [
+     "(idle)@(native)",
+     53
+    ],
+    [
+     "(program)@(native)",
+     4
+    ],
+    [
+     "requestAnimationFrame@(native)",
+     0
+    ]
+   ],
+   "scripts": [],
+   "stacks": [
+    [
+     "(root)@(native) <- (idle)@(native)",
+     53
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     4
+    ],
+    [
+     "(root)@(native) <- next@(native):25:26 <- requestAnimationFrame@(native)",
+     0
+    ]
+   ],
+   "res": [
+    "rolldown-runtime-DAXXjFlN.js(1KB 2011-2213)",
+    "boot-vendor-CN0fDqaZ.js(228KB 2012-2577)"
+   ]
+  },
+  {
+   "idx": 3,
+   "start": 2649,
+   "duration": 399,
+   "samples": 381,
+   "self": [
+    [
+     "zE@index-BYViOdgm.js:135:62189",
+     132
+    ],
+    [
+     "(idle)@(native)",
+     47
+    ],
+    [
+     "(anon)@index-BYViOdgm.js:1:1",
+     20
+    ],
+    [
+     "(anon)@boot-vendor-CN0fDqaZ.js:1:687",
+     17
+    ],
+    [
+     "appendChild@(native)",
+     14
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     183
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     124
+    ],
+    [
+     "rolldown-runtime-DAXXjFlN.js",
+     4
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     221
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     47
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Fu@boot-vendor-CN0fDqaZ.js:8:116274",
+     44
+    ],
+    [
+     "(root)@(native) <- (anon)@index-BYViOdgm.js:1:1",
+     20
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     13
+    ]
+   ],
+   "res": [
+    "boot-vendor-CN0fDqaZ.js(228KB 2012-2577)",
+    "GenesisSurfaceController-G-nBHRSi.js(4KB 2997-3575)",
+    "LeluCompanion-BNkUwTMz.js(11KB 3002-3594)",
+    "InterfaceShell-C8yeumJP.js(2KB 3005-3600)",
+    "CosmosOverview-7FG5xS73.js(3KB 3006-3615)"
+   ]
+  },
+  {
+   "idx": 4,
+   "start": 3106,
+   "duration": 77,
+   "samples": 57,
+   "self": [
+    [
+     "(program)@(native)",
+     59
+    ],
+    [
+     "(idle)@(native)",
+     6
+    ],
+    [
+     "(anon)@index-BYViOdgm.js:144:58048",
+     6
+    ],
+    [
+     "(anon)@index-BYViOdgm.js:144:57414",
+     5
+    ],
+    [
+     "(anon)@index-BYViOdgm.js:144:58269",
+     3
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     15
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     59
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     6
+    ],
+    [
+     "(root)@(native) <- (anon)@boot-vendor-CN0fDqaZ.js:1:1300 <- (anon)@index-BYViOdgm.js:144:58048",
+     6
+    ],
+    [
+     "(root)@(native) <- (anon)@boot-vendor-CN0fDqaZ.js:1:1300 <- (anon)@index-BYViOdgm.js:144:57414",
+     5
+    ],
+    [
+     "(root)@(native) <- (anon)@boot-vendor-CN0fDqaZ.js:1:1300 <- (anon)@index-BYViOdgm.js:144:58269",
+     3
+    ]
+   ],
+   "res": [
+    "GenesisSurfaceController-G-nBHRSi.js(4KB 2997-3575)",
+    "LeluCompanion-BNkUwTMz.js(11KB 3002-3594)",
+    "InterfaceShell-C8yeumJP.js(2KB 3005-3600)",
+    "CosmosOverview-7FG5xS73.js(3KB 3006-3615)",
+    "runtimeKernel-Dzz-bFzI.js(4KB 3232-3596)"
+   ]
+  }
+ ],
+ "interesting": [
+  {
+   "n": "LeluRig-49VJeC-i.js",
+   "s": 4096,
+   "e": 5457,
+   "kb": 10
+  },
+  {
+   "n": "LeluRigRenderer-ByL1m4nE.js",
+   "s": 4096,
+   "e": 5457,
+   "kb": 3
+  }
+ ]
+}

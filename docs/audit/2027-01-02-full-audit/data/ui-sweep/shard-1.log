@@ -1,0 +1,16 @@
+70 screens in the app, 14 in this shard (chromium iPhone 16e)
+PASS Home — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Open conversation history — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 57s
+PASS Open Engineering Command — acquisitions, workforce, capabilities — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Open Self Engineering — run the loop, review, approve — 4 pressed, 4 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Show satellites on Earth — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 57s
+PASS Open engine diagnostics — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Open Genesis Studios — Spatial (3D reconstruction & characters) — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Layout: LÉLU Central — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Layout: Organic Asymmetry — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Layout: Workspace Deck — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Layout: Editorial Magazine — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 55s
+PASS Layout: Memphis Milano — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 57s
+PASS Layout: Observatory — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Close active panel — 3 pressed, 3 changed something, 0 quiet, 91 covered, 0 failed (capped) 150s
+EXIT=0

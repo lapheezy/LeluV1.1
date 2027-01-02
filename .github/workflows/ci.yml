@@ -61,10 +61,21 @@ jobs:
       - name: Engineering runtime (pinned, hashed Python wheels)
         run: python3 engineering/runtime/bootstrap.py
 
+      # This one file runs the real key receiver, which refuses anyone but root
+      # (it writes /etc/lelu/lelu.env as root:root 0600). Its stand-in `sudo` only
+      # runs the command, so as the runner user "am I root?" is rightly "no".
+      # Same file, same assertions, and its root-only push test runs too.
+      - name: Unit tests that need root (provider-env-target)
+        run: sudo env "PATH=$PATH" bun run test:root
+
       # Not bare `bun test`: that runs every file in one process (shared
       # singletons interleave → spurious failures) and includes the live
       # autonomy-end-to-end file, which needs a real model.
+      # LELU_TEST_ELSEWHERE names the file the step above has already run.
       - name: Unit tests
+        if: ${{ !cancelled() }}
+        env:
+          LELU_TEST_ELSEWHERE: provider-env-target
         run: bun run test
 
       # verify-studio-exports opens LÉLU's exports with readers that share no

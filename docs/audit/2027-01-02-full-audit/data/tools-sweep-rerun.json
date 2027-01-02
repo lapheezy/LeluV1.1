@@ -1,0 +1,2428 @@
+{
+ "at": "2027-01-02T04:47:15.475Z",
+ "total": 254,
+ "byVerdict": {
+  "refused with a reason": 161,
+  "worked": 93
+ },
+ "rows": [
+  {
+   "id": "research.web",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 5,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "No search was performed: research.web requires the router's provider registry and memory brain and was called without them. This is a failure to search, NOT a search that returned no results."
+  },
+  {
+   "id": "chats.link",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "chat": "audit-probe"
+   },
+   "said": "This turn is not in a chat, so nothing can be linked."
+  },
+  {
+   "id": "workspace.typecheck",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"workspace.typecheck\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.list",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "workspace": "audit-probe"
+   },
+   "said": "\"project.list\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.delete",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "workspace": "audit-probe",
+    "path": "README.md"
+   },
+   "said": "\"project.delete\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "github.auth",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"github.auth\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "github.commits",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 5,
+   "args": {
+    "owner": "audit-probe",
+    "repo": "audit-probe"
+   },
+   "said": "\"github.commits\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.commit",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "message": "audit-probe"
+   },
+   "said": "\"project.commit\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.manage",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 13,
+   "args": {
+    "action": "list"
+   },
+   "said": "There are no projects."
+  },
+  {
+   "id": "artifact.edit",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 15,
+   "args": {},
+   "said": "Nothing was changed: no artifact matches (nothing is selected).\nNo artifacts are open in the workspace. What you capture, read or create with artifact_create appears there."
+  },
+  {
+   "id": "avatar.companion",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 18,
+   "args": {},
+   "said": "Companion mode is ON (medium, choosing your own out-of-the-way spot); form auto, framing auto."
+  },
+  {
+   "id": "forge.plan",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "character": "audit-probe",
+    "kind": "image-to-3d",
+    "body": {}
+   },
+   "said": "Not planned — the request does not match the Meshy API: image-to-3d needs image_url or input_task_id."
+  },
+  {
+   "id": "workflow.run",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 13,
+   "args": {
+    "workflow": "audit-probe"
+   },
+   "said": "No workflow matches \"audit-probe\". Known workflows: (none defined)."
+  },
+  {
+   "id": "forge.dress",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing asked for: give a look, a wear map, or both."
+  },
+  {
+   "id": "project.preview",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1022,
+   "args": {
+    "workspace": "audit-probe"
+   },
+   "said": "Preview start failed: The engineering runtime is disabled on this deployment: LELU_ENGINEER_TOKEN is not set. Set it on the server (and VITE_LELU_ENGINEER_TOKEN in the client build) to enable it. It is left unset on purpose on a public host — it reads source a"
+  },
+  {
+   "id": "studio.files",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1010,
+   "args": {
+    "project": "audit-probe"
+   },
+   "said": "dir  deploy\ndir  dist\ndir  scripts\ndir  src\ndir  tests\nfile index.html (7442 B)\nfile README.md (11 B)\nfile styles.css (8618 B)"
+  },
+  {
+   "id": "body.mode",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "Which look for the body? Choose one of: core, earth, merged (or say \"show me the Earth\", \"back to the core\" or \"merge them\")."
+  },
+  {
+   "id": "task.status",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 4,
+   "args": {},
+   "said": "No multi-step task has run yet."
+  },
+  {
+   "id": "reflection.run",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 9,
+   "args": {},
+   "said": "[on-request] No multi-step tasks ran in this window. No tool failed repeatedly."
+  },
+  {
+   "id": "studio.deploy",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1023,
+   "args": {
+    "project": "audit-probe",
+    "environment": "preview"
+   },
+   "said": "preview deployment prepared at .lelu-studio/audit-probe/deploy/preview. Prepared only. No STUDIO_PUBLISH_TARGET is configured, so nothing was published to a live host."
+  },
+  {
+   "id": "forge.place",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1023,
+   "args": {},
+   "said": "\"forge.place\" failed: No job ."
+  },
+  {
+   "id": "world.object",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1022,
+   "args": {
+    "action": "create"
+   },
+   "said": "Created pl_mydx7e4a_56db \"object\": #c4b5fd box, 1.00 tall at [-0.88, -2.05, 4.28]."
+  },
+  {
+   "id": "world.export",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1895,
+   "args": {},
+   "said": "Nothing to export: this environment has no objects."
+  },
+  {
+   "id": "asre.export",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "ASRE: name a characterId (+version), a reconstruction jobId or a forgeJobId to export."
+  },
+  {
+   "id": "self.playbook.run",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1894,
+   "args": {
+    "id": "audit-probe"
+   },
+   "said": "I could not run audit-probe: The engineering runtime is disabled on this deployment: LELU_ENGINEER_TOKEN is not set. Set it on the server (and VITE_LELU_ENGINEER_TOKEN in the client build) to enable it. It is left unset on purpose on a public host — it reads s"
+  },
+  {
+   "id": "workspace.transform",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "to": "document"
+   },
+   "said": "No LÉLU interface is currently mounted — there is nothing to act on."
+  },
+  {
+   "id": "interface.revert",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "version": 1
+   },
+   "said": "Nothing was proposed: there is no version 1 (have 0)."
+  },
+  {
+   "id": "spatial.portal.remove",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "id": "audit-probe"
+   },
+   "said": "The portal was not removed: audit-probe is not in the registry."
+  },
+  {
+   "id": "environment.manage_workspace",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "action": "layout"
+   },
+   "said": "Action 'layout' requires layout mode."
+  },
+  {
+   "id": "studio.revise",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "No artifact matches. studio_list shows what exists."
+  },
+  {
+   "id": "studio.compare",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "from": 1,
+    "to": 1
+   },
+   "said": "No artifact matches."
+  },
+  {
+   "id": "atelier.directions",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "directions": [
+     {
+      "name": "Audit probe",
+      "architecture": "audit-probe",
+      "components": [
+       {}
+      ]
+     }
+    ]
+   },
+   "said": "No project matches; start one with atelier_project."
+  },
+  {
+   "id": "atelier.sources",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "sources": [
+     {}
+    ]
+   },
+   "said": "No project matches."
+  },
+  {
+   "id": "workshop.fashion.variation",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "axes": {
+     "generation": 1
+    },
+    "projectId": "audit-probe"
+   },
+   "said": "Project \"audit-probe\" does not exist. Nothing was written."
+  },
+  {
+   "id": "asre.job",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1898,
+   "args": {
+    "jobId": "audit-probe"
+   },
+   "said": "ASRE: no job audit-probe"
+  },
+  {
+   "id": "creative.art",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {
+    "style": "flowfield"
+   },
+   "said": "Created generative visual “Generative flowfield” [art_e3834a8bccb7] — flowfield artwork · seed 2877161623 · 1200×800 · lelu.\nSaved in the Creation Studio.\nFiles it can be written as: svg, png, json (creative.export)."
+  },
+  {
+   "id": "creative.engine",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {},
+   "said": "Created scene3d visual “Four-stroke engine — interactive assembly” [art_e6bc7da14244] — 3D scene · 33 object groups · 3 lights · 0 animated.\nSaved in the Creation Studio.\nFiles it can be written as: glb, gltf, json (creative.export)."
+  },
+  {
+   "id": "creative.domains",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "9 builders, deterministic and offline:\n- gearbox (mechanical) — Gear train / gearbox; ask for it with “gearbox”\n- v8 (mechanical) — V engine; ask for it with “v8”\n- cabin (architecture) — Bay-framed cabin; ask for it with “cabin”\n- molecule (science) — Molecul"
+  },
+  {
+   "id": "data.sources",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "wikipedia.summary — The lead summary, description and canonical URL of a Wikipedia article.\n  params: title (article title); lang (language code (default en))\n  no key · limits: Wikimedia REST: no fixed quota; keep under ~200 req/s and identify the client · te"
+  },
+  {
+   "id": "cosmos.object.spawn",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "artifact": "audit-probe"
+   },
+   "said": "Nothing spawned: no artifact matches “audit-probe”. Build one first, or name an existing artifact."
+  },
+  {
+   "id": "cosmos.object.select",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing selected: there is nothing in the Cosmos to act on yet."
+  },
+  {
+   "id": "cosmos.object.extract",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "Nothing extracted: no object matches “”."
+  },
+  {
+   "id": "cosmos.object.restore",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "object": "audit-probe"
+   },
+   "said": "Nothing restored: nothing in the trash matches “audit-probe”."
+  },
+  {
+   "id": "cosmos.object.place",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "object": "audit-probe",
+    "place": "Tampa"
+   },
+   "said": "Nothing moved: no object matches “audit-probe”."
+  },
+  {
+   "id": "cosmos.view.frame",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "The Cosmos scene is not open, so there is no camera to move. Open the Cosmos and ask again — the objects themselves are safe in the store."
+  },
+  {
+   "id": "references.unresolved",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "No local reference library on this machine: reference/ is personal, Git-ignored and absent from builds. Nothing was substituted."
+  },
+  {
+   "id": "neural.show",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 24,
+   "args": {},
+   "said": "The V2 map is beside the chat. Nothing in the request named a node on it exactly, so nothing is highlighted."
+  },
+  {
+   "id": "kb.search",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "No technology entry matched \"ocean tides\". The knowledge base holds 0 entries."
+  },
+  {
+   "id": "repo.commit",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "id": "audit-probe",
+    "message": "audit-probe"
+   },
+   "said": "\"repo.commit\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "capabilities.deactivate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3,
+   "args": {
+    "id": "audit-probe"
+   },
+   "said": "No acquired capability \"audit-probe\" is registered."
+  },
+  {
+   "id": "studio.test",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3001,
+   "args": {
+    "project": "audit-probe"
+   },
+   "said": "Tests: 0 passed, 1 failed (exit 1) in 1732 ms.\n\nerror: Script not found \"tests/\""
+  },
+  {
+   "id": "foundry.compare",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 101,
+   "args": {
+    "shot": "audit-probe"
+   },
+   "said": "Foundry: version v0005 has no \"audit-probe\" render yet — render it first"
+  },
+  {
+   "id": "cosmos.workspace",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "action": "navigate"
+   },
+   "said": "navigate needs roomId."
+  },
+  {
+   "id": "interface.open",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"\" is not one interface. One of: Cosmos (cosmos), LÉLU's Room (lelu-room), Neural Map (neural-map), LÉLU System UI (lelu-system), Original LÉLU · Inner Sky (og-inner-sky), Original LÉLU · Core (og-core)."
+  },
+  {
+   "id": "usage.report",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {},
+   "said": "Last 24 h at hour resolution: 0 model calls in 0 bucket(s).\nTop conversations:\nNot measurable here: CPU utilisation; GPU utilisation; JS heap on Safari/Firefox/iOS; Provider remaining quota / rate-limit headroom; Tokens for some providers; Cost; Per-request ba"
+  },
+  {
+   "id": "development.diagnose",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 3,
+   "args": {},
+   "said": "• [missing-capability, severity 3] Capability gap: Browser tool (partial) — iframes are sandboxed; many sites block embedding — RepoExecutive.capabilityGaps (CapabilityRegistry / manifest). → Research open-source implementations through the repository workforc"
+  },
+  {
+   "id": "couture.design",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "action": "materials"
+   },
+   "said": "20 material(s):\n  cotton-poplin — Cotton poplin (natural), 120 g/m², 11 mN·cm; industry-typical range\n  cotton-jersey — Cotton jersey (natural), 180 g/m², 4 mN·cm; industry-typical range\n  linen — Linen (natural), 165 g/m², 20 mN·cm; industry-typical range\n  w"
+  },
+  {
+   "id": "mission.find",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "No workstream matches \"ocean tides\" in the ledger. Do not invent one: call mission_list or ask which record is meant."
+  },
+  {
+   "id": "continuity.resolve",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "conflictId": "audit-probe",
+    "resolution": "keep_local"
+   },
+   "said": "No conflict \"audit-probe\"."
+  },
+  {
+   "id": "creator.build",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 87,
+   "args": {
+    "objective": "Say what two plus two is"
+   },
+   "said": "The engineering runtime is disabled on this deployment: neither LELU_ENGINEER_TOKEN nor Supabase identity is configured, so there is no way to tell who is asking."
+  },
+  {
+   "id": "resources.evaluate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 50,
+   "args": {
+    "names": [
+     "Audit probe"
+    ]
+   },
+   "said": "Could not evaluate: Audit probe: \"Audit probe\" is not a valid npm package name."
+  },
+  {
+   "id": "lab.verification",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2031,
+   "args": {},
+   "said": "No experiment exists, so there is nothing to verify."
+  },
+  {
+   "id": "lab.history",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2138,
+   "args": {},
+   "said": "2027-01-02T04:17  git  02e4c5a Record the freed disk, the pruned branches and the new default branch\n2027-01-02T04:12  git  cdbbb5c Audit everything, fix the tool sweep and wake the lost-graphics sign\n2027-01-02T02:13  git  99784cb Call every one of her 254 ex"
+  },
+  {
+   "id": "repo.research",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 3485,
+   "args": {
+    "objective": "Say what two plus two is"
+   },
+   "said": "Researched 5 candidate(s) for \"Say what two plus two is\":\n1. Rynkll696/HH — priority 43/100, UNKNOWN. Supplies a capability LÉLU's registry marks as missing or partial.; Compatibility 50% — No runtime dependencies, so the adaptation is self-contained.. | risks"
+  },
+  {
+   "id": "agent.delegate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3,
+   "args": {},
+   "said": "agent.delegate needs a task, or an objective to route."
+  },
+  {
+   "id": "chats.merge",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "chats": [
+     "audit-probe"
+    ]
+   },
+   "said": "This turn is not in a chat, so nothing can be merged."
+  },
+  {
+   "id": "workspace.test",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"workspace.test\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.read",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "workspace": "audit-probe",
+    "path": "README.md"
+   },
+   "said": "\"project.read\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.validate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "workspace": "audit-probe",
+    "operation": "typecheck"
+   },
+   "said": "\"project.validate\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "github.repos",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"github.repos\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "github.prs",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 6,
+   "args": {
+    "owner": "audit-probe",
+    "repo": "audit-probe"
+   },
+   "said": "\"github.prs\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "sandbox.read",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 13,
+   "args": {},
+   "said": "The sandbox is empty."
+  },
+  {
+   "id": "artifact.create",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 17,
+   "args": {
+    "kind": "note",
+    "title": "Audit probe"
+   },
+   "said": "Nothing was created: A note needs its text."
+  },
+  {
+   "id": "workflow.author",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 10,
+   "args": {
+    "name": "Audit probe",
+    "description": "audit-probe",
+    "outputs": "audit-probe",
+    "steps": [
+     {
+      "id": "audit-probe",
+      "name": "Audit probe",
+      "tool": "audit-probe"
+     }
+    ]
+   },
+   "said": "The workflow was NOT created. 1 problem(s):\n  • steps[0] (audit-probe): no tool \"audit-probe\" is registered. A step can only call an existing tool. Available tools: chat, memory.recall, memory.store, environment.compose, environment.present_artifact, environme"
+  },
+  {
+   "id": "studio.workflow",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "project": "audit-probe"
+   },
+   "said": "No development workflow has started for audit-probe. Start at understand. Completed stages: none."
+  },
+  {
+   "id": "browser.read",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 47,
+   "args": {
+    "url": "https://example.com/"
+   },
+   "said": "Could not read https://example.com/: The page had almost no readable text (“This domain is for use in documentation examples without nee”) — likely a redirect or a page built by scripts. Nothing from this page is known. Try another source from research.web, or"
+  },
+  {
+   "id": "forge.promote",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 89,
+   "args": {
+    "character": "audit-probe",
+    "slot": "audit-probe",
+    "jobId": "audit-probe"
+   },
+   "said": "\"forge.promote\" failed: No job audit-probe for audit-probe."
+  },
+  {
+   "id": "world.room",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Which part of the room? Choose one of: lounge, theater, kitchen, bedroom, bathroom, studio, stage, plan."
+  },
+  {
+   "id": "world.generate",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 15,
+   "args": {
+    "description": "audit-probe"
+   },
+   "said": "Generated and entered \"Audit-probe\" (room, version 1) with 8 pieces: sofa-1, bookshelf-1, table-1, lamp-1, plant-1, cushion-1, candles-1, rug-1."
+  },
+  {
+   "id": "studio.engine",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1961,
+   "args": {
+    "kind": "website"
+   },
+   "said": "Engine: Web technologies (three.js / WebGL) (buildable here).\nStack: HTML + CSS + modern JavaScript, static build, responsive and accessible\n• A website needs no game engine: the deliverable is documents, styles and browser JavaScript.\n• Static output is build"
+  },
+  {
+   "id": "capability.discover",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 4,
+   "args": {},
+   "said": "245 capabilities:\n- memory.recall: Search and retrieve memories from long-term storage [tool; ready]\n- memory.store: Persist important information to long-term memory [tool; ready]\n- environment.compose: Dynamically construct an operational presentation enviro"
+  },
+  {
+   "id": "task.cancel",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "taskId": "audit-probe"
+   },
+   "said": "No such task."
+  },
+  {
+   "id": "studio.project.read",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1968,
+   "args": {
+    "project": "audit-probe",
+    "path": "README.md"
+   },
+   "said": "audit probe"
+  },
+  {
+   "id": "forge.wear",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1939,
+   "args": {
+    "slot": "audit-probe",
+    "worn": false
+   },
+   "said": "\"forge.wear\" failed: lelu_character has no wearable in slot \"audit-probe\"."
+  },
+  {
+   "id": "world.gltf",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2466,
+   "args": {},
+   "said": "\"world.gltf\" failed: FileReader is not defined"
+  },
+  {
+   "id": "self.changes",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1132,
+   "args": {},
+   "said": "Changes made to me, newest first:\n2027-01-02 Freebuff — Record the freed disk, the pruned branches and the new default branch [documentation about me] (02e4c5a1)\n    All 157 branches removed (4 refs left: main + 3 live missions), 1,145 MB freed, default branch"
+  },
+  {
+   "id": "asre.observe",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "jobId": "audit-probe",
+    "view": "front"
+   },
+   "said": "ASRE: the new view's image is required."
+  },
+  {
+   "id": "lab.experiment",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1166,
+   "args": {},
+   "said": "No experiments yet. The laboratory creates them as isolated git worktrees.\n\n—\nSOURCE: git worktree list and the laboratory's experiment records in this runtime · lab.experiment · read 2027-01-02T04:27Z\nLIMITS: It reports worktrees, ancestry and status. It does"
+  },
+  {
+   "id": "self.run.status",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 568,
+   "args": {
+    "runId": "audit-probe"
+   },
+   "said": "\"self.run.status\" failed: no run audit-probe"
+  },
+  {
+   "id": "workspace.stage",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 5,
+   "args": {},
+   "said": "No LÉLU interface is currently mounted — there is nothing to act on."
+  },
+  {
+   "id": "interface.themes",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "action": "list"
+   },
+   "said": "Saved themes: none yet.\nPresets: genesis \"Genesis (original)\" — The original LÉLU Cosmos look: deep space glass with cyan light.\ncosmos-garden \"Cosmos Garden\" — A living garden floating in space: botanical forms, warm atmospheric light, organic floating window"
+  },
+  {
+   "id": "environment.compose",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {},
+   "said": "Composed environment \"Operational Workspace\" (development) with 2 surface(s) in \"auto\" layout. Active views: [view-fd9dfc54] System Architecture Map, [view-1b952b07] Architecture Overview (Summary)."
+  },
+  {
+   "id": "environment.save_state",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "name": "Audit probe"
+   },
+   "said": "Saved environment state snapshot \"Audit probe\" (id: snapshot-mydx7fgu) with 2 active views."
+  },
+  {
+   "id": "studio.export",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "formats": [
+     "docx"
+    ]
+   },
+   "said": "No artifact matches; nothing was exported."
+  },
+  {
+   "id": "studio.restore",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "rev": 1
+   },
+   "said": "No artifact matches."
+  },
+  {
+   "id": "atelier.component",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "direction": "audit-probe",
+    "component": "audit-probe"
+   },
+   "said": "No project matches."
+  },
+  {
+   "id": "atelier.assess",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "No project matches."
+  },
+  {
+   "id": "workshop.jewellery.variation",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "axes": {
+     "generation": 1
+    },
+    "projectId": "audit-probe"
+   },
+   "said": "Project \"audit-probe\" does not exist. Nothing was written."
+  },
+  {
+   "id": "foundry.status",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 70,
+   "args": {},
+   "said": "Character Foundry here: 4 vCPU Intel(R) Xeon(R) E-2386G CPU @ 3.50GHz, 16.8 GB RAM, 13 GB free, no GPU, no Blender, Python 3.12.3. Blender: NOT available. Engines — human-from-photos: PCI-FR 2.3.1 (this repository) — PCI-FR 2.3.1 (this repository) is adopted l"
+  },
+  {
+   "id": "creative.diagram",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 4,
+   "args": {},
+   "said": "Nothing was created: diagram: a diagram needs Mermaid `source` text or `nodes` and `edges`."
+  },
+  {
+   "id": "creative.build",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing was built: I have no builder for “that”. This engine can construct: Gear train / gearbox (gearbox, mechanical); V engine (v8, mechanical); Bay-framed cabin (cabin, architecture); Molecular model (molecule, science); Circuit (circuit, electrical); Cell "
+  },
+  {
+   "id": "creative.film",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 12,
+   "args": {
+    "scenes": [
+     {}
+    ]
+   },
+   "said": "Created video visual “Short film” [art_a51fec42b15b] — film · 3.0 s · 1 scenes · 1280×720 @ 30 fps · soundtrack calm.\nSaved in the Creation Studio.\nFiles it can be written as: webm, json (creative.export)."
+  },
+  {
+   "id": "studio.preview",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3197,
+   "args": {
+    "project": "audit-probe"
+   },
+   "said": "The preview URL /api/studio/serve/audit-probe/ did not respond. The build output may be missing."
+  },
+  {
+   "id": "cosmos.object.position",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 4,
+   "args": {},
+   "said": "Nothing moved: there is nothing in the Cosmos to act on yet."
+  },
+  {
+   "id": "cosmos.object.group",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "objects": [
+     "audit-probe"
+    ]
+   },
+   "said": "Nothing grouped: a group needs at least two existing objects."
+  },
+  {
+   "id": "cosmos.object.isolate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "Nothing isolated: no object matching “”."
+  },
+  {
+   "id": "cosmos.object.reset",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "Every object is already where it started."
+  },
+  {
+   "id": "cosmos.object.undo",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 4,
+   "args": {},
+   "said": "Undone. 0 objects in the Cosmos now, with their ids and geometry as they were. 0 more steps can be taken back."
+  },
+  {
+   "id": "cosmos.object.relocate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing moved: no object matches “that”."
+  },
+  {
+   "id": "references.apply",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "ref": "audit-probe",
+    "as": "workspace"
+   },
+   "said": "No local reference library on this machine: reference/ is personal, Git-ignored and absent from builds. Nothing was substituted."
+  },
+  {
+   "id": "performance.mode",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "Auto (LÉLU adjusts to this device)."
+  },
+  {
+   "id": "kb.describe",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {},
+   "said": "The technology knowledge base is empty: no repository has been researched yet.\n\nAcquired capabilities:\nNo acquired capability has been registered yet."
+  },
+  {
+   "id": "repo.rollback",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "id": "audit-probe",
+    "version": "audit-probe"
+   },
+   "said": "\"repo.rollback\" is not permitted at the current autonomy level, so it was not run."
+  },
+  {
+   "id": "capabilities.remove",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "id": "audit-probe",
+    "approver": "audit-probe"
+   },
+   "said": "\"capabilities.remove\" is not permitted at the current autonomy level, so it was not run."
+  },
+  {
+   "id": "memory.cache",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 5,
+   "args": {
+    "action": "put"
+   },
+   "said": "memory.cache put requires a key."
+  },
+  {
+   "id": "foundry.project",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 90,
+   "args": {
+    "action": "list"
+   },
+   "said": "lelu: head v0005, 5 version(s) — v0001 2.3.1 youth identity pass (reference-measured); v0002 2.3.1 youth identity pass (reference-measured); v0003 Meshy LÉLU baseline (the owned character, bytes unchanged); v0004 M24 v0004 — hair separated from scalp (geometry"
+  },
+  {
+   "id": "cosmos.map",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 24,
+   "args": {},
+   "said": "Synchronised with the live environment: 3 destinations, 0 retired.\nYou are at LÉLU CORE.\n0 galaxies · 1 planets · 2 rooms · 1 core.\nTrail: (just arrived)"
+  },
+  {
+   "id": "interface.compose",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 6,
+   "args": {
+    "action": "create"
+   },
+   "said": "create needs at least one interface."
+  },
+  {
+   "id": "resources.control",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "instruction": "audit-probe"
+   },
+   "said": "Not changed: I could not map that to a resource control I can actually change. Try a limit (per hour, per agent, concurrent), a pause, a throttle, or a report."
+  },
+  {
+   "id": "development.cycle",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 17,
+   "args": {},
+   "said": "observe: done — 11 agents, 0 conversations, 10 capability gaps, architecture of 85 subsystems\ndiagnose: done — 38 finding(s)\nresearch: done — Local evidence only (architecture, registry, capability gaps). Repository search runs on request: development.research"
+  },
+  {
+   "id": "couture.objects",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {
+    "action": "list"
+   },
+   "said": "Nothing from the creative engine is in the cosmos right now."
+  },
+  {
+   "id": "mission.record",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 4,
+   "args": {
+    "title": "Audit probe"
+   },
+   "said": "Workstream recorded as m-ef4dda34. This is persisted local state (sync local: not synchronized to another device).\nAudit probe (m-ef4dda34)\n  status: active · evidence: REPORTED · owner: unknown\n  identity: m-ef4dda34 · revision 1 · created by lelu · created 2"
+  },
+  {
+   "id": "mission.brief",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "MISSION CONTINUITY — 1 open workstream\n- [ACTIVE · REPORTED] Audit probe (m-ef4dda34)\n  next safe action: no safe next action recorded"
+  },
+  {
+   "id": "resources.sandbox",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 73,
+   "args": {},
+   "said": "Sandbox refused: code (1–20,000 chars) is required"
+  },
+  {
+   "id": "lab.repository",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1339,
+   "args": {},
+   "said": "Repository: lapheezy/LeluV1.1 on main\nHEAD: 02e4c5a — Record the freed disk, the pruned branches and the new default branch (Freebuff, 2027-01-02T04:17:02+00:00)\nWorking tree: 3 uncommitted path(s) — leluverse/assets/characters/lelu_character/generation_logs/e"
+  },
+  {
+   "id": "research.board",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 909,
+   "args": {
+    "topic": "audit-probe"
+   },
+   "said": "Research board “audit-probe” [art_4d75c3da0cc9] and mind map [art_fe5575cb1393] from 3 public sources:\nOverview: The Big Four are the four largest professional services networks in the world: Deloitte, EY, KPMG, and PwC. The four are grouped because of their l"
+  },
+  {
+   "id": "repo.acquire",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1979,
+   "args": {
+    "objective": "Say what two plus two is"
+   },
+   "said": "Assignment asg-mydx7gzp-kqmk against Rynkll696/HH: failed.\nacquire: ok — cloned rynkll696/hh@ca6ec7d3ef (1 files, UNKNOWN)\ninspect: ok — 1 entries; manifest absent; README found\nFailure: No source file in Rynkll696/HH matched the capability signals (Say what t"
+  },
+  {
+   "id": "avatar.gesture",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 6007,
+   "args": {
+    "gesture": "wave"
+   },
+   "said": "Not performed: No renderer confirmed the “wave” command within 6s."
+  },
+  {
+   "id": "chats.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 7,
+   "args": {},
+   "said": "The user's other chats (titles only — their contents are not shown here):\n- “New chat” — 0 messages\nRead one with chats_read only if the user brought it up or agrees; otherwise ask them."
+  },
+  {
+   "id": "workspace.build",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"workspace.build\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.edit",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "workspace": "audit-probe",
+    "path": "README.md",
+    "find": "audit-probe",
+    "replace": "audit-probe"
+   },
+   "said": "\"project.edit\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "agent.status",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 16,
+   "args": {},
+   "said": "No agent tasks recorded yet."
+  },
+  {
+   "id": "project.diff",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "workspace": "audit-probe"
+   },
+   "said": "\"project.diff\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "sandbox.write",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 6,
+   "args": {
+    "path": "README.md",
+    "content": "audit probe"
+   },
+   "said": "Wrote 11 character(s) to \"README.md\"."
+  },
+  {
+   "id": "github.files",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 22,
+   "args": {
+    "owner": "audit-probe",
+    "repo": "audit-probe"
+   },
+   "said": "\"github.files\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "system.config",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 26,
+   "args": {},
+   "said": "Configured: nothing.\nNot configured: provider.groq, provider.openrouter, provider.cerebras, provider.mistral, provider.fireworks, provider.gemini, provider.anthropic, provider.github-models, persistence.supabase.\nThese are names and presence only. You cannot r"
+  },
+  {
+   "id": "memory.recall",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 36,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "No stored memory matches \"ocean tides\"."
+  },
+  {
+   "id": "workflow.status",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 21,
+   "args": {},
+   "said": "No workflow has been executed yet."
+  },
+  {
+   "id": "browser.capture",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 84,
+   "args": {
+    "target": "app"
+   },
+   "said": "Nothing was captured: The engineering runtime is disabled on this deployment: LELU_ENGINEER_TOKEN is not set. Set it on the server (and VITE_LELU_ENGINEER_TOKEN in the client build) to enable it. It is left unset on purpose on a public host — it reads source a"
+  },
+  {
+   "id": "studio.project.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 44,
+   "args": {},
+   "said": "Audit Probe [audit-probe] — on disk, 7 files, built, last modified 2027-01-02T03:27:07.475Z"
+  },
+  {
+   "id": "studio.write",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 40,
+   "args": {
+    "project": "audit-probe",
+    "path": "README.md",
+    "content": "audit probe"
+   },
+   "said": "Wrote README.md (11 characters) in audit-probe."
+  },
+  {
+   "id": "studio.assets",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 47,
+   "args": {},
+   "said": "1 usable asset reference(s): lelu-character-references. 2 awaiting the pipeline: forge-c4c1e9c2, forge-ca8f7b98. These are NOT in the build — no model file exists for them yet.\n- forge-c4c1e9c2 [awaiting_approval] meshy: LÉLU base character: textured full-body"
+  },
+  {
+   "id": "forge.status",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 100,
+   "args": {},
+   "said": "3D Forge NOT configured: MESHY_API_KEY is missing on the server. 73 job(s), 243 credit(s) consumed. lelu_character: model blender job fj_mwnzmg00_331e4c; animations idle, idle_1, idle_3, idle_look_around, talk_open, talk_right, talk_hip, talk_passionate, liste"
+  },
+  {
+   "id": "world.avatar",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1384,
+   "args": {
+    "action": "get"
+   },
+   "said": "LÉLU stands at [0.00, -2.55, 3.30] in audit-probe-7cb, facing 0°, mood neutral."
+  },
+  {
+   "id": "agent.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {},
+   "said": "- Artist (Visual Artist): Creates expressive artwork, illustrations, and original visual pieces.\n- Renderer (Render Specialist): Turns sketches and source images into finished rendered visuals.\n- Video Director (Video & Motion Director): Structures video proje"
+  },
+  {
+   "id": "task.resume",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 6,
+   "args": {
+    "taskId": "audit-probe"
+   },
+   "said": "No such task."
+  },
+  {
+   "id": "world.promote",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1339,
+   "args": {
+    "id": "audit-probe"
+   },
+   "said": "\"world.promote\" failed: audit-probe is not a sandbox."
+  },
+  {
+   "id": "forge.approve",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1945,
+   "args": {
+    "jobId": "audit-probe"
+   },
+   "said": "\"forge.approve\" failed: meshy is paid (Meshy spends account credits per generation) and paid use has not been authorized; nothing was sent. To allow it, tell LÉLU in your own words, e.g. \"I authorize meshy up to $2 for this job\"."
+  },
+  {
+   "id": "forge.look",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1946,
+   "args": {},
+   "said": "lelu_character is back to the base look."
+  },
+  {
+   "id": "world.state",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1946,
+   "args": {},
+   "said": "LÉLU is in \"Audit-probe\" (room, version 2): radius 6.5, accent #f0abfc, key light 1.4 #ffd9b0, gravity 9.81. 21 object(s): pl_mydx7d48_d952 \"sofa base\": #926c9f box, 1.90 tall at [4.78, -2.55, 4.25]; pl_mydx7d48_b518 \"sofa back\": #926c9f box, 1.90 tall at [5.0"
+  },
+  {
+   "id": "lab.discoveries",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1122,
+   "args": {},
+   "said": "No discovery has been recorded yet. Run the scheduler or press Inspect to create the first one.\n\n—\nSOURCE: .lelu-lab/state/discoveries.json — the findings the engine recorded · lab.discoveries · read 2027-01-02T04:27Z\nLIMITS: Only the recorded findings and the"
+  },
+  {
+   "id": "self.journal",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 590,
+   "args": {},
+   "said": "2027-01-02 — The whole audit, and the graphics sign that never woke (journal/2027-01-02-full-audit.md)\n2027-01-02 — You can feel a crash coming (journal/2027-01-02-crash-sense.md)\n2026-12-31 — A still Earth and Core when the world canvas is skipped (journal/20"
+  },
+  {
+   "id": "workspace.arrange",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "No LÉLU interface is currently mounted — there is nothing to act on."
+  },
+  {
+   "id": "interface.inspect",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {},
+   "said": "ENVIRONMENT: \"Genesis\" (version 0, from preset genesis, original Genesis look). The original LÉLU Cosmos.\nViewport 1280×800 (desktop). Backdrop: cosmos. Workspaces: none.\nThe Cosmos window manager is not mounted in this runtime, so window operations cannot be "
+  },
+  {
+   "id": "interface.recommend",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "request": "audit-probe"
+   },
+   "said": "For conversation: Casual conversation benefits from a quieter, more organic environment with fewer windows competing for attention. Suggested windows: chat; arrangement {\"op\":\"arrange\",\"strategy\":\"fit\",\"ids\":[\"chat\"]}; typography system organic-soft; environme"
+  },
+  {
+   "id": "environment.present_artifact",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {
+    "kind": "diagram",
+    "title": "Audit probe"
+   },
+   "said": "Presented diagram artifact \"Audit probe\" [id: view-f427e682]. Visible in workspace revision 1."
+  },
+  {
+   "id": "environment.restore_state",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "snapshotId": "audit-probe"
+   },
+   "said": "Snapshot audit-probe not found. Saved snapshots: none."
+  },
+  {
+   "id": "studio.read",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "No artifact matches."
+  },
+  {
+   "id": "studio.open",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "artifacts": [
+     "audit-probe"
+    ]
+   },
+   "said": "Nothing was opened: no artifact matches “audit-probe”."
+  },
+  {
+   "id": "atelier.derive",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "from": [
+     "audit-probe"
+    ],
+    "name": "Audit probe"
+   },
+   "said": "No project matches."
+  },
+  {
+   "id": "atelier.export",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "No project matches."
+  },
+  {
+   "id": "flagship.product",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "product": "eeg-pendant",
+    "projectId": "audit-probe"
+   },
+   "said": "Project \"audit-probe\" does not exist. Nothing was written."
+  },
+  {
+   "id": "repo.inspect",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "There is no acquisition to inspect yet."
+  },
+  {
+   "id": "creative.chart",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing was created: chart: a visualization needs at least one series."
+  },
+  {
+   "id": "creative.modify",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "Nothing was changed: no build artifact in this conversation."
+  },
+  {
+   "id": "creative.export",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "artifact": "audit-probe",
+    "format": "svg"
+   },
+   "said": "No artifact matches “audit-probe”."
+  },
+  {
+   "id": "device.capabilities",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 3,
+   "args": {},
+   "said": "Runtime: server · 4 cores\nGPU: WebGPU ✗ (navigator.gpu absent) · WebGL2 ✗ · WebGL ✗\nCanvas: 2D ✗ · OffscreenCanvas ✗ · Workers ✗ · WASM ✓\nMedia: WebCodecs video ✗ (VideoEncoder absent) · audio ✗ · MediaRecorder ✗ · Web Audio ✗ · Web Animations ✗ · WebRTC ✗\nSto"
+  },
+  {
+   "id": "cosmos.object.transform",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing moved: there is nothing in the Cosmos to act on yet."
+  },
+  {
+   "id": "cosmos.object.ungroup",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "group": "audit-probe"
+   },
+   "said": "Nothing ungrouped: no group matching “audit-probe”."
+  },
+  {
+   "id": "cosmos.object.duplicate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "Nothing duplicated: no object matches “”."
+  },
+  {
+   "id": "cosmos.object.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "The Cosmos holds no objects yet. Build something and spawn it."
+  },
+  {
+   "id": "cosmos.object.redo",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3,
+   "args": {},
+   "said": "Nothing redone: there is nothing to redo."
+  },
+  {
+   "id": "references.search",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "No local reference library on this machine: reference/ is personal, Git-ignored and absent from builds. Nothing was substituted."
+  },
+  {
+   "id": "workspace.from_image",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "Building a workspace from an image needs the browser; not available here."
+  },
+  {
+   "id": "theme.set",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "Theme now: Primary Cosmos. Choices: Primary Cosmos, Celestial astrology, Volcanic core, Hurricane / cyclone, Underwater bioluminescence, Valley / forest, Urban neon, Hand-drawn doodle, Liquid prism, Spring, Summer, Autumn, Winter, Aurora, Street comic / halfto"
+  },
+  {
+   "id": "asre.character",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1140,
+   "args": {
+    "characterId": "audit-probe"
+   },
+   "said": "ASRE: no character audit-probe"
+  },
+  {
+   "id": "capabilities.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 4,
+   "args": {},
+   "said": "No acquired capability is registered yet."
+  },
+  {
+   "id": "repo.pipeline",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "objective": "Say what two plus two is"
+   },
+   "said": "\"repo.pipeline\" is not permitted right now, so it was not run."
+  },
+  {
+   "id": "lab.preview",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1817,
+   "args": {},
+   "said": "No experiment exists, so there is no preview to open."
+  },
+  {
+   "id": "resources.register",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3,
+   "args": {
+    "capability": "audit-probe",
+    "tool": "audit-probe",
+    "sandboxId": "audit-probe"
+   },
+   "said": "Not registered: \"audit-probe\" has no executor, so the capability would be a claim, not a capability."
+  },
+  {
+   "id": "cosmos.inspect",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "objectId": "audit-probe"
+   },
+   "said": "audit-probe — unknown audit-probe in cosmos-core\n  That object is no longer in any room."
+  },
+  {
+   "id": "neural.inspect",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 3,
+   "args": {
+    "entity": "audit-probe"
+   },
+   "said": "Nothing in the Neural Map matches “audit-probe”."
+  },
+  {
+   "id": "agents.converse",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "agents": [
+     "audit-probe"
+    ],
+    "topic": "audit-probe"
+   },
+   "said": "Unknown agent(s). Known: Artist, Renderer, Video Director, Researcher, Resource Intelligence, Jewelry Designer, Fashion Designer, Marketing Strategist, Builder, Engineering Agent, Designer"
+  },
+  {
+   "id": "asre.status",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1282,
+   "args": {},
+   "said": "Spatial engines here: silhouette (always), TripoSR NOT installed, no Blender. zero: local CPU only, no paid API, no account, no key."
+  },
+  {
+   "id": "foundry.ask",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 706,
+   "args": {
+    "message": "audit-probe"
+   },
+   "said": "unknown: this operation is mapped but the Foundry has no executor for it yet, so nothing was changed."
+  },
+  {
+   "id": "mission.update",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 4,
+   "args": {
+    "id": "audit-probe",
+    "action": "status"
+   },
+   "said": "No workstream named \"audit-probe\". Nothing changed."
+  },
+  {
+   "id": "resources.gaps",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 158,
+   "args": {
+    "request": "audit-probe"
+   },
+   "said": "This request needs nothing outside LÉLU's current capabilities (no known gap signature matched)."
+  },
+  {
+   "id": "self.operational",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 52,
+   "args": {},
+   "said": "OPERATIONAL SELF — LÉLU at 2027-01-02T04:27:23.920Z\nevidence: 10 verified · 2 reported · 13 partial · 9 blocked · 12 unavailable · 0 proposed · 0 simulated\nautonomy: L3 · network: offline\nCLAIMS:\n  [REPORTED] LÉLU: A persistent cognitive companion — I think, r"
+  },
+  {
+   "id": "repo.search",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 931,
+   "args": {
+    "keywords": "audit-probe"
+   },
+   "said": "8 repository candidate(s):\n- pika-monitor/pika — 699 stars, Apache-2.0, Go, pushed 2027-01-02: Lightweight probe monitoring — Go + VictoriaMetrics + PostgreSQL/SQLite | Real-time metrics, service checks, tamper protection & security audit\n- kyy-logs/code-revie"
+  },
+  {
+   "id": "development.research",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 397,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "8 candidate(s) for “ocean tides”.\n• CNES/aviso-fes ★150 (BSD-3-Clause) https://github.com/CNES/aviso-fes\n• wptide/wptide ★84 (MIT) https://github.com/wptide/wptide\n• sugeth/xxx ★83 https://github.com/sugeth/xxx\n• derekdowling/buoy-kit ★37 (MIT) https://github."
+  },
+  {
+   "id": "avatar.move",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 20012,
+   "args": {
+    "to": "viewer"
+   },
+   "said": "Not performed: No renderer confirmed the “walk to viewer” command within 20s."
+  },
+  {
+   "id": "chats.read",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "chat": "audit-probe"
+   },
+   "said": "This turn is not in a chat, so no other chat can be read."
+  },
+  {
+   "id": "project.copy",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "\"project.copy\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.write",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "workspace": "audit-probe",
+    "path": "README.md",
+    "content": "audit probe"
+   },
+   "said": "\"project.write\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "agent.resume",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 7,
+   "args": {
+    "taskId": "audit-probe"
+   },
+   "said": "No agent task with id audit-probe."
+  },
+  {
+   "id": "project.apply",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "workspace": "audit-probe"
+   },
+   "said": "\"project.apply\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "sandbox.execute",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 5,
+   "args": {},
+   "said": "sandbox.execute (run) requires the path of the file to run."
+  },
+  {
+   "id": "github.branches",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 11,
+   "args": {
+    "owner": "audit-probe",
+    "repo": "audit-probe"
+   },
+   "said": "\"github.branches\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "project.git",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "action": "status"
+   },
+   "said": "\"project.git\" is not available in this runtime, so it was not run."
+  },
+  {
+   "id": "artifact.read",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 21,
+   "args": {},
+   "said": "No artifact matches (nothing is selected).\nNo artifacts are open in the workspace. What you capture, read or create with artifact_create appears there."
+  },
+  {
+   "id": "memory.store",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 21,
+   "args": {
+    "summary": "audit-probe"
+   },
+   "said": "The memory system rejected the write; nothing was stored."
+  },
+  {
+   "id": "workflow.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 17,
+   "args": {},
+   "said": "No workflows are defined yet."
+  },
+  {
+   "id": "studio.approval",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 62,
+   "args": {
+    "project": "audit-probe",
+    "action": "production-deploy",
+    "reason": "audit-probe"
+   },
+   "said": "No approval was requested: An approval request must explain what would happen."
+  },
+  {
+   "id": "forge.job",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 62,
+   "args": {
+    "jobId": "audit-probe"
+   },
+   "said": "\"forge.job\" failed: No job audit-probe."
+  },
+  {
+   "id": "forge.library",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 67,
+   "args": {},
+   "said": "67 finished asset(s): fj_mvvfg2o3_ebd9c0 — lelu_character/multi-image-to-3d (Hood-down base character (ref11 front + ref09_back_upper_body)), mesh valid; fj_mvvnf4v9_1ded97 — lelu_character/rigging (Phase G humanoid rig), mesh valid, rigged; fj_mvvnvqa1_b5672e"
+  },
+  {
+   "id": "project.search",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2480,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "Search failed: The engineering runtime is disabled on this deployment: LELU_ENGINEER_TOKEN is not set. Set it on the server (and VITE_LELU_ENGINEER_TOKEN in the client build) to enable it. It is left unset on purpose on a public host — it reads source and runs"
+  },
+  {
+   "id": "studio.project.create",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2461,
+   "args": {
+    "kind": "website",
+    "name": "Audit probe"
+   },
+   "said": "Nothing was created: A studio project \"audit-probe\" already exists."
+  },
+  {
+   "id": "task.start",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 8,
+   "args": {
+    "goal": "audit probe",
+    "steps": [
+     {
+      "title": "Audit probe"
+     }
+    ]
+   },
+   "said": "The plan was not started — fix these and try again:\n- step 1 (\"Audit probe\"): give exactly one of tool, agent or prompt"
+  },
+  {
+   "id": "approval.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing is waiting for approval."
+  },
+  {
+   "id": "world.environment",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2405,
+   "args": {
+    "action": "create"
+   },
+   "said": "Created and entered \"New environment\" (new-environment-113). LÉLU is in \"New environment\" (room, version 1): radius 6.5, accent #f0abfc, key light 1.4 #ffd9b0, gravity 9.81. 0 object(s). Environments: home, audit-probe, new-environment, audit-probe-7cb, new-en"
+  },
+  {
+   "id": "lab.file",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "A path is required."
+  },
+  {
+   "id": "forge.wardrobe",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2416,
+   "args": {},
+   "said": "lelu_character is showing her base rig. Looks: hooded, camo_repaired, bronze_velocity, rose_gold_sovereign, home_laidback3. Worn slots: hair: hair_copper_coils, hair_rose_gold_waves; bag: bronze_lotus_bag, rose_gold_bag."
+  },
+  {
+   "id": "asre.reconstruct",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "ASRE: I need at least one image of the object (ideally a plain or transparent background)."
+  },
+  {
+   "id": "studio.build",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2481,
+   "args": {
+    "project": "audit-probe"
+   },
+   "said": "Build exited 0 in 2419 ms. Output: dist (29068 bytes).\n\nbuilt aurora-site: 8 files, 27.6 KB source, 2 referenced assets verified"
+  },
+  {
+   "id": "self.playbooks",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 27,
+   "args": {},
+   "said": "agent-society-continuity: Prove the agent society lives through a crash (2 steps, 0 credits)\nastrology-study: Study astrology and read a chart for anyone (3 steps, 0 credits)\nbrowser-continuity-validation: Prove in a real browser that my workspace comes back, "
+  },
+  {
+   "id": "workspace.window",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "window": "audit-probe"
+   },
+   "said": "Nothing to change: name a form, edge, look, state, size, position or tab partner."
+  },
+  {
+   "id": "interface.propose",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "description": "audit-probe"
+   },
+   "said": "Nothing was proposed: nothing would change."
+  },
+  {
+   "id": "spatial.portal.create",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "destination": "core"
+   },
+   "said": "No portal was created: there is no spatial interface in this context."
+  },
+  {
+   "id": "environment.mutate_surface",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "viewId": "audit-probe"
+   },
+   "said": "View \"audit-probe\" does not exist in active workspace."
+  },
+  {
+   "id": "studio.create",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 2,
+   "args": {
+    "kind": "document",
+    "title": "Audit probe"
+   },
+   "said": "Nothing was created: a document needs at least one block."
+  },
+  {
+   "id": "studio.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 0,
+   "args": {},
+   "said": "No artifacts yet."
+  },
+  {
+   "id": "atelier.project",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {
+    "title": "Audit probe",
+    "brief": "audit-probe"
+   },
+   "said": "Started project [atl_37d2a30bc9] “Audit probe” with 0 sources. Next: atelier_directions with genuinely different architectures."
+  },
+  {
+   "id": "atelier.select",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "direction": "audit-probe"
+   },
+   "said": "no direction audit-probe"
+  },
+  {
+   "id": "atelier.open",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "No interface is attached, so nothing was opened."
+  },
+  {
+   "id": "flagship.variant",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "product": "eeg-pendant",
+    "axes": {},
+    "projectId": "audit-probe"
+   },
+   "said": "Project \"audit-probe\" does not exist. Nothing was written."
+  },
+  {
+   "id": "lab.diff",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 606,
+   "args": {},
+   "said": "No experiment exists. Create one in the laboratory before asking for a diff."
+  },
+  {
+   "id": "creative.scene3d",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "Nothing was created: scene3d: a scene needs objects or a preset (forest, city, desert, ocean, space, crystal-cave, runway)."
+  },
+  {
+   "id": "creative.inspect",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "topic": "audit-probe"
+   },
+   "said": "Nothing to explain: there is no constructed artifact in this conversation yet."
+  },
+  {
+   "id": "data.query",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "connector": "wikipedia.summary"
+   },
+   "said": "wikipedia.summary: title is required."
+  },
+  {
+   "id": "tools.catalog",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 5,
+   "args": {},
+   "said": "agent.delegate — Delegate to Agent: Give one sub-task to a specialist agent and get its answer back [families: agents; permitted: true]\nagent.list — List Agents: The specialist agents work can be delegated to, with their roles [families: agents; permitted: tru"
+  },
+  {
+   "id": "cosmos.object.animate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {},
+   "said": "No object matches “that” — nothing animated."
+  },
+  {
+   "id": "cosmos.object.integrate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "object": "audit-probe",
+    "into": "audit-probe"
+   },
+   "said": "Nothing integrated: no object matches “audit-probe”."
+  },
+  {
+   "id": "cosmos.object.remove",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 9,
+   "args": {},
+   "said": "Nothing removed: no object matches “”."
+  },
+  {
+   "id": "cosmos.object.split",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "object": "audit-probe",
+    "part": "audit-probe"
+   },
+   "said": "Nothing split: no object matches “audit-probe”."
+  },
+  {
+   "id": "cosmos.view.open",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {},
+   "said": "The Cosmos view is not mounted in this build, so it cannot be opened from here."
+  },
+  {
+   "id": "references.for",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 0,
+   "args": {
+    "target": "audit-probe"
+   },
+   "said": "No local reference library on this machine: reference/ is personal, Git-ignored and absent from builds. Nothing was substituted."
+  },
+  {
+   "id": "world.versions",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 3029,
+   "args": {},
+   "said": "audit-probe-7cb: v1 generated 8 pieces from \"audit-probe\" (20 objects); v2 added object (21 objects)"
+  },
+  {
+   "id": "workspace.format",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 5,
+   "args": {},
+   "said": "Workspace format: Bento. Formats: Bento, Uniform grid, Masonry, Split, Stage, Lanes (board), Column / feed, Strip + body, Carousel rows, Deck, Focus, Layered, Orbit, Depth planes, Radial fan, Constellation, Card table, Orbit band + bento, Freeform, Retro termi"
+  },
+  {
+   "id": "asre.history",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 630,
+   "args": {
+    "characterId": "audit-probe",
+    "action": "list"
+   },
+   "said": "ASRE: no character audit-probe"
+  },
+  {
+   "id": "capabilities.activate",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 16,
+   "args": {
+    "id": "audit-probe"
+   },
+   "said": "No acquired capability \"audit-probe\" is registered."
+  },
+  {
+   "id": "foundry.render",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 652,
+   "args": {
+    "shots": [
+     "audit-probe"
+    ]
+   },
+   "said": "Foundry: no shot \"audit-probe\" (have face-close-up, eyes, nose-lips, hairline, curl-detail, hair-full, jewelry, portrait-front, portrait-three-quarter, profile, rear, upper-body, full-body)"
+  },
+  {
+   "id": "world.improve",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 675,
+   "args": {
+    "stage": "discover",
+    "subject": "audit-probe",
+    "what": "audit-probe"
+   },
+   "said": "Recorded discover step for audit-probe."
+  },
+  {
+   "id": "repo.status",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 713,
+   "args": {},
+   "said": "Runtime reachable.\nArchitecture: 14 mapped subsystems, 87 source files. Subsystems: Frontend & interface, AI service & runtime, AI provider registry, Memory system (STM/LTM), Cognition & self-model, Agent system, Projects & workspace, Creative systems, Enginee"
+  },
+  {
+   "id": "interface.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 7,
+   "args": {},
+   "said": "Interfaces (6):\n• Cosmos [cosmos] — Cosmos. Her living universe — galaxies, rooms and objects, each one part of her Neural Map.\n• LÉLU's Room [lelu-room] — Cosmos. Her own room in the Cosmos — Genesis V2: the Core, Creation Studio, Research Lab and Vault.\n• Ne"
+  },
+  {
+   "id": "neural.search",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 2,
+   "args": {},
+   "said": "25 match(es) — the map holds 63 entities and 11 relations.\n• LÉLU CORE [cosmos.place:cosmos-core] — cosmos-core, active\n• Cosmos [interface:cosmos] — interface, active\n• LÉLU's Room [interface:lelu-room] — interface, active\n• Neural Map [interface:neural-map] "
+  },
+  {
+   "id": "neural.view",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 5,
+   "args": {},
+   "said": "Last development cycle 2027-01-02T04:27:23.416Z: 38 finding(s), 3 proposed, 3 awaiting the owner."
+  },
+  {
+   "id": "development.decide",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 1,
+   "args": {
+    "proposalId": "audit-probe",
+    "action": "approve"
+   },
+   "said": "\"development.decide\" failed: No such proposal."
+  },
+  {
+   "id": "mission.list",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {},
+   "said": "No open workstreams are recorded. Nothing is being carried over."
+  },
+  {
+   "id": "continuity.status",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1,
+   "args": {},
+   "said": "Continuity: 0 pending, 0 conflict(s), 0 failed.\nNo continuity error recorded.\nprojects: local_only; local=0, pending=0, synced=0, conflicts=0\nconversations: local_only; local=0, pending=0, synced=0, conflicts=0\nknowledge: local_only; local=0, pending=0, synced"
+  },
+  {
+   "id": "repo.exec",
+   "registered": true,
+   "verdict": "refused with a reason",
+   "ms": 130,
+   "args": {
+    "id": "audit-probe",
+    "operation": "install"
+   },
+   "said": "Acquisition \"audit-probe\" has no repository tree."
+  },
+  {
+   "id": "repo.maintenance",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 110,
+   "args": {
+    "operation": "verify"
+   },
+   "said": "1/1 acquisition(s) verified."
+  },
+  {
+   "id": "resources.discover",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 422,
+   "args": {
+    "query": "ocean tides"
+   },
+   "said": "[github] sugeth/xxx, updated 2021-04-11, ★83 —  #EXTM3U  #EXTINF:-1 tvg-logo=\"http://127.0.0.1/\" group-title=\"LOKAL\", JITV http://188.40.76.108:254"
+  },
+  {
+   "id": "diagnostics.run",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 1811,
+   "args": {},
+   "said": "Diagnostics \"full\" (diag-mydx7fg90) on node, n/a, build n/a.\n13 checks: 1 pass, 1 fail, 0 partial, 8 blocked, 3 not run.\nBy group: a-spatial: BLOCKED; b-borderless: BLOCKED; c-chat: BLOCKED; d-coexistence: BLOCKED; e-persistence: BLOCKED; f-device: FAIL; integ"
+  },
+  {
+   "id": "resources.audit",
+   "registered": true,
+   "verdict": "worked",
+   "ms": 4152,
+   "args": {},
+   "said": "Checked 44 dependencies; 40 finding(s) — nothing was changed:\n- @anthropic-ai/sdk [major-behind] 0.123.0 → 1.25.0 (compare and test before changing)\n- @anthropic-ai/sdk [paid-sdk] client SDK for a paid API: calls through it are gated by the spend policy (it ma"
+  }
+ ]
+}

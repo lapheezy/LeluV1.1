@@ -26,14 +26,17 @@
 
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Mesh } from "three";
+import { Mesh, Quaternion, SRGBColorSpace } from "three";
 
 import { useGenesis } from "../GenesisCore";
 import GenesisCoreMaterial from "./GenesisCoreMaterial";
-import { phoneBudgetActive } from "../phoneBudget";
-import { createPlanetTexture } from "../render/planetTextureSource";
+import { useGraphicsLevel } from "../graphicsQuality";
+import { solidTexture, streamEarth } from "../render/earthTextures";
 import EagleEyeEarth3D from "../eagleEye/EagleEyeEarth3D";
-import { publishBodyRuntime, tickBodyMorph } from "../body/bodyState";
+import EarthNavigator from "../eagleEye/EarthNavigator";
+import { restingOrientation, sunInWorld } from "../eagleEye/earthFrame";
+import EarthCore, { sunDirectionEcef } from "../../../../core/earth/EarthCore";
+import { openOnEarth, publishBodyRuntime, tickBodyMorph } from "../body/bodyState";
 
 interface GenesisCoreProps {
   children?: ReactNode;
@@ -71,21 +74,40 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
   const runtimePublish = useRef({ at: -1 });
 
   const material = useMemo(() => new GenesisCoreMaterial(), []);
-  // ONE body, three looks: the Earth surface texture is the same procedural
-  // map the old separate globe drew (generated off the main thread). It is
-  // sampled by this mesh's own material when the body is in its Earth or
-  // merged look, so there is no second globe anywhere in the scene.
-  const earthTexture = useMemo(
-    () => createPlanetTexture("earth", phoneBudgetActive() ? 512 : 1024, "rgb(15,60,120)"),
-    [],
-  );
+  const gl = useThree((s) => s.gl);
+  const level = useGraphicsLevel();
+  // ONE body, three looks. The Earth look samples real satellite maps on this
+  // mesh's own material; there is no second globe anywhere in the scene. The
+  // first frame draws an ocean-coloured globe, then the maps sharpen in place.
   useEffect(() => {
+    openOnEarth();
+    const earthTexture = solidTexture(9, 27, 58);
+    earthTexture.colorSpace = SRGBColorSpace;
     material.uniforms.uEarthMap.value = earthTexture;
-    material.needsUpdate = true;
+    const steps: Array<{ kind: string; size: number; ms: number }> = [];
+    (window as unknown as { __leluEarthImagery?: typeof steps }).__leluEarthImagery = steps;
+    const stop = streamEarth(
+      gl,
+      {
+        day: (t) => void (material.uniforms.uEarthMap.value = t),
+        data: (t) => void (material.uniforms.uEarthData.value = t),
+      },
+      (step) => steps.push(step),
+    );
     return () => {
+      stop();
+      material.uniforms.uEarthMap.value = earthTexture;
       earthTexture.dispose();
     };
-  }, [material, earthTexture]);
+  }, [material, gl]);
+  useEffect(() => {
+    material.cloudShadows(level >= 3);
+  }, [material, level]);
+  // Roundness is quality, not layout. Lighting is per pixel, so this only has
+  // to keep the outline round; the living core also swells through it.
+  const detail = level >= 2 ? 36 : 18;
+  const resting = useRef(new Quaternion());
+  const sunAt = useRef({ at: -1e9, swayFrom: 0 });
 
   useFrame((_, delta) => {
     if (!mesh.current) {
@@ -95,6 +117,7 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
     // ---- ONE body look: ease the Earth mix and write it to the surface ----
     const earthMix = tickBodyMorph(delta);
     material.uniforms.uEarthMix.value = earthMix;
+    material.settleOnEarth(earthMix > 0.999);
     material.depthWrite = earthMix > 0.01;
     const nowMs = typeof performance !== "undefined" ? performance.now() : 0;
     if (nowMs - runtimePublish.current.at > 150) {
@@ -117,6 +140,22 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
     }
 
     const uniforms = material.uniforms;
+
+    /* ---- as the Earth: north up, lit by the real Sun ----
+       At rest it sways a few degrees around the composed view. While Eagle
+       Eye is exploring, the ground must hold still, so it keeps its heading
+       and only the sunlight moves on. */
+    if (earthMix > 0.001) {
+      const exploring = EarthCore.getInstance().getState().active;
+      if (!exploring) restingOrientation(Date.now(), Math.sin(nowMs / 23_000) * 0.16, resting.current);
+      const pull = earthMix >= 1 && !exploring ? 1 - Math.exp(-delta * 1.6) : 1 - Math.exp(-delta * 5 * earthMix);
+      if (sunAt.current.at < 0) mesh.current.quaternion.copy(resting.current);
+      else if (!exploring || earthMix < 1) mesh.current.quaternion.slerp(resting.current, pull);
+      sunAt.current.at = nowMs;
+      const sun = sunDirectionEcef(Date.now());
+      uniforms.uSunLocal.value.set(sun.x, sun.y, sun.z).normalize();
+      sunInWorld(Date.now(), mesh.current.quaternion, uniforms.uSunDir.value);
+    }
 
     // ---- ONE authoritative state → surface uniforms ----
     uniforms.uTime.value = visualState.time;
@@ -163,8 +202,11 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
       ? 0.5 + 0.5 * Math.sin(visualState.time * (3 + interaction * 2.5))
       : 0;
 
-    mesh.current.rotation.y += delta * (0.12 + visualState.activity * 0.25 + interaction * 0.35);
-    mesh.current.rotation.x += delta * (0.03 + visualState.activity * 0.08 + interaction * 0.1);
+    const core = 1 - earthMix;
+    if (core > 0.001) {
+      mesh.current.rotation.y += core * delta * (0.12 + visualState.activity * 0.25 + interaction * 0.35);
+      mesh.current.rotation.x += core * delta * (0.03 + visualState.activity * 0.08 + interaction * 0.1);
+    }
 
     // Plasma breathing — the same pulse every other layer breathes with.
     // While the dialogue is live, the breathing deepens and quickens;
@@ -176,7 +218,8 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
       visualState.activity * 0.12 +
       interaction * 0.07 +
       responsePulse * interaction * 0.05;
-    mesh.current.scale.setScalar(breathing);
+    // A planet does not breathe; the core does.
+    mesh.current.scale.setScalar(1 + (breathing - 1) * core);
   });
 
   return (
@@ -212,12 +255,13 @@ export default function GenesisCore({ children }: GenesisCoreProps) {
         document.body.style.cursor = "default";
       }}
     >
-      <icosahedronGeometry args={[0.9, phoneBudgetActive() ? 6 : 64]} />
+      <icosahedronGeometry args={[0.9, detail]} />
       {children}
       {/* Eagle Eye on the SAME body: activity markers on the surface, planes
           and ships moving round it. It fades in with the Earth mix, so the
           pure core look stays the core and Earth / merged carry the layer. */}
       <EagleEyeEarth3D radius={0.9} />
+      <EarthNavigator radius={0.9} material={material} />
     </mesh>
   );
 }

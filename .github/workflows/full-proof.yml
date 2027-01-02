@@ -1,0 +1,87 @@
+# LÉLU — every screen and every button on an iPhone 16e, in Safari's engine and
+# Chromium, plus start-up speed and the crash sense, against the real server.
+#
+# Start it by pushing a change to scripts/proof/request.json on any branch, or by
+# hand once this file is on the default branch. It reads no secret, writes nothing
+# to the repository, and leaves its pictures and JSON as artifacts.
+name: Full proof
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [scripts/proof/request.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: speed-and-crash, browser: chromium, run: "node scripts/proof/boot-and-crash.mjs http://127.0.0.1:4173 proof" }
+          - { name: speed-before, browser: chromium, ref: ce96ba8b4efc3a62627c32ef9ecbc6893d4e3071, run: "node /tmp/proof/boot-and-crash.mjs http://127.0.0.1:4173 proof --boot-only" }
+          # A screen may take 150 s (webkit) or 60 s (desktop), so a shard must hold few
+          # enough to end inside timeout-minutes: with 35 desktop screens in one it could not.
+          - { name: webkit-1, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 1/8" }
+          - { name: webkit-2, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 2/8" }
+          - { name: webkit-3, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 3/8" }
+          - { name: webkit-4, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 4/8" }
+          - { name: webkit-5, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 5/8" }
+          - { name: webkit-6, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 6/8" }
+          - { name: webkit-7, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 7/8" }
+          - { name: webkit-8, browser: webkit, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine webkit --shard 8/8" }
+          - { name: desktop-1, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 1/4" }
+          - { name: desktop-2, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 2/4" }
+          - { name: desktop-3, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 3/4" }
+          - { name: desktop-4, browser: chromium, run: "node scripts/proof/ui-sweep.mjs http://127.0.0.1:4173 proof --engine chromium --desktop --limit 25 --screen-ms 60000 --shard 4/4" }
+    name: ${{ matrix.name }}
+    steps:
+      # Only what the app is built from: the full tree is 9 GB of evidence.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref || github.sha }}
+          filter: blob:none
+          sparse-checkout: |
+            src
+            plugins
+            public
+            scripts
+            services
+            studio
+            supabase
+            policies
+            tests
+            agent
+            .agents
+            engineering
+            leluverse/self
+            leluverse/forge
+      - name: The measuring script, also for a commit older than it
+        run: mkdir -p /tmp/proof && curl -sfL "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/proof/boot-and-crash.mjs" -o /tmp/proof/boot-and-crash.mjs
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: latest }
+      - run: bun install --frozen-lockfile
+      - run: ln -s "$PWD/node_modules" /tmp/proof/node_modules && bunx vite build
+      - run: bunx playwright install --with-deps ${{ matrix.browser }}
+      - name: The real server
+        run: |
+          PORT=4173 bun run server.ts > /tmp/serve.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:4173/healthz && break; sleep 1; done
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
+      - name: The server is still the same process, and says how it held up
+        if: always()
+        run: curl -sf http://127.0.0.1:4173/healthz | tee proof/healthz.json; grep -n "crash guard" /tmp/serve.log | head -40 || true; cp /tmp/serve.log proof/serve.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof-${{ matrix.name }}
+          path: proof

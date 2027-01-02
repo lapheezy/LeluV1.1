@@ -22,6 +22,7 @@ import {
   autoArrange,
   dockOrder,
   migrateLayout,
+  patchEntry,
   placeManual,
   readLayout,
   releaseManual,
@@ -32,12 +33,14 @@ import {
   restoreAutoLayout,
   setMinimized,
   setPinned,
+  swapPosture,
   workspaceEntries,
   type LayoutRect,
   type LayoutViewport,
   type ModuleLayoutEntry,
   type WorkspaceLayout,
 } from "./moduleLayout";
+import { isCompact } from "../../../../core/interface/WorkspaceSteward";
 
 type Listener = (layout: WorkspaceLayout) => void;
 
@@ -54,6 +57,13 @@ function defaultViewport(): LayoutViewport {
     width: window.visualViewport?.width ?? window.innerWidth,
     height: window.visualViewport?.height ?? window.innerHeight,
   };
+}
+
+/** Is a text field focused on a touch screen (so the keyboard is what changed the height)? */
+function typingOnScreen(): boolean {
+  if (typeof document === "undefined") return false;
+  const el = document.activeElement as HTMLElement | null;
+  return Boolean(el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.isContentEditable));
 }
 
 function readJson<T>(key: string): T | null {
@@ -74,7 +84,9 @@ export default class ModuleLayoutStore {
   private constructor() {
     const stored = readJson<WorkspaceLayout>(LAYOUT_STORAGE_KEY);
     if (stored) {
-      const parsed = readLayout(stored);
+      // Clamped to the screen the rects were made on; fitting them to THIS one
+      // is viewportChanged's work below (clamping first would lose their place).
+      const parsed = readLayout(stored, stored.viewport ?? this.viewport);
       this.layout = parsed.layout;
       this.migration = { skipped: parsed.skipped, migrated: parsed.layout.entries.map((e) => e.moduleId) };
     } else {
@@ -89,6 +101,13 @@ export default class ModuleLayoutStore {
       this.layout = migrated.layout;
       this.migration = { skipped: migrated.skipped, migrated: migrated.migrated };
       this.persist();
+    }
+    // Saved on another screen (a desktop session reopened on a phone): fit it here.
+    const made = this.layout.viewport;
+    if (made) {
+      const here = this.viewport;
+      this.viewport = made;
+      this.viewportChanged(here);
     }
   }
 
@@ -134,7 +153,7 @@ export default class ModuleLayoutStore {
   }
 
   private commit(entries: ModuleLayoutEntry[]): WorkspaceLayout {
-    this.layout = { ...this.layout, entries, updatedAt: Date.now() };
+    this.layout = { ...this.layout, entries, updatedAt: Date.now(), viewport: this.viewport };
     this.persist();
     for (const listener of this.listeners) listener(this.layout);
     return this.layout;
@@ -172,6 +191,64 @@ export default class ModuleLayoutStore {
     );
   }
 
+  entry(moduleId: string): ModuleLayoutEntry | null {
+    return this.layout.entries.find((entry) => entry.moduleId === moduleId) ?? null;
+  }
+
+  /** Change how a window is presented (form, edge, share, look, group) in one write. */
+  present(moduleId: string, patch: Partial<Omit<ModuleLayoutEntry, "moduleId">>): void {
+    this.ensure(moduleId);
+    this.commit(patchEntry(this.layout.entries, moduleId, patch));
+  }
+
+  /** Put a whole arrangement back (undoing something LÉLU did). */
+  replace(entries: ModuleLayoutEntry[]): void {
+    this.commit(entries);
+  }
+
+  /** Put a window in another's frame, as tabs; it takes that frame's place and form. */
+  tabWith(moduleId: string, otherId: string): void {
+    if (moduleId === otherId) return;
+    this.ensure(moduleId);
+    this.ensure(otherId);
+    const other = this.entry(otherId)!;
+    const group = other.group ?? `tabs-${otherId}`;
+    this.commit(
+      this.dissolve(
+        this.layout.entries.map((entry) =>
+          entry.moduleId === moduleId
+            ? { ...entry, group, rect: other.rect, manual: other.manual, form: other.form, edge: other.edge, share: other.share }
+            : entry.moduleId === otherId ? { ...entry, group } : entry,
+        ),
+      ),
+    );
+  }
+
+  /** Take a window out of its frame. */
+  untab(moduleId: string): void {
+    this.commit(this.dissolve(this.layout.entries.map((entry) => (entry.moduleId === moduleId ? { ...entry, group: undefined } : entry))));
+  }
+
+  /** A frame with one window left in it is not a tab group. */
+  private dissolve(entries: ModuleLayoutEntry[]): ModuleLayoutEntry[] {
+    const count = new Map<string, number>();
+    for (const entry of entries) if (entry.group) count.set(entry.group, (count.get(entry.group) ?? 0) + 1);
+    return entries.map((entry) => (entry.group && count.get(entry.group) === 1 ? { ...entry, group: undefined } : entry));
+  }
+
+  /**
+   * The hand has taken over the arrangement: every window on screen keeps the
+   * place it is in, so moving one never makes the others jump.
+   */
+  hold(rects: Record<string, LayoutRect>, viewport = defaultViewport()): void {
+    let entries = this.layout.entries;
+    for (const [id, rect] of Object.entries(rects)) {
+      const entry = entries.find((e) => e.moduleId === id);
+      if (entry && !entry.manual && (!entry.form || entry.form === "auto")) entries = placeManual(entries, id, rect, viewport);
+    }
+    if (entries !== this.layout.entries) this.commit(entries);
+  }
+
   release(moduleId: string): void {
     this.commit(releaseManual(this.layout.entries, moduleId));
   }
@@ -201,6 +278,19 @@ export default class ModuleLayoutStore {
     const previous = this.viewport;
     this.viewport = next;
     if (Math.abs(previous.width - next.width) < 2 && Math.abs(previous.height - next.height) < 2) return;
+    /*
+     * The on-screen keyboard takes height and gives it back. It is not another
+     * screen: scaling to it and back left hand-placed windows a little smaller
+     * after every message typed.
+     */
+    if (isCompact(previous) && previous.width === next.width && next.height < previous.height && typingOnScreen()) {
+      this.viewport = previous;
+      return;
+    }
+    if (isCompact(previous) !== isCompact(next)) {
+      this.commit(reflowForViewport(swapPosture(this.layout.entries), next));
+      return;
+    }
     const scaled = scaleToViewport(this.layout.entries, previous, next);
     const reflowed = reflowForViewport(scaled, next);
     /*
@@ -213,7 +303,7 @@ export default class ModuleLayoutStore {
     const entries =
       next.width >= 900 && chats.length === 1
         ? reflowed.map((entry) =>
-            entry.moduleId.startsWith("chat:")
+            entry.moduleId.startsWith("chat:") && !entry.manual && !entry.form
               ? {
                   ...entry,
                   rect: {
@@ -247,6 +337,6 @@ export default class ModuleLayoutStore {
   }
 
   forget(moduleId: string): void {
-    this.commit(removeEntry(this.layout.entries, moduleId));
+    this.commit(this.dissolve(removeEntry(this.layout.entries, moduleId)));
   }
 }

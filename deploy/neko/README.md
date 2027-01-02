@@ -52,7 +52,7 @@ dig +short A neko.your-domain.example
 
 ```bash
 ssh root@157.173.116.95
-git clone --branch mission/h1-59-universal-visual-engineering https://github.com/lapheezy/LeluV1.1.git /root/lelu-src
+git clone --branch main https://github.com/lapheezy/LeluV1.1.git /root/lelu-src
 cd /root/lelu-src/deploy/neko
 NEKO_DOMAIN=neko.your-domain.example NEKO_ACME_EMAIL=you@example.com bash install.sh
 ```

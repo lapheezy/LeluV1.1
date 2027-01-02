@@ -82,6 +82,7 @@ const EXACT_FAMILIES: Record<string, CapabilityFamily[]> = {
   "project.commit": ["engineering"],
 
   "workspace.arrange": ["world"],
+  "workspace.window": ["world"],
   "workspace.stage": ["world"],
   "workspace.transform": ["world"],
   "workspace.from_image": ["research", "fashion", "product", "creative"],

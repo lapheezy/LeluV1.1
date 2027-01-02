@@ -55,7 +55,24 @@ class UserManager {
    * Initialize
    * ==========================================================
    */
-  public async initialize():
+  private readyPromise: Promise<void> | null = null;
+
+  public initialize(): Promise<void> {
+    if (this.profile) return Promise.resolve();
+    if (!this.readyPromise) {
+      this.readyPromise = this.loadProfile().finally(() => {
+        this.readyPromise = null;
+      });
+    }
+    return this.readyPromise;
+  }
+
+  /** Wait for profile hydration without starting a second IndexedDB open. */
+  public ready(): Promise<void> {
+    return this.profile ? Promise.resolve() : this.initialize();
+  }
+
+  private async loadProfile():
 
     Promise<void> {
 

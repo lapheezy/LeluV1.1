@@ -16,13 +16,10 @@ import { makeWorkspace } from "./workspaceImages";
 import { allFamilies } from "../../../core/worlds/ThemeFamilies";
 import { PLACES, placeWorld } from "../../../core/worlds/Places";
 import { SLOTS, type LayerSlot, type Quality, type RenderMode, type WorldConfig, type WorldLayer } from "../../../core/worlds/WorldSchema";
-import { activate, activeWorld, addWorld, applyEdit, combineInto, createWorld, deleteWorld, duplicateWorld, exportWorld, importWorld, renameWorld, resetWorld, savedWorlds, subscribeWorlds } from "../../../core/worlds/WorldStore";
+import { useActiveWorld } from "./useActiveWorld";
+import { activate, addWorld, applyEdit, combineInto, createWorld, deleteWorld, duplicateWorld, exportWorld, importWorld, renameWorld, resetWorld, savedWorlds, subscribeWorlds } from "../../../core/worlds/WorldStore";
 
 const SLOT_LABEL: Record<LayerSlot, string> = { foundation: "Environment", atmosphere: "Atmosphere", objects3d: "3D objects", graphics2d: "2D graphics", spatialUI: "Panel frames", motion: "Motion" };
-
-export function useActiveWorld(): WorldConfig | null {
-  return useSyncExternalStore(subscribeWorlds, activeWorld, activeWorld);
-}
 
 export interface Compare {
   placeId: string;

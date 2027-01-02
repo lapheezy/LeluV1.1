@@ -1,0 +1,1588 @@
+{
+ "url": "http://localhost:3024/",
+ "wallFirstUi": 2596,
+ "bootUiMs": 2535,
+ "perf": [
+  [
+   3880,
+   "[perf] APP_START @ 3880ms"
+  ],
+  [
+   3993,
+   "[perf] PROVIDER_READY @ 3993ms"
+  ],
+  [
+   3998,
+   "[perf] BOOTSTRAP_DONE @ 3998ms"
+  ]
+ ],
+ "marks": [
+  [
+   "lelu:APP_START",
+   3880
+  ],
+  [
+   "lelu:PROVIDER_READY",
+   3993
+  ],
+  [
+   "lelu:BOOTSTRAP_DONE",
+   3998
+  ]
+ ],
+ "longTasks": [
+  [
+   2241,
+   86
+  ],
+  [
+   2339,
+   171
+  ],
+  [
+   2538,
+   52
+  ],
+  [
+   3875,
+   127
+  ],
+  [
+   4113,
+   201
+  ],
+  [
+   4444,
+   57
+  ],
+  [
+   4507,
+   482
+  ],
+  [
+   5874,
+   62
+  ],
+  [
+   9578,
+   55
+  ],
+  [
+   10150,
+   62
+  ],
+  [
+   10650,
+   87
+  ],
+  [
+   10776,
+   80
+  ],
+  [
+   11449,
+   111
+  ],
+  [
+   11752,
+   58
+  ],
+  [
+   12201,
+   86
+  ],
+  [
+   12360,
+   55
+  ],
+  [
+   12562,
+   61
+  ],
+  [
+   12683,
+   53
+  ],
+  [
+   12981,
+   53
+  ],
+  [
+   13428,
+   57
+  ],
+  [
+   13578,
+   154
+  ]
+ ],
+ "tbtMs": 1160,
+ "errors": [],
+ "tasks": [
+  {
+   "idx": 1,
+   "start": 2241,
+   "duration": 86,
+   "samples": 136,
+   "self": [
+    [
+     "(idle)@(native)",
+     80
+    ],
+    [
+     "(program)@(native)",
+     5
+    ]
+   ],
+   "scripts": [],
+   "stacks": [
+    [
+     "(root)@(native) <- (idle)@(native)",
+     80
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     5
+    ]
+   ],
+   "res": [
+    "rolldown-runtime-DAXXjFlN.js(1KB 1714-1871)",
+    "boot-vendor-CN0fDqaZ.js(228KB 1714-2227)"
+   ]
+  },
+  {
+   "idx": 2,
+   "start": 2339,
+   "duration": 171,
+   "samples": 240,
+   "self": [
+    [
+     "(idle)@(native)",
+     55
+    ],
+    [
+     "(anon)@index-BYViOdgm.js:1:1",
+     23
+    ],
+    [
+     "(program)@(native)",
+     20
+    ],
+    [
+     "(anon)@boot-vendor-CN0fDqaZ.js:1:10351",
+     7
+    ],
+    [
+     "(anon)@boot-vendor-CN0fDqaZ.js:1:17339",
+     6
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     55
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     36
+    ],
+    [
+     "rolldown-runtime-DAXXjFlN.js",
+     3
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (idle)@(native)",
+     55
+    ],
+    [
+     "(root)@(native) <- (anon)@index-BYViOdgm.js:1:1",
+     23
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     20
+    ],
+    [
+     "(root)@(native) <- (anon)@index-BYViOdgm.js:1:1 <- getInstance@index-BYViOdgm.js:22:20078 <- e@index-BYViOdgm.js:22:18927 <- ensureSeeded@index-BYViOdgm.js:22:22997 <- commit@index-BYViOdgm.js:4:15362 <- flush@index-BYViOdgm.js:4:15418 <- write@index-BYViOdgm.js:22:18967",
+     12
+    ],
+    [
+     "(root)@(native) <- (anon)@index-BYViOdgm.js:1:1 <- (anon)@rolldown-runtime-DAXXjFlN.js:1:259 <- (anon)@boot-vendor-CN0fDqaZ.js:9:36301 <- (anon)@rolldown-runtime-DAXXjFlN.js:1:259 <- (anon)@boot-vendor-CN0fDqaZ.js:1:17339 <- (anon)@rolldown-runtime-DAXXjFlN.js:1:259 <- (anon)@boot-vendor-CN0fDqaZ.js:1:13835",
+     7
+    ]
+   ],
+   "res": [
+    "boot-vendor-CN0fDqaZ.js(228KB 1714-2227)",
+    "GenesisSurfaceController-G-nBHRSi.js(4KB 2506-2849)",
+    "LeluCompanion-BNkUwTMz.js(11KB 2507-2916)",
+    "InterfaceShell-C8yeumJP.js(2KB 2507-2875)",
+    "CosmosOverview-7FG5xS73.js(3KB 2507-2886)"
+   ]
+  },
+  {
+   "idx": 3,
+   "start": 2538,
+   "duration": 52,
+   "samples": 64,
+   "self": [
+    [
+     "zE@index-BYViOdgm.js:135:62189",
+     35
+    ],
+    [
+     "Eo@boot-vendor-CN0fDqaZ.js:8:47402",
+     3
+    ],
+    [
+     "useMemo@boot-vendor-CN0fDqaZ.js:8:59782",
+     2
+    ],
+    [
+     "Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     2
+    ],
+    [
+     "(anon)@index-BYViOdgm.js:144:61597",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     44
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     8
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     53
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617",
+     1
+    ]
+   ],
+   "res": [
+    "boot-vendor-CN0fDqaZ.js(228KB 1714-2227)",
+    "GenesisSurfaceController-G-nBHRSi.js(4KB 2506-2849)",
+    "LeluCompanion-BNkUwTMz.js(11KB 2507-2916)",
+    "InterfaceShell-C8yeumJP.js(2KB 2507-2875)",
+    "CosmosOverview-7FG5xS73.js(3KB 2507-2886)",
+    "runtimeKernel-Dzz-bFzI.js(4KB 2616-2842)"
+   ]
+  },
+  {
+   "idx": 4,
+   "start": 3875,
+   "duration": 127,
+   "samples": 111,
+   "self": [
+    [
+     "(program)@(native)",
+     75
+    ],
+    [
+     "(idle)@(native)",
+     21
+    ],
+    [
+     "v@boot-vendor-CN0fDqaZ.js:8:40395",
+     4
+    ],
+    [
+     "Rk@index-BYViOdgm.js:144:64477",
+     4
+    ],
+    [
+     "Uc@boot-vendor-CN0fDqaZ.js:8:91546",
+     4
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     15
+    ],
+    [
+     "index-BYViOdgm.js",
+     5
+    ],
+    [
+     "LeluCharacterStore-sY2-DeWR.js",
+     3
+    ],
+    [
+     "LeluCharacter-BVHvhp0Q.js",
+     3
+    ],
+    [
+     "phoneBudget-CN6U5KoI.js",
+     2
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     75
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     21
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     14
+    ],
+    [
+     "Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619",
+     9
+    ],
+    [
+     "El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712",
+     5
+    ]
+   ],
+   "res": [
+    "SpatialSeal-CuxC918l.js(0KB 3489-3494)",
+    "SpatialAdapter-vSnsa3dh.js(4KB 3501-3506)",
+    "topic-C5zK7cWw.js(4KB 3509-3525)",
+    "AIProviderRegistry-CsHzHDID.js(6KB 3510-3532)",
+    "OpenRouterProvider-C1MLCvW9.js(5KB 3512-3537)",
+    "GroqProvider-DNajIcye.js(4KB 3512-3553)",
+    "GitHubModelsProvider-B_wK0Wqu.js(3KB 3513-3554)",
+    "CerebrasProvider-CjrC_1hH.js(3KB 3513-3554)",
+    "MistralProvider-BtYTgQ8R.js(3KB 3513-3543)",
+    "FireworksProvider-C29FNkzF.js(3KB 3513-3571)",
+    "AnthropicProvider-CpBKl_Xm.js(9KB 3513-3561)",
+    "GeminiProvider-D2Ucre8-.js(4KB 3515-3573)"
+   ]
+  },
+  {
+   "idx": 5,
+   "start": 4113,
+   "duration": 201,
+   "samples": 224,
+   "self": [
+    [
+     "(program)@(native)",
+     59
+    ],
+    [
+     "Uc@boot-vendor-CN0fDqaZ.js:8:91546",
+     26
+    ],
+    [
+     "console.info@(native):7:18",
+     15
+    ],
+    [
+     "fetch@(native)",
+     8
+    ],
+    [
+     "print@ExecutionLogger--oGv9vZP.js:1:283",
+     6
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     39
+    ],
+    [
+     "index-BYViOdgm.js",
+     13
+    ],
+    [
+     "ExecutionLogger--oGv9vZP.js",
+     6
+    ],
+    [
+     "IndexedDBStore-Dj4AyRAX.js",
+     6
+    ],
+    [
+     "AIProviderRegistry-CsHzHDID.js",
+     5
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     59
+    ],
+    [
+     "(root)@(native) <- (anon)@index-BYViOdgm.js:144:40632 <- m@runtimeKernel-Dzz-bFzI.js:2:2395 <- f@runtimeKernel-Dzz-bFzI.js:2:1823 <- (anon)@runtimeKernel-Dzz-bFzI.js:2:1840 <- start@Bootstrap-UBN0X48-.js:2:1095 <- initialize@AIService-zlhCXgr1.js:2:10736 <- doInitialize@AIService-zlhCXgr1.js:2:10959",
+     35
+    ],
+    [
+     "El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712",
+     28
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Au@boot-vendor-CN0fDqaZ.js:8:114652 <- ju@boot-vendor-CN0fDqaZ.js:8:115500 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     17
+    ],
+    [
+     "Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619",
+     11
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 6,
+   "start": 4444,
+   "duration": 57,
+   "samples": 29,
+   "self": [
+    [
+     "(program)@(native)",
+     21
+    ],
+    [
+     "(anon)@useChatWindowMemory-CoD5Htm3.js:1:737",
+     20
+    ],
+    [
+     "vl@boot-vendor-CN0fDqaZ.js:8:99792",
+     10
+    ],
+    [
+     "(idle)@(native)",
+     7
+    ],
+    [
+     "querySelector@(native)",
+     6
+    ]
+   ],
+   "scripts": [
+    [
+     "useChatWindowMemory-CoD5Htm3.js",
+     20
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     13
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     21
+    ],
+    [
+     "Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619",
+     20
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- (anon)@boot-vendor-CN0fDqaZ.js:8:117035 <- Uu@boot-vendor-CN0fDqaZ.js:8:119409 <- id@boot-vendor-CN0fDqaZ.js:8:121190 <- ld@boot-vendor-CN0fDqaZ.js:8:122953 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161",
+     10
+    ],
+    [
+     "gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792",
+     10
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     7
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 7,
+   "start": 4507,
+   "duration": 482,
+   "samples": 345,
+   "self": [
+    [
+     "o@LeluRigRenderer-ByL1m4nE.js:1:208",
+     319
+    ],
+    [
+     "(program)@(native)",
+     116
+    ],
+    [
+     "(idle)@(native)",
+     37
+    ],
+    [
+     "fetch@(native)",
+     4
+    ],
+    [
+     "(anon)@IndexedDBStore-Dj4AyRAX.js:1:711",
+     3
+    ]
+   ],
+   "scripts": [
+    [
+     "LeluRigRenderer-ByL1m4nE.js",
+     319
+    ],
+    [
+     "IndexedDBStore-Dj4AyRAX.js",
+     3
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     2
+    ],
+    [
+     "LeluCharacter-BVHvhp0Q.js",
+     2
+    ],
+    [
+     "UserProfileStore-BN2DCGgX.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619",
+     319
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     116
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     37
+    ],
+    [
+     "(root)@(native) <- kh@index-BYViOdgm.js:31:26996 <- fetch@(native)",
+     4
+    ],
+    [
+     "(root)@(native) <- save@IndexedDBStore-Dj4AyRAX.js:1:658 <- (anon)@IndexedDBStore-Dj4AyRAX.js:1:711",
+     3
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 8,
+   "start": 5874,
+   "duration": 62,
+   "samples": 56,
+   "self": [
+    [
+     "(program)@(native)",
+     29
+    ],
+    [
+     "Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     7
+    ],
+    [
+     "$@GenesisInterface-dGyysLZL.js:2:11474",
+     4
+    ],
+    [
+     "(anon)@VisualInterface-CZ6FI1Ln.js:1:5943",
+     2
+    ],
+    [
+     "(idle)@(native)",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     17
+    ],
+    [
+     "GenesisInterface-dGyysLZL.js",
+     4
+    ],
+    [
+     "VisualInterface-CZ6FI1Ln.js",
+     3
+    ],
+    [
+     "index-BYViOdgm.js",
+     2
+    ],
+    [
+     "LeluCompanion-BNkUwTMz.js",
+     2
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     29
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     28
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     2
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- _u@boot-vendor-CN0fDqaZ.js:8:111985 <- Lu@boot-vendor-CN0fDqaZ.js:8:116697",
+     2
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Fu@boot-vendor-CN0fDqaZ.js:8:116274",
+     1
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 9,
+   "start": 9578,
+   "duration": 55,
+   "samples": 93,
+   "self": [
+    [
+     "(idle)@(native)",
+     25
+    ],
+    [
+     "(program)@(native)",
+     15
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     5
+    ],
+    [
+     "Eo@boot-vendor-CN0fDqaZ.js:8:47402",
+     1
+    ],
+    [
+     "Qp@index-BYViOdgm.js:23:53218",
+     1
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     8
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     4
+    ],
+    [
+     "Bootstrap-UBN0X48-.js",
+     1
+    ],
+    [
+     "SelfDevelopmentLoop-LgFQf_PA.js",
+     1
+    ],
+    [
+     "LeluCharacter-BVHvhp0Q.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (idle)@(native)",
+     25
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     15
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449",
+     5
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     4
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:61202 <- Qp@index-BYViOdgm.js:23:53218",
+     1
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 10,
+   "start": 10150,
+   "duration": 62,
+   "samples": 94,
+   "self": [
+    [
+     "(program)@(native)",
+     33
+    ],
+    [
+     "fetch@(native)",
+     3
+    ],
+    [
+     "getAll@index-BYViOdgm.js:23:16045",
+     3
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     3
+    ],
+    [
+     "up@boot-vendor-CN0fDqaZ.js:9:28390",
+     3
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     11
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     9
+    ],
+    [
+     "UsageAnalytics-Bub-uj0o.js",
+     5
+    ],
+    [
+     "SelfDevelopmentLoop-LgFQf_PA.js",
+     1
+    ],
+    [
+     "ExecutionTelemetry-CSRKDUIK.js",
+     0
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     33
+    ],
+    [
+     "(root)@(native) <- (anon)@ExecutionTelemetry-CSRKDUIK.js:1:559 <- flush@ExecutionTelemetry-CSRKDUIK.js:1:609 <- fetch@(native)",
+     3
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449 <- getAll@index-BYViOdgm.js:23:16045",
+     3
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449",
+     3
+    ],
+    [
+     "(root)@(native) <- up@boot-vendor-CN0fDqaZ.js:9:28390",
+     3
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 11,
+   "start": 10650,
+   "duration": 87,
+   "samples": 95,
+   "self": [
+    [
+     "(program)@(native)",
+     57
+    ],
+    [
+     "querySelectorAll@(native)",
+     7
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     5
+    ],
+    [
+     "h@index-BYViOdgm.js:135:64402",
+     4
+    ],
+    [
+     "(anon)@boot-vendor-CN0fDqaZ.js:8:43073",
+     4
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     11
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     9
+    ],
+    [
+     "worldLabelGuard-D7r73GlC.js",
+     3
+    ],
+    [
+     "VisualInterface-CZ6FI1Ln.js",
+     1
+    ],
+    [
+     "NeuralMapSteward-aNYNGEYz.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     57
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391 <- s@worldLabelGuard-D7r73GlC.js:1:212 <- querySelectorAll@(native)",
+     7
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     5
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449",
+     5
+    ],
+    [
+     "(root)@(native) <- h@index-BYViOdgm.js:135:64402",
+     4
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 12,
+   "start": 10776,
+   "duration": 80,
+   "samples": 114,
+   "self": [
+    [
+     "(program)@(native)",
+     27
+    ],
+    [
+     "write@index-BYViOdgm.js:4:21323",
+     19
+    ],
+    [
+     "h@AgentIdentityContract-BXKBdfK6.js:1:8243",
+     6
+    ],
+    [
+     "profileFor@AgentDevelopmentEngine-0p39cX_m.js:2:3105",
+     2
+    ],
+    [
+     "l@AgentIdentityContract-BXKBdfK6.js:1:577",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     25
+    ],
+    [
+     "AgentIdentityContract-BXKBdfK6.js",
+     11
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     5
+    ],
+    [
+     "AgentPersonalityProfile-BqH1Vtqd.js",
+     3
+    ],
+    [
+     "SelfDevelopmentLoop-LgFQf_PA.js",
+     2
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     27
+    ],
+    [
+     "(root)@(native) <- runOnce@SelfDevelopmentLoop-LgFQf_PA.js:18:5277 <- run@AgentReflectionScheduler-Bmfl2Hxk.js:1:978 <- profileFor@AgentDevelopmentEngine-0p39cX_m.js:2:3105 <- persistProfile@AgentDevelopmentEngine-0p39cX_m.js:2:3027 <- save@AgentDevelopmentEngine-0p39cX_m.js:2:2977 <- set@index-BYViOdgm.js:4:24996 <- write@index-BYViOdgm.js:4:21323",
+     19
+    ],
+    [
+     "(root)@(native) <- runOnce@SelfDevelopmentLoop-LgFQf_PA.js:18:5277 <- run@AgentReflectionScheduler-Bmfl2Hxk.js:1:978 <- profileFor@AgentDevelopmentEngine-0p39cX_m.js:2:3105 <- h@AgentIdentityContract-BXKBdfK6.js:1:8243",
+     6
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     5
+    ],
+    [
+     "(root)@(native) <- runOnce@SelfDevelopmentLoop-LgFQf_PA.js:18:5277 <- run@AgentReflectionScheduler-Bmfl2Hxk.js:1:978 <- profileFor@AgentDevelopmentEngine-0p39cX_m.js:2:3105",
+     2
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 13,
+   "start": 11449,
+   "duration": 111,
+   "samples": 167,
+   "self": [
+    [
+     "(program)@(native)",
+     52
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     8
+    ],
+    [
+     "assess@SelfDevelopmentLoop-LgFQf_PA.js:5:5344",
+     5
+    ],
+    [
+     "runCycle@SelfDevelopmentLoop-LgFQf_PA.js:7:10430",
+     4
+    ],
+    [
+     "allSourceFiles@ArchitectureMap-oh65WgO3.js:2:8051",
+     3
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     24
+    ],
+    [
+     "SelfDevelopmentLoop-LgFQf_PA.js",
+     10
+    ],
+    [
+     "DevelopmentJournal-Czz73dK-.js",
+     4
+    ],
+    [
+     "worldLabelGuard-D7r73GlC.js",
+     3
+    ],
+    [
+     "ArchitectureMap-oh65WgO3.js",
+     3
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     52
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449",
+     8
+    ],
+    [
+     "(root)@(native) <- run@StartupDiagnostic-DCAKwhw4.js:1:504 <- assess@SelfDevelopmentLoop-LgFQf_PA.js:5:5344",
+     4
+    ],
+    [
+     "(root)@(native) <- runCycle@SelfDevelopmentLoop-LgFQf_PA.js:7:10430",
+     4
+    ],
+    [
+     "(root)@(native) <- run@SelfDiagnostics-BRoJrjkk.js:1:778 <- allSourceFiles@ArchitectureMap-oh65WgO3.js:2:8051",
+     3
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 14,
+   "start": 11752,
+   "duration": 58,
+   "samples": 86,
+   "self": [
+    [
+     "(program)@(native)",
+     38
+    ],
+    [
+     "appendChild@(native)",
+     5
+    ],
+    [
+     "Ud@boot-vendor-CN0fDqaZ.js:9:11687",
+     3
+    ],
+    [
+     "(anon)@boot-vendor-CN0fDqaZ.js:1:687",
+     2
+    ],
+    [
+     "(idle)@(native)",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     12
+    ],
+    [
+     "VisualInterface-CZ6FI1Ln.js",
+     1
+    ],
+    [
+     "index-BYViOdgm.js",
+     1
+    ],
+    [
+     "AnimatePresence-BqPYnzgn.js",
+     0
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     38
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     15
+    ],
+    [
+     "vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314",
+     2
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     2
+    ],
+    [
+     "gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792",
+     1
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 15,
+   "start": 12201,
+   "duration": 86,
+   "samples": 105,
+   "self": [
+    [
+     "(program)@(native)",
+     50
+    ],
+    [
+     "(idle)@(native)",
+     16
+    ],
+    [
+     "d@LeluCharacter-BVHvhp0Q.js:2:3241",
+     2
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     1
+    ],
+    [
+     "u@VisualInterface-CZ6FI1Ln.js:1:2279",
+     1
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     8
+    ],
+    [
+     "index-BYViOdgm.js",
+     4
+    ],
+    [
+     "LeluCharacter-BVHvhp0Q.js",
+     2
+    ],
+    [
+     "VisualInterface-CZ6FI1Ln.js",
+     1
+    ],
+    [
+     "rolldown-runtime-DAXXjFlN.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     50
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     16
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     11
+    ],
+    [
+     "(root)@(native) <- d@LeluCharacter-BVHvhp0Q.js:2:3241",
+     2
+    ],
+    [
+     "vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314",
+     2
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 16,
+   "start": 12360,
+   "duration": 55,
+   "samples": 74,
+   "self": [
+    [
+     "RegExp: (?=[\\s\\S]*\\b(?:supabase|database|db|persistence|memor(?:y|ies)|voice|tts|moss|speech|microphone|mic|stt|whisper|transcri\\w*|providers?|groq|openrouter|models?|engineering agent|agents?|tools?|runtime|server|backend|api|deploy\\w*|production|https|certificate|login|auth\\w*|sync|chat|yourself|your (?:own )?(?:system|code|runtime|state))\\b)(?=[\\s\\S]*\\b(?:broken|break\\w*|working|not working|isn'?t working|aren'?t working|doesn'?t work|don'?t work|won'?t|fail\\w*|failure|errors?|issues?|problems?|down|503|502|500|401|fix\\w*|repair\\w*|diagnos\\w*|investigat\\w*|debug\\w*|health|status|why)\\b)@(native)",
+     5
+    ],
+    [
+     "settle@index-BYViOdgm.js:133:31363",
+     5
+    ],
+    [
+     "print@ExecutionLogger--oGv9vZP.js:1:283",
+     5
+    ],
+    [
+     "(program)@(native)",
+     4
+    ],
+    [
+     "execute@ProviderResolver-C5uP-vza.js:1:4247",
+     4
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     15
+    ],
+    [
+     "ToolSchemas-BBMmdntd.js",
+     8
+    ],
+    [
+     "ExecutionLogger--oGv9vZP.js",
+     6
+    ],
+    [
+     "ProviderResolver-C5uP-vza.js",
+     5
+    ],
+    [
+     "ToolDispatcher-OXKkSoUt.js",
+     4
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- execute@ProviderResolver-C5uP-vza.js:1:4247 <- executeRung@ProviderResolver-C5uP-vza.js:1:13477 <- f@ProviderResolver-C5uP-vza.js:1:13724 <- executeProvider@ProviderResolver-C5uP-vza.js:4:10475 <- generateWithTools@ProviderResolver-C5uP-vza.js:4:1464 <- d@ToolSchemas-BBMmdntd.js:1:996 <- T@ToolSchemas-BBMmdntd.js:1:9652",
+     14
+    ],
+    [
+     "(root)@(native) <- execute@ProviderResolver-C5uP-vza.js:1:4247 <- executeRung@ProviderResolver-C5uP-vza.js:1:13477 <- f@ProviderResolver-C5uP-vza.js:1:13724 <- executeProvider@ProviderResolver-C5uP-vza.js:4:10475 <- generateWithTools@ProviderResolver-C5uP-vza.js:4:1464 <- d@ToolSchemas-BBMmdntd.js:1:996 <- o@ToolSchemas-BBMmdntd.js:1:191",
+     7
+    ],
+    [
+     "(root)@(native) <- oC@index-BYViOdgm.js:133:32572 <- settle@index-BYViOdgm.js:133:31363",
+     5
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     4
+    ],
+    [
+     "(root)@(native) <- execute@ProviderResolver-C5uP-vza.js:1:4247",
+     4
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 17,
+   "start": 12562,
+   "duration": 61,
+   "samples": 120,
+   "self": [
+    [
+     "i@domProbes-DsLRT2i8.js:1:366",
+     29
+    ],
+    [
+     "querySelectorAll@(native)",
+     9
+    ],
+    [
+     "(program)@(native)",
+     4
+    ],
+    [
+     "vl@boot-vendor-CN0fDqaZ.js:8:99792",
+     2
+    ],
+    [
+     "Uc@boot-vendor-CN0fDqaZ.js:8:91546",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "domProbes-DsLRT2i8.js",
+     29
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     11
+    ],
+    [
+     "index-BYViOdgm.js",
+     3
+    ],
+    [
+     "GenesisCommandPalette-DuoJfe_q.js",
+     1
+    ],
+    [
+     "VisualInterface-CZ6FI1Ln.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- l@domProbes-DsLRT2i8.js:1:686 <- (anon)@domProbes-DsLRT2i8.js:1:769 <- i@domProbes-DsLRT2i8.js:1:366",
+     29
+    ],
+    [
+     "(root)@(native) <- (anon)@boot-vendor-CN0fDqaZ.js:8:123015 <- od@boot-vendor-CN0fDqaZ.js:8:121603 <- id@boot-vendor-CN0fDqaZ.js:8:121190 <- ld@boot-vendor-CN0fDqaZ.js:8:122953 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617",
+     11
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391 <- s@worldLabelGuard-D7r73GlC.js:1:212 <- querySelectorAll@(native)",
+     9
+    ],
+    [
+     "(root)@(native) <- (program)@(native)",
+     4
+    ],
+    [
+     "El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712",
+     4
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 18,
+   "start": 12683,
+   "duration": 53,
+   "samples": 66,
+   "self": [
+    [
+     "(program)@(native)",
+     27
+    ],
+    [
+     "gl@boot-vendor-CN0fDqaZ.js:8:99314",
+     6
+    ],
+    [
+     "u@WorldStore-DfPYcUAJ.js:1:551",
+     3
+    ],
+    [
+     "Eo@boot-vendor-CN0fDqaZ.js:8:47402",
+     2
+    ],
+    [
+     "ia@boot-vendor-CN0fDqaZ.js:8:33945",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     16
+    ],
+    [
+     "WorldStore-DfPYcUAJ.js",
+     3
+    ],
+    [
+     "GenesisInterface-dGyysLZL.js",
+     2
+    ],
+    [
+     "rolldown-runtime-DAXXjFlN.js",
+     1
+    ],
+    [
+     "spatialPresence-CeCgnnri.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     27
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     11
+    ],
+    [
+     "vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314",
+     7
+    ],
+    [
+     "(root)@(native) <- (anon)@boot-vendor-CN0fDqaZ.js:1:1300 <- (anon)@GenesisInterface-dGyysLZL.js:2:2825",
+     2
+    ],
+    [
+     "(root)@(native) <- (anon)@WorkspaceBar-u2TpOIeF.js:1:1 <- u@rolldown-runtime-DAXXjFlN.js:1:651 <- l@rolldown-runtime-DAXXjFlN.js:1:439",
+     1
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 19,
+   "start": 12981,
+   "duration": 53,
+   "samples": 77,
+   "self": [
+    [
+     "(program)@(native)",
+     37
+    ],
+    [
+     "querySelectorAll@(native)",
+     4
+    ],
+    [
+     "n@worldLabelGuard-D7r73GlC.js:1:1391",
+     2
+    ],
+    [
+     "Eo@boot-vendor-CN0fDqaZ.js:8:47402",
+     2
+    ],
+    [
+     "(anon)@PresenceVoice-DKA1YJLX.js:1:647",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     4
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     4
+    ],
+    [
+     "worldLabelGuard-D7r73GlC.js",
+     2
+    ],
+    [
+     "PresenceVoice-DKA1YJLX.js",
+     2
+    ],
+    [
+     "GenesisChat-Tr-4mUyM.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     37
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     6
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391 <- s@worldLabelGuard-D7r73GlC.js:1:212 <- querySelectorAll@(native)",
+     4
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391",
+     2
+    ],
+    [
+     "El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712 <- El@boot-vendor-CN0fDqaZ.js:8:106619 <- Dl@boot-vendor-CN0fDqaZ.js:8:106712",
+     2
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 20,
+   "start": 13428,
+   "duration": 57,
+   "samples": 85,
+   "self": [
+    [
+     "(program)@(native)",
+     30
+    ],
+    [
+     "$@GenesisInterface-dGyysLZL.js:2:11474",
+     5
+    ],
+    [
+     "querySelectorAll@(native)",
+     3
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     3
+    ],
+    [
+     "Ft@boot-vendor-CN0fDqaZ.js:8:5375",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     12
+    ],
+    [
+     "index-BYViOdgm.js",
+     5
+    ],
+    [
+     "GenesisInterface-dGyysLZL.js",
+     5
+    ],
+    [
+     "worldLabelGuard-D7r73GlC.js",
+     2
+    ],
+    [
+     "VisualInterface-CZ6FI1Ln.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     30
+    ],
+    [
+     "(root)@(native) <- re@boot-vendor-CN0fDqaZ.js:1:11635 <- cd@boot-vendor-CN0fDqaZ.js:8:122624 <- gu@boot-vendor-CN0fDqaZ.js:8:110894 <- Ou@boot-vendor-CN0fDqaZ.js:8:114161 <- ku@boot-vendor-CN0fDqaZ.js:8:114617 <- Mu@boot-vendor-CN0fDqaZ.js:8:115542 <- Pc@boot-vendor-CN0fDqaZ.js:8:79664",
+     10
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391 <- s@worldLabelGuard-D7r73GlC.js:1:212 <- querySelectorAll@(native)",
+     3
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449",
+     3
+    ],
+    [
+     "gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792 <- gl@boot-vendor-CN0fDqaZ.js:8:99314 <- vl@boot-vendor-CN0fDqaZ.js:8:99792",
+     2
+    ]
+   ],
+   "res": []
+  },
+  {
+   "idx": 21,
+   "start": 13578,
+   "duration": 154,
+   "samples": 206,
+   "self": [
+    [
+     "(program)@(native)",
+     126
+    ],
+    [
+     "querySelectorAll@(native)",
+     7
+    ],
+    [
+     "update@index-BYViOdgm.js:23:15449",
+     6
+    ],
+    [
+     "n@worldLabelGuard-D7r73GlC.js:1:1391",
+     4
+    ],
+    [
+     "(idle)@(native)",
+     2
+    ]
+   ],
+   "scripts": [
+    [
+     "index-BYViOdgm.js",
+     11
+    ],
+    [
+     "worldLabelGuard-D7r73GlC.js",
+     4
+    ],
+    [
+     "boot-vendor-CN0fDqaZ.js",
+     3
+    ],
+    [
+     "LeluCharacter-BVHvhp0Q.js",
+     1
+    ]
+   ],
+   "stacks": [
+    [
+     "(root)@(native) <- (program)@(native)",
+     126
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391 <- s@worldLabelGuard-D7r73GlC.js:1:212 <- querySelectorAll@(native)",
+     6
+    ],
+    [
+     "(root)@(native) <- u@EngineTick-D4C94mXN.js:1:783 <- (anon)@index-BYViOdgm.js:31:15512 <- (anon)@EngineTick-D4C94mXN.js:1:879 <- update@index-BYViOdgm.js:23:63445 <- update@index-BYViOdgm.js:23:15449",
+     6
+    ],
+    [
+     "(root)@(native) <- n@worldLabelGuard-D7r73GlC.js:1:1391",
+     4
+    ],
+    [
+     "(root)@(native) <- (idle)@(native)",
+     2
+    ]
+   ],
+   "res": []
+  }
+ ]
+}

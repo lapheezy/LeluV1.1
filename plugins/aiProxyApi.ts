@@ -186,6 +186,15 @@ const KNOWLEDGE_PROVIDERS: Record<string, UpstreamKnowledgeProvider> = {
     accept: "application/atom+xml, application/xml;q=0.9, */*;q=0.1",
     minIntervalMs: 3000,
   },
+  // adsb.lol (live aircraft) needs no key and sends no CORS header either, so
+  // no browser could read it: the aircraft layer always failed, and WebKit
+  // reported each attempt as a page error.
+  adsb: {
+    origin: "https://api.adsb.lol",
+    pathPrefix: "/v2/point/",
+    keyVars: [],
+    keyless: true,
+  },
 };
 
 /** Serialises calls to a paced provider: each waits for its own slot. */

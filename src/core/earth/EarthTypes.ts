@@ -9,6 +9,8 @@
  * ==========================================================
  */
 
+import type { EarthImageryStatus, EarthView } from "./EarthImagery";
+
 /** A geographic point on the real Earth. */
 export interface GeoLocation {
   lat: number;
@@ -151,6 +153,12 @@ export interface EarthState {
   active: boolean;
   /** Sun direction in world space for the day/night terminator. */
   sunDirection: { x: number; y: number; z: number };
+  /** What the 3D camera is actually looking at (reported by the globe). */
+  view?: EarthView;
+  /** Which pictures are on the surface, with date, source and confidence. */
+  imagery?: EarthImageryStatus;
+  /** Example traffic is drawn. It is never an observation. */
+  illustrative?: boolean;
 }
 
 /** Structured commands — Chat, voice and tools all use the same router. */
@@ -167,6 +175,9 @@ export type EarthCommand =
   | { op: "query_radius"; lat: number; lon: number; radiusKm: number; layers?: string[] }
   | { op: "reverse_geocode"; lat: number; lon: number }
   | { op: "refresh_layer"; layer: string }
+  | { op: "set_imagery"; mode: "reference" | "observed" }
+  | { op: "set_illustrative"; enabled: boolean }
+  | { op: "explain" }
   | { op: "set_camera"; lat?: number; lon?: number; zoom?: number };
 
 /** Great-circle distance in km between two points. */

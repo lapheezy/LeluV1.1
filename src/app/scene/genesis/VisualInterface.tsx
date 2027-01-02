@@ -23,6 +23,7 @@
  * ==========================================================
  */
 
+import { useEarthHome } from "./earthHome";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useVisual } from "../../../core/visual/useVisual";
 import { COGNITION_STAGES } from "../../../core/visual/VisualEngine";
@@ -425,7 +426,10 @@ export default function VisualInterface() {
 
   // The layer sits behind the workspace/dialogue; its prominence follows
   // the Genesis/Visual interface switch. Core mode keeps a quiet ambient.
-  const prominence = interfaceFocus === "visual" ? 1 : mode === "core" ? 0.18 : 0.4;
+  // At the Earth nothing stands in front of it: this layer's diagram and its
+  // dark wash belong to the living system, not to a globe being read.
+  const atEarth = useEarthHome() && interfaceFocus !== "visual";
+  const prominence = atEarth ? 0 : interfaceFocus === "visual" ? 1 : mode === "core" ? 0.18 : 0.4;
 
   const activeSignals = signals.filter((signal) => signal.mode === mode || signal.mode === "core");
 

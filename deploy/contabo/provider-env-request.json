@@ -1,1 +1,1 @@
-{ "reason": "first injection and 502 recovery (WP06)", "replace": false }
+{ "reason": "verify SSH, sudo and server state on 169.58.148.86; sends no key", "check_only": true, "replace": false }

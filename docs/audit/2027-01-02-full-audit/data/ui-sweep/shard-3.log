@@ -1,0 +1,17 @@
+70 screens in the app, 14 in this shard (chromium iPhone 16e)
+PASS Interface history — versions, restore, permissions — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Open reasoning & planning — 5 pressed, 5 changed something, 0 quiet, 94 covered, 0 failed (capped) 151s
+PASS Open Evolution — self-development engine — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 56s
+PASS Open Earth Core — live spatial intelligence — 6 pressed, 6 changed something, 0 quiet, 30 covered, 0 failed 58s
+PASS Open memory — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 57s
+PASS Open Genesis Studios — Sketch — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 57s
+PASS Open Settings — 3 pressed, 3 changed something, 0 quiet, 32 covered, 0 failed 58s
+PASS Layout: Cosmos Orbit — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 58s
+PASS Layout: Project Hub — 2 pressed, 2 changed something, 0 quiet, 32 covered, 0 failed 58s
+PASS Layout: Retro Terminal — 5 pressed, 5 changed something, 0 quiet, 30 covered, 0 failed 55s
+PASS Layout: Exhibition Hall — 3 pressed, 3 changed something, 0 quiet, 87 covered, 0 failed (capped) 150s
+FAIL Layout: Y2K Aqua — 0 pressed, 0 changed something, 0 quiet, 0 covered, 1 failed 33s
+   ✗ (screen): page.waitForFunction: Timeout 30000ms exceeded.
+PASS Layout: Infinite Scroll — 4 pressed, 4 changed something, 0 quiet, 31 covered, 0 failed 76s
+PASS Go to Genesis Core — 2 pressed, 2 changed something, 0 quiet, 33 covered, 0 failed 62s
+EXIT=1

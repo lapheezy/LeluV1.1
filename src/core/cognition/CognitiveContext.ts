@@ -413,7 +413,8 @@ export function buildCognitiveContext(scope?: string | ContextScope): CognitiveC
 
   const recentErrors = Sentinel.getInstance()
     .getUnacknowledged()
-    .filter((event) => event.severity === "error" || event.severity === "critical")
+    // A strain her crash sense feels belongs here before it is an error: that is the point of sensing it.
+    .filter((event) => event.severity === "error" || event.severity === "critical" || (event.source === "CrashSense" && event.severity === "warning"))
     .slice(0, 5)
     .map((event) => ({
       type: event.type,

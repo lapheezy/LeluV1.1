@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { createPortal } from "react-dom";
 import { useGenesis, type GenesisPanel } from "../GenesisCore";
 import { openChatWorkspace } from "./chatWorkspace";
-import { FORMATS, SECTIONS, gatherBriefing, setWorkspaceFormat, subscribeWorkspaceFormat, workspaceFormat, type BriefItem, type SectionId } from "../../../../core/workspace/briefing";
+import { FORMATS, SECTIONS, gatherDeviceFirst, setWorkspaceFormat, subscribeWorkspaceFormat, workspaceFormat, type BriefItem, type SectionId } from "../../../../core/workspace/briefing";
 import { buildOpeningBriefing, type KnowledgeProviderState, type OpeningBriefing } from "../../../../core/workspace/openingBriefing";
 import { describeContinuousStatus, runContinuousExecution, type ContinuousLoopSnapshot } from "../../../../core/autonomy/ContinuousExecutionLoop";
 import "./cosmosWorkspace.css";
@@ -103,26 +103,27 @@ const ago = (t?: number) => {
 function useBriefing(open: boolean): { items: BriefItem[] | null; opening: OpeningBriefing | null } {
   const [items, setItems] = useState<BriefItem[] | null>(null);
   const [opening, setOpening] = useState<OpeningBriefing | null>(null);
+  const hadAll = useRef(false);
   useEffect(() => {
     if (!open) return;
     let live = true;
-    void (async () => {
-      const [journal, knowledge] = await Promise.all([
-        fetch("/api/self/journal", { signal: AbortSignal.timeout(5000) })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j: { journal?: Array<{ file: string; date: string; title: string }> } | null) => j?.journal ?? [])
-          .catch(() => []),
-        fetch("/api/knowledge/providers", { signal: AbortSignal.timeout(5000) })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((j: { knowledge?: Record<string, KnowledgeProviderState> } | null) => j?.knowledge ?? null)
-          .catch(() => null),
-      ]);
-      const got = await gatherBriefing(journal);
-      if (live) {
-        setItems(got);
-        setOpening(buildOpeningBriefing(got, { knowledge }));
-      }
-    })();
+    const server = Promise.all([
+      fetch("/api/self/journal", { signal: AbortSignal.timeout(5000) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { journal?: Array<{ file: string; date: string; title: string }> } | null) => j?.journal ?? [])
+        .catch(() => []),
+      fetch("/api/knowledge/providers", { signal: AbortSignal.timeout(5000) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: { knowledge?: Record<string, KnowledgeProviderState> } | null) => j?.knowledge ?? null)
+        .catch(() => null),
+    ]).then(([journal, knowledge]) => ({ journal, knowledge }));
+    void gatherDeviceFirst(server, (got, knowledge, complete) => {
+      // Reopened: the full list of last time stays until the new one is complete.
+      if (!live || (!complete && hadAll.current)) return;
+      hadAll.current ||= complete;
+      setItems(got);
+      setOpening(buildOpeningBriefing(got, { knowledge }));
+    });
     return () => {
       live = false;
     };
@@ -232,6 +233,15 @@ export default function CosmosWorkspace() {
       el?.removeEventListener("wheel", onWheel);
     };
   }, [open]);
+
+  // Conversations are listed here: once the list is up, fetch what opening one
+  // needs. Asked for on the press, its ~70 files were most of the wait.
+  const listed = open && items !== null;
+  useEffect(() => {
+    if (!listed) return;
+    void import("../chat/universe/ChatUniverse").catch(() => {});
+    void import("../chat/universe/UniverseChatWindow").catch(() => {});
+  }, [listed]);
 
   const bySection = useMemo(() => {
     const m = new Map<SectionId, BriefItem[]>(SECTIONS.map((s) => [s.id, []]));

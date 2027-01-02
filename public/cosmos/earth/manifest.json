@@ -1,0 +1,25 @@
+{
+  "projection": "EPSG:4326, column 0 = 180°W, row 0 = 90°N",
+  "licence": "NASA imagery: public domain, credit requested. Water mask: © OpenStreetMap contributors, ODbL.",
+  "cloudObservation": "2026-09-22",
+  "sources": {
+    "ng_w.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=BlueMarble_NextGeneration&BBOX=-90,-180,90,0&WIDTH=4096&HEIGHT=4096&FORMAT=image/jpeg",
+    "ng_e.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=BlueMarble_NextGeneration&BBOX=-90,0,90,180&WIDTH=4096&HEIGHT=4096&FORMAT=image/jpeg",
+    "bm_w.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=BlueMarble_ShadedRelief_Bathymetry&BBOX=-90,-180,90,0&WIDTH=4096&HEIGHT=4096&FORMAT=image/jpeg",
+    "bm_e.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=BlueMarble_ShadedRelief_Bathymetry&BBOX=-90,0,90,180&WIDTH=4096&HEIGHT=4096&FORMAT=image/jpeg",
+    "night.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=VIIRS_Black_Marble&BBOX=-90,-180,90,180&WIDTH=4096&HEIGHT=2048&FORMAT=image/jpeg&TIME=2016-01-01",
+    "water.png": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=OSM_Land_Water_Map&BBOX=-90,-180,90,180&WIDTH=4096&HEIGHT=2048&FORMAT=image/png",
+    "cl_NOAA20.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&BBOX=-90,-180,90,180&WIDTH=4096&HEIGHT=2048&FORMAT=image/jpeg&TIME=2026-09-22",
+    "cl_NOAA21.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=VIIRS_NOAA21_CorrectedReflectance_TrueColor&BBOX=-90,-180,90,180&WIDTH=4096&HEIGHT=2048&FORMAT=image/jpeg&TIME=2026-09-22",
+    "cl_SNPP.jpg": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&CRS=EPSG:4326&STYLES=&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&BBOX=-90,-180,90,180&WIDTH=4096&HEIGHT=2048&FORMAT=image/jpeg&TIME=2026-09-22",
+    "m.exr": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/milkyway_2020_4k.exr"
+  },
+  "files": {
+    "day-1024.webp": 32742,
+    "day-2048.webp": 142440,
+    "day-4096.webp": 506154,
+    "data-1024.jpg": 176734,
+    "data-2048.jpg": 566701,
+    "sky-2048.webp": 126352
+  }
+}

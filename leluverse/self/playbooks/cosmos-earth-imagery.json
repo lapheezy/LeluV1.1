@@ -1,0 +1,28 @@
+{
+  "id": "cosmos-earth-imagery",
+  "title": "Rebuild the Cosmos Earth maps from NASA data and check them",
+  "for": "LÉLU",
+  "why": "The Earth in the Cosmos draws its colour, clouds, night lights and Milky Way from NASA products. When the globe, its lighting or its attributions change, the maps and their manifest must be rebuilt from the same named sources and checked before pictures are taken.",
+  "spendsCredits": 0,
+  "learnedFrom": "journal/2026-12-30-cosmos-earth-imagery.md",
+  "steps": [
+    {
+      "id": "build-maps",
+      "title": "Build the Earth and deep-sky maps from NASA GIBS and NASA SVS",
+      "kind": "note",
+      "why": "Run `node scripts/cosmos/build-earth-textures.mjs --cache /tmp/lelu-earth-src --out public/cosmos/earth`. It needs no key and no credit. Downloads go to the cache folder outside the repo, so a second run works offline. It writes day-{1024,2048,4096}.webp, data-{1024,2048}.jpg, sky-2048.webp and manifest.json with every source URL, date and licence."
+    },
+    {
+      "id": "check",
+      "title": "Type check and run the Earth, Eagle Eye and render checks",
+      "kind": "note",
+      "why": "Run `npx tsc -b` and `npx tsx --tsconfig tsconfig.test.json --import ./tests/support/ignore-css.mjs --test --test-concurrency=1 tests/eagle-eye-earth.test.ts tests/eagle-eye-architecture.test.ts tests/planet-texture-pixels.test.ts tests/render-architecture.test.ts tests/render-capability.test.ts tests/render-manager.test.ts tests/background-budget.test.ts`. Never edit a test to make it pass."
+    },
+    {
+      "id": "picture",
+      "title": "Commit, build from the committed tree, then take phone pictures",
+      "kind": "note",
+      "why": "The build stamp shows the commit and becomes `+dirty` when files are uncommitted. Commit the change first, build, then take a 390 x 844 phone picture and check the stamp has no `+dirty`. Keep each picture small and push it with the change."
+    }
+  ]
+}

@@ -296,7 +296,8 @@ export default class AIProviderRegistry {
   }
 
   private async doInitialize(): Promise<void> {
-    for (const provider of this.providers.values()) {
+    // Providers are independent: wait for the slowest, not the sum.
+    await Promise.all([...this.providers.values()].map(async (provider) => {
       try {
         console.info(
           `[AIProviderRegistry] Initializing ${provider.name}...`,
@@ -313,7 +314,7 @@ export default class AIProviderRegistry {
           error,
         );
       }
-    }
+    }));
     this.initialized = true;
   }
 

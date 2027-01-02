@@ -11,7 +11,17 @@
  * ==========================================================
  */
 
-import { Vector3 } from "three";
+/**
+ * A plain 3-vector for the Earth centre. earthView is imported by the DOM
+ * Eagle Eye overlay at startup; importing three's Vector3 here alone pulled
+ * the 367 KB three.core chunk onto every phone after first paint, before any
+ * WebGL canvas existed. The maths here is x/y/z only, so it stays plain.
+ */
+export interface EarthCenter {
+  x: number;
+  y: number;
+  z: number;
+}
 
 export interface EarthViewState {
   /** 0 = world view, 1 = close / city view. */
@@ -99,16 +109,18 @@ export function subscribeEarthView(listener: () => void): () => void {
 }
 
 /** Live world position + radius of the secondary Earth (updated per frame). */
-export const earthWorld = {
-  center: new Vector3(0, 1.15, 0),
+export const earthWorld: { center: EarthCenter; radius: number } = {
+  center: { x: 0, y: 1.15, z: 0 },
   radius: 0,
 };
 
-export function setEarthWorld(center: Vector3, radius: number): void {
-  earthWorld.center.copy(center);
+export function setEarthWorld(center: EarthCenter, radius: number): void {
+  earthWorld.center.x = center.x;
+  earthWorld.center.y = center.y;
+  earthWorld.center.z = center.z;
   earthWorld.radius = radius;
 }
 
-export function getEarthWorld(): { center: Vector3; radius: number } {
+export function getEarthWorld(): { center: EarthCenter; radius: number } {
   return earthWorld;
 }

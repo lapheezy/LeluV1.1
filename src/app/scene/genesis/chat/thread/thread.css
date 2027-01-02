@@ -113,10 +113,11 @@
 @keyframes lq-flow { to { --ang: 360deg; } }
 
 /* ---------------------------------------------------- conversation surface */
-.ts-chat { position: absolute; overflow: auto; z-index: 4; padding: 12px 12px 10px; --r: 28px; scrollbar-width: thin; }
+/* The layout gives it a width that includes its padding; without this it ran past the edge of a phone. */
+.ts-chat { box-sizing: border-box; position: absolute; overflow: auto; z-index: 4; padding: 12px 12px 10px; --r: 28px; scrollbar-width: thin; }
 .ts-chat .lcu-thread, .ts-chat > * { min-width: 0; }
 .ts-chat p, .ts-chat .lcu-bubble { overflow-wrap: anywhere; }
-.ts-chat .lcu-bubble { border-radius: 20px !important; box-shadow: 0 0 0 1px #ffffff1c, 0 0 18px hsl(var(--violet) 95% 60% / .25) !important; }
+.ts-chat .lcu-msg[data-role^="user"] .lcu-bubble { border-radius: 20px !important; box-shadow: 0 0 0 1px #ffffff1c, 0 0 18px hsl(var(--violet) 95% 60% / .25) !important; }
 
 /* ---------------------------------------------------- companion spot */
 .ts-avatar { position: absolute; z-index: 1; pointer-events: none; border-radius: 30px;
