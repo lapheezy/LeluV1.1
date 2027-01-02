@@ -89,6 +89,9 @@ export function ttsHeaderTimeoutMs(characters: number, workerRtf: number | null)
 
 /** How long a status answer is trusted before asking again. */
 const STATUS_TTL_MS = 60_000;
+/** A "no" after her voice was there is a hiccup until proven otherwise: one missed answer made her mute for a minute. */
+const HICCUP_TTL_MS = 3_000;
+let voiceWasThere = false;
 
 let statusCache: { at: number; configured: boolean; workerRtf: number | null } | null = null;
 let current: HTMLAudioElement | null = null;
@@ -805,7 +808,7 @@ async function pump(): Promise<void> {
 export async function elevenLabsReady(): Promise<boolean> {
   if (typeof window === "undefined" || typeof fetch !== "function") return false;
   const now = Date.now();
-  if (statusCache && now - statusCache.at < STATUS_TTL_MS) return statusCache.configured;
+  if (statusCache && now - statusCache.at < (voiceWasThere && !statusCache.configured ? HICCUP_TTL_MS : STATUS_TTL_MS)) return statusCache.configured;
   try {
     const response = await fetch("/api/voice/status", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error(`status ${response.status}`);
@@ -813,6 +816,7 @@ export async function elevenLabsReady(): Promise<boolean> {
     const configured = data.configured === true;
     const workerRtf = typeof data.workerRtf === "number" && Number.isFinite(data.workerRtf) ? data.workerRtf : null;
     statusCache = { at: now, configured, workerRtf };
+    voiceWasThere ||= configured;
     return configured;
   } catch {
     // Unreachable server is reported as unavailable, never assumed working.

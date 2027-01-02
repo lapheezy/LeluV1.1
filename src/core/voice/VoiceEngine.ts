@@ -3239,6 +3239,9 @@ class VoiceEngine {
     if (this.elevenLabsProbe) return this.elevenLabsProbe;
     this.elevenLabsProbe = elevenLabsReady().then((ready) => {
       this.elevenLabs = ready;
+      // A "no" is asked again for the next reply (elevenLabsReady decides how
+      // soon): kept, one bad moment left her silent until the page was reloaded.
+      if (!ready) this.elevenLabsProbe = null;
     });
     return this.elevenLabsProbe;
   }
@@ -3364,17 +3367,19 @@ class VoiceEngine {
     next();
   }
 
-  speakResponse(text: string): void {
+  speakResponse(text: string, asked = false): void {
     if (this.livekit) {
       this.speakThroughLivekit(text);
       return;
     }
+    // The last answer was "no": ask once more for this reply.
+    if (!asked && !this.elevenLabs && !this.elevenLabsProbe) this.elevenLabsSettled = false;
     // Decide the voice only once the server has answered whether it holds
     // hers (bounded: an unreachable server is a "no" after the fetch fails).
     if (!this.elevenLabsSettled) {
       void this.probeElevenLabs().then(() => {
         this.elevenLabsSettled = true;
-        this.speakResponse(text);
+        this.speakResponse(text, true);
       });
       return;
     }

@@ -8,7 +8,7 @@
 #
 # The supervisor runs in its own session (setsid) and keeps, in that same
 # detached group: MOSS-TTS-Nano (cores 2-3, port 8789), local Whisper STT
-# (4 threads, port 8790), the app (cores 0-1, port 4173, VOXCPM_BASE_URL=MOSS,
+# (3 threads, port 8790), the app (cores 0-1, port 4173, VOXCPM_BASE_URL=MOSS,
 # STT_BASE_URL=STT) and a Pinggy HTTPS tunnel. It restarts a dead worker, app
 # or tunnel, writes the public URL to $RUN_DIR/public-url.txt (served by
 # GET /api/public-link) and writes PIDs to $RUN_DIR/pids. No Docker, no Neko,
@@ -96,8 +96,8 @@ ensure_tts() {
 
 ensure_stt() {
   if [ "$(worker_state "http://127.0.0.1:${STT_PORT}")" = "READY" ]; then return; fi
-  log "starting local Whisper STT (${STT_SERVER_MODEL}) on 4 threads (port ${STT_PORT})"
-  STT_HOST=127.0.0.1 STT_PORT="$STT_PORT" STT_THREADS=4 OMP_NUM_THREADS=4 STT_MODEL="$STT_SERVER_MODEL" \
+  log "starting local Whisper STT (${STT_SERVER_MODEL}) on 3 threads (port ${STT_PORT})"
+  STT_HOST=127.0.0.1 STT_PORT="$STT_PORT" STT_THREADS=3 OMP_NUM_THREADS=3 STT_MODEL="$STT_SERVER_MODEL" \
     HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
     nohup taskset -c 0-3 .venv-stt/bin/python services/stt/server.py --warmup \
     >> "$RUN_DIR/stt-worker.log" 2>&1 &

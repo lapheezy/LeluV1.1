@@ -41,3 +41,31 @@ test("work that can wait is dropped the moment the person talks", () => {
   quiet.done();
   notePersonTalking(false);
 });
+
+test("one missed answer about her voice does not make her mute for a minute", async (t) => {
+  const { elevenLabsReady, forgetElevenLabsStatus } = await import("../src/core/voice/elevenLabsTts");
+  const realFetch = globalThis.fetch;
+  const realWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = realWindow ?? {};
+  let up = true;
+  globalThis.fetch = (async () => {
+    if (!up) throw new TypeError("network");
+    return new Response(JSON.stringify({ configured: true, workerRtf: 9.8 }), { headers: { "Content-Type": "application/json" } });
+  }) as typeof fetch;
+  forgetElevenLabsStatus();
+  t.mock.timers.enable({ apis: ["Date"], now: 2_000_000 });
+  try {
+    assert.equal(await elevenLabsReady(), true);
+    t.mock.timers.tick(61_000);
+    up = false;
+    assert.equal(await elevenLabsReady(), false);
+    up = true;
+    assert.equal(await elevenLabsReady(), false, "not asked again at once");
+    t.mock.timers.tick(3_100);
+    assert.equal(await elevenLabsReady(), true);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (realWindow === undefined) delete (globalThis as { window?: unknown }).window;
+    forgetElevenLabsStatus();
+  }
+});
