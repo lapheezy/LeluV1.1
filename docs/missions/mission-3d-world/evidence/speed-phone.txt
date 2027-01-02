@@ -1,0 +1,3 @@
+PASS turning the world {"frames":182,"averageMs":33.1,"p95Ms":61,"worstMs":142,"drawn":179,"triangles":32632,"canvas":[630,595]}
+PASS a character dancing {"frames":168,"averageMs":35.8,"p95Ms":59,"worstMs":72,"drawn":168}
+PASS resting: nothing is drawn {"frames":361,"averageMs":16.7,"p95Ms":18,"worstMs":30,"drawn":0}

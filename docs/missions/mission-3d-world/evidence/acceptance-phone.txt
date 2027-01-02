@@ -1,0 +1,17 @@
+built app at http://127.0.0.1:3000/
+PASS 1. a procedural object from words — Treasure chest, Mushroom 1, Mushroom 2; 27 parts, 2 of wood (5.2 s)
+PASS 2. a reference picture becomes a model — 2 separate parts with depth, picture kept with the world. 2 parts, each your own to change. The object was told from the colours that reach in from its border (29% of the picture). 2 parts: 2 turned like on a lathe. One picture shows one side: the depth and the back are inferred, not seen. (2.2 s)
+PASS 3. choosing and moving single parts — tap chose all 2, second tap one (“green-middle”); dragged 0.56 m; undo put it back (4.4 s)
+PASS 4. physical materials — #ffffff → #e0ab38, metal 1, rough 0.55; the picture changed by 14.2 levels (3.5 s)
+PASS 5. a kept thing placed into an existing world — “A wooden treasure chest beside two red mushrooms” had 27 parts, now 29; the placement is recorded (5.4 s)
+PASS 6. light and camera — 3 sunset lights; camera 3.11,2.45,4.69 → 1.71,3.94,-2.35, kept as the world's own (6.7 s)
+PASS 7. a movement plays — 9 joints move; 81 pictures drawn, 214 points changed between two of them; then her own check looked at the character in its world: not passed, 12 of 15 measures good (12.8 s)
+PASS 8. a picture is taken and saved — A-wooden-treasure-chest-beside-two-red-mushrooms.png, 1280 × 1209, 311 KB (1.1 s)
+PASS 9. the render is compared with a reference — 52% like it, so it does not pass: 52% alike: outline 78%, colours in place 13%, palette 48%, proportions 67% (needs 72%) (3.8 s)
+PASS 10. a real cycle of correction — likeness 52% → 91% in 8 tries, 5 kept, and it passes (10.2 s)
+PASS 11. a thing is written, and read again — A-purple-bottle.glb, 158 KB; 5 of 5 parts came back (Ground, Glass, Liquid, Cork) (2.7 s)
+PASS 12. a whole scene is kept and brought back — version 1 brought 5 parts back; after a full reload the same world (5 parts, 1 version) was open again, 4 worlds in the list (7.6 s)
+PASS 13. phone: one finger, two fingers, tap, sheet — turn, pinch and two-finger pan: 3 of 3 moved the camera; the sheet went from 337 to 161 px; no button under 39 px, nothing wider than the screen (27.3 s)
+PASS 15. missing backends are named and replaced — asked for the Hunyuan3D server: “The Hunyuan3D server could not do it (no 3D generation server is set up (LELU_HUNYUAN3D_URL)), so it was made on this device”; 2 parts; 4 absent backends each name what is used instead (2.5 s)
+PASS 0. no errors in the page
+15 of 15 passed (phone)

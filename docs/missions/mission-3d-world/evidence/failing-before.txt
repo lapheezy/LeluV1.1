@@ -1,0 +1,16 @@
+Failing on a clean copy of the starting commit e581ed60, and unchanged by this mission:
+
+- The cut-out shader never repeats an edge pixel and cannot draw a box around a figure
+- Every Boondocks figure is a whole body standing on the ground with a layered contact shadow
+- The cut-out quad shows the whole figure: the padding expands the quad and never crops the art
+- Boondocks lifts the whole street above the desktop composer bar and leaves the other twelve worlds alone
+- Carried weak points: Boondocks lawn and walkways, Peacock near fronds, Graffiti letters below the phone panel
+- Boondocks characters and title art are cut from the reference photos and kept as repo assets
+- a phone gives an open application window the screen
+- one vest workflow runs all 11 stages, saves files that belong to the run, and delivers only after validation
+- pendant runs all 11 stages through the same engine, fixes a real jewellery defect, and delivers verified files
+- capability: no key means the procedural lane, and the reason says why
+- HTTP: the POST answers before the work is done, and the job is readable while it runs
+- --check stops at a refused login, missing sudo, a missing checkout or enabled Anthropic
+- --check passes without changing the server or printing a value
+- the six worlds pass the checks her own designs must pass

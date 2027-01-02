@@ -1,0 +1,108 @@
+ bun.lock                                                               |   3 +
+ docs/missions/mission-3d-world/CAPABILITIES.md                         |  92 ++++++++++++
+ docs/missions/mission-3d-world/reference/potion.png                    | Bin 0 -> 6170 bytes
+ docs/missions/mission-47-1/REPORT.md                                   |  79 ++++++++++
+ docs/missions/mission-47-1/evidence/round15-frames.txt                 |  13 ++
+ docs/missions/mission-47-1/evidence/round15-worlds.txt                 | 323 ++++++++++++++++++++++++++++++++++++++++
+ docs/missions/mission-47-1/pictures/r15-boondocks-desktop.png          | Bin 0 -> 1353553 bytes
+ docs/missions/mission-47-1/pictures/r15-boondocks-moved-desktop.png    | Bin 0 -> 1163780 bytes
+ docs/missions/mission-47-1/pictures/r15-boondocks-moved-phone.png      | Bin 0 -> 395555 bytes
+ docs/missions/mission-47-1/pictures/r15-boondocks-phone.png            | Bin 0 -> 419483 bytes
+ docs/missions/mission-47-1/pictures/r15-chromium-desktop.png           | Bin 0 -> 1109424 bytes
+ docs/missions/mission-47-1/pictures/r15-chromium-moved-desktop.png     | Bin 0 -> 1120242 bytes
+ docs/missions/mission-47-1/pictures/r15-chromium-moved-phone.png       | Bin 0 -> 376016 bytes
+ docs/missions/mission-47-1/pictures/r15-chromium-phone.png             | Bin 0 -> 387800 bytes
+ docs/missions/mission-47-1/pictures/r15-circuit-desktop.png            | Bin 0 -> 1440619 bytes
+ docs/missions/mission-47-1/pictures/r15-circuit-moved-desktop.png      | Bin 0 -> 1504662 bytes
+ docs/missions/mission-47-1/pictures/r15-circuit-moved-phone.png        | Bin 0 -> 479656 bytes
+ docs/missions/mission-47-1/pictures/r15-circuit-phone.png              | Bin 0 -> 477430 bytes
+ docs/missions/mission-47-1/pictures/r15-crystal-desktop.png            | Bin 0 -> 1253810 bytes
+ docs/missions/mission-47-1/pictures/r15-crystal-moved-desktop.png      | Bin 0 -> 1287343 bytes
+ docs/missions/mission-47-1/pictures/r15-crystal-moved-phone.png        | Bin 0 -> 453574 bytes
+ docs/missions/mission-47-1/pictures/r15-crystal-phone.png              | Bin 0 -> 429407 bytes
+ docs/missions/mission-47-1/pictures/r15-doodle-desktop.png             | Bin 0 -> 1035880 bytes
+ docs/missions/mission-47-1/pictures/r15-doodle-moved-desktop.png       | Bin 0 -> 972622 bytes
+ docs/missions/mission-47-1/pictures/r15-doodle-moved-phone.png         | Bin 0 -> 350849 bytes
+ docs/missions/mission-47-1/pictures/r15-doodle-phone.png               | Bin 0 -> 381315 bytes
+ docs/missions/mission-47-1/pictures/r15-flower-desktop.png             | Bin 0 -> 1072479 bytes
+ docs/missions/mission-47-1/pictures/r15-flower-moved-desktop.png       | Bin 0 -> 1106327 bytes
+ docs/missions/mission-47-1/pictures/r15-flower-moved-phone.png         | Bin 0 -> 375322 bytes
+ docs/missions/mission-47-1/pictures/r15-flower-phone.png               | Bin 0 -> 380059 bytes
+ docs/missions/mission-47-1/pictures/r15-forest-desktop.png             | Bin 0 -> 1273376 bytes
+ docs/missions/mission-47-1/pictures/r15-forest-moved-desktop.png       | Bin 0 -> 1304793 bytes
+ docs/missions/mission-47-1/pictures/r15-forest-moved-phone.png         | Bin 0 -> 385309 bytes
+ docs/missions/mission-47-1/pictures/r15-forest-phone.png               | Bin 0 -> 440056 bytes
+ docs/missions/mission-47-1/pictures/r15-graffiti-desktop.png           | Bin 0 -> 1469650 bytes
+ docs/missions/mission-47-1/pictures/r15-graffiti-moved-desktop.png     | Bin 0 -> 1463258 bytes
+ docs/missions/mission-47-1/pictures/r15-graffiti-moved-phone.png       | Bin 0 -> 350338 bytes
+ docs/missions/mission-47-1/pictures/r15-graffiti-phone.png             | Bin 0 -> 509767 bytes
+ docs/missions/mission-47-1/pictures/r15-matrix-desktop.png             | Bin 0 -> 1484555 bytes
+ docs/missions/mission-47-1/pictures/r15-matrix-moved-desktop.png       | Bin 0 -> 1509297 bytes
+ docs/missions/mission-47-1/pictures/r15-matrix-moved-phone.png         | Bin 0 -> 495907 bytes
+ docs/missions/mission-47-1/pictures/r15-matrix-phone.png               | Bin 0 -> 508431 bytes
+ docs/missions/mission-47-1/pictures/r15-mirror-desktop.png             | Bin 0 -> 1201710 bytes
+ docs/missions/mission-47-1/pictures/r15-mirror-moved-desktop.png       | Bin 0 -> 1296833 bytes
+ docs/missions/mission-47-1/pictures/r15-mirror-moved-phone.png         | Bin 0 -> 375754 bytes
+ docs/missions/mission-47-1/pictures/r15-mirror-phone.png               | Bin 0 -> 383419 bytes
+ docs/missions/mission-47-1/pictures/r15-ocean-desktop.png              | Bin 0 -> 1276292 bytes
+ docs/missions/mission-47-1/pictures/r15-ocean-moved-desktop.png        | Bin 0 -> 1225833 bytes
+ docs/missions/mission-47-1/pictures/r15-ocean-moved-phone.png          | Bin 0 -> 410726 bytes
+ docs/missions/mission-47-1/pictures/r15-ocean-phone.png                | Bin 0 -> 427410 bytes
+ docs/missions/mission-47-1/pictures/r15-peacock-desktop.png            | Bin 0 -> 1227526 bytes
+ docs/missions/mission-47-1/pictures/r15-peacock-moved-desktop.png      | Bin 0 -> 1235702 bytes
+ docs/missions/mission-47-1/pictures/r15-peacock-moved-phone.png        | Bin 0 -> 463945 bytes
+ docs/missions/mission-47-1/pictures/r15-peacock-phone.png              | Bin 0 -> 470918 bytes
+ docs/missions/mission-47-1/pictures/r15-volcano-desktop.png            | Bin 0 -> 1317121 bytes
+ docs/missions/mission-47-1/pictures/r15-volcano-moved-desktop.png      | Bin 0 -> 1352416 bytes
+ docs/missions/mission-47-1/pictures/r15-volcano-moved-phone.png        | Bin 0 -> 383429 bytes
+ docs/missions/mission-47-1/pictures/r15-volcano-phone.png              | Bin 0 -> 426605 bytes
+ leluverse/self/journal/2027-01-02-3d-world-expansion.md                |  72 +++++++++
+ leluverse/self/journal/2027-01-02-all-worlds-explorable-and-real-3d.md |  10 ++
+ leluverse/self/playbooks/build-3d-worlds.json                          |  49 +++++++
+ package-lock.json                                                      |  16 ++
+ package.json                                                           |   1 +
+ plugins/world3dApi.ts                                                  |  95 ++++++++++++
+ scripts/world3d/acceptance.mjs                                         | 100 +++++++++++++
+ scripts/world3d/blender_job.py                                         |  75 ++++++++++
+ scripts/world3d/speed.mjs                                              |  23 +++
+ server.ts                                                              |   3 +
+ src/app/scene/genesis/GenesisCommandPalette.tsx                        |   1 +
+ src/app/scene/genesis/GenesisCore.tsx                                  |   2 +
+ src/app/scene/genesis/GenesisDock.tsx                                  |   1 +
+ src/app/scene/genesis/GenesisInterface.tsx                             |   2 +
+ src/app/scene/genesis/home/coreChat.css                                |   2 +-
+ src/app/scene/genesis/home/homeCatalog.ts                              |   1 +
+ src/app/scene/genesis/interaction/destinations.ts                      |   1 +
+ src/app/scene/genesis/world3d/Viewport3D.ts                            | 253 ++++++++++++++++++++++++++++++++
+ src/app/scene/genesis/world3d/World3DStudio.tsx                        |  87 +++++++++++
+ src/app/scene/genesis/world3d/kit.tsx                                  |  26 ++++
+ src/app/scene/genesis/world3d/panels.tsx                               | 297 +++++++++++++++++++++++++++++++++++++
+ src/app/scene/genesis/world3d/world3d.css                              |  69 +++++++++
+ src/core/Bootstrap.ts                                                  |   3 +
+ src/core/StartupDeferred.ts                                            |   3 +-
+ src/core/creative/kit/Scene3D.ts                                       | 140 ++++++++++++++++--
+ src/core/creative/kit/SceneGeometry.ts                                 | 248 +++++++++++++++++++++++++++++++
+ src/core/interface/CosmosLanguages.ts                                  |   1 +
+ src/core/neural/multiverse/cognitiveArchitecture.generated.json        | 647 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++---------------
+ src/core/projects/AgentSupervision.ts                                  |   2 +
+ src/core/tools/CapabilityFamilies.ts                                   |   9 ++
+ src/core/tools/ToolDispatcher.ts                                       |   3 +-
+ src/core/tools/ToolSchemas.ts                                          |   2 +-
+ src/core/world3d/AssetFactory.ts                                       | 183 +++++++++++++++++++++++
+ src/core/world3d/Backends.ts                                           | 121 +++++++++++++++
+ src/core/world3d/Critic.ts                                             | 267 ++++++++++++++++++++++++++++++++++
+ src/core/world3d/GlbImport.ts                                          |  86 +++++++++++
+ src/core/world3d/ImageTo3D.ts                                          | 208 ++++++++++++++++++++++++++
+ src/core/world3d/Library.ts                                            | 116 +++++++++++++++
+ src/core/world3d/Recipes.ts                                            | 163 +++++++++++++++++++++
+ src/core/world3d/SoftRender.ts                                         | 140 ++++++++++++++++++
+ src/core/world3d/Solids.ts                                             | 124 ++++++++++++++++
+ src/core/world3d/World3DStore.ts                                       | 111 ++++++++++++++
+ src/core/world3d/World3DTools.ts                                       | 132 +++++++++++++++++
+ src/core/world3d/WorldDocument.ts                                      | 510 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ tests/destination-registry.test.ts                                     |   1 +
+ tests/workforce-registration-integrity.test.ts                         |   2 +
+ tests/world3d-engine.test.ts                                           | 137 +++++++++++++++++
+ tests/world3d-studio.test.ts                                           |  96 ++++++++++++
+ vite.config.ts                                                         |   3 +
+ 107 files changed, 5019 insertions(+), 135 deletions(-)
