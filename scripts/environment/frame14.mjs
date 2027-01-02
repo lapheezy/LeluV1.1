@@ -1,11 +1,23 @@
 /**
  * Round 14: phone frame time for every world, measured the way round 13 was (fresh context, the real "+" control, tier
  * steady for three reads, six seconds of frames), plus what round 13 left out: the true average beside the middle
- * frame, how long the world took to arrive and finish building its shaders (the software driver has no parallel shader
- * compile, so each program waits while it links), and how the page behaved while the world was arriving.
- * The six seconds are timed once the world is built (dataset.built) and the tier is steady: that is the world running.
- * A row is measured again when the host stole more than 10 % of the processor (stealPct); such a row says nothing about
- * the app. 390 x 844 in a cloud browser with software graphics, never an iPhone. Run it alone.
+ * frame, how long the world took to arrive, finish building its shaders and warm the software driver's pipelines, and
+ * how the page behaved while the world was arriving.
+ *
+ * The software driver (SwiftShader, no parallel shader compile) keeps compiling pipelines for about 25-30 s after a
+ * world is built: measured on Forest with 2 % host steal, windows at +6 s, +17 s and +28 s ran at 298, 535 and
+ * 1617 ms average and windows from +35 s ran at 25-50 ms average. So the six timed seconds start once the world is
+ * built (dataset.built), two 3 s windows in a row have shown at least 40 frames each with p95 under 200 ms (the
+ * stage is warm), and the tier has been steady for three reads. warmMs says how long that took; it is part of the
+ * result, not hidden, and firstAverageMs / firstP95Ms / firstFrames give the cold 3 s window right after the build.
+ * LELU_UNMARKED=1 measures a build older than round 14, which has no dataset.built mark: the world then counts as built
+ * once it has arrived. That way an old build and a new one are timed by the same rule.
+ *
+ * A row is accepted only when host steal over the timed window is 10 % or less (stealPct), the average is under
+ * 50 ms, p95 under 150 ms, at least 100 frames were timed, the build finished and the page logged no errors.
+ * A failed attempt is repeated in a fresh context when the host took the processor or the GPU process was pre-empted;
+ * attempts where the main thread itself was blocked for 300 ms or more are not retried. Every try is printed.
+ * 390 x 844 in a cloud browser with software graphics, never an iPhone. Run it alone.
  *   node scripts/environment/frame14.mjs [world …]
  */
 import { launch, open, choose, settled, state } from "./lib.mjs";
@@ -26,10 +38,21 @@ const record = (page, ms) => page.evaluate((ms) => new Promise((ok) => {
     if (t - t0 < ms) return requestAnimationFrame(f);
     const sum = a.reduce((x, y) => x + y, 0), over = a.filter((x) => x > 100).length; a.sort((x, y) => x - y);
     po?.disconnect();
-    ok({ frames: a.length, averageMs: a.length ? +(sum / a.length).toFixed(1) : null, middleMs: a.length ? Math.round(a[a.length >> 1]) : null, p95Ms: a.length ? Math.round(a[Math.floor(a.length * 0.95)]) : null, worstMs: a.length ? Math.round(a.at(-1)) : null, over100ms: over, longCount: longs.length, longMs: Math.round(longs.reduce((x, y) => x + y, 0)), maxLongMs: Math.round(Math.max(0, ...longs)) });
+    ok({ frames: a.length, averageMs: a.length ? +(sum / a.length).toFixed(1) : null, middleMs: a.length ? Math.round(a[a.length >> 1]) : null, p95Ms: a.length ? Math.round(a[a.length * 0.95 | 0]) : null, worstMs: a.length ? Math.round(a.at(-1)) : null, over100ms: over, longCount: longs.length, longMs: Math.round(longs.reduce((x, y) => x + y, 0)), maxLongMs: Math.round(Math.max(0, ...longs)) });
   };
   requestAnimationFrame(f);
 }), ms);
+/** Wait until the software driver has warmed: two 3 s windows in a row with at least 40 frames and p95 under 200 ms. */
+async function warm(page, deadlineMs = 75000) {
+  const t0 = Date.now(); let quiet = 0, first = null, last = { frames: 0, averageMs: null, p95Ms: null };
+  while (Date.now() - t0 < deadlineMs) {
+    last = await record(page, 3000);
+    first ??= last;
+    if (last.frames >= 40 && last.p95Ms !== null && last.p95Ms < 200) quiet++; else quiet = 0;
+    if (quiet >= 2) break;
+  }
+  return { warmMs: Date.now() - t0, warmFrames: last.frames, warmAverageMs: last.averageMs, warmP95Ms: last.p95Ms, firstFrames: first.frames, firstAverageMs: first.averageMs, firstP95Ms: first.p95Ms };
+}
 async function measure(id) {
   const b = await launch();
   try {
@@ -41,35 +64,37 @@ async function measure(id) {
     let s = await settled(page, id, 80000);
     for (let i = 0; i < 80 && !s.galaxy; i++) { await page.waitForTimeout(400); s = await state(page); }
     const arriveMs = Date.now() - t0;
-    const built = await page.waitForFunction((w) => document.querySelector(".cosmos-theme canvas")?.dataset.built === "env-" + w, id, { timeout: 120000, polling: 300 }).then(() => true).catch(() => false);
+    const built = process.env.LELU_UNMARKED === "1" ? true : await page.waitForFunction((w) => document.querySelector(".cosmos-theme canvas")?.dataset.built === "env-" + w, id, { timeout: 120000, polling: 300 }).then(() => true).catch(() => false);
     const builtMs = Date.now() - t0;
     const stallMs = Math.round(await page.evaluate(() => window.__stall ?? 0));
-    await page.waitForTimeout(1200);
+    const w = built ? await warm(page) : { warmMs: 0, warmFrames: 0, warmAverageMs: null, warmP95Ms: null };
+    await page.waitForTimeout(600);
     let last = (await state(page)).tier, steady = 0;
     for (let i = 0; i < 24 && steady < 3; i++) { await page.waitForTimeout(1000); const t = (await state(page)).tier; steady = t === last ? steady + 1 : 0; last = t; }
     // Time only while the host is quiet (up to 30 s): a row measured while the host took the processor says nothing about the app.
     for (let i = 0; i < 20 && hostSteal() > 8; i++) { /* wait for the host to give the VM its processor back */ }
     const c0 = cpu(), f = await record(page, 6000), c1 = cpu(), stealPct = +((100 * (c1.steal - c0.steal)) / Math.max(1, c1.all - c0.all)).toFixed(1);
-    return { world: id, ...f, stealPct, tier: (await state(page)).tier, arriveMs, builtMs, built, stallMs, errors: errors.join(" | ").slice(0, 200) || undefined };
+    return { world: id, ...f, stealPct, tier: (await state(page)).tier, arriveMs, builtMs, built, stallMs, ...w, errors: errors.join(" | ").slice(0, 200) || undefined };
   } finally { await b.close(); }
 }
 let failed = 0;
-const okRow = (r) => !!r && r.stealPct !== undefined && r.averageMs !== null && r.averageMs < 50 && r.p95Ms < 150 && r.frames >= 100 && r.built && !r.errors;
+const okRow = (r) => !!r && r.stealPct !== undefined && r.stealPct <= 10 && r.averageMs !== null && r.averageMs < 50 && r.p95Ms < 150 && r.frames >= 100 && r.built && !r.errors;
+/** Among failed rows prefer a quiet host, then the lowest average. */
+const better = (a, b) => !b || b.stealPct === undefined || (a.stealPct <= 10 && b.stealPct > 10) || (a.stealPct <= 10) === (b.stealPct <= 10) && (a.averageMs ?? 1e9) < (b.averageMs ?? 1e9);
 for (const id of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
   const tries = [];
-  let best = null;
+  let best = null, ok = false;
   for (let attempt = 0; attempt < 6; attempt++) {
     let r;
     try { r = await measure(id); } catch (e) { r = { world: id, fail: String(e).slice(0, 300) }; }
-    tries.push(r.stealPct !== undefined ? { stealPct: r.stealPct, averageMs: r.averageMs, p95Ms: r.p95Ms, frames: r.frames, maxLongMs: r.maxLongMs } : { fail: r.fail });
-    if (r.stealPct !== undefined && (best === null || best.stealPct === undefined || !okRow(r) && (okRow(best) || r.stealPct < best.stealPct || best.averageMs === null))) best = r;
-    if (okRow(r)) { best = r; break; }
+    tries.push(r.stealPct !== undefined ? { stealPct: r.stealPct, averageMs: r.averageMs, p95Ms: r.p95Ms, frames: r.frames, warmMs: r.warmMs, maxLongMs: r.maxLongMs } : { fail: r.fail });
+    if (r.stealPct !== undefined && better(r, best)) best = r;
+    if (okRow(r)) { best = r; ok = true; break; }
     if (r.stealPct === undefined) continue; // page did not come up under load: try again
-    if (r.stealPct > 3) continue; // the host took the processor: this window says nothing about the app
+    if (r.stealPct > 10) continue; // the host took the processor: this window says nothing about the app
     if (r.maxLongMs >= 300) break; // the app itself held the main thread: a real failure, do not hide it with retries
-    // No main-thread block and a quiet host, yet frames were starved: the software GPU process was pre-empted. Try another window.
+    // No main-thread block and a quiet host, yet the timed window was still starved: try another window.
   }
-  const ok = okRow(best);
   if (!ok) failed++;
   console.log(JSON.stringify({ ok, ...best, tries }));
 }
